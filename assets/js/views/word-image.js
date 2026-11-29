@@ -17,7 +17,7 @@
 
   const FORMATS = {
     square: { w: 1080, h: 1080, pad: 64, qr: 220, cta: 210, label: "Square" },
-    story:  { w: 1080, h: 1920, pad: 80, qr: 290, cta: 280, label: "Story" },
+    story:  { w: 1080, h: 1920, pad: 72, qr: 280, cta: 270, label: "Story" },
   };
 
   /* Bold, friendly, global-app feel — still VocabStudy identity. */
@@ -222,18 +222,18 @@
     const large = big(F);
     const outer = F.pad;
     const panel = {
-      x: outer, y: outer + (large ? 112 : 88) * S,
-      w: F.w - outer * 2, h: F.h - outer * 2 - (large ? 112 : 88) * S,
-      r: (large ? 42 : 34) * S,
+      x: outer, y: outer + (large ? 104 : 88) * S,
+      w: F.w - outer * 2, h: F.h - outer * 2 - (large ? 104 : 88) * S,
+      r: (large ? 44 : 34) * S,
     };
-    const pad = (large ? 56 : 44) * S;
+    const pad = (large ? 60 : 44) * S;
     const maxW = panel.w - pad * 2;
     const ctaTop = panel.y + panel.h - pad - F.cta;
     const bodyTop = panel.y + pad;
     const avail = ctaTop - (large ? 28 : 22) * S - bodyTop;
     const out = { S, large, maxW, bodyTop, ctaTop, avail, panel, pad };
 
-    out.head = fitHeadline(ctx, data.word, maxW - 8 * S, (large ? 210 : 132) * S, (large ? 90 : 60) * S, 3);
+    out.head = fitHeadline(ctx, data.word, maxW - 8 * S, (large ? 220 : 132) * S, (large ? 96 : 60) * S, 3);
 
     out.sense = null;
     if (data.sense) {
@@ -604,7 +604,7 @@
     let y = L.bodyTop;
     const nGaps = Math.max(1, L.blocks.length - 1);
     const extra = Math.max(0, L.avail - L.total);
-    const add = Math.min(extra / nGaps, (L.large ? 44 : 28) * L.S);
+    const add = Math.min(extra / nGaps, (L.large ? 56 : 28) * L.S);
     y += Math.max(0, (extra - add * nGaps) / 2);
     L.blocks.forEach((b) => {
       y += b.gap + (b.gap ? add : 0);
