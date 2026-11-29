@@ -2078,6 +2078,7 @@
                     <button class="word-card-act word-card-ai" type="button" data-action="word-ai" data-id="${w.id}">${icon("sparkles", "icon-sm")} Fill in with AI</button>
                     <span class="word-card-more">
                       <button class="word-card-act word-card-edit" type="button" data-action="word-edit" data-id="${w.id}">${icon("pen", "icon-sm")} Edit</button>
+                      <button class="word-card-act word-card-image" type="button" data-action="word-image" data-id="${w.id}">${icon("image", "icon-sm")} Card image</button>
                       <a class="word-card-act word-card-share" href="#/share?ids=${encodeURIComponent(w.id)}">${icon("share", "icon-sm")} Share</a>
                       <button class="word-card-act word-card-delete" type="button" data-action="word-delete" data-id="${w.id}"
                         aria-label="Delete “${w.word}”" title="Delete “${w.word}”">${icon("trash", "icon-sm")} Delete</button>

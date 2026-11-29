@@ -177,6 +177,8 @@ html.word-card-open body { overflow: hidden; }
 .word-card-act .icon { width: 15px; height: 15px; }
 .word-card-act:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .word-card-edit { color: var(--ink); }
+.word-card-image { color: var(--ink); }
+.word-card-image:hover { color: var(--brand); }
 .word-card-ai { color: var(--brand); }
 .word-card-ai:hover { color: var(--brand); }
 .word-card-share:hover { color: var(--brand); }

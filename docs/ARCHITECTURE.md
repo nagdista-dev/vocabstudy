@@ -68,6 +68,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `core/grammar.js` | `VS.grammar.check(text)` — LanguageTool for Use it: grammar and spelling, online and optional; skipped quietly when offline |
 | `assets/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
+| `views/word-image.js` | card image: renders a word as a shareable square/story PNG (Canvas 2D), preview dialog, download/share, QR to a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
 | `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
 | `views/start.js` | `VS.views.start`, `VS.startersFor(level)`, `VS.seedStarters(level)` — choose Arabic + level, preview and save five cards |
 | `views/*.js` | one screen each: library (home), cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |

@@ -40,6 +40,7 @@ STYLES = [
     "assets/css/views/share.css",
     "assets/css/views/reset.css",
     "assets/css/word-card.css",     # the word, opened over the list (a native dialog)
+    "assets/css/views/word-image.css",  # the word as a shareable card image
     "assets/css/motion.css",
     "assets/css/system.css",        # the floors: 44px targets, visible focus, one stacking order (v10)
     "assets/css/glass.css",         # the tenth accent: Liquid Glass material
@@ -68,6 +69,7 @@ SCRIPTS = [
     "assets/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
     "assets/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "assets/js/views/shared.js",
+    "assets/js/views/word-image.js",   # a word as a shareable card image (Canvas + QR)
     "assets/js/views/home.js",
     "assets/js/views/start.js",        # first run: Arabic + level → five starter cards
     "assets/js/views/cards.js",

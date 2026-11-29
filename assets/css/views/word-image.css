@@ -1,0 +1,160 @@
+/* views/word-image.css — the card image, previewed before it leaves.
+   ------------------------------------------------------------------
+   A second native <dialog> over the word card: the picture on the left,
+   the two choices and the two actions on the right. The canvas is drawn
+   at full size (views/word-image.js) and scaled down here; nothing is
+   re-rendered for the screen. On a phone the panel is a bottom sheet
+   that scrolls, so the buttons are always reachable. */
+
+/* The page behind never scrolls under the panel. */
+html.word-image-open,
+html.word-image-open body { overflow: hidden; }
+
+.word-image {
+  margin: auto;
+  width: min(1000px, calc(100vw - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  overflow: visible;
+}
+.word-image[open] { display: block; }
+.word-image:focus,
+.word-image:focus-visible { outline: none; }
+.word-image::backdrop { background: rgb(10 14 25 / .62); }
+
+.word-image-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 308px;
+  grid-template-areas: "head head" "stage controls";
+  max-height: calc(100dvh - 32px);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 34px 90px -32px rgb(var(--shadow-rgb) / .55), 0 8px 26px -14px rgb(var(--shadow-rgb) / .3);
+  overflow: hidden;
+}
+
+/* ── Head: what this is, and one way out ───────────────────────── */
+.word-image-head {
+  grid-area: head;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+  padding: var(--s-4) var(--s-4) var(--s-4) var(--s-5);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.word-image-head-copy { min-width: 0; }
+.word-image-head h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: 1.15;
+  letter-spacing: -.02em;
+}
+.word-image-head .hint { margin-top: 4px; max-width: 62ch; }
+.word-image-head .icon-btn { margin-inline-start: auto; flex: none; }
+
+/* ── Stage: the print, on the desk ─────────────────────────────── */
+.word-image-stage {
+  grid-area: stage;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: var(--s-5);
+  background:
+    radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--brand) 5%, transparent), transparent 70%),
+    var(--surface-2);
+  overflow: hidden;
+}
+.word-image-canvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(64dvh, 640px);
+  border-radius: 6px;
+  box-shadow: 0 22px 48px -22px rgb(var(--shadow-rgb) / .5);
+}
+.word-image-error {
+  max-width: 32ch;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ── Controls: two shapes, two materials, two ways out ─────────── */
+.word-image-controls {
+  grid-area: controls;
+  display: grid;
+  align-content: start;
+  gap: var(--s-4);
+  padding: var(--s-5);
+  border-inline-start: 1px solid var(--line);
+  background: var(--surface);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.word-image-group { display: grid; gap: 8px; }
+.word-image-label {
+  font-size: var(--text-2xs);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.word-image-controls .seg { width: 100%; }
+.word-image-controls .seg button { flex: 1 1 0; min-width: 0; }
+.word-image-controls .seg small { font-weight: 500; opacity: .7; }
+
+.word-image-actions { display: grid; gap: 8px; }
+.word-image-actions .btn { width: 100%; justify-content: center; }
+
+.word-image-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+.word-image-note .icon { flex: none; margin-top: 1px; }
+.word-image-status {
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* ── Phone: a sheet from the bottom, preview first ─────────────── */
+@media (max-width: 860px) {
+  .word-image {
+    width: 100%;
+    max-width: none;
+    max-height: 94dvh;
+    margin: auto 0 0;
+  }
+  .word-image-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "head" "stage" "controls";
+    max-height: 94dvh;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .word-image-head { padding-inline: var(--gutter); }
+  .word-image-stage { padding: var(--s-4) var(--gutter); }
+  .word-image-canvas { max-height: 34dvh; }
+  .word-image-controls {
+    border-inline-start: 0;
+    border-top: 1px solid var(--line);
+    padding: var(--s-4) var(--gutter) calc(var(--s-4) + env(safe-area-inset-bottom));
+  }
+}
