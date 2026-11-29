@@ -69,7 +69,7 @@ SCRIPTS = [
     "assets/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "assets/js/views/shared.js",
     "assets/js/views/home.js",
-    "assets/js/views/start.js",        # first run: level + Arabic → five starter cards
+    "assets/js/views/start.js",        # first run: Arabic + level → five starter cards
     "assets/js/views/cards.js",
     "assets/js/views/recall.js",
     "assets/js/views/quiz.js",

@@ -69,7 +69,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `assets/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
 | `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
-| `views/start.js` | `VS.views.start`, `VS.startersFor(level)`, `VS.seedStarters(level)` — choose level + Arabic, preview and save five cards |
+| `views/start.js` | `VS.views.start`, `VS.startersFor(level)`, `VS.seedStarters(level)` — choose Arabic + level, preview and save five cards |
 | `views/*.js` | one screen each: library (home), cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
 | `app.js` | router, app bar, Index, settings, click + keyboard handling, focus keeping, boot |
 
@@ -77,7 +77,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 
 | Hash | Screen | Words |
 | --- | --- | --- |
-| `#/start` | first run: choose a CEFR level and Arabic dialect, then save five starter cards | five bundled starters |
+| `#/start` | first run: choose an Arabic dialect, then a CEFR level, then save five starter cards | five bundled starters |
 | `#/` | home = the library: add a word, today's plan, your words | every word |
 | `#/recall` | recall | words due today |
 | `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
@@ -107,8 +107,8 @@ place to go back to. The gate is deliberately narrow: someone with words keeps
 their library even if they never chose a level, and explicit routes such as
 `#/add`, `#/shared`, `#/wallet` and share links still open.
 
-`views/start.js` asks two things — CEFR level and Arabic dialect — and shows
-the five cards that will be saved. The cards come from `assets/data/starters.js`
+`views/start.js` asks two things — Arabic dialect first, then CEFR level — and
+shows the five cards that will be saved. The cards come from `assets/data/starters.js`
 (`VS_STARTERS`), five complete entries for each of A1–C2, with Arabic,
 definition, example, IPA, type, memory hook, mistake and collocations. Nothing
 is fetched: the first lesson works offline. `VS.startersFor(level)` returns a

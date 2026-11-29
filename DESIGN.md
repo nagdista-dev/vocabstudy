@@ -227,13 +227,13 @@ library or a marketing page: `app.js` sends them to a setup screen. The app
 bar and phone tab bar are hidden there (`body[data-mode="start"]`), so the
 only way forward is the choice in front of them.
 
-- **Two questions, one promise.** The h1 says what happens ("Choose your
-  level. Meet five words."); the lede names the two choices. Step 1 is the
-  six CEFR levels, each with a name and a practical note. Step 2 is the
-  Arabic dialect — one native `<select>` with all 23 choices, so a phone gets
-  its own picker and a keyboard gets type-ahead. The chosen dialect is what
-  the AI writes new meanings in; the five starter cards deliberately use
-  clear Arabic every learner understands.
+- **Two questions, one promise.** The h1 says the order ("Your Arabic first.
+  Then your level."); the lede names the two choices. Step 1 is the Arabic
+  dialect — one native `<select>` with all 23 choices, so a phone gets its own
+  picker and a keyboard gets type-ahead. Step 2 is the six CEFR levels, each
+  with a name and a practical note. The chosen dialect is what the AI writes
+  new meanings in; the five starter cards deliberately use clear Arabic every
+  learner understands.
 - **The cards are the proof.** The right-hand panel shows the actual five
   cards that will be saved — headword, IPA, type · level, Arabic, definition
   and example, with a speaker when speech is available. Changing level swaps
@@ -247,8 +247,8 @@ only way forward is the choice in front of them.
   cards for every level (30 in all) with Arabic, definition, example, IPA,
   memory hook, mistake and collocations. No network or AI call happens on the
   first run. `tools/check.py` verifies every group is complete.
-- **Edges.** On phones the page is one column: promise, level grid (two
-  columns), Arabic, the five cards, then the action. From 600px the level
+- **Edges.** On phones the page is one column: promise, Arabic, level grid
+  (two columns), the five cards, then the action. From 600px the level
   grid is three columns and the page is a centred 700px column; from 1024px
   the questions sit left and the five cards right, with the action under the
   questions and the preview sticky beside them. Checked at 320/390/768/1280

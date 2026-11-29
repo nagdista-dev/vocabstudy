@@ -1,8 +1,9 @@
-/* views/start.js — the first screen: choose a level and Arabic, meet five words.
+/* views/start.js — the first screen: choose Arabic, then a level, meet five words.
    ------------------------------------------------------------------
    A new learner should not meet a marketing page or an empty library. This
-   screen asks the two things the app needs — CEFR level and Arabic dialect —
-   and shows the five complete cards that will be waiting after the first tap.
+   screen asks the two things the app needs — Arabic dialect first, then CEFR
+   level — and shows the five complete cards that will be waiting after the
+   first tap.
 
    The words come from assets/data/starters.js, so nothing is fetched and the
    first lesson works offline. The Arabic in those cards is clear Arabic for
@@ -78,8 +79,8 @@
   }
 
   function ctaNote() {
-    if (!level) return "Choose a level to prepare your five words.";
     if (!dialect) return "Choose your Arabic to start.";
+    if (!level) return "Choose a level to prepare your five words.";
     return "Saved on this device. Edit or delete them like any other word.";
   }
 
@@ -103,33 +104,15 @@
 
             <div class="start-hero">
               <p class="start-kicker">${icon("sparkles", "icon-sm")} Your first five words, ready</p>
-              <h1 class="start-title">Choose your level.<br><mark class="mark">Meet five words.</mark></h1>
-              <p class="start-lede">Pick the English you are learning and the Arabic you think in. VocabStudy fills your library with five complete words for that level — meaning, example, pronunciation and a mistake to avoid — before your first lesson.</p>
+              <h1 class="start-title">Your Arabic first.<br><mark class="mark">Then your level.</mark></h1>
+              <p class="start-lede">Choose the Arabic you think in, then the English you are learning. VocabStudy fills your library with five complete words for that level — meaning, example, pronunciation and a mistake to avoid — before your first lesson.</p>
             </div>
 
             <div class="start-board">
               <div class="start-setup">
-                <section class="start-panel" aria-labelledby="startLevelTitle">
-                  <div class="start-step-head">
-                    <span class="start-num" aria-hidden="true">1</span>
-                    <div class="start-step-copy">
-                      <h2 id="startLevelTitle">Your English level</h2>
-                      <p class="start-step-note">Not sure? Start one step lower than you think. You can change it any time in Settings.</p>
-                    </div>
-                  </div>
-                  <div class="start-levels">
-                    ${LEVELS.map(([code, name, note]) => html`
-                      <button class="start-level" type="button" data-action="start-level" data-value="${code}" aria-pressed="${level === code}">
-                        <span class="start-level-code">${code}</span>
-                        <span class="start-level-name">${name}</span>
-                        <small class="start-level-note">${note}</small>
-                      </button>`)}
-                  </div>
-                </section>
-
                 <section class="start-panel" aria-labelledby="startArabicTitle">
                   <div class="start-step-head">
-                    <span class="start-num" aria-hidden="true">2</span>
+                    <span class="start-num" aria-hidden="true">1</span>
                     <div class="start-step-copy">
                       <h2 id="startArabicTitle">Your Arabic</h2>
                       <p class="start-step-note">New AI meanings use this dialect. These five starter words use clear Arabic everyone understands.</p>
@@ -146,6 +129,24 @@
                   <p class="start-dialect-note">${dialect
                     ? html`New words will be written in <bdi lang="ar" dir="rtl">${dialectName()}</bdi>.`
                     : "You can change this later in Settings."}</p>
+                </section>
+
+                <section class="start-panel" aria-labelledby="startLevelTitle">
+                  <div class="start-step-head">
+                    <span class="start-num" aria-hidden="true">2</span>
+                    <div class="start-step-copy">
+                      <h2 id="startLevelTitle">Your English level</h2>
+                      <p class="start-step-note">Not sure? Start one step lower than you think. You can change it any time in Settings.</p>
+                    </div>
+                  </div>
+                  <div class="start-levels">
+                    ${LEVELS.map(([code, name, note]) => html`
+                      <button class="start-level" type="button" data-action="start-level" data-value="${code}" aria-pressed="${level === code}">
+                        <span class="start-level-code">${code}</span>
+                        <span class="start-level-name">${name}</span>
+                        <small class="start-level-note">${note}</small>
+                      </button>`)}
+                  </div>
                 </section>
               </div>
 
