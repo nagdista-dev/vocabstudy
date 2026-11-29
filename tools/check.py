@@ -108,6 +108,43 @@ def check_icons(errors: list[str]) -> None:
                     errors.append(f"{f.relative_to(ROOT)}:{n}: icon “{name}” doesn't exist in core/icons.js")
 
 
+def check_starters(errors: list[str]) -> None:
+    """The first five words are complete for every level: no half card reaches a learner."""
+    node = shutil.which("node")
+    path = ROOT / "assets" / "data" / "starters.js"
+    if not node or not path.exists():
+        return
+    script = (
+        "const window={};" + path.read_text(encoding="utf-8") + r"""
+;const S=window.VS_STARTERS||{}, levels=['A1','A2','B1','B2','C1','C2'], bad=[], seen={};
+for(const lv of levels){
+  const list=S[lv];
+  if(!Array.isArray(list)||list.length!==5){bad.push(lv+': expected 5 cards, got '+(list?list.length:0));continue;}
+  list.forEach((w,i)=>{
+    const at=lv+'['+i+'] '+(w&&w.word?w.word:'?');
+    for(const k of ['word','type','level','ipa','arabic','definition','example','memory'])
+      if(!w||!w[k]||!String(w[k]).trim())bad.push(at+': missing '+k);
+    if(!w)return;
+    if(w.level!==lv)bad.push(at+': level is '+w.level+', not '+lv);
+    if(!/[\u0600-\u06FF]/.test(w.arabic||''))bad.push(at+': arabic is not Arabic');
+    if((w.example||'').split(/\s+/).filter(Boolean).length>14)bad.push(at+': example over 14 words');
+    if(!w.mistake||!String(w.mistake.wrong||'').trim()||!String(w.mistake.right||'').trim())
+      bad.push(at+': mistake needs wrong and right');
+    if(!Array.isArray(w.goes)||!w.goes.length)bad.push(at+': no collocations');
+    const key=String(w.word||'').toLowerCase();
+    if(seen[key])bad.push(at+': duplicate word (also '+seen[key]+')'); else seen[key]=lv;
+  });
+}
+for(const lv of Object.keys(S))if(!levels.includes(lv))bad.push('unexpected level '+lv);
+console.log(bad.join('\n'));
+"""
+    )
+    run = subprocess.run([node, "-e", script], capture_output=True, text=True)
+    if run.returncode:
+        errors.append("starters.js does not load: " + run.stderr.strip()[:200])
+    errors.extend("starters.js — " + line for line in run.stdout.splitlines() if line.strip())
+
+
 def check_old_safari(errors: list[str]) -> None:
     """No regex lookbehind in the app's JS: Safari before 16.4 can't parse it and the whole file stops working."""
     for f in sorted((ROOT / "assets" / "js").rglob("*.js")):
@@ -147,6 +184,7 @@ def main(argv: list[str]) -> int:
     check_traps(errors)
     check_mcp(errors)
     check_overrides(errors)
+    check_starters(errors)
     check_old_safari(errors)
     check_icons(errors)
     for e in errors:

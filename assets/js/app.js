@@ -1,6 +1,7 @@
 /* app.js — boots the app: routing, the app bar, settings and input.
    ------------------------------------------------------------------
    ROUTES (the part after # in the address bar)
+     #/start                 first run: choose a level and Arabic, begin with five words
      #/                      home = the library: add a word, today's plan, your words
      #/recall                daily recall: the words due today
      #/quick                 the 5-minute review: the 10 words that matter most, for five minutes
@@ -52,6 +53,7 @@
   function parse(hash) {
     const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
     const parts = path.split("/").filter(Boolean);
+    if (parts[0] === "start") return { view: "start" };
     // Today (#/) and the whole library (#/words) are one view with two pages:
     // the reviews kept finding the plan and the library crowded on one phone screen.
     if (!parts.length || parts[0] === "words") return { view: "library", query, words: parts[0] === "words" };
@@ -76,8 +78,21 @@
   let entering = false;   // true for the first render of a screen: only then does it fade in
   const viewRoot = VS.$("#view");
 
+  /* A visitor with no level, no words and no wallet has not started yet.
+     Send them to the setup screen instead of an empty Today. Someone who
+     already has words keeps their library even if they never chose a
+     level; the choice is offered in Settings, not forced in their face. */
+  function firstRun() {
+    return !VS.profileSet() && !VS.allWords().length && !VS.store.wallet().length;
+  }
+
   function go() {
-    const params = parse(location.hash);
+    let params = parse(location.hash);
+    if (params.view === "library" && firstRun()) {
+      // replace, not push: the empty Today is not a place to go back to.
+      history.replaceState(null, "", "#/start");
+      params = parse("#/start");
+    }
     const view = VS.views[params.view] || VS.views.library;
     closeIndex();
     if (current && current.view.leave) current.view.leave();
@@ -237,7 +252,8 @@
     // something to do. Its empty state and its results show them again, so no
     // screen is a dead end ("Nothing to recall right now" had no way home).
     const resting = viewRoot.querySelector(".activity > .empty, .activity > .summary");
-    document.body.dataset.mode = ACTIVITIES.includes(current.name) && !resting ? "activity" : "browse";
+    document.body.dataset.mode = current.name === "start" ? "start"
+      : ACTIVITIES.includes(current.name) && !resting ? "activity" : "browse";
     const barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar");
     if (barNav) barNav.innerHTML = String(html`${navMarkup(due, kept, "bar")}`);
     if (tabBar) {
@@ -558,6 +574,7 @@
     const flow = document.querySelector("#aiFlow");
     const aiBusy = !!flow && Number(flow.dataset.aiStep) > 1;
     return !isStandalone() && !installedNow && phoneOnly() && !typing && !aiBusy
+      && current && current.name !== "start"
       && document.body.dataset.mode !== "activity"
       && !document.querySelector("#settings[open], dialog[open]:not(#installNudge), .update-bar, .toast.is-on");
   }
@@ -1003,7 +1020,6 @@
   readShare();
   window.addEventListener("hashchange", go);
   go();
-  // The first time: two quick choices (level and Arabic) before anything else.
-  // A friend's shared words open first; the level and Arabic questions wait for the next visit.
-  if (!VS.profileSet() && !/^#\/shared\b/.test(location.hash)) VS.openProfile(true);
+  // The first run is a screen, not a modal: go() sends a visitor with no
+  // level, words or wallet to #/start, where the five starter cards wait.
 })();

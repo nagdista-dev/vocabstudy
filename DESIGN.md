@@ -192,7 +192,7 @@ red. In Spell the right spelling is never red — the letters the learner had
 stay in ink and the ones to learn wear the highlighter.
 
 **The ruler (V4.2, `VS.ui.ruler`)** is where a word stands on the six spaced
-days 1·3·7·14·30·60 — the same days the first run promises. Reached days wear
+days 1·3·7·14·30·60 — the same days the schedule uses. Reached days wear
 `--mark-soft`, the current one `--mark`. Word page, end of Recall (compact,
 no numbers) and Progress ("Your words on the ruler").
 
@@ -200,7 +200,7 @@ no numbers) and Progress ("Your words on the ruler").
 longest real gap (from the day it was last seen, late days included), said only for a due word remembered now after 3+ days.
 
 **The maker's credit (V4.6, `VS.credit`)** — "Made by Nagdista" — lives in
-exactly four places: the first-run footer, Settings → App & data, the
+exactly four places: the setup footer, Settings → App & data, the
 about.html footer and the printed page / every PDF page. It is ink, never
 brand, opens in a new tab, and its link carries only utm source tags. Never
 in an activity, never a popup.
@@ -220,52 +220,54 @@ width is measured in `views/library.js`) — you are marking the word to keep.
 `.mark` draws the same highlighter band behind a word. It appears on every new word
 (cards, recall, quiz feedback) and draws itself in (`motion.css → mark-draw`).
 
-## First run (empty library)
+## First run (`#/start`)
 
-The empty library is the first lesson, not an empty state: three acts read
-top to bottom — one action, the artifact it produces, then the schedule that
-keeps it.
+A visitor with no level, no words and no wallet does not meet an empty
+library or a marketing page: `app.js` sends them to a setup screen. The app
+bar and phone tab bar are hidden there (`body[data-mode="start"]`), so the
+only way forward is the choice in front of them.
 
-- **A desk before the lesson.** A photograph of a real page being written
-  (hands, coffee, a notebook) runs as a wide band above both columns, then
-  the lesson begins. It is a print on a paper frame with a caption in the
-  teacher's voice, not decoration; the form is still the first thing after
-  the headline. On a phone the band is 132–190px tall, so the field stays in
-  the first viewport at 320px.
-- **1 · A word you met today.** The h1 states the promise; the form is the
-  page's only action. A numbered label, one line saying where words come
-  from, the field and Add, then the keyboard / paste / upload hint. At
-  ≤374px the field and Add stack, so both get the full width at 320px and
-  1.25× text.
-- **2 · Learn it once.** A real example card for *resilient* — IPA, type,
-  Arabic, definition, example and a working speaker — in the same reading
-  order as the word page. It sits beside the form from 820px and below it on
-  smaller screens. The heading says "This is the card you'll get", so the
-  card is proof, not decoration.
-- **3 · Recall it on spaced days.** The six returns (1, 3, 7, 14, 30, 60)
-  are a ruler, not a sentence: one tick per day, the first in highlighter
-  yellow. The label "Days after you learn it" makes the scale explicit.
-- **Edges.** One centred 620px column at tablet portrait; two columns from
-  820px (1.08fr invitation / .92fr card), with the ruler and footer running
-  underneath both. The card, ruler and footer share the same right edge.
-  Checked at 320/360/390/520/768/1280 and 1.25×; no horizontal scroll and no
-  clipped placeholder. The compact post-add form keeps its icon-only button
-  at ≤374px.
-- **Handoff.** The page opens at the heading, not the field. After the first
-  word is added, focus moves to the new screen so a phone keyboard closes
-  instead of covering today's plan.
-- **Trust.** The footer is a colophon: the V mark and wordmark, the
-  local-first promise, "Made by Nagdista", and the Arabic About page. The
-  example speaker is omitted when speech is unavailable.
+- **Two questions, one promise.** The h1 says what happens ("Choose your
+  level. Meet five words."); the lede names the two choices. Step 1 is the
+  six CEFR levels, each with a name and a practical note. Step 2 is the
+  Arabic dialect — one native `<select>` with all 23 choices, so a phone gets
+  its own picker and a keyboard gets type-ahead. The chosen dialect is what
+  the AI writes new meanings in; the five starter cards deliberately use
+  clear Arabic every learner understands.
+- **The cards are the proof.** The right-hand panel shows the actual five
+  cards that will be saved — headword, IPA, type · level, Arabic, definition
+  and example, with a speaker when speech is available. Changing level swaps
+  the five immediately. The note under them names the fields the preview
+  does not show: the memory hook and one mistake to avoid.
+- **Nothing is saved until the last tap.** Level and dialect stay in the
+  view's memory while the learner is choosing. Closing the tab returns them
+  to this screen, not to an empty library. "Add these 5 words and start"
+  writes both settings and seeds the library, then goes to Today.
+- **Offline by construction.** `assets/data/starters.js` ships five complete
+  cards for every level (30 in all) with Arabic, definition, example, IPA,
+  memory hook, mistake and collocations. No network or AI call happens on the
+  first run. `tools/check.py` verifies every group is complete.
+- **Edges.** On phones the page is one column: promise, level grid (two
+  columns), Arabic, the five cards, then the action. From 600px the level
+  grid is three columns and the page is a centred 700px column; from 1024px
+  the questions sit left and the five cards right, with the action under the
+  questions and the preview sticky beside them. Checked at 320/390/768/1280
+  in Light and Night; no horizontal scroll.
+- **Returning and existing users.** The gate needs all three conditions —
+  no profile, no words, no wallet. Anyone with words keeps Today even if
+  they never chose a level; Settings still offers the level/Arabic chip. An
+  existing learner who opens `#/start` gets a "Back to Today" link.
+- **Empty library, later.** If someone deletes every word, Today shows one
+  compact recovery card — Add a word, or "Get 5 starter words" for the
+  current level. It is deliberately not the old three-act marketing lesson.
 
 ## The desk, photographed (`assets/css/photos.css`)
 
-Three photographs carry the identity into the places text alone was doing
+Two photographs carry the identity into the places text alone was doing
 all the work. They are prints on the same desk, not stock decoration:
 
 | Print | Where | Its job |
 | --- | --- | --- |
-| `desk-writing.webp` | first run, 3:1 band | show the physical act the app is for: a word written by hand |
 | `wallet-page.webp` | empty wallet | an empty page waiting for the first kept word |
 | `library-aisle.webp` | about.html, full width | where the words come from |
 
@@ -648,9 +650,9 @@ library. Nothing in it is studied or scheduled until the learner chooses.
   and one quiet note under it — `English or Arabic · saves to General`, plus
   `N in your wallet →` while the wallet has words. A pasted English sentence
   (5+ words) still opens Add → From text, and Arabic is checked before that
-  route. The first-run box still creates the first library word: its example
-  card is the promise that screen is making. The learner decides in the wallet
-  when a kept word becomes a library word.
+  route. The learner decides in the wallet when a kept word becomes a library
+  word. An empty library offers Add a word, or "Get 5 starter words" for the
+  current level; those five are complete cards, not a wallet entry.
 - **Loss is reversible.** Remove, move and Keep show Undo; Clear wallet (or
   Clear folder) asks in the app's own sheet and offers Undo. Reset progress
   keeps the wallet and its folders; Start over deletes the wallet and returns
@@ -906,9 +908,9 @@ a menu.
 
 - **Two losses, two names.** *Reset progress* keeps words and settings and
   clears the schedule, streak and scores. *Start over* deletes the words,
-  notes, answers, history, streak and settings, then returns to the first-run
-  lesson. The Settings copy says which is which; the quiet red entry appears
-  in both Settings and Backup & export.
+  notes, answers, history, streak and settings, then returns to setup
+  (`#/start`). The Settings copy says which is which; the quiet red entry
+  appears in both Settings and Backup & export.
 - **A backup gate that is real.** The delete button unlocks only after a full
   backup has actually been saved from this screen (`VS.backup.save()` in
   `core/backup.js`, shared with Backup & export so the file and its name never
@@ -926,8 +928,9 @@ a menu.
   above the red one. From 481px they sit on one line, danger at the far end.
 - **Landing.** Deletion clears the undo token and in-memory capture, applies
   the default accent and text size, replaces the history entry with `#/`, and
-  lands on the first-run screen with the focus on `MAIN.view`; the toast says
-  where the backup went, using the save method that actually succeeded.
+  the first-run gate sends the now-empty learner to setup (`#/start`) with
+  focus on the screen; the toast says where the backup went, using the save
+  method that actually succeeded.
 - **Checked** at 320/360/390/520/768/1280 and 1.25×: no horizontal scroll, no
   clipped filename, and the gate behaves with mouse, touch and keyboard.
 

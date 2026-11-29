@@ -6,7 +6,6 @@
      .desk-photo   one photograph printed on a light paper frame, with a
                    caption in the teacher's voice. The frame stays paper
                    white at night too, because a print is a physical thing.
-     .photo-ribbon the first-run band: the desk you meet before the app.
      .wallet-print the empty wallet's page, waiting for its first word.
      .about-print  the library on about.html: where the words come from.
 
@@ -50,15 +49,7 @@
 .desk-photo figcaption a { color: var(--photo-ink-2); font-weight: 600; text-underline-offset: 2px; }
 .desk-photo figcaption a:hover { color: var(--brand); }
 
-/* The first-run band. It is a horizon line above the lesson: a real desk,
-   then "start with one word". The crop keeps the writing hand and page. */
-.photo-ribbon { grid-column: 1 / -1; }
-.photo-ribbon img {
-  height: clamp(148px, 24vw, 288px);
-  object-position: 50% 64%;
-}
-
-/* The wallet's empty page: smaller than the band, centred in the slips
+/* The wallet's empty page: centred in the slips
    column, so the way to add a word stays the loudest thing there. */
 .wallet-print {
   width: min(100%, 380px);
@@ -72,7 +63,6 @@
 .about-print img { aspect-ratio: 21 / 9; object-position: 50% 46%; }
 
 @media (max-width: 599px) {
-  .photo-ribbon img { height: clamp(132px, 38vw, 190px); object-position: 50% 62%; }
   .about-print img { aspect-ratio: 16 / 10; }
   .desk-photo { padding: 6px 6px 0; }
   .desk-photo img { border-radius: calc(var(--r-lg) - 7px); }

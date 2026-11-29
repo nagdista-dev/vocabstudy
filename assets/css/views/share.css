@@ -16,6 +16,15 @@
   .share-grid { grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s-6); }
 }
 
+/* The numbered step marker: a quiet brand numeral before each heading. */
+.act-n {
+  flex: none;
+  color: var(--brand);
+  font-family: var(--font-display);
+  font-size: .78em; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Step headings: the app's numbered steps, one size for all four. */
 .share-step-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s-1) var(--s-3); }
 .share-page h2 { display: flex; align-items: baseline; gap: var(--s-2); margin: 0; font-size: var(--text-lg); }

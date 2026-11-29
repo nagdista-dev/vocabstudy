@@ -267,82 +267,31 @@
       </aside>`;
   }
 
-  /* One line to add a word. On the first run it is the page's one action:
-     a numbered label, the field, and the quiet other ways in (Enter, paste,
-     upload). Once there are words it becomes a compact utility. */
-  function addBox(compact) {
-    const kept = compact ? walletWaiting() : 0;
-    const walletDest = compact ? VS.store.walletFolderName("general") : "";
+  /* One quiet capture bar: a word or phrase goes to the wallet, where the
+     learner decides when (and how) it becomes a library word. */
+  function addBox() {
+    const kept = walletWaiting();
+    const walletDest = VS.store.walletFolderName("general");
     return html`
-      <form class="quick-add ${compact ? "is-compact" : "first-add"}" data-form="quick-add"
-        data-capture="${compact ? "wallet" : "library"}" autocomplete="off">
-        ${compact ? "" : html`
-          <label class="quick-label first-label" for="quickWord"><span class="act-n" aria-hidden="true">1</span> A word you met today</label>
-          <p class="first-form-where" id="firstWhere">In a book, a series, at work — anywhere.</p>`}
+      <form class="quick-add is-compact" data-form="quick-add" data-capture="wallet" autocomplete="off">
         <div class="add-line">
           <span class="field field-xl">
-            <input id="quickWord" dir="auto" placeholder="${compact ? "Save a word or phrase" : "Type a word"}"
-              ${compact
-                ? VS.raw('aria-label="A word or phrase — English or Arabic — saved to your wallet"')
-                : VS.raw('aria-describedby="firstWhere firstHow"')}
+            <input id="quickWord" dir="auto" placeholder="Save a word or phrase"
+              aria-label="A word or phrase — English or Arabic — saved to your wallet"
               spellcheck="false" autocapitalize="off" enterkeyhint="done"/>
           </span>
-          <button class="btn ${compact ? "btn-tonal" : "btn-primary"} btn-lg" type="submit"
-            aria-label="${compact ? "Save this word in your wallet" : "Add this word"}">${icon("plus", "icon-sm")}<span class="add-label">${compact ? "Save" : "Add"}</span></button>
+          <button class="btn btn-tonal btn-lg" type="submit" aria-label="Save this word in your wallet">${icon("plus", "icon-sm")}<span class="add-label">Save</span></button>
         </div>
-        ${compact ? html`<p class="quick-wallet">
+        <p class="quick-wallet">
           <span>English or Arabic · saves to ${walletDest}</span>
           ${kept ? html`<a href="#/wallet">${VS.plural(kept, "word")} in your wallet ${icon("arrow-right", "icon-sm")}</a>` : ""}
-        </p>` : html`<p class="first-form-how" id="firstHow">${VS.autofill.enabled()
-          ? html`<span class="first-how-key">Press Add — or </span><span class="first-how-touch">Or </span><a href="#/add">paste a list or upload a file</a>.`
-          : html`Auto-fill is off — <a href="#/add">add the details in Add words</a>.`}</p>`}
+        </p>
       </form>`;
   }
 
   /** Words held in the wallet that are not library words yet. */
   function walletWaiting() {
     return VS.store.wallet().filter((e) => !VS.findWord(e.word)).length;
-  }
-
-  /* The example card: what one typed word becomes. The promise is shown,
-     not described — meaning, Arabic, example and sound, in the same shape
-     as a real word page. */
-  function firstCard() {
-    return html`
-      <div class="first-card" role="group" aria-label="Example card for the word resilient">
-        <div class="first-card-head">
-          <div class="first-card-word">
-            <h3 class="first-card-hw"><mark class="mark">resilient</mark></h3>
-            <p class="first-card-meta"><span class="ipa">/rɪˈzɪliənt/</span><span class="first-card-dot" aria-hidden="true">·</span>Adjective</p>
-          </div>
-          <div class="first-card-side">
-            <div class="first-card-translation">
-              <p class="first-card-ar-label">Translation</p>
-              <p class="first-card-ar" lang="ar" dir="rtl">صامد - مرن</p>
-            </div>
-            ${VS.speech.supported ? VS.ui.speakButton("resilient", "Hear resilient") : ""}
-          </div>
-        </div>
-        <p class="first-card-def">Able to recover quickly from difficulties.</p>
-        <p class="first-card-ex">“Children are often more <mark class="mark">resilient</mark> than we expect.”</p>
-      </div>`;
-  }
-
-  /* Step three: the six days, drawn as a ruler rather than described. */
-  function firstRecall() {
-    return html`
-      <section class="first-recall" aria-labelledby="first-recall-title">
-        <div class="first-recall-copy">
-          <h2 class="first-h2" id="first-recall-title"><span class="act-n" aria-hidden="true">3</span> Recall it on spaced days</h2>
-          <p class="first-recall-until">Until it stays.</p>
-        </div>
-        <div class="first-recall-days">
-          <p class="first-recall-label">Days after you learn it</p>
-          <ol class="recall-days" aria-label="Recall days after learning">
-            ${[1, 3, 7, 14, 30, 60].map((day) => html`<li><span class="sr-only">Day </span><b>${day}</b></li>`)}
-          </ol>
-        </div>
-      </section>`;
   }
 
   function updateFilterButton() {
@@ -367,7 +316,7 @@
   }
 
   VS.views.library = {
-    title: () => (!VS.allWords().length ? "Start with one word" : page === "words" ? "Your words" : "Today"),
+    title: () => (page === "words" ? "Your words" : "Today"),
     crumbs: () => [],           // Today and Words are main tabs: the nav already says where you are
 
     start(p) { f = F.parse(p.query); limit = PAGE; panelOpen = false; page = p.words ? "words" : "today"; },
@@ -376,37 +325,20 @@
       const s = VS.store.statsFor(VS.allWords());
       const on = advanced();
       if (!s.total) {
+        // A library emptied by hand, or a direct visit that skipped setup:
+        // one compact way back in, not the old three-act marketing page.
         return html`
-          <div class="page home-page first-run view-enter">
-            <div class="first-hero">
-              <figure class="desk-photo photo-ribbon">
-                <img src="assets/img/desk-writing.webp" width="1400" height="933" fetchpriority="high" decoding="async"
-                  alt="A learner writing an English sentence in a notebook, beside a cup of coffee.">
-                <figcaption><b>The desk, most days.</b> A word you meet, a page that keeps it.</figcaption>
-              </figure>
-              <div class="first-copy">
-                <h1 class="first-title">Start with <mark class="mark">one word</mark>.</h1>
-                <p class="first-lede">Type a word you met today. VocabStudy adds the meaning, Arabic, example and sound — then brings it back on the days you're about to forget it.</p>
-                ${addBox(false)}
+          <div class="page home-page view-enter">
+            <section class="empty empty-home" aria-labelledby="emptyHomeTitle">
+              <span class="empty-home-ico" aria-hidden="true">${icon("cards")}</span>
+              <h1 id="emptyHomeTitle">Today</h1>
+              <p>Your library is empty. Add your first word, or let VocabStudy fill it with five complete cards for your level.</p>
+              <div class="row empty-actions">
+                <a class="btn btn-primary" href="#/add">${icon("plus")} Add a word</a>
+                <button class="btn" type="button" data-action="seed-starters">${icon("sparkles")} Get 5 starter words</button>
               </div>
-              <section class="first-learn" aria-labelledby="first-learn-title">
-                <h2 class="first-h2" id="first-learn-title"><span class="act-n" aria-hidden="true">2</span> Learn it once</h2>
-                <p class="hint first-learn-hint">This is the card you'll get — the meaning, the Arabic, an example and the sound.</p>
-                ${firstCard()}
-              </section>
-            </div>
-            ${firstRecall()}
-            <footer class="first-foot">
-              <div class="first-foot-brand">
-                ${VS.brandMark}
-                <span class="first-foot-name">VocabStudy</span>
-              </div>
-              <div class="first-foot-copy">
-                <p>Free and open source. No account, no server: <b>your words stay on this device</b>.</p>
-                <p class="first-credit">Made by ${VS.credit.link()}.</p>
-              </div>
-              <a class="first-foot-about" href="about.html" hreflang="ar" lang="ar" dir="rtl">اقرأ عن التطبيق بالعربي</a>
-            </footer>
+              <p class="hint">Starter cards are real words — edit or delete them like any other.</p>
+            </section>
           </div>`;
       }
       if (page === "today") {
@@ -419,7 +351,7 @@
               <div class="home-main">
                 ${VS.today.strip()}
                 ${weekReady()}
-                ${addBox(true)}
+                ${addBox()}
                 ${backupNudge()}
                 <section class="home-recent" aria-labelledby="recent-title">
                   <header class="lib-head home-recent-head">
@@ -488,10 +420,8 @@
       }
       const add = VS.$("#quickWord", root);
       if (add) {
-        const addForm = VS.$("[data-form='quick-add']", root);
-        const toWallet = addForm && addForm.dataset.capture === "wallet";
-        VS.ui.watchKeyboard(add, { lookup: toWallet ? "Save" : "Add" });
-        VS.ui.watchDuplicate(add, add.closest(".add-line"), { wallet: toWallet });
+        VS.ui.watchKeyboard(add, { lookup: "Save" });
+        VS.ui.watchDuplicate(add, add.closest(".add-line"), { wallet: true });
         // The highlighter grows under exactly what you type (shared: VS.ui.watchMark).
         VS.ui.watchMark(add);
         add.addEventListener("input", () => VS.spelling.cancel());      // a new word: the old question is gone
@@ -512,40 +442,11 @@
         }
         // Today's box keeps the word in the wallet; the learner decides there
         // when (and how) it becomes a library word.
-        if (addForm.dataset.capture === "wallet") {
-          const kept = await VS.walletCapture({ word: text, input: add, anchor: add.closest(".add-line") });
-          if (!kept.ok) return;
-          VS.app.render();
-          const again = VS.$("#quickWord");
-          if (again) again.focus();
-          return;
-        }
-        // The first-run box still makes the first library word: its example
-        // card is the promise the screen is making.
-        let word = text;
-        if (fromArabic) {
-          word = await VS.spelling.chooseEnglish(text, add.closest(".add-line"));
-          if (!word) return;
-          add.value = word;
-        }
-        // A typo would be taught as the right answer: ask first (core/spelling.js).
-        const typed = VS.addWordReady(word);
-        if (!typed) return;
-        const fixed = fromArabic ? typed : await VS.spelling.confirm(typed, add.closest(".add-line"));
-        if (!fixed) return;
-        const wasEmpty = !VS.allWords().length;
-        const w = VS.addWord({ word: fixed });
-        if (!w) return;
+        const kept = await VS.walletCapture({ word: text, input: add, anchor: add.closest(".add-line") });
+        if (!kept.ok) return;
         VS.app.render();
-        // On the first word, let the screen settle on today's plan instead
-        // of reopening the keyboard over it: the app restores focus to the
-        // field, so move it to the new screen.
-        if (wasEmpty) {
-          root.focus({ preventScroll: true });
-        } else {
-          const again = VS.$("#quickWord");
-          if (again) again.focus();
-        }
+        const again = VS.$("#quickWord");
+        if (again) again.focus();
       });
 
       /* The practice row is one line. When it overflows, fade its edge so a
@@ -616,6 +517,16 @@
         VS.store.ignoreBackupNudge();
         VS.toast("Backup reminder hidden for a week.");
         VS.app.render();
+      },
+      "seed-starters"() {
+        if (!VS.profileSet()) { location.hash = "#/start"; return; }
+        const result = VS.seedStarters(VS.myLevel());
+        if (!result || !result.added.length) {
+          VS.toast("Your starter words are already in your library.");
+          return;
+        }
+        VS.app.render();
+        VS.toast(`${result.added.length} starter words are ready.`);
       },
       "lib-reset": async () => {
         const ids = words().filter((w) => VS.store.status(w.id) !== "new").map((w) => w.id);

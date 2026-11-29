@@ -11,14 +11,16 @@ In the browser:  core/vs.js ─▶ core/* ─▶ views/* ─▶ app.js
                  core/store.js loads the learner's words from localStorage
 ```
 
-There is one page and **one word library**, and it is the home screen. The app
-ships with no words: every word is the learner's and lives in `VS.words`. An
+There is one page and **one word library**, and it is the home screen. The
+library starts empty; setup can seed five bundled starter cards for the chosen
+level, and every word after that is the learner's and lives in `VS.words`. An
 entry is identified by its English word **and its Arabic meaning**, so `bank`
 (ضفة النهر) and `bank` (بنك) are two words — `bank` and `bank~بنك` — while the
 same word with the same meaning is a duplicate. A new word with no Arabic yet
 is kept once; a second meaning waits for its Arabic. Words are typed, pasted,
-uploaded or brought in with an AI chat and saved on the device — never in the
-build.
+uploaded or brought in with an AI chat and saved on the device. The only words
+that ship in the build are the 30 starter cards (five per level), copied into
+the library when the learner chooses.
 
 **Local first.** The app has no server, no account and no CDN: fonts and the
 PDF maker ship with it. Every network call is optional and goes to a free
@@ -64,8 +66,10 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `core/autofill.js` | `VS.google` — every call to Google's free translate endpoint (auto-fill, spelling, Arabic → English, From text) goes through `VS.google.json()`: a 429/403/5xx pauses Google for 10, then 30 minutes, callers fall back, and `status()` tells Settings. `VS.autofill` — fills a new word's details in the background (incl. `goes`: collocations from Datamuse); `senses(word)` for Other meanings. Each meaning gets its own Arabic (matched through Google's back-translations), and a word is flagged `check: { kind: "spelling" \| "meaning" }` when it is a likely typo or its meanings translate differently; `review()` flags typos saved before the check existed. A word filled while Google was down is `partial` (with `tries`): it is filled again from scratch when Google is back (if not studied yet), at most three times |
 | `core/spelling.js` | `VS.spelling` — "Did you mean receive?" before a word is added: words outside the 30,000-word list are checked with Google's spelling correction, or offline by edit distance against that list; `confirm(text, el)` asks under the add box; `chooseEnglish(ar, el)` turns Arabic typed in an add box into English choices (Google, ar→en), each with its Arabic back-translation |
 | `core/grammar.js` | `VS.grammar.check(text)` — LanguageTool for Use it: grammar and spelling, online and optional; skipped quietly when offline |
+| `assets/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
 | `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
+| `views/start.js` | `VS.views.start`, `VS.startersFor(level)`, `VS.seedStarters(level)` — choose level + Arabic, preview and save five cards |
 | `views/*.js` | one screen each: library (home), cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
 | `app.js` | router, app bar, Index, settings, click + keyboard handling, focus keeping, boot |
 
@@ -73,6 +77,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 
 | Hash | Screen | Words |
 | --- | --- | --- |
+| `#/start` | first run: choose a CEFR level and Arabic dialect, then save five starter cards | five bundled starters |
 | `#/` | home = the library: add a word, today's plan, your words | every word |
 | `#/recall` | recall | words due today |
 | `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
@@ -91,6 +96,37 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `#/week[?start=YYYY-MM-DD]` | your week, Saturday to Friday | history |
 | `#/transfer` | move to another device by QR code | everything |
 | `#/print/<scope>[/layout][?filters]` | print / PDF | recall, tricky, all, today, new or pick |
+
+## First run (`#/start`)
+
+A visitor with no level, no words and no wallet has not started yet:
+`firstRun()` in `app.js` is true only while `!VS.profileSet() &&
+!VS.allWords().length && !VS.store.wallet().length`. Opening `#/` or `#/words`
+then replaces the history entry with `#/start`, so an empty Today is never a
+place to go back to. The gate is deliberately narrow: someone with words keeps
+their library even if they never chose a level, and explicit routes such as
+`#/add`, `#/shared`, `#/wallet` and share links still open.
+
+`views/start.js` asks two things — CEFR level and Arabic dialect — and shows
+the five cards that will be saved. The cards come from `assets/data/starters.js`
+(`VS_STARTERS`), five complete entries for each of A1–C2, with Arabic,
+definition, example, IPA, type, memory hook, mistake and collocations. Nothing
+is fetched: the first lesson works offline. `VS.startersFor(level)` returns a
+deep copy; `VS.seedStarters(level)` passes it to `VS.store.saveUserWords`.
+Level and dialect stay in the view until the final "Add these 5 words and
+start", which writes both settings and seeds the library, then goes to `#/`.
+Closing the tab mid-setup therefore leaves the learner here, not in an empty
+library.
+
+`body[data-mode="start"]` hides the app bar and phone tab bar on this screen.
+The starter Arabic is clear Arabic for every learner; the chosen dialect is
+what `core/autofill.js` uses for meanings written later. An existing learner
+who opens `#/start` sees a "Back to Today" link.
+
+If a library is emptied later, Today does not return to the marketing lesson:
+`views/library.js` draws one compact `.empty-home` card with Add a word and
+"Get 5 starter words" for the current level (`seed-starters`; it sends a
+learner with no profile to `#/start` instead).
 
 ## Navigation and the Index
 
@@ -268,10 +304,10 @@ grouping, and the create form has no rule above it either.
 Today's compact add box (`data-capture="wallet"`) routes its submit to
 `VS.walletCapture` and names the current General folder; a pasted English
 sentence of five or more words still opens Add → From text, checked after
-Arabic. The first-run box (`data-capture="library"`) keeps creating the first
-library word, because its example card is the screen's promise. The wallet
-count in the note and the bar comes from the same `state.wallet`; the tab badge
-stays global while the chips show each folder's count.
+Arabic. The empty library offers Add a word, or five complete starter cards
+for the current level. The wallet count in the note and the bar comes from the
+same `state.wallet`; the tab badge stays global while the chips show each
+folder's count.
 
 ## Sharing words with a friend (core/share.js, views/share.js)
 

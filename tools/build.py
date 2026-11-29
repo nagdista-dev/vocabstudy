@@ -29,6 +29,7 @@ STYLES = [
     "assets/css/components.css",
     "assets/css/photos.css",        # the desk, photographed: shared picture frames
     "assets/css/views/home.css",
+    "assets/css/views/start.css",   # the first run: level, Arabic, five ready words
     "assets/css/views/library.css",
     "assets/css/views/activities.css",
     "assets/css/views/stats.css",
@@ -61,12 +62,14 @@ SCRIPTS = [
     "assets/js/core/week.js",          # the Saturday–Friday week and milestones
     "assets/js/core/importer.js",
     "assets/data/overrides.js",       # meanings checked by hand (core/autofill.js uses them first)
+    "assets/data/starters.js",        # five complete words for each CEFR level (views/start.js)
     "assets/js/core/autofill.js",
     "assets/js/core/spelling.js",      # "Did you mean receive?" before a typo becomes a lesson
     "assets/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
     "assets/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "assets/js/views/shared.js",
     "assets/js/views/home.js",
+    "assets/js/views/start.js",        # first run: level + Arabic → five starter cards
     "assets/js/views/cards.js",
     "assets/js/views/recall.js",
     "assets/js/views/quiz.js",
@@ -148,7 +151,7 @@ def write_service_worker() -> None:
     files += ["assets/vendor/html2pdf.bundle.min.js", "assets/vendor/qrcode.js", "assets/vendor/jsQR.js",
               "assets/data/frequency.js"]
     # The photographs are part of the offline promise, not a remote asset.
-    files += ["assets/img/desk-writing.webp", "assets/img/wallet-page.webp", "assets/img/library-aisle.webp"]
+    files += ["assets/img/wallet-page.webp", "assets/img/library-aisle.webp"]
     stamp = hashlib.sha1("|".join(files).encode()).hexdigest()[:10]
     sw = (ROOT / "tools" / "templates" / "sw.js").read_text(encoding="utf-8")
     sw = sw.replace("{{VERSION}}", stamp).replace("{{PRECACHE}}", json.dumps(files, indent=2))

@@ -3,8 +3,10 @@
 **A free, open-source app for Arabic speakers learning English vocabulary.**
 Tell it a word you want to remember — the app fills in its Arabic meaning,
 definition, example and pronunciation, teaches it to you, and brings it back
-on spaced days (1, 3, 7, 14, 30, 60 days later) until it stays. It ships with
-no words: your library is yours from the first one.
+on spaced days (1, 3, 7, 14, 30, 60 days later) until it stays. First open
+asks for your CEFR level and Arabic dialect, then fills your library with five
+complete starter words for that level; after that the library is yours to
+edit, extend or empty.
 
 **Open it: https://vocabstudy.nagdista.com/** — then
 *Install app* / *Add to Home Screen*. No account, no ads, and no server that
@@ -13,12 +15,13 @@ offline.
 
 ## How it works
 
-1. **Add words to your library** — the home screen. Type a word and press
-   Enter: that's all. Auto-fill adds the Arabic meaning, the most common
-   definition with its own example, similar words, the IPA (in your accent)
-   and the type. Met the word in another meaning? **Not the meaning you met?**
-   lists every sense, and one tap switches. (The CEFR level is yours to set:
-   no free source knows it reliably.)
+1. **Add words to your library.** Save a word or phrase from Today to your
+   wallet; when you're ready, **Add words** turns it into a lesson, with the
+   Arabic meaning, the most common definition and its example, similar words,
+   the IPA (in your accent) and the type filled in. You can also type a word
+   straight into Add words and press Enter. Met the word in another meaning?
+   **Not the meaning you met?** lists every sense, and one tap switches. (The
+   CEFR level is yours to set: no free source knows it reliably.)
    Met it in an article, a series or an email? **Share it to VocabStudy**
    (phone), click the **bookmarks-bar button** (computer), or paste the
    paragraph into **From text** and tap the words you don't know — each keeps

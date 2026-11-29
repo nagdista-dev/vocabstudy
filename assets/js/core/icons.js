@@ -98,7 +98,7 @@
   );
 
   /* The maker's credit (V4.6): a quiet link in exactly four places — the
-     first-run footer, Settings → App & data, about.html and the printed page.
+     setup footer, Settings → App & data, about.html and the printed page.
      Never in an activity, never a popup, never in the brand colour. The link
      carries where it came from and nothing about the learner. */
   VS.credit = {

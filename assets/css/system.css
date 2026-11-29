@@ -22,7 +22,7 @@
 .brand { min-height: var(--tap); display: inline-flex; align-items: center; }
 
 /* Inline links that stay small to the eye: the touch area grows invisibly around them. */
-.tag, .rail-head a, .crumbs a, .first-foot a, .hint a, .word-row-flag, .quick-wallet a {
+.tag, .rail-head a, .crumbs a, .hint a, .word-row-flag, .quick-wallet a {
   position: relative;
 }
 .tag::after, .rail-head a::after, .crumbs a::after, .quick-wallet a::after {

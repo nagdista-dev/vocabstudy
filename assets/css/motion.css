@@ -35,32 +35,14 @@
 @keyframes rise-in { from { opacity: 0; transform: translateY(7px); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes grow-x { from { transform: scaleX(0); } }
-@keyframes dot-in { from { opacity: 0; transform: scale(.55); } }
 @keyframes badge-in { from { opacity: 0; transform: scale(.84); } }
 
 /* Home: the streak and the goal track. Text never fades in piece by piece:
    the screen lifts in once and everything you read is already still (V3.14
    — the review caught screenshots "mid-fade"). Only marks that carry
-   meaning draw: the highlighter, the goal, the six recall days. */
+   meaning draw: the highlighter and the goal. */
 .view-enter .today-streak { animation: badge-in var(--base) var(--ease) both; }
 .view-enter .today-goal-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) both; }
-
-/* The first run: the highlighter draws under the promise, then the six
-   recall days arrive in order. */
-.view-enter .first-title .mark {
-  animation: mark-draw var(--draw) var(--ease) var(--fast) both;
-  background-repeat: no-repeat; background-size: 100% 100%;
-}
-.view-enter .first-card-hw .mark {
-  animation: mark-draw var(--draw) var(--ease) var(--slow) both;
-  background-repeat: no-repeat; background-size: 100% 100%;
-}
-.view-enter .recall-days li { animation: dot-in var(--base) var(--ease) both; }
-.view-enter .recall-days li:nth-child(2) { animation-delay: 50ms; }
-.view-enter .recall-days li:nth-child(3) { animation-delay: 100ms; }
-.view-enter .recall-days li:nth-child(4) { animation-delay: 150ms; }
-.view-enter .recall-days li:nth-child(5) { animation-delay: 200ms; }
-.view-enter .recall-days li:nth-child(6) { animation-delay: 250ms; }
 
 /* A fresh question settles in once, as one piece; the options come with it.
    Answering re-renders without the fresh class, so feedback animates alone. */
