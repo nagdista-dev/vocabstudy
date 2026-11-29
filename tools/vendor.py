@@ -32,7 +32,8 @@ CSS = ROOT / "assets" / "css" / "fonts.css"
 
 GOOGLE = ("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700"
           "&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Charis+SIL:ital@0;1"
-          "&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap")
+          "&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700"
+          "&family=Instrument+Serif:ital@0;1&display=swap")
 PDF_LIB = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
 QR_LIBS = {
     "qrcode.js": "https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js",

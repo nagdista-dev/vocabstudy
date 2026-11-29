@@ -887,25 +887,27 @@ not a menu:
 ## Card image (a word worth sharing)
 
 A word card can become a picture — `Card image` in the card's actions opens a
-second native `<dialog>` over the card. The image is a keepsake and a share:
-it should look like VocabStudy, not a generic quote card, and polished enough
-to carry the app into someone else's feed.
+second native `<dialog>` over the card. The image is the app's public face on
+social media: it should feel like a premium editorial vocabulary card, not a
+generic AI quote poster.
 
 - **Preview first.** The canvas is drawn at full size and scaled down in the
   dialog; nothing leaves until the learner chooses Download or Share. Square
-  1080×1080 and story 1080×1920, Paper and Night, both in the same brand
-  world (cream paper / dark desk, ink, brand blue, highlighter yellow,
-  Atkinson for reading, Bricolage for the brand wordmark).
+  1080×1080 and story 1080×1920, Light and Night.
+- **Visual direction.** Warm editorial paper/deep night desk, clear hierarchy,
+  generous spacing, and tactile subtle grain. The English word uses Instrument
+  Serif for character; Atkinson keeps supporting text readable; IBM Plex Sans
+  Arabic carries the Arabic meaning; Bricolage carries brand/labels.
 - **Dictionary only.** The image carries what a dictionary teaches: word,
   learner-written sense, IPA, type, level, Arabic, definition, example. Never
   the learner's context, notes, tags, memory hook, or "your sentences" — an
   image leaves the app, and those are theirs. A sense guessed from the
   definition is omitted rather than shown as a fragment.
-- **The QR is the point.** The footer carries the VocabStudy mark, domain, and
-  a QR that encodes a one-word `#/shared` link (the same `VS.share` payload
-  the app already uses). Scanning opens VocabStudy with the word ready to add,
-  with its details. The payload sheds example/definition only if it must fit
-  the QR limit; it never includes private fields.
+- **The QR is the point.** The CTA card carries a clear scan action, domain,
+  and a QR that encodes a one-word `#/shared` link (the same `VS.share`
+  payload the app already uses). Scanning opens VocabStudy with the word ready
+  to add. The payload sheds example/definition only if it must fit the QR
+  limit; it never includes private fields.
 - **Accessible and contained.** The dialog uses `showModal()`, a visible
   close, `aria-labelledby`, status text for save/share feedback, and no manual
   focus trap — the browser owns top-layer focus. On phones it becomes a

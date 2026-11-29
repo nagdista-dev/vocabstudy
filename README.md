@@ -124,9 +124,10 @@ offline.
 - **Download PDF** or print — 7 layouts: word sheet, compact list, fold-over
   self-test, fill-the-gap and matching worksheets, write-a-sentence, and
   double-sided cut-out cards.
-- **Card image**: turn any word into a polished square or story picture, in
-  Paper or Night, with VocabStudy branding and a QR that opens the word ready
-  to add. Dictionary details only — never your notes or sentences.
+- **Card image**: turn any word into a polished social-share card (square or
+  story, Light or Night) with editorial typography, VocabStudy branding, and a
+  QR that opens the word ready to add. Dictionary details only — never your
+  notes or sentences.
 - **Backup & export**: one-file backup saved wherever you choose, restore by merge or replace, CSV.
 
 **Made for long study days**
