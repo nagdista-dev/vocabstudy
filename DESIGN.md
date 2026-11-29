@@ -888,16 +888,18 @@ not a menu:
 
 A word card can become a picture — `Card image` in the card's actions opens a
 second native `<dialog>` over the card. The image is the app's public face on
-social media: it should feel like a premium editorial vocabulary card, not a
-generic AI quote poster.
+social media: bold, friendly, and polished like a global learning app, while
+staying unmistakably VocabStudy.
 
 - **Preview first.** The canvas is drawn at full size and scaled down in the
   dialog; nothing leaves until the learner chooses Download or Share. Square
   1080×1080 and story 1080×1920, Light and Night.
-- **Visual direction.** Warm editorial paper/deep night desk, clear hierarchy,
-  generous spacing, and tactile subtle grain. The English word uses Instrument
-  Serif for character; Atkinson keeps supporting text readable; IBM Plex Sans
-  Arabic carries the Arabic meaning; Bricolage carries brand/labels.
+- **Visual direction.** Vivid brand-blue background with soft decorative shapes,
+  a clean white/dark panel, strong hierarchy, and generous spacing. The English
+  word uses Instrument Serif for character; Atkinson keeps supporting text
+  readable; Baloo Bhaijaan 2 gives Arabic meaning a friendly cartoon feel at a
+  large, clear size; Bricolage carries brand/labels. Small canvas-drawn icons
+  (type, level, pronunciation, scan) add clarity without clutter.
 - **Dictionary only.** The image carries what a dictionary teaches: word,
   learner-written sense, IPA, type, level, Arabic, definition, example. Never
   the learner's context, notes, tags, memory hook, or "your sentences" — an
