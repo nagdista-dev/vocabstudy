@@ -524,7 +524,8 @@
         source: String(source || "").slice(0, 80),
         added: VS.todayKey(),
       };
-      if (kind === "meaning" || kind === "shared") entry.kind = kind;   // met in a meaning, or sent by a friend
+      // Where it was met: a definition, a memory hook, a mistake, or a friend.
+      if (kind === "meaning" || kind === "memory" || kind === "mistake" || kind === "shared") entry.kind = kind;
       if (arabic) entry.arabic = String(arabic).slice(0, 120);   // the gloss the word card showed, if it had loaded
       list.push(entry);
       if (list.length > 300) list.splice(0, list.length - 300);

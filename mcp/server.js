@@ -55,14 +55,14 @@ const WORD_FIELDS = {
   synonyms: { type: "array", items: { type: "string" }, description: "Up to 6 words with the same meaning." },
   antonyms: { type: "array", items: { type: "string" }, description: "Up to 4 opposites of THIS meaning." },
   goes: { type: "array", items: { type: "string" }, description: "Up to 6 natural word partners for THIS meaning, e.g. 'heavy rain', 'play the piano'." },
-  memory: { type: "string", description: "One short memory hook for this meaning. Arabic or a mix of Arabic and English is welcome; 12 words or fewer." },
+  memory: { type: "string", description: "One short memory hook for this meaning, in English; 12 words or fewer." },
   mistake: {
     type: "object",
     description: "One mistake Arab learners often make with THIS meaning, and its fix. Leave it out when there is nothing specific to say.",
     properties: {
       wrong: { type: "string", description: "What a learner may say or write (the wrong sentence)." },
       right: { type: "string", description: "What a native speaker says." },
-      why: { type: "string", description: "One short line explaining the rule; Arabic is welcome." },
+      why: { type: "string", description: "One short line in English explaining the rule." },
     },
     additionalProperties: false,
   },
@@ -151,8 +151,8 @@ const INSTRUCTIONS =
   "browser; these tools reach it through the open VocabStudy tab on this computer. Use get_overview first. " +
   "When adding words, give the base form, a short Arabic meaning (Egyptian Arabic is welcome), one simple " +
   "definition, one short natural example, the type, level and IPA. Make each card complete: a sense label, " +
-  "similar words, opposites, natural word partners, one memory hook, and one mistake worth avoiding when " +
-  "there is a real one. Give every common meaning its own item (play = يلعب and play = يعزف are two words), " +
+  "similar words, opposites, natural word partners, one memory hook in English, and one mistake worth avoiding " +
+  "(with its why in English) when there is a real one. Give every common meaning its own item (play = يلعب and play = يعزف are two words), " +
   "each with its own Arabic, example, tags and mistake; never merge two meanings into one card. Never invent " +
   "where the learner met a word. If a tool says the app " +
   "isn't connected, tell the learner to open VocabStudy in Chrome or Edge and turn on Settings → App & data → AI assistant.";

@@ -308,7 +308,7 @@
                     <label class="ai-field is-wide"><span>Goes with</span>
                       <input dir="auto" data-ai-row="${i}" data-ai-k="goes" value="${r.goes || ""}" placeholder="play the piano, play football" aria-label="Word partners of ${r.word}"></label>
                     <label class="ai-field is-wide"><span>Memory hook</span>
-                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="memory" placeholder="A way to remember it — Arabic is fine" aria-label="Memory hook for ${r.word}">${r.memory || ""}</textarea></label>
+                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="memory" placeholder="A short memory hook in English" aria-label="Memory hook for ${r.word}">${r.memory || ""}</textarea></label>
                     <fieldset class="ai-mistake is-wide">
                       <legend>Mistake to avoid <span class="hint">— leave it blank if none</span></legend>
                       <div class="ai-mistake-grid">

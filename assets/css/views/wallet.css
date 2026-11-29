@@ -39,7 +39,7 @@
           mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
 }
 .wallet-folders.is-overflow.is-end { -webkit-mask-image: none; mask-image: none; }
-.wallet-folder-chip { scroll-snap-align: start; }
+.wallet-folder-chip { scroll-snap-align: start; text-decoration: none; }
 .wallet-folder-chip .wallet-folder-name { max-width: 12rem; overflow: hidden; text-overflow: ellipsis; }
 /* The count is a small tab, so it reads as a number, not a footnote. */
 .wallet-folder-chip .chip-n {

@@ -443,9 +443,9 @@ close button and the backdrop close it; focus returns to the row that asked.
   notices wait five seconds. The toast lives inside the dialog because the
   global toast sits under it on a phone.
 - **Bilingual chapter heads.** `Meaning · المعنى`, `Example · المثال`,
-  `In context · في السياق`, `Memory · الذاكرة`, `Your sentences · جُملك`,
-  `Good to know · للمعرفة`. The English title uses the display face; the
-  Arabic gloss is small and quiet.
+  `In context · في السياق`, `Memory · الذاكرة`, `Recall · التذكّر`,
+  `Your sentences · جُملك`, `Good to know · للمعرفة`. The English title uses
+  the display face; the Arabic gloss is small and quiet.
 - **Meaning, then Example.** The definition is the largest reading text and
   keeps a 52ch measure. `Other meanings` is a quiet brand link. The example is
   its own labelled chapter, a serif italic pull quote without a bar; one quiet
@@ -456,24 +456,31 @@ close button and the backdrop close it; focus returns to the row that asked.
   share the same cream paper. The note is a ruled line, not a grey input inside
   a card, and saves when it loses focus. `Your sentences` lists their own lines
   with a quiet remove; `Write a sentence` is a brand-coloured underlined link.
-- **Memory.** A memory hook, when the AI wrote one, is a paper note at the top
-  of this chapter: the bulb in the margin, a quiet label, and the sentence in
-  the learner's language. Under it, a six-stop ruler (1 · 3 · 7 · 14 · 30 · 60)
-  drawn as circles on a connecting line: past stops are soft yellow, the
-  reached day is solid, the days ahead are quiet. `Next recall today` and
-  `right · wrong` sit above and below it; `Reset to new` is a quiet icon at
-  the end, with Undo.
+- **Memory.** A memory hook, when the AI wrote one, is its own paper note: the
+  bulb in the margin, a quiet label, and the sentence in English. The chapter
+  exists only when there is a hook to read. Every English word is dotted-
+  underlined; a tap opens the small word card for on-demand Arabic and
+  `Keep in wallet`, with the hook kept as the sentence. Old Arabic hooks are
+  left as written — regenerate them with the AI when convenient.
+- **Recall.** The schedule is its own chapter after Memory, with the same
+  hairline between them: a six-stop ruler (1 · 3 · 7 · 14 · 30 · 60) drawn as
+  circles on a connecting line — past stops are soft yellow, the reached day is
+  solid, the days ahead are quiet. `Next recall today` and `right · wrong` sit
+  above and below it; `Reset to new` is a quiet icon at the end, with Undo.
 - **Good to know.** Mistakes, sounds and related words. A mistake written for
-  this meaning comes first under `Mistake to avoid`; a trap may show only the
-  rule when that is all the AI knew. Related words are read, not pressed:
+  this meaning comes first under `Mistake to avoid`; its `why` is English and
+  every word is tappable for on-demand Arabic and `Keep in wallet`, with the
+  reason kept as the sentence. A trap may show only the rule when that is all
+  the AI knew. Related words are read, not pressed:
   `Goes with`, `Similar` and `Opposite` are three fixed-label rows with a
   hairline between them, their words separated by middots. The dot follows its
   word, so a wrapped line never starts with one. The block becomes two columns
   at a 620px container; on a phone it stays one.
-- **Words inside the text.** Every English word in a definition, example or
-  context is dotted-underlined at rest; a tap opens the small word card inside
-  the dialog — Arabic senses, speaker, and `Keep in wallet` — without leaving
-  the word. Esc closes that card first, then the page.
+- **Words inside the text.** Every English word in a definition, example,
+  context, memory hook or mistake reason is dotted-underlined at rest; a tap
+  opens the small word card inside the dialog — Arabic senses, speaker, and
+  `Keep in wallet` — without leaving the word. Esc closes that card first,
+  then the page.
 - **One page at a time.** Opening another word replaces the dialog's contents;
   leaving the route, following a tag or Share closes it before the next screen
   is drawn. Native modal behavior keeps Tab inside; a small handler closes the
@@ -514,10 +521,12 @@ meaning. Several typed words get one block each (two only for a very common
 second meaning); a topic gets one per word; Arabic gets one per item. Every
 block carries the same lines: `word`, `sense`, `arabic`, `definition`,
 `example`, `type`, `level`, `ipa`, `synonyms`, `antonyms`, `goes with`,
-`memory`, and a `wrong` / `right` / `why` mistake. `sense` is required — two to
-four English words naming this meaning, never just a part of speech — and the
-parser derives one from the definition when an answer still leaves it out, so
-the muted label beside a headword is never blank. The AI is never asked for
+`memory`, and a `wrong` / `right` / `why` mistake. Every line is English except
+`arabic`; the memory hook and the mistake's `why` are English too, with Arabic
+kept for the meaning line and for on-demand translation in the card. `sense`
+is required — two to four English words naming this meaning, never just a part
+of speech — and the parser derives one from the definition when an answer
+still leaves it out, so the muted label beside a headword is never blank. The AI is never asked for
 tags and the parser ignores any it volunteers; tags belong to the learner
 alone. A dash (`—`) means "nothing honest to say", never an empty field to fill
 with invention.

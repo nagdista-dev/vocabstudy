@@ -122,11 +122,20 @@
     return { ok: true, entry: r.entry, word: r.entry.word };
   };
 
+  /** How a kept word came in, said in the slip's voice. */
+  function sourceLead(kind) {
+    if (kind === "shared") return "Shared by";
+    if (kind === "meaning") return "From the meaning of";
+    if (kind === "memory") return "From the memory hook for";
+    if (kind === "mistake") return "From a mistake to avoid for";
+    return "From the example for";
+  }
+
   /** One slip: its number, the word and its sound, the Arabic, where you met
       it (the sentence with the word marked), where it came from and when, its
       folder tag, and the two doors plus remove. */
   function slip(e, i) {
-    const lead = e.kind === "shared" ? "Shared by" : e.kind === "meaning" ? "From the meaning of" : "From the example for";
+    const lead = sourceLead(e.kind);
     const from = e.source ? html`${lead} <b>${e.kind === "shared" ? e.source : VS.cap(e.source)}</b>` : "";
     const isArabic = VS.isArabicTyping(e.word);
     const inName = folderName(e.folder);
@@ -746,7 +755,7 @@
           location.hash = "#/add?tab=ai-ar";
           return;
         }
-        const source = e.source ? (e.kind === "meaning" ? "From the meaning of " : "From the example for ") + VS.cap(e.source) : "";
+        const source = e.source ? sourceLead(e.kind) + " " + VS.cap(e.source) : "";
         const fields = { word: e.word, context: e.sentence, source, arabic: e.arabic || "" };
         if (!VS.autofill.enabled()) {
           VS.walletDraft = fields;

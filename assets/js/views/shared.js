@@ -25,7 +25,7 @@
   const LIST_FIELDS = ["tags", "synonyms", "antonyms", "goes"];       // edited as "a, b, c"
   const MISTAKE_FIELDS = [["mistakeWrong", "Wrong", "What a learner may say or write"],
                           ["mistakeRight", "Right", "What a native speaker says"],
-                          ["mistakeWhy", "Why", "One short line — the rule, in Arabic if you like"]];
+                          ["mistakeWhy", "Why", "One short line — the rule, in English"]];
   VS.actions = VS.actions || {};
   VS.actions["word-open"] = (el) => VS.openWordCard(el.dataset.id, { opener: el });
   VS.actions["word-close"] = () => VS.closeWordCard();
@@ -50,7 +50,7 @@
                 : k === "synonyms" ? html`<input dir="auto" name="synonyms" value="${w.synonyms.join(", ")}" placeholder="delay, put off">`
                 : k === "antonyms" ? html`<input dir="auto" name="antonyms" value="${w.antonyms.join(", ")}" placeholder="hurry, rush">`
                 : k === "goes" ? html`<input dir="auto" name="goes" value="${w.goes.join(", ")}" placeholder="heavy rain, light rain">`
-                : LONG_FIELDS.includes(k) ? html`<textarea name="${k}" rows="2" dir="auto" ${k === "memory" ? VS.raw('placeholder="A way to remember it — Arabic is fine"') : ""}>${w[k] || ""}</textarea>`
+                : LONG_FIELDS.includes(k) ? html`<textarea name="${k}" rows="2" dir="auto" ${k === "memory" ? VS.raw('placeholder="A short memory hook in English"') : ""}>${w[k] || ""}</textarea>`
                 : html`<input name="${k}" value="${w[k] || ""}" ${k === "arabic" ? VS.raw('lang="ar" dir="rtl"') : ""}>`}
             </label>`)}
           <fieldset class="word-edit-mistake is-wide">
@@ -208,16 +208,16 @@
     "synonyms: <up to 4 words with the same meaning, comma-separated, or —>",
     "antonyms: <up to 3 opposites, comma-separated, or —>",
     "goes with: <up to 3 natural word partners for THIS meaning (play the piano), comma-separated, or —>",
-    "memory: <a short memory hook in Arabic, 12 words or fewer, that ties this meaning to the word, or —>",
+    "memory: <a short memory hook in English, 12 words or fewer, that ties this meaning to the word, or —>",
     "# one mistake Arab learners often make with THIS meaning:",
     "wrong: <the wrong sentence, or —>",
     "right: <the correct sentence, or —>",
-    "why: <one short line in Arabic explaining the rule, or —>",
+    "why: <one short line in English explaining the rule, or —>",
   ];
   const answerShape = [
     "",
     "Put ALL the blocks inside ONE markdown code block (```markdown … ```) so I can copy it in one tap — nothing outside it.",
-    "Each block has exactly these lines, with a blank line between blocks:",
+    "Each block has exactly these lines, with a blank line between blocks. Every line is in English except the arabic: line — including the memory hook and the mistake's why:",
     ...CARD_LINES,
   ];
 
@@ -1724,7 +1724,7 @@
       const skip = /^(a|an|the|and|or|but|if|so|to|of|in|on|at|by|for|with|from|as|is|are|was|were|be|been|being|am|do|does|did|have|has|had|will|would|can|could|should|may|might|must|i|you|he|she|it|we|they|me|him|her|us|them|my|your|his|its|our|their|this|that|these|those|there|here|not|no|yes|than|then|too|very)$/i;
       return html`${String(text || "").split(/([A-Za-z][A-Za-z'’]*)/).map((t) => {
         if (!/^[A-Za-z]/.test(t) || t.length < 3 || skip.test(t)) return t;
-        return VS.raw(`<button class="tap-word" type="button" data-action="word-pop" aria-haspopup="dialog" aria-expanded="false" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t)}</button>`);
+        return VS.raw(`<button class="tap-word" type="button" dir="ltr" data-action="word-pop" aria-haspopup="dialog" aria-expanded="false" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t)}</button>`);
       })}`;
     },
 
@@ -1751,7 +1751,8 @@
         sentence, the English words are isolated too — otherwise the Arabic
         isolates make the bidi algorithm lay the English runs out in the
         wrong order (first word left, second word right). */
-    mixed(text) {
+    mixed(text, o) {
+      const opts = o || {};
       const raw = String(text || "");
       const rtl = this.textDir(raw) === "rtl";
       const AR = "\\u0600-\\u06FF\\u0750-\\u077F\\u08A0-\\u08FF\\uFB50-\\uFDFF\\uFE70-\\uFEFF";
@@ -1770,7 +1771,9 @@
       };
       const html = parts.map((s, i) => i % 2
         ? '<bdi class="ar-chip" lang="ar" dir="rtl">' + VS.escape(s) + "</bdi>"
-        : rtl ? english(s) : VS.escape(s)).join("");
+        : opts.tap
+          ? (rtl ? '<bdi dir="ltr">' + String(this.tapWords(s, opts)) + "</bdi>" : String(this.tapWords(s, opts)))
+          : rtl ? english(s) : VS.escape(s)).join("");
       return VS.raw(html);
     },
 
@@ -1818,7 +1821,8 @@
               <p class="usage-kind">${t.label}</p>
               ${t.wrong ? html`<p class="usage-wrong">${icon("x", "icon-sm")}<span>${t.wrong}</span></p>` : ""}
               ${t.right ? html`<p class="usage-right">${icon("check", "icon-sm")}<span>${t.right}</span></p>` : ""}
-              ${t.why ? html`<p class="usage-why" dir="${VS.ui.textDir(t.why)}">${VS.ui.mixed(t.why)}</p>` : ""}
+              ${t.why ? html`<p class="usage-why" dir="${VS.ui.textDir(t.why)}"
+                data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why, { tap: true })}</p>` : ""}
             </div>`)}
         </div>`;
     },
@@ -2068,11 +2072,14 @@
 
               ${w.context ? sec("context", "In context", "في السياق", VS.ui.context(w)) : ""}
 
-              ${sec("memory", "Memory", "الذاكرة", html`
-                ${w.memory ? html`<div class="word-memory-hook">
+              ${w.memory ? sec("memory", "Memory", "الذاكرة", html`
+                <div class="word-memory-hook">
                   ${icon("bulb", "icon-sm")}
-                  <div><span>A way to remember</span><p dir="${VS.ui.textDir(w.memory)}">${VS.ui.mixed(w.memory)}</p></div>
-                </div>` : ""}
+                  <div><span>A way to remember</span><p dir="${VS.ui.textDir(w.memory)}"
+                    data-sentence="${w.memory}" data-source="${w.word}" data-kind="memory">${VS.ui.mixed(w.memory, { tap: true })}</p></div>
+                </div>`) : ""}
+
+              ${sec("recall", "Recall", "التذكّر", html`
                 <div class="word-memory">
                   <div class="word-memory-head">
                     <span class="word-memory-label">${s === "new" ? "First recall" : "Next recall"}</span>

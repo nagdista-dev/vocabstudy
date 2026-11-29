@@ -281,7 +281,7 @@ html.word-card-open body { overflow: hidden; }
    with the bulb in the margin: a note beside the card, not a badge on it. */
 .word-memory-hook {
   display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s-2) var(--s-3);
-  margin: 0 0 var(--s-3); padding: var(--s-3) var(--s-4);
+  margin: 0; padding: var(--s-3) var(--s-4);
   border-inline-start: 2px solid var(--mark);
   background: color-mix(in srgb, var(--mark-soft) 45%, transparent);
 }

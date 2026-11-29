@@ -252,7 +252,10 @@ remove. Arabic can arrive after the slip is painted (auto-fill);
 `paintArabic()` replaces the text and, when the slip had none, inserts the
 whole `.wallet-translation` block, so the label never appears without its
 Arabic. The move sheet title and the remove confirm use `VS.cap(e.word)`,
-matching the headword on the slip.
+matching the headword on the slip. A word kept from a definition, a memory
+hook or a mistake reason stores that `kind` and the source word; `sourceLead`
+turns it into the slip's one line (`From the memory hook for …`, `From a
+mistake to avoid for …`) and the same lead travels into the Add form.
 
 **Clear (v20).** `Clear wallet` / `Clear folder` is a `btn-danger-quiet` with
 a trash icon in `.wallet-end` below the list — not a text link inside the page
@@ -341,6 +344,18 @@ tags — untick one, or add "Tags for all", which merges into every added word.
 The review marks each row **Ready**, **Another meaning**, **In your library**
 or **Needs Arabic** using the same Arabic-aware duplicate rule as the store; a
 blocked row cannot be added. Nothing is saved until **Add N**.
+
+**English learning content.** Every field the AI writes is English except
+`arabic`, the one meaning line; `memory` and the mistake's `why` are English
+too. The prompt says so in `CARD_LINES` and the line above them, and the MCP
+field descriptions say the same. The word card renders the hook in its own
+`Memory` chapter and the recall schedule in a separate `Recall` chapter, one
+hairline between them; the Memory chapter appears only when a hook exists.
+Both the hook and each mistake reason carry `data-sentence`, `data-source` and
+`data-kind` and pass `VS.ui.mixed(text, { tap: true })`, so every English word
+opens the same word popover for on-demand Arabic and **Keep in wallet**. Old
+Arabic hooks and reasons are left exactly as stored — the learner regenerates
+them with the AI — and still render through the mixed-direction helper.
 
 A closed row is one line: `views/shared.js` adds the full text as a `title`,
 and `views/library.css` clips the headword and the Arabic with an ellipsis.
