@@ -49,7 +49,7 @@
   };
 
   const FACE = {
-    hero: "'Instrument Serif', 'Charis SIL', Georgia, serif",
+    hero: "'Fredoka', 'Baloo Bhaijaan 2', sans-serif",
     body: "'Atkinson Hyperlegible Next', system-ui, sans-serif",
     display: "'Bricolage Grotesque', 'Atkinson Hyperlegible Next', sans-serif",
     arabic: "'Baloo Bhaijaan 2', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
@@ -129,22 +129,22 @@
 
   function fitHeadline(ctx, text, maxW, maxSize, minSize, maxLines) {
     for (let size = Math.round(maxSize); size >= minSize; size -= 2) {
-      ctx.font = `400 ${size}px ${FACE.hero}`;
-      ctx.letterSpacing = `${px(-0.022 * size)}px`;
+      ctx.font = `600 ${size}px ${FACE.hero}`;
+      ctx.letterSpacing = `${px(-0.015 * size)}px`;
       const lines = wrap(ctx, text, maxW);
       const widths = lines.map((l) => ctx.measureText(l).width);
-      const lh = size * (lines.length > 1 ? 0.98 : 1.0);
+      const lh = size * (lines.length > 1 ? 1.02 : 1.05);
       if (lines.length <= maxLines && Math.max(...widths, 0) <= maxW) {
         ctx.letterSpacing = "0px";
         return { size, lines, widths, lh };
       }
     }
-    ctx.font = `400 ${minSize}px ${FACE.hero}`;
-    ctx.letterSpacing = `${px(-0.022 * minSize)}px`;
+    ctx.font = `600 ${minSize}px ${FACE.hero}`;
+    ctx.letterSpacing = `${px(-0.015 * minSize)}px`;
     const lines = clampLines(ctx, wrap(ctx, text, maxW), maxLines, maxW);
     const widths = lines.map((l) => ctx.measureText(l).width);
     ctx.letterSpacing = "0px";
-    return { size: minSize, lines, widths, lh: minSize * 0.98 };
+    return { size: minSize, lines, widths, lh: minSize * 1.02 };
   }
 
   function textBlock(ctx, text, maxW, opts) {
@@ -192,14 +192,14 @@
   }
 
   function arabicBand(ctx, text, maxW, S, large) {
-    const size = (large ? 78 : 60) * S;
-    const padX = (large ? 38 : 30) * S;
-    const padY = (large ? 32 : 24) * S;
-    const label = "المعنى بالعربي";
-    const labelSize = (large ? 24 : 19) * S;
+    const size = (large ? 44 : 34) * S;
+    const padX = (large ? 30 : 24) * S;
+    const padY = (large ? 22 : 16) * S;
+    const label = "بالعربي";
+    const labelSize = (large ? 20 : 16) * S;
     ctx.font = `700 ${labelSize}px ${FACE.arabicUi}`;
     const labelW = ctx.measureText(label).width;
-    const textW = maxW - padX * 2 - labelW - 42 * S;
+    const textW = maxW - padX * 2 - labelW - 36 * S;
     const fit = (start, floor, maxLines) => {
       for (let f = start; f >= floor; f -= 2 * S) {
         ctx.font = `700 ${f}px ${FACE.arabic}`;
@@ -209,12 +209,11 @@
       ctx.font = `700 ${floor}px ${FACE.arabic}`;
       return { f: floor, out: wrap(ctx, text, textW) };
     };
-    let { f: fs, out: lines } = fit(size, size * 0.72, 1);
-    if (lines.length > 1) ({ f: fs, out: lines } = fit(size, size * 0.62, 2));
-    if (lines.length > 2) ({ f: fs, out: lines } = fit(size * 0.60, size * 0.58, 3));
-    lines = clampLines(ctx, lines, 3, textW);
-    const lh = fs * 1.45;
-    const h = Math.max(padY * 2 + lines.length * lh, (large ? 170 : 124) * S);
+    let { f: fs, out: lines } = fit(size, size * 0.78, 1);
+    if (lines.length > 1) ({ f: fs, out: lines } = fit(size, size * 0.72, 2));
+    lines = clampLines(ctx, lines, 2, textW);
+    const lh = fs * 1.5;
+    const h = Math.max(padY * 2 + lines.length * lh, (large ? 96 : 72) * S);
     return { size: fs, lh, lines, h, padX, label, labelSize, labelW };
   }
 
@@ -428,20 +427,20 @@
     const S = L.S;
     const left = L.panel.x + L.pad;
     const head = L.head;
-    ctx.font = `400 ${head.size}px ${FACE.hero}`;
-    ctx.letterSpacing = `${px(-0.022 * head.size)}px`;
+    ctx.font = `600 ${head.size}px ${FACE.hero}`;
+    ctx.letterSpacing = `${px(-0.015 * head.size)}px`;
     ctx.fillStyle = C.ink;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.direction = "ltr";
     head.lines.forEach((line, i) => {
-      const ly = y + head.size * 0.86 + i * head.lh;
+      const ly = y + head.size * 0.88 + i * head.lh;
       ctx.fillText(line, left, ly);
     });
     // Accent underline
     const last = head.lines.length - 1;
-    const uw = Math.min(head.widths[last] || 120 * S, (L.large ? 360 : 260) * S);
-    const uy = y + last * head.lh + head.size * 0.96;
+    const uw = Math.min(head.widths[last] || 120 * S, (L.large ? 340 : 240) * S);
+    const uy = y + last * head.lh + head.size * 1.0;
     ctx.strokeStyle = C.accent;
     ctx.lineWidth = (L.large ? 8 : 6) * S;
     ctx.lineCap = "round";
@@ -461,33 +460,35 @@
 
   function drawArabic(ctx, L, F, C, y) {
     const a = L.ar; const S = L.S; const left = L.panel.x + L.pad; const w = L.maxW;
-    // Warm highlighted band
-    rrect(ctx, left, y, w, a.h, 24 * S);
+    rrect(ctx, left, y, w, a.h, 20 * S);
     ctx.fillStyle = C.accentSoft;
     ctx.fill();
-    ctx.strokeStyle = C.night ? "rgba(255,216,77,.15)" : "rgba(92,67,0,.08)";
+    ctx.strokeStyle = C.night ? "rgba(255,216,77,.12)" : "rgba(92,67,0,.06)";
     ctx.lineWidth = 1.5;
     ctx.stroke();
-    // Accent edge
-    rrect(ctx, left + w - 9 * S, y + 16 * S, 6 * S, a.h - 32 * S, 3 * S);
-    ctx.fillStyle = C.accent;
-    ctx.fill();
 
+    // Small label chip
+    const chipH = a.labelSize * 1.8;
+    const chipW = a.labelW + 20 * S;
+    const chipX = left + a.padX;
+    const chipY = y + (a.h - chipH) / 2;
+    rrect(ctx, chipX, chipY, chipW, chipH, chipH / 2);
+    ctx.fillStyle = C.night ? "rgba(255,216,77,.16)" : "rgba(255,216,77,.45)";
+    ctx.fill();
     ctx.font = `700 ${a.labelSize}px ${FACE.arabicUi}`;
     ctx.fillStyle = C.accentInk;
-    ctx.direction = "rtl";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    ctx.fillText(a.label, left + a.padX + a.labelW, y + a.h / 2 + 1);
+    ctx.direction = "rtl"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(a.label, chipX + chipW / 2, y + a.h / 2 + 1);
     ctx.direction = "ltr"; ctx.textAlign = "left";
 
+    // Arabic meaning - smaller, cute, clear
     ctx.font = `700 ${a.size}px ${FACE.arabic}`;
     ctx.fillStyle = C.ink;
     ctx.direction = "rtl";
     ctx.textAlign = "right";
     ctx.textBaseline = "alphabetic";
     const start = y + (a.h - a.lines.length * a.lh) / 2;
-    a.lines.forEach((line, i) => ctx.fillText(line, left + w - a.padX - 12 * S, start + a.size * 0.84 + i * a.lh));
+    a.lines.forEach((line, i) => ctx.fillText(line, left + w - a.padX, start + a.size * 0.84 + i * a.lh));
     ctx.direction = "ltr";
     ctx.textAlign = "left";
   }
@@ -735,15 +736,15 @@
   function fontsReady() {
     if (fonts) return fonts;
     const list = [
-      "400 100px 'Instrument Serif'",
-      "italic 400 100px 'Instrument Serif'",
+      "700 100px 'Fredoka'",
+      "600 100px 'Fredoka'",
+      "500 100px 'Fredoka'",
       "700 100px 'Bricolage Grotesque'",
       "700 100px 'Atkinson Hyperlegible Next'",
       "600 100px 'Atkinson Hyperlegible Next'",
       "500 100px 'Atkinson Hyperlegible Next'",
       "400 100px 'Atkinson Hyperlegible Next'",
       "400 100px 'Charis SIL'",
-      "italic 400 100px 'Charis SIL'",
       "800 100px 'Baloo Bhaijaan 2'",
       "700 100px 'Baloo Bhaijaan 2'",
       "600 100px 'Baloo Bhaijaan 2'",

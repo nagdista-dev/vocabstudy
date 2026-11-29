@@ -896,9 +896,9 @@ staying unmistakably VocabStudy.
   1080×1080 and story 1080×1920, Light and Night.
 - **Visual direction.** Vivid brand-blue background with soft decorative shapes,
   a clean white/dark panel, strong hierarchy, and generous spacing. The English
-  word uses Instrument Serif for character; Atkinson keeps supporting text
-  readable; Baloo Bhaijaan 2 gives Arabic meaning a friendly cartoon feel at a
-  large, clear size; Bricolage carries brand/labels. Small canvas-drawn icons
+  word uses Fredoka for a friendly, global look; Atkinson keeps supporting text
+  readable; Baloo Bhaijaan 2 gives the Arabic meaning a small, cute, clear
+  cartoon feel; Bricolage carries brand/labels. Small canvas-drawn icons
   (type, level, pronunciation, scan) add clarity without clutter.
 - **Dictionary only.** The image carries what a dictionary teaches: word,
   learner-written sense, IPA, type, level, Arabic, definition, example. Never
