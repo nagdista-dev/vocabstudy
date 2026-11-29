@@ -295,7 +295,7 @@
             ${goalMarkup}
           </div>` : ""}
         <div class="today-copy">
-          <h1 id="today-title">${h.markup}</h1>
+          <h1 id="today-title" tabindex="-1">${h.markup}</h1>
           <p class="today-line">${h.line}</p>
         </div>
         ${p.next ? html`<a class="today-cta" href="${p.next.href}">

@@ -41,6 +41,7 @@
     library: [],                                   // your words, oldest first — the app ships with none
     lastBackup: "",                                // date of the last full backup download
     backupNudgeIgnored: "",                        // date the learner hid the weekly backup reminder
+    communityHiddenAt: "",                         // date the learner hid the community invitation
     wallet: [],                                    // words met in an example, kept for later: [{ id, word, sentence, source, added, folder }]
     walletFolders: BUILTIN_FOLDERS.map((f) => ({ ...f })),   // General and Shared are built in; the rest are the learner's
     reminder: "",                                  // "9 PM": the daily calendar reminder the learner added (views/home.js)
@@ -586,6 +587,8 @@
     lastBackup: () => state.lastBackup,
     markBackup() { state.lastBackup = VS.todayKey(); save(); },
     backupNudgeIgnored: () => state.backupNudgeIgnored,
+    communityHiddenAt: () => state.communityHiddenAt || "",
+    hideCommunity() { state.communityHiddenAt = VS.todayKey(); save(); },
     reminder: () => state.reminder || "",
     setReminder(at) { state.reminder = at; save(); },
     weekSeen: () => state.weekSeen || "",

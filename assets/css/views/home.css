@@ -197,6 +197,48 @@
 .backup-arrow { color: var(--ink-3); flex: none; }
 .backup-dismiss { width: var(--tap); height: var(--tap); flex: none; color: var(--ink-3); }
 
+/* ── The community: a labelled door on Today ─────────────────────
+   Not a billboard and not chrome: one dismissible row after the capture
+   bar, only once a word has been studied. Paper and brand-soft (never
+   WhatsApp green, which means "right" here), the words in plain English,
+   one tonal Join. Phones stack the button; wider screens keep one line. */
+.community-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "ico copy dismiss"
+    "join join join";
+  gap: var(--s-3);
+  align-items: start;
+  margin: var(--s-3) 0 0;
+  padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+}
+.community-ico {
+  grid-area: ico;
+  display: grid; place-items: center;
+  width: 36px; height: 36px;
+  border-radius: var(--r-sm);
+  background: var(--brand-soft); color: var(--brand);
+}
+.community-copy { grid-area: copy; display: grid; gap: 2px; min-width: 0; align-self: center; }
+.community-copy b { font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
+.community-copy .hint { font-size: var(--text-2xs); line-height: 1.45; }
+.community-join { grid-area: join; width: 100%; }
+.community-dismiss { grid-area: dismiss; width: var(--tap); height: var(--tap); margin: -8px -8px 0 0; color: var(--ink-3); }
+@media (min-width: 600px) {
+  .community-row {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "ico copy join dismiss";
+    align-items: center;
+    padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  }
+  .community-join { width: auto; }
+  .community-dismiss { margin: 0; }
+}
+
 /* ── Empty library ──────────────────────────────────────────────
    The setup screen is where a new learner starts, so this state is a
    recovery door: someone deleted every word, or opened Today directly.

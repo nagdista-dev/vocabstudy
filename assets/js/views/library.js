@@ -24,6 +24,7 @@
   let panelOpen = false;
   let page = "today";   // "today" (#/): the plan and a few recent words · "words" (#/words): the whole library
   const RECENT = 5;
+  const COMMUNITY_COOLDOWN_DAYS = 14;   // after the X, the invitation stays away this long
   let stepsRO = null;   // watches the one-row practice scroller for overflow
 
   const words = () => F.apply(VS.allWords(), f);
@@ -224,6 +225,30 @@
       </div>`;
   }
 
+  /* The community, in plain words: one labelled row under the capture bar.
+     It waits until the learner has studied a word (never on the first-run
+     screen), and the X puts it away for two weeks. Index → Community is the
+     permanent door, so hiding this costs nothing. A quiet utility card, not
+     a billboard: paper, brand-soft mark, one tonal Join. */
+  function communityCard() {
+    if (VS.store.totals().started < 1) return "";
+    const hidden = VS.store.communityHiddenAt();
+    const sinceHidden = hidden
+      ? Math.round((new Date(VS.todayKey() + "T12:00:00") - new Date(hidden + "T12:00:00")) / 864e5)
+      : Infinity;
+    if (sinceHidden < COMMUNITY_COOLDOWN_DAYS) return "";
+    return html`
+      <aside class="community-row" aria-labelledby="community-title">
+        <span class="community-ico">${icon("whatsapp", "icon-sm")}</span>
+        <span class="community-copy">
+          <b id="community-title">The VocabStudy community</b>
+          <span class="hint">Updates and app talk on WhatsApp.</span>
+        </span>
+        <a class="btn btn-tonal community-join" href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener">Join<span class="sr-only"> the VocabStudy community on WhatsApp (opens in a new tab)</span>${icon("external", "icon-sm")}</a>
+        <button class="icon-btn community-dismiss" type="button" data-action="community-hide" aria-label="Hide community invitation for two weeks">${icon("x", "icon-sm")}</button>
+      </aside>`;
+  }
+
   /* Desktop rail: the week at a glance, Quick 5, and the numbers that keep
      a learner going. Hidden on phones, where the hero already carries them. */
   function rail() {
@@ -352,6 +377,7 @@
                 ${VS.today.strip()}
                 ${weekReady()}
                 ${addBox()}
+                ${communityCard()}
                 ${backupNudge()}
                 <section class="home-recent" aria-labelledby="recent-title">
                   <header class="lib-head home-recent-head">
@@ -517,6 +543,12 @@
         VS.store.ignoreBackupNudge();
         VS.toast("Backup reminder hidden for a week.");
         VS.app.render();
+      },
+      "community-hide"() {
+        VS.store.hideCommunity();
+        VS.app.render();
+        VS.$("#today-title")?.focus({ preventScroll: true });
+        VS.toast("Community invitation hidden for two weeks. You'll still find it in Index → Community.");
       },
       "seed-starters"() {
         if (!VS.profileSet()) { location.hash = "#/start"; return; }

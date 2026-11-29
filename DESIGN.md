@@ -747,8 +747,8 @@ no account; progress, notes and your own sentences are never sent.
 A separate, faster flow from sending words: the whole app, in one message.
 
 - **Where.** Index → The app → Share VocabStudy, on every screen size. One
-  tap opens the Index, one opens the sheet. Today carries no invitation card
-  (v16): the home screen is the plan, not a billboard.
+  tap opens the Index, one opens the sheet. Today carries no Share
+  VocabStudy card: the home screen is the plan, not a billboard.
 - **What it says.** The message is built from the learner's chosen dialect
   (Egyptian, Gulf, Levantine, Maghrebi, Iraqi, Yemeni, and a simple MSA
   fallback) and stays simple enough for any Arabic reader: free, no account,
@@ -772,6 +772,13 @@ It opens `https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT` in a new tab.
 - **Index.** A row in The app, with "Updates and app talk on WhatsApp" and an
   external arrow. It is a door, not a destination: paper, a brand-coloured
   mark, no green fill.
+- **Today.** One dismissible row under the capture bar, and only after the
+  learner has studied a word — never on the first-run screen. It names the
+  community in words, carries the WhatsApp mark in the brand colour, and
+  one tonal Join opens the group in a new tab. The X stores the date and
+  keeps the row away for 14 days; Index → Community remains the permanent
+  door. The row sits in the page flow: never fixed, never a modal, never
+  over a lesson.
 - **Elsewhere.** Settings → Help shape VocabStudy, one quiet line under the
   share sheet's channels, and a CTA on the Arabic About page. The community
   never becomes a nav destination and never floats over the page.
