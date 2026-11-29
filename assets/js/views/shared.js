@@ -5,6 +5,18 @@
   "use strict";
   const { html, icon } = VS;
 
+  /* The word card gives every kind of note its own chapter, so each trap
+     label needs the Arabic gloss that sits beside it. */
+  const TRAP_AR = {
+    custom: "غلطة تتجنّبها",
+    prep: "حروف الجر",
+    mix: "لا تخلط بينهم",
+    meaning: "فخ المعنى",
+    count: "غير معدود",
+    with: "الكلمة اللي معاها",
+    grammar: "القواعد",
+    tense: "الزمن",
+  };
 
   /** "2026-11-18" → "in 3 days" / "today" / "tomorrow" */
   function whenText(date) {
@@ -1816,14 +1828,20 @@
       if (!traps.length) return "";
       return html`
         <div class="usage ${cls || ""}" aria-label="What Arab learners often get wrong">
-          ${traps.map((t) => html`
-            <div class="usage-trap">
-              <p class="usage-kind">${t.label}</p>
-              ${t.wrong ? html`<p class="usage-wrong">${icon("x", "icon-sm")}<span>${t.wrong}</span></p>` : ""}
-              ${t.right ? html`<p class="usage-right">${icon("check", "icon-sm")}<span>${t.right}</span></p>` : ""}
-              ${t.why ? html`<p class="usage-why" dir="${VS.ui.textDir(t.why)}"
-                data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why, { tap: true })}</p>` : ""}
-            </div>`)}
+          ${traps.map((t) => VS.ui.usageTrap(w, t))}
+        </div>`;
+    },
+
+    /** One trap on its own. The word card titles the chapter with its label,
+        so `showKind` is off there and on in Recall, Write and Quiz. */
+    usageTrap(w, t, showKind) {
+      return html`
+        <div class="usage-trap">
+          ${showKind === false ? "" : html`<p class="usage-kind">${t.label}</p>`}
+          ${t.wrong ? html`<p class="usage-wrong">${icon("x", "icon-sm")}<span>${t.wrong}</span></p>` : ""}
+          ${t.right ? html`<p class="usage-right">${icon("check", "icon-sm")}<span>${t.right}</span></p>` : ""}
+          ${t.why ? html`<p class="usage-why" dir="${VS.ui.textDir(t.why)}"
+            data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why, { tap: true })}</p>` : ""}
         </div>`;
     },
 
@@ -1993,6 +2011,14 @@
       const band = VS.frequency.band(w);
       const related = (w.goes && w.goes.length) || (w.synonyms && w.synonyms.length) || (w.antonyms && w.antonyms.length);
       const state = s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New";
+      // Each kind of note gets its own chapter, in the order the traps come:
+      // the mistake written for this meaning first, then grammar, then the rest.
+      const trapGroups = [];
+      traps.forEach((t) => {
+        const g = trapGroups.find((x) => x.kind === t.kind);
+        if (g) g.traps.push(t);
+        else trapGroups.push({ kind: t.kind, label: t.label, traps: [t] });
+      });
       // Every chapter is named twice: the English word the app teaches in,
       // and the Arabic gloss that says the same thing in the learner's head.
       const sec = (key, title, ar, body) => html`
@@ -2097,24 +2123,13 @@
                 ${mine.length ? VS.ui.mine(w, true, false) : html`<p class="hint">No sentences yet — write one and it can come back in Recall.</p>`}
                 <a class="word-write" href="#/word/write?id=${encodeURIComponent(w.id)}">${icon("pen", "icon-sm")} ${mine.length ? "Write another sentence" : "Write a sentence"}</a>`)}
 
-              ${(traps.length || tips.length || related) ? html`
-                <section class="word-card-sec" data-sec="extra">
-                  <h3 class="word-card-sec-title"><span class="word-card-sec-en">Good to know</span><span class="word-card-sec-ar" lang="ar" dir="rtl">للمعرفة</span></h3>
-                  <div class="word-card-grid">
-                    ${traps.length ? html`<div class="word-card-block">
-                      <h4 class="word-card-subtitle">Mistakes to avoid</h4>
-                      ${VS.ui.usage(w)}
-                    </div>` : ""}
-                    ${tips.length ? html`<div class="word-card-block">
-                      <h4 class="word-card-subtitle">Sounds</h4>
-                      ${VS.ui.soundTraps(w)}
-                    </div>` : ""}
-                    ${related ? html`<div class="word-card-block">
-                      <h4 class="word-card-subtitle">Related words</h4>
-                      ${VS.ui.goes(w)}${VS.ui.similar(w)}${VS.ui.opposites(w)}
-                    </div>` : ""}
-                  </div>
-                </section>` : ""}
+              ${trapGroups.map((g) => sec("trap-" + g.kind, g.label, TRAP_AR[g.kind] || "للمعرفة", html`
+                <div class="usage">${g.traps.map((t) => VS.ui.usageTrap(w, t, false))}</div>`))}
+
+              ${related ? sec("related", "Related words", "كلمات مرتبطة", html`
+                <div class="word-card-rel">${VS.ui.goes(w)}${VS.ui.similar(w)}${VS.ui.opposites(w)}</div>`) : ""}
+
+              ${tips.length ? sec("sound", "Sounds", "النطق", VS.ui.soundTraps(w)) : ""}
 
               <section class="word-card-sec word-card-note" data-sec="note">
                 ${VS.ui.noteBox(w)}

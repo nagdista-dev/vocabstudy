@@ -446,8 +446,10 @@ close button and the backdrop close it; focus returns to the row that asked.
   global toast sits under it on a phone.
 - **Bilingual chapter heads.** `Meaning · المعنى`, `Example · المثال`,
   `In context · في السياق`, `Memory · الذاكرة`, `Recall · التذكّر`,
-  `Your sentences · جُملك`, `Good to know · للمعرفة`. The English title uses
-  the display face; the Arabic gloss is small and quiet.
+  `Your sentences · جُملك`, then `Mistake to avoid · غلطة تتجنّبها`,
+  `Grammar · القواعد`, `Related words · كلمات مرتبطة` and `Sounds · النطق`
+  when the word has them. The English title uses the display face; the
+  Arabic gloss is small and quiet.
 - **Meaning, then Example.** The definition is the largest reading text and
   keeps a 52ch measure. `Other meanings` is a quiet brand link. The example is
   its own labelled chapter, a serif italic pull quote without a bar; one quiet
@@ -469,15 +471,17 @@ close button and the backdrop close it; focus returns to the row that asked.
   circles on a connecting line — past stops are soft yellow, the reached day is
   solid, the days ahead are quiet. `Next recall today` and `right · wrong` sit
   above and below it; `Reset to new` is a quiet icon at the end, with Undo.
-- **Good to know.** Mistakes, sounds and related words. A mistake written for
-  this meaning comes first under `Mistake to avoid`; its `why` is English and
-  every word is tappable for on-demand Arabic and `Keep in wallet`, with the
-  reason kept as the sentence. A trap may show only the rule when that is all
-  the AI knew. Related words are read, not pressed:
-  `Goes with`, `Similar` and `Opposite` are three fixed-label rows with a
-  hairline between them, their words separated by middots. The dot follows its
-  word, so a wrapped line never starts with one. The block becomes two columns
-  at a 620px container; on a phone it stays one.
+- **A chapter per note.** Mistakes, grammar, related words and sounds do not
+  share a wrapper: each kind of trap gets its own chapter, titled with its own
+  label (`Mistake to avoid`, `Grammar`, `Preposition`, `Tense`, and so on) and
+  its Arabic gloss. A mistake written for this meaning comes first; its `why`
+  is English and every word is tappable for on-demand Arabic and
+  `Keep in wallet`, with the reason kept as the sentence. A trap may show only
+  the rule when that is all the AI knew. The trap label is not repeated inside
+  the chapter. Related words are read, not pressed: `Goes with`, `Similar` and
+  `Opposite` are three fixed-label rows with a hairline between them, their
+  words separated by middots. The dot follows its word, so a wrapped line
+  never starts with one. `Sounds` is its own chapter too.
 - **Words inside the text.** Every English word in a definition, example,
   context, memory hook or mistake reason is dotted-underlined at rest; a tap
   opens the small word card inside the dialog — Arabic senses, speaker, and

@@ -330,42 +330,33 @@ html.word-card-open body { overflow: hidden; }
 }
 .word-card .word-memory .ruler-mini li.is-now b { font-weight: 700; }
 
-/* ── Good to know: secondary notes in two columns ───────────────── */
-.word-card-grid { display: grid; gap: var(--s-4); align-items: start; }
-.word-card-block { display: grid; gap: var(--s-2); min-width: 0; }
-.word-card-subtitle {
-  margin: 0;
-  font-family: var(--font-body); font-size: var(--text-xs); font-weight: 700;
-  color: var(--ink-2);
-}
-/* Goes with / Similar / Opposite: one dictionary line each — a quiet fixed
-   label, a hairline between rows, and the words read as words, not pills. */
-.word-card-block .rel {
+/* ── Related words: one dictionary line each ─────────────────────── */
+/* Goes with / Similar / Opposite: a quiet fixed label, a hairline between
+   rows, and the words read as words, not pills. */
+.word-card-rel .rel {
   display: grid; grid-template-columns: 5.6rem minmax(0, 1fr);
   align-items: baseline; gap: 0 var(--s-3);
   justify-content: stretch;
   padding: 7px 0; border-top: 1px solid var(--line);
 }
-.word-card-block .rel:first-of-type { padding-top: 0; border-top: 0; }
-.word-card-block .rel:last-of-type { padding-bottom: 0; }
-.word-card-block .rel-label { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0; }
-.word-card-block .rel-chips { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 2px 0; }
+.word-card-rel .rel:first-of-type { padding-top: 0; border-top: 0; }
+.word-card-rel .rel:last-of-type { padding-bottom: 0; }
+.word-card-rel .rel-label { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0; }
+.word-card-rel .rel-chips { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 2px 0; }
 /* Related words are read, not pressed: plain words separated by a dot. */
-.word-card-block .rel-chip {
+.word-card-rel .rel-chip {
   display: inline; padding: 0; border: 0; border-radius: 0;
   background: none; color: var(--ink); font-weight: 500;
 }
 /* The dot follows each word: when a line wraps, it stays at the end of the
    line it belongs to instead of starting the next one. */
-.word-card-block .rel-chip:not(:last-child)::after {
+.word-card-rel .rel-chip:not(:last-child)::after {
   content: "·"; margin-inline: 7px; color: var(--line-strong); font-weight: 400;
 }
-.word-card-block .traps,
-.word-card-block .usage { max-width: none; }
-.word-card-block .usage-trap { background: var(--card-paper); }
-@container word-entry (min-width: 620px) {
-  .word-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* A mistake and a sound are chapters now, so each can use the full measure. */
+.word-card-sec .traps,
+.word-card-sec .usage { max-width: none; }
+.word-card-sec .usage-trap { background: var(--card-paper); }
 
 /* ── Your sentences and the note: the learner's own page ─────────── */
 .word-card .mine ul { gap: var(--s-2); }
