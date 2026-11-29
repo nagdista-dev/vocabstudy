@@ -773,7 +773,7 @@ It opens `https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT` in a new tab.
   external arrow. It is a door, not a destination: paper, a brand-coloured
   mark, no green fill.
 - **Today.** One dismissible row under the capture bar, and only after the
-  learner has studied a word — never on the first-run screen. It names the
+  learner has added a word — never on the first-run screen. It names the
   community in words, carries the WhatsApp mark in the brand colour, and
   one tonal Join opens the group in a new tab. The X stores the date and
   keeps the row away for 14 days; Index → Community remains the permanent

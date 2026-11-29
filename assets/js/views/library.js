@@ -226,12 +226,12 @@
   }
 
   /* The community, in plain words: one labelled row under the capture bar.
-     It waits until the learner has studied a word (never on the first-run
-     screen), and the X puts it away for two weeks. Index → Community is the
-     permanent door, so hiding this costs nothing. A quiet utility card, not
-     a billboard: paper, brand-soft mark, one tonal Join. */
+     It waits until the library has a word (never on the first-run screen),
+     and the X puts it away for two weeks. Index → Community is the permanent
+     door, so hiding this costs nothing. A quiet utility card, not a
+     billboard: paper, brand-soft mark, one tonal Join. */
   function communityCard() {
-    if (VS.store.totals().started < 1) return "";
+    if (VS.store.totals().words < 1) return "";
     const hidden = VS.store.communityHiddenAt();
     const sinceHidden = hidden
       ? Math.round((new Date(VS.todayKey() + "T12:00:00") - new Date(hidden + "T12:00:00")) / 864e5)
