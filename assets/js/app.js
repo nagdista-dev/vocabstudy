@@ -79,6 +79,7 @@
   function go() {
     const params = parse(location.hash);
     const view = VS.views[params.view] || VS.views.library;
+    closeIndex();
     if (current && current.view.leave) current.view.leave();
     VS.speech.stop();
     current = { name: params.view, view, params };
@@ -168,38 +169,48 @@
   };
 
   /* ── Navigation ──────────────────────────────────────────────────
-     One list of destinations, drawn twice: labelled links in the top bar
-     on wide screens, a bottom tab bar on phones and tablets (where the
-     thumb is). Activities hide the tab bar so nothing distracts. */
+     One list of destinations, drawn three ways: labelled links and one
+     quiet Add in the top bar on wide screens, a bottom tab bar on phones
+     and tablets (where the thumb is), and the Index — every place in the
+     app, including the ones that would crowd a bar. Activities hide the
+     bars so nothing distracts. */
   const NAV = [
     { id: "home", label: "Today", icon: "home", href: () => "#/", match: ["library"] },
     { id: "words", label: "Words", icon: "book", href: () => "#/words", match: ["library"] },
     { id: "recall", label: "Recall", icon: "review", href: () => "#/recall", match: ["recall"] },
-    // Desktop keeps Progress in the bar; phones reach it from More, so the
-    // tab bar stays four destinations plus one distinct Add action.
-    { id: "stats", label: "Progress", icon: "chart", href: () => "#/stats", match: ["stats", "week"], barOnly: true },
     { id: "wallet", label: "Wallet", icon: "wallet", href: () => "#/wallet", match: ["wallet"] },
     { id: "add", label: "Add", icon: "plus", href: () => "#/add", match: ["import"] },
   ];
   // The phone bar has its own order: the one action sits in the centre,
   // between the two library doors and the two study/collection doors.
-  // Desktop keeps NAV's labelled order, with Add last.
+  // Desktop keeps the labelled order, with Add last and set apart.
+  const BAR_ORDER = ["home", "words", "recall", "wallet", "add"];
   const TAB_ORDER = ["home", "words", "add", "recall", "wallet"];
   const ACTIVITIES = ["cards", "quiz", "spell", "match", "recall", "speak", "write"];
+  // Screens that live only in the Index: the trigger keeps a small dot for
+  // them, so a learner knows the screen they are on is still inside the panel.
+  const INDEX_PLACES = ["stats", "week", "share", "shared", "print", "data"];
+
+  function navOn(n) {
+    if (n.id === "home") return current.name === "library" && !current.params.words;
+    if (n.id === "words") return current.name === "library" && !!current.params.words;
+    // A quick review is still Recall: the bar keeps its place even though
+    // the Index names the narrower door.
+    if (n.id === "recall") return current.name === "recall";
+    return n.match.includes(current.name);
+  }
 
   function navMarkup(due, kept, cls) {
     // Today is in both bars: on a desktop the logo was the only way home.
-    const items = cls === "tab"
-      ? TAB_ORDER.map((id) => NAV.find((n) => n.id === id)).filter(Boolean)
-      : NAV;
+    const items = (cls === "tab" ? TAB_ORDER : BAR_ORDER)
+      .map((id) => NAV.find((n) => n.id === id)).filter(Boolean);
     return items.map((n) => {
-      const on = n.match.includes(current.name) && !(n.id === "recall" && current.params.scope === "day") &&
-        !(n.id === "home" && current.params.words) && !(n.id === "words" && !current.params.words);
+      const on = navOn(n);
       const count = n.id === "recall" && due ? html`<span class="count">${due > 99 ? "99+" : due}</span>`
         : n.id === "wallet" && kept ? html`<span class="count">${kept > 99 ? "99+" : kept}</span>` : "";
       return html`<a class="${cls}-link ${n.id === "add" ? cls + "-add" : ""}" data-id="${n.id}" href="${n.href()}" ${on ? VS.raw('aria-current="page"') : ""}
         ${n.id === "recall" ? VS.raw(`aria-label="Recall — ${due ? due + " words due" : "nothing due"}"`) : ""}
-        ${cls === "tab" && n.id === "add" ? VS.raw('aria-label="Add words"') : ""}>
+        ${n.id === "add" ? VS.raw('aria-label="Add words"') : ""}>
         <span class="${cls}-ico">${icon(n.icon)}${cls === "tab" ? count : ""}</span><span class="${cls}-label">${n.label}</span>${cls === "bar" ? count : ""}</a>`;
     });
   }
@@ -254,77 +265,246 @@
       lastDue = due;
       lastKept = kept;
     }
-    const shareBtn = VS.$("#shareAppBtn");
-    if (shareBtn) shareBtn.innerHTML = String(icon("share"));
-    const moreBtn = VS.$("#moreBtn");
-    if (moreBtn) moreBtn.innerHTML = String(icon("more"));
-    const communityBtn = VS.$("#communityBtn");
-    if (communityBtn) communityBtn.href = VS.COMMUNITY_URL;
+    const indexBtn = VS.$("#indexBtn");
+    if (indexBtn) {
+      const inIndex = INDEX_PLACES.includes(current.name) ||
+        (current.name === "cards" && current.params.scope === "new");
+      indexBtn.dataset.current = inIndex ? "true" : "false";
+      indexBtn.setAttribute("aria-expanded", String(indexOpen()));
+    }
     crumbsEl.innerHTML = String(html`
       ${crumbs.length ? html`<a href="#/">Today</a>` : ""}
       ${crumbs.map((c) => html`<span aria-hidden="true">/</span>${c.href ? html`<a href="${c.href}">${c.label}</a>` : html`<span aria-current="page">${c.label}</span>`}`)}`);
   }
 
-  /* ── More: the phone's one menu ─────────────────────────────────
-     Progress, Share and Settings leave the crowded bar; the community is
-     the first row, because it is the one door that is not about this device.
-     A native dialog gives focus trapping, Escape and a dimmed page for
-     free. The sheet is rebuilt on every open, so its notes stay true. */
-  function moreMarkup() {
+  /* ── The Index: every place, one page ───────────────────────────
+     The bar holds the four places a learner needs every day. Everything
+     else — progress, sharing, printing, settings, the community — lives
+     here, in one panel that stays legible as the app grows. A native
+     dialog gives the focus trap, Escape and the dimmed page for free;
+     the same map is a top panel on a computer and a bottom sheet on a
+     phone. It is rebuilt on every open, so its counts and notes are true
+     at the moment it appears. */
+  function indexOn() {
+    const p = current.params;
+    return {
+      home: current.name === "library" && !p.words,
+      words: current.name === "library" && !!p.words,
+      recall: current.name === "recall" && p.scope !== "quick",
+      quick: current.name === "recall" && p.scope === "quick",
+      learn: current.name === "cards" && p.scope === "new",
+      add: current.name === "import",
+      wallet: current.name === "wallet",
+      print: current.name === "print",
+      stats: current.name === "stats",
+      week: current.name === "week",
+      share: current.name === "share",
+      shared: current.name === "shared",
+      data: current.name === "data",
+    };
+  }
+
+  function indexGroups() {
+    const t = VS.store.totals();
+    const kept = VS.store.wallet().length;
+    const newCount = VS.store.newWords().length;
+    const perDay = VS.store.settings().newPerDay || 10;
+    const learnCount = Math.min(newCount, perDay);
+    const on = indexOn();
+    return [
+      {
+        id: "study", title: "Study",
+        note: t.due ? `${VS.plural(t.due, "word")} due today`
+          : newCount ? `${VS.plural(newCount, "new word")} waiting`
+            : t.words ? "All caught up" : "A fresh page",
+        links: [
+          { id: "home", label: "Today", detail: "Your plan, and where you left off", icon: "home", href: "#/", on: on.home },
+          { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due now` : "Nothing due — come back tomorrow", icon: "review", href: "#/recall", on: on.recall, count: t.due },
+          { id: "quick", label: "5-minute review", detail: "The ten words that matter most", icon: "bolt", href: "#/quick", on: on.quick },
+          { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready for today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards", href: "#/new/cards", on: on.learn },
+        ],
+      },
+      {
+        id: "library", title: "Library",
+        note: t.words ? `${VS.plural(t.words, "word")}${kept ? ` · ${kept} kept` : ""}`
+          : kept ? `${VS.plural(kept, "word")} in your wallet` : "Your first word goes here",
+        links: [
+          { id: "words", label: "Your words", detail: "Search, filter and organise", icon: "book", href: "#/words", on: on.words },
+          { id: "add", label: "Add words", detail: "Type, paste a table or upload a file", icon: "plus", href: "#/add", on: on.add },
+          { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words you save while reading", icon: "wallet", href: "#/wallet", on: on.wallet, count: kept },
+          { id: "print", label: "Print & PDF", detail: "A worksheet, a test or a list", icon: "print", href: "#/print/pick", on: on.print },
+        ],
+      },
+      {
+        id: "progress", title: "Progress",
+        note: t.streak ? `${t.streak}-day streak` : "Your first day",
+        links: [
+          { id: "stats", label: "Progress", detail: "Charts, memory boxes and streak", icon: "chart", href: "#/stats", on: on.stats },
+          { id: "week", label: "Your week", detail: "Saturday to Friday, ready on Thursday", icon: "clock", href: "#/week", on: on.week },
+          { id: "share", label: "Share words", detail: "Send a list to a friend", icon: "share", href: "#/share", on: on.share },
+          { id: "shared", label: "Shared with you", detail: "Open words a friend sent", icon: "folder", href: "#/shared", on: on.shared },
+        ],
+      },
+      {
+        id: "app", title: "The app",
+        note: "Free · no account · offline",
+        links: [
+          { id: "settings", label: "Settings", detail: "Level, Arabic, sound and look", icon: "gear", action: "open-settings" },
+          { id: "data", label: "Backup & export", detail: "Keep a copy; move to a new device", icon: "download", href: "#/data", on: on.data },
+          { id: "share-app", label: "Share VocabStudy", detail: "Send the app to a friend", icon: "link", action: "share-app" },
+          { id: "community", label: "Community", detail: "Updates and app talk on WhatsApp", icon: "whatsapp", href: VS.COMMUNITY_URL, external: true },
+          { id: "about", label: "About VocabStudy", detail: "What it does and why, in Arabic", icon: "info", href: "about.html", external: true },
+        ],
+      },
+    ];
+  }
+
+  function indexLinkMarkup(link) {
+    // The detail line already names the count; the badge is the visual echo,
+    // not a second number to read aloud.
+    const count = link.count ? html`<span class="index-count" aria-hidden="true">${link.count > 99 ? "99+" : link.count}</span>` : "";
+    const external = link.external
+      ? html`${icon("external", "icon-sm index-link-go")}<span class="sr-only"> (opens in a new tab)</span>`
+      : "";
+    const inner = html`
+      <span class="index-link-ico" aria-hidden="true">${icon(link.icon)}</span>
+      <span class="index-link-copy"><span class="index-link-label">${link.label}</span><span class="index-link-detail">${link.detail}</span></span>
+      ${count}${external}`;
+    return link.href
+      ? html`<a class="index-link" href="${link.href}" ${link.external ? VS.raw('target="_blank" rel="noopener"') : ""} data-action="close-index" ${link.on ? VS.raw('aria-current="page"') : ""}>${inner}</a>`
+      : html`<button class="index-link" type="button" data-action="${link.action}">${inner}</button>`;
+  }
+
+  function indexGroupMarkup(group) {
     return html`
-      <div class="sheet-head"><h2 id="moreTitle">More</h2>
-        <button class="icon-btn" type="button" data-action="close-more" aria-label="Close">${icon("x")}</button></div>
-      <div class="sheet-body more-body">
-        <a class="more-community" href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener" data-action="close-more">
-          <span class="more-ico" aria-hidden="true">${icon("whatsapp")}</span>
-          <span class="more-copy"><b>Join the community</b><small>Updates, ideas and app talk on WhatsApp</small></span>
-          ${icon("external", "icon-sm more-go")}
-        </a>
-        <div class="more-list">
-          <a class="more-item" href="#/stats" data-action="close-more">
-            <span class="more-ico" aria-hidden="true">${icon("chart")}</span>
-            <span class="more-copy"><b>Progress</b><small>Your week and your all-time streak</small></span>
-            ${icon("chevron-right", "icon-sm more-go")}
-          </a>
-          <button class="more-item" type="button" data-action="more-share">
-            <span class="more-ico" aria-hidden="true">${icon("share")}</span>
-            <span class="more-copy"><b>Share VocabStudy</b><small>Send it to a friend</small></span>
-            ${icon("chevron-right", "icon-sm more-go")}
-          </button>
-          <button class="more-item" type="button" data-action="more-settings">
-            <span class="more-ico" aria-hidden="true">${icon("gear")}</span>
-            <span class="more-copy"><b>Settings</b><small>Level, Arabic, theme and data</small></span>
-            ${icon("chevron-right", "icon-sm more-go")}
-          </button>
-          <a class="more-item" href="about.html" data-action="close-more">
-            <span class="more-ico" aria-hidden="true">${icon("info")}</span>
-            <span class="more-copy"><b>About VocabStudy</b><small>What it does and why, in Arabic</small></span>
-            ${icon("chevron-right", "icon-sm more-go")}
-          </a>
+      <section class="index-group" aria-labelledby="index-${group.id}">
+        <div class="index-group-head">
+          <h3 id="index-${group.id}">${group.title}</h3>
+          <p class="index-group-note">${group.note}</p>
+        </div>
+        <div class="index-links">${group.links.map(indexLinkMarkup)}</div>
+      </section>`;
+  }
+
+  /* The one next step, chosen from what is actually waiting. */
+  function nextStep() {
+    const t = VS.store.totals();
+    const kept = VS.store.wallet().length;
+    if (t.due) return { href: "#/recall", icon: "review", label: `Recall ${VS.plural(t.due, "word")}` };
+    if (!t.words) {
+      return kept
+        ? { href: "#/wallet", icon: "wallet", label: "Open your wallet" }
+        : { href: "#/add", icon: "plus", label: "Add your first word" };
+    }
+    const newCount = VS.store.newWords().length;
+    if (newCount) {
+      const perDay = VS.store.settings().newPerDay || 10;
+      return { href: "#/new/cards", icon: "cards", label: `Learn ${VS.plural(Math.min(newCount, perDay), "new word")}` };
+    }
+    return { href: "#/", icon: "home", label: "See today's plan" };
+  }
+
+  function indexMarkup() {
+    const step = nextStep();
+    return html`
+      <div class="index-head">
+        <div class="index-head-inner">
+          <div class="index-head-copy">
+            <h2 id="indexTitle">Index</h2>
+            <p class="index-note" id="indexNote">Every place in VocabStudy, on one page.</p>
+          </div>
+          <button class="icon-btn" type="button" data-action="close-index" aria-label="Close the index" autofocus>${icon("x")}</button>
+        </div>
+      </div>
+      <div class="index-body">
+        <div class="index-groups">${indexGroups().map(indexGroupMarkup)}</div>
+      </div>
+      <div class="index-foot">
+        <div class="index-foot-inner">
+          <p class="index-promise">${icon("lock", "icon-sm")}<span>Your words stay on this device. No account, no server, no tracking.</span></p>
+          <a class="index-cta" href="${step.href}" data-action="close-index">${icon(step.icon, "icon-sm")}<span>${step.label}</span>${icon("arrow-right", "icon-sm")}</a>
         </div>
       </div>`;
   }
-  function openMore() {
-    let dlg = VS.$("#moreSheet");
+
+  function bindIndexDialog(dlg) {
+    if (!dlg || dlg.dataset.bound) return;
+    dlg.dataset.bound = "true";
+    // `closedby="any"` gives modern browsers a reliable light-dismiss. Safari
+    // does not support it yet, so retain the same behavior there by measuring
+    // the pointer against the dialog, not its padded content target.
+    if (!("closedBy" in HTMLDialogElement.prototype)) {
+      let pressedOutside = false;
+      const outside = (e) => {
+        const r = dlg.getBoundingClientRect();
+        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+      };
+      dlg.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
+      dlg.addEventListener("pointerup", (e) => {
+        if (pressedOutside && outside(e)) dlg.close();
+        pressedOutside = false;
+      });
+    }
+    // A modal dialog traps Tab in Chromium, but the last control can still
+    // hand focus to the browser chrome. Keep the loop inside the panel.
+    dlg.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const items = [...dlg.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+        .filter((el) => el.getClientRects().length);
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !dlg.contains(active))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && (active === last || !dlg.contains(active))) {
+        e.preventDefault(); first.focus();
+      }
+    });
+    dlg.addEventListener("close", () => {
+      const btn = VS.$("#indexBtn");
+      if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+    // Browser back/forward can change the screen under the panel. Close it so
+    // the map never floats over a page it was not built for.
+    window.addEventListener("hashchange", () => { if (dlg.open) dlg.close(); });
+  }
+
+  function ensureIndexDialog() {
+    let dlg = VS.$("#indexDialog");
     if (!dlg) {
       dlg = document.createElement("dialog");
-      dlg.id = "moreSheet";
-      dlg.className = "sheet more-sheet";
-      dlg.tabIndex = -1;
-      dlg.setAttribute("aria-labelledby", "moreTitle");
-      dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+      dlg.id = "indexDialog";
+      dlg.className = "index-dialog";
+      dlg.setAttribute("closedby", "any");
+      dlg.setAttribute("aria-labelledby", "indexTitle");
+      dlg.setAttribute("aria-describedby", "indexNote");
       document.body.appendChild(dlg);
     }
-    dlg.innerHTML = String(moreMarkup());
+    bindIndexDialog(dlg);
+    return dlg;
+  }
+
+  function openIndex() {
+    const dlg = ensureIndexDialog();
+    dlg.innerHTML = String(indexMarkup());
     if (!dlg.open) {
       dlg.showModal();
-      dlg.focus();                 // open on the sheet itself, not a row: no ring until the learner chooses
     }
+    const btn = VS.$("#indexBtn");
+    if (btn) btn.setAttribute("aria-expanded", "true");
     hideNudge();
   }
-  function closeMore() {
-    const dlg = VS.$("#moreSheet");
+
+  function closeIndex() {
+    const dlg = VS.$("#indexDialog");
     if (dlg && dlg.open) dlg.close();
+    const btn = VS.$("#indexBtn");
+    if (btn) btn.setAttribute("aria-expanded", "false");
+  }
+
+  function indexOpen() {
+    const dlg = VS.$("#indexDialog");
+    return !!(dlg && dlg.open);
   }
 
   /* ── Installable app (PWA) ─────────────────────────────────────
@@ -634,13 +814,17 @@
   const GLOBAL = (VS.actions = VS.actions || {});
   Object.assign(GLOBAL, {
     speak(el) { VS.speech.say(el.dataset.say, el); },
-    "share-app"() { VS.openAppShare(); },
-    "open-more"() { openMore(); },
-    "close-more"() { closeMore(); },
-    "more-share"() { closeMore(); VS.openAppShare(); },
-    "more-settings"() { closeMore(); VS.actions["open-settings"](); },
+    "share-app"() { closeIndex(); VS.openAppShare(); },
+    "toggle-index"() { indexOpen() ? closeIndex() : openIndex(); },
+    "close-index"() { closeIndex(); },
+    // Older cached markup still says More: it opens the Index now.
+    "open-more"() { openIndex(); },
+    "close-more"() { closeIndex(); },
+    "more-share"() { closeIndex(); VS.openAppShare(); },
+    "more-settings"() { closeIndex(); VS.actions["open-settings"](); },
     reload() { location.reload(); },
     "open-settings"() {
+      closeIndex();
       const dlg = VS.$("#settings");
       dlg.innerHTML = String(settingsMarkup());
       dlg.showModal();
@@ -745,7 +929,7 @@
 
   document.addEventListener("keydown", (e) => {
     // A dialog (settings or a word) owns the keyboard while it is open.
-    if (e.ctrlKey || e.metaKey || e.altKey || VS.$("#settings")?.open || VS.$("#wordCard")?.open) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || VS.$("#settings")?.open || VS.$("#indexDialog")?.open || VS.$("#wordCard")?.open) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (tag === "BUTTON" && (e.key === "Enter" || e.key === " ")) return;   // let the focused button act
@@ -800,9 +984,8 @@
   fill("brandLink", html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VocabStudy</span></span>`, VS.homeHref);
   const brandLink = VS.$("#brandLink");
   if (brandLink) brandLink.setAttribute("aria-label", "VocabStudy — Today");
-  fill("communityBtn", html`${icon("whatsapp", "icon-sm")}<span class="bar-community-label">Community</span>`);
-  fill("moreBtn", icon("more"));
-  fill("settingsBtn", icon("gear"));
+  fill("indexBtn", html`${icon("grid")}<span class="bar-index-label">Index</span><span class="bar-index-dot" aria-hidden="true"></span>${icon("chevron-down", "icon-sm bar-index-chev")}`);
+  bindIndexDialog(VS.$("#indexDialog"));
   applySettings();
   VS.store.onChange(() => current && renderBar());
   VS.autofill.resume();                          // words added offline get filled now

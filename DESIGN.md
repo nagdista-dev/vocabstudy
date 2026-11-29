@@ -127,11 +127,11 @@ scoped under `:root[data-accent="glass"]`, so the other nine accents are
 untouched.
 
 - **What turns to glass:** the app bar, the phone tab bar and its current-tab
-  block, today's plan and its practice chips, the primary actions
-  (`.btn-primary`, `.today-cta`, `.mic`), tonal buttons, speaker buttons and the
-  swatch itself.
-- **What never does:** cards, text surfaces, the word being learned, the
-  highlighter, and green / red. Meaning never becomes transparent.
+  block, the Add and Index triggers, today's plan and its practice chips, the
+  primary actions (`.btn-primary`, `.index-cta`, `.today-cta`, `.mic`), tonal
+  buttons, speaker buttons and the swatch itself.
+- **What never does:** cards, text surfaces, the Index panel, the word being
+  learned, the highlighter, and green / red. Meaning never becomes transparent.
 - **How it is made:** a cool blue-grey tint, a top specular highlight, a white
   rim with a cool inner hairline, and a short soft shadow. Blur is used only
   where content can pass underneath — the two bars and the primary actions.
@@ -318,12 +318,12 @@ JS). It keeps the same desk without imitating an app screen:
   the bar share one edge.
 - 4px spacing grid (`--s-1` … `--s-8`).
 - App bar: 56px on phones, 64px from 600px; opaque paper with a 1px line
-  (under Glass: blurred glass). Desktop navigation lives in the bar; ≤1023px
-  uses the bottom tab bar (Today, Words, Add, Recall, Wallet) so the thumb
-  reaches every destination, with Add raised in the centre and Progress in
-  More. The phone bar keeps the
-  brand, one community button (icon only under 360px) and one More button;
-  Share and Settings moved into More, and the tagline waits for 1200px.
+  (under Glass: blurred glass). On a computer the bar carries the four daily
+  places (Today, Words, Recall, Wallet), the one action (Add), and the Index
+  trigger, set apart by its own border. Phones and tablets keep the five-stop
+  bottom bar (Today, Words, the raised Add, Recall, Wallet) and open the same
+  Index as a bottom sheet. Every other screen lives in the Index. The tagline
+  waits for 1200px.
 - **Today and Words are two pages** (v10 final): Today (#/) is the plan, the
   add box (which saves to the wallet for later) and the newest five words with
   "All N words →"; Words (#/words) is the whole library — title, search, status
@@ -613,8 +613,8 @@ library. Nothing in it is studied or scheduled until the learner chooses.
   scope in the title and clears only what is on screen.
 - **Always reachable.** Desktop: `Wallet` is a labelled link in the top nav
   (app.js `NAV`). Phones and tablets: Wallet is the fifth bottom tab, at the
-  end after Recall, and Progress moved into More; the wallet no longer has a
-  top-bar icon. Its count is the same yellow badge as Recall's.
+  end after Recall, and Progress lives in the Index; the wallet no longer has
+  a top-bar icon. Its count is the same yellow badge as Recall's.
 - **Counts in the bars.** Recall (due) and Wallet share one badge: the
   highlighter yellow with dark bold figures, a 2px paper ring where it sits on
   an icon.
@@ -656,10 +656,13 @@ page.
 
 ## The app bar on desktop (≥1024px)
 
-Two groups: the wordmark on the left; on the right the destinations, a hairline,
-then Settings. No breadcrumbs in the bar (the highlighted link and the page
-title say where you are; phones never showed them). From 1024 to 1199px the
-nav keeps its words and drops its icons, so the wordmark always has room.
+Two groups: the wordmark on the left; on the right the four daily
+destinations, the one Add action, then the Index, set apart by its own border.
+The Index is a labelled trigger, not a destination: it opens the map and keeps
+a small dot when the current screen lives only inside it. No breadcrumbs on a
+browse screen (the highlighted link and the page title say where you are).
+From 1024 to 1199px the nav keeps its words and drops its icons, so the
+wordmark always has room.
 
 ## Feedback
 
@@ -728,10 +731,9 @@ no account; progress, notes and your own sentences are never sent.
 
 A separate, faster flow from sending words: the whole app, in one message.
 
-- **Where.** A share mark sits in the desktop app bar beside Settings; on
-  phones and tablets it is a row in More. Two taps from anywhere open the
-  sheet. Today no longer carries an invitation card (v16): the home screen is
-  the plan, not a billboard.
+- **Where.** Index → The app → Share VocabStudy, on every screen size. One
+  tap opens the Index, one opens the sheet. Today carries no invitation card
+  (v16): the home screen is the plan, not a billboard.
 - **What it says.** The message is built from the learner's chosen dialect
   (Egyptian, Gulf, Levantine, Maghrebi, Iraqi, Yemeni, and a simple MSA
   fallback) and stays simple enough for any Arabic reader: free, no account,
@@ -752,48 +754,70 @@ One URL, several handles, no network call: `VS.COMMUNITY_URL` in `app.js`,
 and the identical literal in the static About page (which has no app JS).
 It opens `https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT` in a new tab.
 
-- **Top bar.** A labelled WhatsApp door sits beside the brand on every browse
-  screen. Under 360px it keeps the 44px target and drops the word, so the bar
-  still fits at 320. It is a door, not a destination: paper, a brand-coloured
+- **Index.** A row in The app, with "Updates and app talk on WhatsApp" and an
+  external arrow. It is a door, not a destination: paper, a brand-coloured
   mark, no green fill.
-- **More.** The first row of the phone menu, the only tinted one, with
-  "Updates, ideas and app talk on WhatsApp" and an external arrow.
 - **Elsewhere.** Settings → Help shape VocabStudy, one quiet line under the
   share sheet's channels, and a CTA on the Arabic About page. The community
   never becomes a nav destination and never floats over the page.
 
-## The phone menu and the bottom bar (v16)
+## The Index and the bottom bar (v22)
 
-The phone chrome is now one community door, one More button, and four
-destinations plus one action.
+The bars hold what a learner needs every day; the Index holds every place.
+It is one native `<dialog>` — a content-height panel under the bar on a
+computer, a bottom sheet on a tablet or phone — rebuilt on every open so its
+counts and notes are true at that moment.
 
-- **Top bar.** Brand, community button, More. Share and Settings left the phone
-  bar for More; the wallet icon is gone because Wallet is a tab. The tagline
-  is hidden below 1200px. The bar keeps its right gutter at 320–430px.
-- **More** is a native `<dialog class="sheet more-sheet">` created lazily by
-  `app.js`: a pinned head, the tinted community row, then Progress, Share
-  VocabStudy, Settings and About. Choosing a row closes More before opening
-  its sheet or screen; the backdrop, the × and Escape also close it, and
-  focus returns to More. It is a bottom sheet on phones and a centred 420px
-  sheet from 600px.
+- **Top bar.** The wordmark and the Index trigger. On a phone the trigger is
+  the only control beside the brand; on a computer it follows the four daily
+  destinations and Add, set apart by its own border. Its label is `Index`,
+  with a grid mark, and a small dot when the current screen lives only inside
+  the panel (`stats`, `week`, `share`, `shared`, `print`, `data`, and Learn
+  new words).
+- **Four groups, one page.** Study (Today, Recall, 5-minute review, Learn new
+  words), Library (Your words, Add words, Wallet, Print & PDF), Progress
+  (Progress, Your week, Share words, Shared with you), and The app (Settings,
+  Backup & export, Share VocabStudy, Community, About). Each group carries a
+  live note — words due, words kept, streak, privacy — and Recall and Wallet
+  carry the same counts as the bars. The current place is `aria-current="page"`
+  and a tinted row, never a second highlight colour.
+- **One next step.** The footer names the one thing worth doing now, chosen
+  from the data: Recall N words, Open your wallet, Add your first word,
+  Learn N new words, or See today's plan. Beside it, the privacy promise:
+  words stay on this device, no account, no server, no tracking.
+- **Layout.** Four columns from 1024px with descriptions visible; two columns
+  from 600px; one column under 600px. The desktop panel hugs its content and
+  caps at the viewport under the bar; the tablet sheet is at most 90dvh and
+  560px wide, centred at the bottom; the phone sheet is full width and at most
+  90dvh. The body scrolls alone; the head and the dashed footer stay put.
+- **Behaviour.** `closedby="any"` gives light dismissal where supported, with
+  a pointer-position fallback for Safari. Escape, the ×, the backdrop and
+  choosing a row all close it. A manual Tab loop keeps focus inside even where
+  the browser would hand it to the chrome. A hash change closes the panel, so
+  the map never floats over a page it was not built for.
+- **Motion.** The panel drops 8px from under the bar on a computer and rises
+  28px from the thumb as a sheet below 1024px; the backdrop fades. Reduced
+  motion removes both.
+- **Glass, Night and forced colours.** The trigger is glass; the panel itself
+  is solid `--surface` so labels, counts and focus never compete with the page
+  behind. Night uses its own paper and lines. Forced colours paints the
+  current row and the next step with Highlight/HighlightText and keeps the
+  trigger and Add as ButtonFace/ButtonText.
 - **Bottom bar.** Five even `1fr` columns: Today, Words, the raised Add,
   Recall, Wallet. Add is a 54px ink rounded square that rises 13px above the
-  edge, with a 4px surface ring. The plus is the whole label — the word under it
-  was noise — so the link carries `aria-label="Add words"` and the four
+  edge, with a 4px surface ring. The plus is the whole label — the word under
+  it was noise — so the link carries `aria-label="Add words"` and the four
   destinations keep their words. The order keeps the four destinations'
-  relative order and puts the one action in the thumb's centre; desktop
-  keeps its own labelled order (Today, Words, Recall, Progress, Wallet, Add).
-  Progress is not a fifth destination: it lives in More on phones and tablets
-  and in the desktop bar. The bar is 69px with safe-area padding;
-  `--tab-clear` (94px) gives browse pages, toasts and the break card room for
-  the raised Add square.
+  relative order and puts the one action in the thumb's centre; desktop keeps
+  its own labelled order (Today, Words, Recall, Wallet, Add, Index). The bar
+  is 69px with safe-area padding; `--tab-clear` (94px) gives browse pages,
+  toasts and the break card room for the raised Add square.
 - **Motion.** A real tab switch settles the new current-tab block once (140ms,
   0.84 → 1); a due or wallet count that changed pops once. There is no
   sliding indicator between tabs. Re-renders that keep the same place do not
   replay either.
-- **Focus.** More focuses the dialog itself, not a row, so opening it is
-  quiet; the sheet suppresses its own focus outline because the sheet edge
-  and scrim already show where focus went.
+- **Focus.** The Index focuses its close button, not the first row, so opening
+  it is quiet and closing it returns to the trigger.
 
 ## Mixed direction and the AI hand-off (v15)
 

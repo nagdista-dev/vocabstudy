@@ -67,7 +67,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
 | `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
 | `views/*.js` | one screen each: library (home), cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
-| `app.js` | router, app bar, settings, click + keyboard handling, focus keeping, boot |
+| `app.js` | router, app bar, Index, settings, click + keyboard handling, focus keeping, boot |
 
 ## Routes
 
@@ -91,6 +91,29 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `#/week[?start=YYYY-MM-DD]` | your week, Saturday to Friday | history |
 | `#/transfer` | move to another device by QR code | everything |
 | `#/print/<scope>[/layout][?filters]` | print / PDF | recall, tricky, all, today, new or pick |
+
+## Navigation and the Index
+
+`NAV` in `app.js` is the one list of daily destinations. It is drawn twice:
+labelled links plus Add in the desktop bar (`BAR_ORDER`), and five tab stops on
+phones and tablets (`TAB_ORDER`, with Add in the thumb's centre). Activities
+hide both bars until their empty state or results.
+
+The Index (`#indexBtn` → `<dialog id="indexDialog">`) is the complete map. It
+is not another route: `indexGroups()` builds four groups from live store data
+on every open — Study, Library, Progress, The app — with counts, a group note,
+the current place via `aria-current`, and a footer CTA from `nextStep()`.
+Routes that exist only here (`stats`, `week`, `share`, `shared`, `print`,
+`data`, plus Learn new words at `#/new/cards`) are listed in `INDEX_PLACES`
+or detected from the route; the trigger shows a dot while one of them is
+open.
+
+`bindIndexDialog()` adds the behaviour the native modal does not guarantee:
+a Tab loop, a pointer-position backdrop fallback for browsers without
+`closedby`, `aria-expanded` on the trigger, and closing on `hashchange`.
+Focus starts on the close button and returns to the trigger. The panel is
+content-height under the bar from 1024px, a 560px bottom sheet from 600px, and
+full width under 600px; the body scrolls while the head and footer stay put.
 
 ## Today's plan
 
@@ -191,8 +214,9 @@ remaps incoming entries and unions words by id, skipping words now in the
 library.
 
 The wallet is reached from the bottom tab bar on phones and tablets (fifth
-tab, with a count badge) and from the `NAV` link on desktop. Progress is not a
-tab: it lives in More on phones and tablets. `VS.walletCapture`
+tab, with a count badge), from the `NAV` link on desktop, and from the Library
+group in the Index on every screen size. Progress is not a tab either: it
+lives in the Index's Progress group. `VS.walletCapture`
 is the one capture path shared by the wallet's pocket and Today's compact box:
 it resolves typed Arabic through `VS.spelling.chooseEnglish`, keeps the typed
 Arabic as the entry's meaning, refuses words already in the library or the
