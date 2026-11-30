@@ -907,71 +907,66 @@ it uses the Study Desk identity itself rather than a separate social template.
   the learner's context, notes, tags, memory hook, or "your sentences" — an
   image leaves the app, and those are theirs. A sense guessed from the
   definition is omitted rather than shown as a fragment.
-- **Three fields, two materials.** An ink field holds the word, cool paper
-  holds the learning, and an ink clasp at the bottom-right closes the card.
-  Paper runs to the trim: no footer band, no full-width rule. Light is
-  `#141b2d` ink / `#f3f5f9` paper / `#141b2d` clasp; Night is `#171d2b` /
-  `#0f1420` / `#1b2333`, with the ivory text and muted rules from
-  `tokens.css`. The clasp is flush to the right and bottom edges and holds one
-  white (Light) or ivory (Night) scan window; on Night a 1px 10% ivory keyline
-  on its top and left edges keeps the plate from dissolving into the paper.
-  No gradients, heavy shadows, chips, plaques or frames.
-- **The word is the one yellow thing.** Atkinson Hyperlegible Next sets the
-  headword at the largest size that fits the field — up to 252px Square and
-  372px Story — with a short highlighter swipe (96–168px Square, 132–232px
-  Story) closing the block, never a full-width band. Bricolage Grotesque
-  carries the wordmark and the footer CTA; IBM Plex Sans Arabic carries the
-  translation; Charis SIL carries IPA. The example stays in Atkinson,
-  quieter, indented behind a neutral rule.
-- **A quiet header.** The reversed V mark with its yellow underline, the
-  Bricolage wordmark, and a 1px outlined CEFR label — the level is never a
-  yellow badge. Type and IPA share one line under it; a missing field simply
-  disappears. The entry block — metadata, headword, swipe, sense — is centred
-  between that row and the material split, but never closer to either edge
-  than the field's padding. A short card keeps even air above and below; a
-  full card locks to the paddings instead of pooling space in one dead band.
-- **The body is one meaning cluster.** The Arabic sits right-aligned under a
-  small `ARABIC MEANING` label; the short brand-blue rule shares that label's
-  line rather than floating above the letters. The definition follows at
-  reading size, and the example closes the field under a small `EXAMPLE`
-  label and a neutral quote rail. Labels are 14px Square and 17px Story,
-  uppercase, tracked and ink-3: they name a block without becoming headings.
-  No plaques, no chips.
-  Spare height opens the gap after the Arabic first; whatever remains centres
-  the cluster without moving the clasp.
+- **Paper, not a poster.** The card is one sheet of warm paper on a linen
+  desk: a torn left edge with bite marks, page-stack slivers at the
+  bottom-right, paper grain and fibres, and a layered cast shadow. Light is
+  ivory `#fbf7ed` on a warm `#d7d1c4` desk; Night is a dark notebook page
+  `#1a2130` under a lamp, with an ivory stamp. The highlighter, the ink-blue
+  signature and the postmark are the only accents. No wire binding, boxes,
+  plaques or chips.
+- **One Latin voice.** Newsreader carries every English word: the headword
+  (italic, up to 176px Square / 288px Story), the sense and example
+  (italic), the definition and footer support line (roman), the IPA
+  (italic, as a dictionary would set it), and the tracked caps labels. Caveat appears only in the two places a person would
+  write by hand: `a word for you` beside the wordmark and `Keep this word.`
+  at the close. Bricolage is the printed wordmark; Atkinson is kept for the
+  rubber postmark. Size, weight and italic do the work of hierarchy, so the
+  page does not change voice between blocks.
+- **A printed header, a written hero.** The blue V tile and Bricolage
+  wordmark sit on the left, the handwritten note on the right, closed by a
+  1px hairline. The headword is the largest thing on the sheet and carries
+  one highlighter stroke: a broad tapered swipe in Light, a narrow gold
+  underline in Night (translucent yellow over navy turns olive). The sense
+  sits under it in Newsreader italic, then one facts line: type · IPA · a
+  hand-circled CEFR level. A missing field simply disappears.
+- **The body is one bilingual note.** The Arabic is set in Aref Ruqaa and
+  right-aligned, while its `IN ARABIC` label stays on the left margin with
+  the other labels. The definition
+  follows in Newsreader roman under `THE MEANING`; the example closes in
+  Newsreader italic under `AS IN`, with a small serif quote hanging in the
+  margin. Labels are 14px Square / 16px Story, uppercase, tracked and
+  brand-blue (light blue in Night), and every label opens at the left
+  margin, so the English column has one edge even when the Arabic runs
+  right. Long fields are measured; the example is the first block to leave
+  when the page is full.
+- **A closing that stays on the sheet.** `Keep this word.` is the one
+  handwritten CTA; `Scan the stamp to keep it.` and the domain are
+  Newsreader, not a UI sans. The postmark carries the date; the stamp
+  carries the QR. On a short note the footer rises a little to meet the
+  writing (up to 96px Square / 100px Story), so the page does not end in a
+  dead band, but the closing stays near the foot of the page.
 - **Long and missing fields are measured, not guessed.** Every block, label
-  included, is sized before it is painted, so nothing clips or overlaps. One-
-  and two-word entries stay on one line whenever one fits; a long single word
-  hyphenates at its fewest lines; a multi-word phrase avoids a stub last line.
-  If an entry is too long to hold all three learning blocks, the example is the
-  one that leaves with its label — the meaning is never truncated to an
-  ellipsis. Direction follows the letters that carry the field: a pure Arabic
-  translation is set RTL, while an English example that quotes one Arabic word
-  stays LTR.
-- **The clasp is the footer.** There is no eyebrow and no `SCAN TO ADD`
-  label. The one brand-blue line is the CTA — `Keep this word.` at 52px Square
-  / 64px Story — with one support line directly above it: `Scan to add it.
-  Free, no account, works offline.` at 16 / 18px in ink-2. A small colophon
-  sits on the scan window's top edge: reversed V mark at 20 / 24px, `VocabStudy`
-  at 17 / 19px, `vocabstudy.nagdista.com` at 14 / 16px, separated by a middle
-  dot. Copy is anchored to the window, not centred in a band: the colophon
-  starts on its top edge and the CTA baseline sits just above its bottom edge,
-  so the air between them is the pause. The mark keeps its yellow underline;
-  the footer adds no second highlighter swipe.
-- **The QR is the point.** The clasp holds one white (Light) or ivory (Night)
-  scan window — 208px Square, 276px Story — with the code at 184 / 244px and
-  whole-pixel modules; the window itself is the quiet zone, with at least four
-  modules of light on every side. The QR encodes a compact one-word `#/shared`
-  link (the same `VS.share` payload) so scanning opens VocabStudy with the word
-  ready to add. The link is measured against the Square code, the smaller of
-  the two windows, so one link serves both formats. M correction is the
-  default; a long entry drops to L only when M would shrink a module below
-  3px. The link carries the dictionary core and never the example or private
-  fields. Long entries trim sense, Arabic and definition in stages, then drop
-  the definition and finally the IPA rather than ship a code below 3px; if
-  even the shortest link cannot reach 3px, that shortest link is still used.
-  A trimmed field stops at a word boundary and carries an ellipsis, so a long
-  translation never ends mid-word on the shared page.
+  included, is sized before it is painted, so nothing clips or overlaps.
+  One- and two-word entries stay on one line whenever one fits; a long
+  single word hyphenates at its fewest lines; a multi-word phrase avoids a
+  stub last line. If an entry is too long to hold all three learning blocks,
+  the example leaves first; after that the type can fall to 0.76 scale
+  before a line is taken from the Arabic or the meaning. Direction follows
+  the letters that carry the field: a pure Arabic translation is set RTL,
+  while an English example that quotes one Arabic word stays LTR.
+- **The QR is the point.** The stamp is 160px Square / 224px Story, with a
+  120 / 168px code at whole-pixel modules; the stamp itself is the quiet
+  zone. The QR encodes a compact one-word `#/shared` link (the same
+  `VS.share` payload) so scanning opens VocabStudy with the word ready to
+  add. The link is measured against the Square code, the smaller of the two,
+  so one link serves both formats. M correction is the default; a long entry
+  drops to L only when M would shrink a module below 3px. The link carries
+  the dictionary core and never the example or private fields. Long entries
+  trim sense, Arabic and definition in stages, then drop the definition and
+  finally the IPA rather than ship a code below 3px; if even the shortest
+  link cannot reach 3px, that shortest link is still used. A trimmed field
+  stops at a word boundary and carries an ellipsis, so a long translation
+  never ends mid-word on the shared page.
 - **Accessible and contained.** The dialog uses `showModal()`, a visible
   close, `aria-labelledby`, status text for save/share feedback, and no manual
   focus trap — the browser owns top-layer focus. On phones it becomes a

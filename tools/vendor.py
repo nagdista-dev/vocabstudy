@@ -8,7 +8,7 @@ VocabStudy works fully on your device: no server, no CDN. This script is
 the only thing that downloads, and you run it by hand when a font or the
 PDF library should change. It writes:
 
-    assets/fonts/*.woff2          the four families (OFL licence), Latin + Arabic only
+    assets/fonts/*.woff2          the self-hosted families (OFL licence), Latin + Arabic only
     assets/css/fonts.css          their @font-face rules (loaded first by the page)
     assets/vendor/html2pdf.bundle.min.js   the PDF maker used by Print (MIT licence)
     assets/vendor/qrcode.js        draws QR codes for "Move to another device" (MIT licence)
@@ -35,6 +35,9 @@ GOOGLE = ("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:w
           "&family=Baloo+Bhaijaan+2:wght@400;500;600;700;800"
           "&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Charis+SIL:ital@0;1"
           "&family=Fredoka:wght@400;500;600;700"
+          "&family=Aref+Ruqaa:wght@400"
+          "&family=Caveat:wght@400;500;600"
+          "&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400"
           "&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700"
           "&family=Instrument+Serif:ital@0;1&display=swap")
 PDF_LIB = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"
