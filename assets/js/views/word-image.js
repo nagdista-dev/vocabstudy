@@ -7,10 +7,10 @@
    Editorial Learning Cards, in the app's own Study Desk language: an
    ink field for the word, cool paper for the learning, and a white scan
    strip. The highlighter yellow marks only the word; ink blue carries
-   the action. No gradients, chips, plaques, or decorative marks. The
-   system is a measured grid; every block is sized before it is painted,
-   so a long word, a long definition, or a missing field can never push
-   one block over another.
+   the action. The body labels its Arabic meaning and its example in the
+   small-label voice, never in plaques. The system is a measured grid;
+   every block is sized before it is painted, so a long word, a long
+   definition, or a missing field can never push one block over another.
 
    Only dictionary fields appear on the image: word, learner-written
    sense, IPA, type, level, Arabic, definition, example. Never context,
@@ -29,19 +29,20 @@
       padX: 64, padTop: 56, padBottom: 40,
       brandMark: 34, brandName: 26, brandGap: 11,
       levelH: 30, levelPad: 11, levelSize: 14,
-      gapBrand: 54, gapMeta: 15, gapSense: 17,
-      wordMax: 220, wordMin: 62, wordLines: 3, wordLh: 1.06,
+      gapBrand: 52, gapMeta: 14, gapSense: 16,
+      wordMax: 252, wordMin: 62, wordLines: 3, wordLh: 1.06,
       metaSize: 15, ipaSize: 21, metaH: 25, metaGap: 11, metaRule: 18,
       senseSize: 29, senseLines: 2, senseLh: 1.35,
       accentH: 10, accentGap: 14, accentMin: 96, accentMax: 168,
-      arMax: 56, arLines: 3, arLh: 1.45, arRuleW: 64, arRuleH: 4, arRuleGap: 16,
+      arMax: 56, arLines: 3, arLh: 1.45, arRuleW: 28, arRuleH: 4, arRuleGap: 10,
+      labelSize: 14, labelTrack: 0.14, labelH: 16, labelGap: 8, exLabelGap: 4,
       defSize: 29, defLines: 3, defLh: 1.48,
       exSize: 25, exLines: 2, exLh: 1.5, exRule: 3, exGap: 16,
-      bodyPadTop: 40, bodyGapFooter: 28, bodyGapAr: 32, bodyGapDef: 22, bodyGapMax: 48,
+      bodyPadTop: 34, bodyGapFooter: 28, bodyGapAr: 30, bodyGapDef: 10, bodyGapMax: 48,
       bodyScale: 1, bodyScaleMin: 0.74,
       footerH: 232, footerPadX: 64, qr: 176, qrTile: 200, qrR: 2,
-      kickerSize: 13, ctaSize: 34, domainSize: 18, trustSize: 14,
-      ctaGap1: 9, ctaGap2: 11, ctaGap3: 7,
+      kickerSize: 13, ctaSize: 36, domainSize: 18, trustSize: 14,
+      ctaGap1: 8, ctaGap2: 10, ctaGap3: 6,
       large: false,
       label: "Square",
     },
@@ -50,19 +51,20 @@
       padX: 80, padTop: 72, padBottom: 56,
       brandMark: 46, brandName: 33, brandGap: 16,
       levelH: 38, levelPad: 14, levelSize: 17,
-      gapBrand: 110, gapMeta: 18, gapSense: 20,
-      wordMax: 340, wordMin: 96, wordLines: 4, wordLh: 1.06,
+      gapBrand: 96, gapMeta: 17, gapSense: 19,
+      wordMax: 372, wordMin: 96, wordLines: 4, wordLh: 1.06,
       metaSize: 17, ipaSize: 25, metaH: 30, metaGap: 13, metaRule: 22,
       senseSize: 34, senseLines: 2, senseLh: 1.35,
       accentH: 14, accentGap: 20, accentMin: 132, accentMax: 232,
-      arMax: 84, arLines: 4, arLh: 1.45, arRuleW: 96, arRuleH: 5, arRuleGap: 22,
+      arMax: 84, arLines: 4, arLh: 1.45, arRuleW: 36, arRuleH: 5, arRuleGap: 13,
+      labelSize: 17, labelTrack: 0.14, labelH: 20, labelGap: 10, exLabelGap: 5,
       defSize: 42, defLines: 4, defLh: 1.5,
       exSize: 34, exLines: 3, exLh: 1.5, exRule: 4, exGap: 22,
-      bodyPadTop: 64, bodyGapFooter: 36, bodyGapAr: 44, bodyGapDef: 30, bodyGapMax: 68,
+      bodyPadTop: 58, bodyGapFooter: 36, bodyGapAr: 40, bodyGapDef: 14, bodyGapMax: 68,
       bodyScale: 1, bodyScaleMin: 0.76,
       footerH: 312, footerPadX: 80, qr: 240, qrTile: 272, qrR: 3,
-      kickerSize: 16, ctaSize: 44, domainSize: 22, trustSize: 17,
-      ctaGap1: 12, ctaGap2: 14, ctaGap3: 10,
+      kickerSize: 16, ctaSize: 46, domainSize: 22, trustSize: 17,
+      ctaGap1: 11, ctaGap2: 13, ctaGap3: 9,
       large: true,
       label: "Story",
     },
@@ -126,7 +128,36 @@
 
   const px = (n) => Math.round(n * 100) / 100;
   const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
-  const rtl = (t) => (VS.ui && VS.ui.textDir ? VS.ui.textDir(t) === "rtl" : /[\u0590-\u08FF]/.test(String(t || "")));
+
+  /* The compact QR link trims long fields. Cutting inside a word leaves
+     the shared page with half an Arabic word; cut at the last space and
+     say so instead, falling back to a hard cut only for a single very
+     long token. */
+  const clipWords = (v, n) => {
+    const s = String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+    if (s.length <= n) return s;
+    const cut = s.slice(0, n);
+    const at = cut.lastIndexOf(" ");
+    const head = at >= Math.floor(n * 0.55) ? cut.slice(0, at) : cut;
+    return head.replace(/[\s،,;:.!?]+$/u, "") + "…";
+  };
+
+  /* Direction follows the letters that carry the sentence, not the
+     first Arabic word inside an English example. A field is RTL only
+     when Arabic letters outnumber Latin ones, so "I said مرحبا" keeps
+     its LTR reading while a pure translation is set RTL. */
+  const ARABIC_RE = /[\u0590-\u08FF]/;
+  const rtl = (t) => {
+    const s = String(t || "");
+    let ar = 0;
+    let la = 0;
+    for (const ch of s) {
+      if (ARABIC_RE.test(ch)) ar++;
+      else if (/[A-Za-z]/.test(ch)) la++;
+    }
+    if (ar || la) return ar > la;
+    return !!(VS.ui && VS.ui.textDir && VS.ui.textDir(s) === "rtl");
+  };
 
   /* Typographic baseline inside a line box, from the font's own
      metrics. Centring the ink this way keeps one-line headings and
@@ -447,11 +478,26 @@
        blue rule floating well above the letters. */
     const inkH = ascent + descent + Math.max(0, lines.length - 1) * lh;
     const textH = inkH + size * 0.04;
+
+    /* The eyebrow names the block in the card's small-label voice; the
+       short blue rule rides beside it, so the label costs no more height
+       than the hairline it replaces. */
+    const label = "ARABIC MEANING";
+    ctx.font = `600 ${F.labelSize}px ${FACE.body}`;
+    ctx.letterSpacing = `${px(F.labelTrack * F.labelSize)}px`;
+    const labelW = ctx.measureText(label).width;
+    ctx.letterSpacing = "0px";
     const ruleH = Math.max(3, F.arRuleH * scale);
-    const ruleGap = F.arRuleGap * scale;
+    const eyebrowH = Math.max(F.labelH, ruleH);
+
     return {
-      text, lines, size, lh, ascent, descent, textH, ruleH, ruleGap,
-      ruleW: F.arRuleW * scale, h: ruleH + ruleGap + textH,
+      text, lines, size, lh, ascent, descent, textH,
+      label, labelW, eyebrowH, ruleH,
+      ruleW: F.arRuleW, ruleGap: F.arRuleGap,
+      labelGap: F.labelGap * Math.min(1.3, scale),
+      /* rule + label sit on one line; only the label's descent and the
+         gap below it add height. */
+      h: eyebrowH + F.labelGap * Math.min(1.3, scale) + textH,
       clipped, rtl: true,
     };
   }
@@ -488,9 +534,18 @@
     const groupH = (meta ? metaH + F.gapMeta : 0)
       + word.h
       + (sense ? F.gapSense + senseH : 0);
-    const room = F.split - (brandY + brandH) - F.padBottom;
-    const gapBrand = Math.max(F.gapBrand, (room - groupH) / 2);
-    const extra = Math.max(0, room - gapBrand - groupH);
+
+    /* The entry block sits optically centred between the brand row and
+       the split, but never closer to either edge than the field's
+       padding. On a full card it locks to the paddings; on a short one
+       the air above and below stays even instead of pooling in one
+       dead band. */
+    const free = Math.max(0, F.split - (brandY + brandH) - groupH);
+    const gapBrand = Math.min(
+      Math.max(0, free - F.padBottom),
+      Math.max(F.gapBrand, free / 2),
+    );
+    const extra = Math.max(0, free - gapBrand);
     const contentH = F.padTop + brandH + gapBrand + groupH;
 
     const metaY = brandY + brandH + gapBrand;
@@ -534,7 +589,16 @@
     const blocks = [];
     if (ar) blocks.push({ kind: "ar", ...ar });
     if (def) blocks.push({ kind: "def", ...def });
-    if (ex) blocks.push({ kind: "ex", ...ex, rule: F.exRule, gap: F.exGap * scale });
+    if (ex) {
+      /* The label is the divider above the quote; measuring it with the
+         example keeps the block honest instead of letting it overlap
+         the definition on a tight card. */
+      ex.textH = ex.h;
+      ex.labelH = F.labelH;
+      ex.labelGap = F.exLabelGap * Math.min(1.4, scale);
+      ex.h = ex.labelH + ex.labelGap + ex.textH;
+      blocks.push({ kind: "ex", ...ex, rule: F.exRule, gap: F.exGap * scale });
+    }
     const rhythm = bodyRhythm(blocks, F, scale);
     return { scale, ar, def, ex, blocks, ...rhythm, maxW, defMaxW, exMaxW };
   }
@@ -664,7 +728,7 @@
       font: `500 ${F.domainSize}px ${FACE.body}`,
     };
     const trust = {
-      text: "Free · No account · Works offline",
+      text: "Free · no account · works offline",
       size: F.trustSize,
       h: F.trustSize * 1.25,
       font: `400 ${F.trustSize}px ${FACE.body}`,
@@ -802,9 +866,20 @@
     ctx.textAlign = "left";
   }
 
-  function drawArabic(ctx, b, x, maxW, C) {
+  function drawArabic(ctx, F, b, x, maxW, C) {
+    const right = x + maxW;
+    const labelY = b.y + b.eyebrowH / 2;
     ctx.fillStyle = C.brand;
-    ctx.fillRect(x + maxW - b.ruleW, b.y, b.ruleW, b.ruleH);
+    ctx.fillRect(right - b.labelW - b.ruleGap - b.ruleW, labelY - b.ruleH / 2, b.ruleW, b.ruleH);
+
+    ctx.font = `600 ${F.labelSize}px ${FACE.body}`;
+    ctx.letterSpacing = `${px(F.labelTrack * F.labelSize)}px`;
+    ctx.fillStyle = C.ink3;
+    ctx.direction = "ltr";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(b.label, right, labelY + 1);
+    ctx.letterSpacing = "0px";
 
     ctx.font = `600 ${b.size}px ${FACE.arabic}`;
     ctx.fillStyle = C.ink;
@@ -815,28 +890,37 @@
     /* Centre the ink, not the line boxes. Arabic ascenders and
        diacritics sit well above the nominal line height, so a
        line-box centre leaves the word visibly high. */
-    const textTop = b.y + b.ruleH + b.ruleGap;
+    const textTop = b.y + b.eyebrowH + b.labelGap;
     const inkH = b.ascent + b.descent + Math.max(0, b.lines.length - 1) * b.lh;
     const top = textTop + (b.textH - inkH) / 2;
     const baseline = top + b.ascent;
-    b.lines.forEach((line, i) => ctx.fillText(line, x + maxW, baseline + i * b.lh));
+    b.lines.forEach((line, i) => ctx.fillText(line, right, baseline + i * b.lh));
     ctx.direction = "ltr";
     ctx.textAlign = "left";
   }
 
-  function drawExample(ctx, b, x, maxW, C) {
+  function drawExample(ctx, F, b, x, maxW, C) {
     const ruleX = b.rtl ? x + maxW - b.rule : x;
-    const ruleH = Math.max(2, b.h - b.size * 0.24);
     ctx.fillStyle = C.rule;
-    ctx.fillRect(ruleX, b.y + b.size * 0.12, b.rule, ruleH);
+    ctx.fillRect(ruleX, b.y, b.rule, b.h);
+
+    const tx = b.rtl ? x + maxW - b.rule - b.gap : x + b.rule + b.gap;
+    ctx.font = `600 ${F.labelSize}px ${FACE.body}`;
+    ctx.letterSpacing = `${px(F.labelTrack * F.labelSize)}px`;
+    ctx.fillStyle = C.ink3;
+    ctx.direction = "ltr";
+    ctx.textAlign = b.rtl ? "right" : "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText("EXAMPLE", tx, b.y + b.labelH / 2 + 1);
+    ctx.letterSpacing = "0px";
 
     ctx.font = b.font;
     ctx.fillStyle = C.ink2;
     ctx.direction = b.rtl ? "rtl" : "ltr";
     ctx.textAlign = b.rtl ? "right" : "left";
     ctx.textBaseline = "alphabetic";
-    const tx = b.rtl ? x + maxW - b.rule - b.gap : x + b.rule + b.gap;
-    b.lines.forEach((line, i) => ctx.fillText(line, tx, b.y + b.baseline + i * b.lh));
+    const textTop = b.y + b.labelH + b.labelGap;
+    b.lines.forEach((line, i) => ctx.fillText(line, tx, textTop + b.baseline + i * b.lh));
     ctx.direction = "ltr";
     ctx.textAlign = "left";
   }
@@ -847,9 +931,9 @@
     const x = F.padX;
     const maxW = F.w - F.padX * 2;
     body.blocks.forEach((b) => {
-      if (b.kind === "ar") drawArabic(ctx, b, x, maxW, C);
+      if (b.kind === "ar") drawArabic(ctx, F, b, x, maxW, C);
       else if (b.kind === "def") drawText(ctx, b, x, maxW, C.ink);
-      else if (b.kind === "ex") drawExample(ctx, b, x, maxW, C);
+      else if (b.kind === "ex") drawExample(ctx, F, b, x, maxW, C);
     });
   }
 
@@ -878,14 +962,14 @@
 
     ctx.font = f.kickerFont;
     ctx.letterSpacing = `${f.kickerTrack}px`;
-    ctx.fillStyle = C.brand;
+    ctx.fillStyle = C.ink3;
     ctx.fillText(f.kicker, f.textX, y + baseline(ctx, F.kickerSize, f.kickerH));
     ctx.letterSpacing = "0px";
     y += f.kickerH + F.ctaGap1;
 
     ctx.font = f.cta.font;
     ctx.letterSpacing = `${px(-0.015 * f.cta.size)}px`;
-    ctx.fillStyle = C.ink;
+    ctx.fillStyle = C.brand;
     ctx.fillText(f.cta.text, f.textX, y + baseline(ctx, f.cta.size, f.cta.h));
     ctx.letterSpacing = "0px";
     y += f.cta.h + F.ctaGap2;
@@ -1013,9 +1097,9 @@
     for (const v of variants) {
       const word = {
         word: data.word,
-        sense: clip(data.sense, v.sense),
-        arabic: clip(data.arabic, v.arabic),
-        definition: clip(data.definition, v.definition),
+        sense: clipWords(data.sense, v.sense),
+        arabic: clipWords(data.arabic, v.arabic),
+        definition: clipWords(data.definition, v.definition),
         type: data.type,
         level: data.level,
         ipa: data.ipa,
@@ -1023,7 +1107,9 @@
       const link = shareUrl(await VS.share.encode({
         title: "", from: "VocabStudy", note: "", keys: "adpli", words: [word],
       }));
-      if (!fallback) fallback = link;
+      /* The last variant is the shortest: if even that cannot keep a
+         3px module, the compact link is still the better scan. */
+      fallback = link;
       if (qrFits(link, FORMATS.square.qr)) return link;
     }
     return fallback;
