@@ -901,22 +901,29 @@ staying unmistakably VocabStudy.
 - **Preview first.** The canvas is drawn at full size and scaled down in the
   dialog; nothing leaves until the learner chooses Download or Share. Square
   1080×1080 and story 1080×1920, Light and Night.
-- **Visual direction.** Vivid brand-blue background with soft decorative shapes,
-  a clean white/dark panel, strong hierarchy, and generous spacing. The English
-  word uses Fredoka for a friendly, global look; Atkinson keeps supporting text
-  readable; Baloo Bhaijaan 2 gives the Arabic meaning a small, cute, clear
-  cartoon feel; Bricolage carries brand/labels. Small canvas-drawn icons
-  (type, level, pronunciation, scan) add clarity without clutter.
+- **Visual direction.** Three clear zones: a brand-blue header, a warm paper
+  body, and a scan strip that stays light in Light (pale periwinkle) and calm
+  navy in Night. The English word uses Fredoka on a highlighter-yellow band;
+  Atkinson keeps supporting text readable; Bricolage carries the brand and CTA;
+  Baloo Bhaijaan 2 sets the Arabic; Charis carries the example. A contained
+  ghost V adds texture without competing with the content.
 - **Dictionary only.** The image carries what a dictionary teaches: word,
   learner-written sense, IPA, type, level, Arabic, definition, example. Never
   the learner's context, notes, tags, memory hook, or "your sentences" — an
   image leaves the app, and those are theirs. A sense guessed from the
   definition is omitted rather than shown as a fragment.
-- **The QR is the point.** The CTA card carries a clear scan action, domain,
-  and a QR that encodes a one-word `#/shared` link (the same `VS.share`
-  payload the app already uses). Scanning opens VocabStudy with the word ready
-  to add. The payload sheds example/definition only if it must fit the QR
-  limit; it never includes private fields.
+- **Body as one meaning cluster.** The Arabic sits in a plaque that hugs the
+  translation, not a full-width field. Below it, the definition and the
+  italic example sit close together; the gap after the Arabic opens first when
+  there is spare height. No uppercase DEFINITION/EXAMPLE/IN ARABIC labels.
+- **The QR is the point.** The scan strip pairs `SCAN TO ADD` and the CTA with
+  a white tile, a 2px brand-blue frame, and a soft shadow. The modules fill
+  the QR box; the white tile supplies the required quiet zone. The QR encodes
+  a one-word `#/shared` link (the same `VS.share` payload) so scanning opens
+  VocabStudy with the word ready to add. M correction is the default; a long
+  entry drops to L only when M would shrink a module below 3px. At the 1,800-
+  character QR limit the payload sheds example, then definition; it never
+  includes private fields.
 - **Accessible and contained.** The dialog uses `showModal()`, a visible
   close, `aria-labelledby`, status text for save/share feedback, and no manual
   focus trap — the browser owns top-layer focus. On phones it becomes a

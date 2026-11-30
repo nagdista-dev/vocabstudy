@@ -30,13 +30,12 @@
       brandMark: 42, brandName: 28, brandTag: 14,
       levelH: 40, levelPad: 14, levelSize: 18,
       senseSize: 24, metaSize: 15, metaH: 36, metaGap: 10, ipaSize: 24,
-      footer: 256, footerPad: 40, ctaGap: 24, qr: 208,
-      ctaKicker: 13, ctaTitle: 32, ctaBody: 17, ctaTrust: 13,
-      bodyPad: 40, bodyGap: 20, bodyGapMax: 34, bodyScale: 1.1,
-      arMax: 42, arLines: 2, arPadX: 24, arPadY: 18, arLabel: 12, arGap: 16, arMinH: 90,
+      footer: 280, footerPad: 40, ctaGap: 28, qr: 208, qrTile: 232, qrTileR: 18,
+      ctaKicker: 13, ctaTitle: 34, ctaTrust: 13,
+      bodyPad: 40, bodyGap: 20, bodyGapEx: 14, bodyGapMax: 40, bodyScale: 1.1,
+      arMax: 42, arLines: 2, arPadX: 28, arPadY: 16, arMinH: 82, arMinW: 176,
       defSize: 34, defLines: 2, defLh: 1.38,
-      exSize: 30, exLines: 2, exLh: 1.45,
-      labelSize: 13, labelGap: 8,
+      exSize: 28, exLines: 2, exLh: 1.45,
       label: "Square",
     },
     story: {
@@ -47,13 +46,12 @@
       brandMark: 48, brandName: 34, brandTag: 17,
       levelH: 52, levelPad: 18, levelSize: 22,
       senseSize: 30, metaSize: 18, metaH: 44, metaGap: 12, ipaSize: 30,
-      footer: 328, footerPad: 60, ctaGap: 32, qr: 280,
-      ctaKicker: 16, ctaTitle: 40, ctaBody: 20, ctaTrust: 16,
-      bodyPad: 60, bodyGap: 28, bodyGapMax: 44, bodyScale: 1.3,
-      arMax: 54, arLines: 3, arPadX: 30, arPadY: 24, arLabel: 15, arGap: 20, arMinH: 118,
+      footer: 360, footerPad: 60, ctaGap: 36, qr: 280, qrTile: 312, qrTileR: 22,
+      ctaKicker: 16, ctaTitle: 44, ctaTrust: 16,
+      bodyPad: 60, bodyGap: 28, bodyGapEx: 18, bodyGapMax: 52, bodyScale: 1.3,
+      arMax: 54, arLines: 3, arPadX: 36, arPadY: 22, arMinH: 108, arMinW: 232,
       defSize: 44, defLines: 3, defLh: 1.38,
-      exSize: 38, exLines: 2, exLh: 1.45,
-      labelSize: 17, labelGap: 10,
+      exSize: 36, exLines: 2, exLh: 1.45,
       label: "Story",
     },
   };
@@ -70,9 +68,9 @@
       headerInk: "#FFFFFF", headerMuted: "rgba(255,255,255,.74)",
       ink: "#111A2E", ink2: "#465066", ink3: "#6B7688",
       mark: "#FFD84D", markInk: "#111A2E",
-      band: "#FFF3C8", bandLine: "#F0DFA0", bandInk: "#111A2E", bandLabel: "#7A6420",
-      footer: "#0E1729", footerInk: "#FFFFFF", footerMuted: "rgba(255,255,255,.68)", footerLine: "rgba(255,255,255,.10)",
-      qr: "#FFFFFF", qrInk: "#0E1729",
+      band: "#FFF3C8", bandLine: "#F0DFA0", bandInk: "#111A2E",
+      footer: "#EDF2FC", footer2: "#E3EAF8", footerInk: "#111A2E", footerMuted: "#465066", footerKicker: "#2451D6", footerLine: "#D4DEF1",
+      qr: "#FFFFFF", qrInk: "#111A2E", qrBorder: "#2451D6", qrShadow: "rgba(17,26,46,.18)",
       shadow: "rgba(0,0,0,.44)",
       chip: "rgba(255,255,255,.14)", chipLine: "rgba(255,255,255,.20)", chipInk: "#FFFFFF",
     },
@@ -85,9 +83,9 @@
       headerInk: "#F7FAFF", headerMuted: "rgba(247,250,255,.66)",
       ink: "#F2F6FF", ink2: "#B9C6DB", ink3: "#8FA0BA",
       mark: "#FFD84D", markInk: "#111A2E",
-      band: "#332A12", bandLine: "#55471D", bandInk: "#FFE08A", bandLabel: "#D8C070",
-      footer: "#080D18", footerInk: "#FFFFFF", footerMuted: "rgba(255,255,255,.66)", footerLine: "rgba(255,255,255,.08)",
-      qr: "#FFFFFF", qrInk: "#080D18",
+      band: "#332A12", bandLine: "#55471D", bandInk: "#FFE08A",
+      footer: "#121C30", footer2: "#0D1626", footerInk: "#F2F6FF", footerMuted: "#A9B7CC", footerKicker: "#FFD84D", footerLine: "rgba(255,255,255,.10)",
+      qr: "#FFFFFF", qrInk: "#0B1322", qrBorder: "#6C8DFF", qrShadow: "rgba(0,0,0,.55)",
       shadow: "rgba(0,0,0,.58)",
       chip: "rgba(255,255,255,.08)", chipLine: "rgba(255,255,255,.12)", chipInk: "#F7FAFF",
     },
@@ -345,17 +343,9 @@
   }
 
   function measureArabic(ctx, text, maxW, F, scale, maxLines) {
-    const label = "IN ARABIC";
-    const labelSize = F.arLabel * scale;
-    const labelTrack = 0.12 * labelSize;
-    ctx.font = `600 ${labelSize}px ${FACE.body}`;
-    ctx.letterSpacing = `${labelTrack}px`;
-    const labelW = ctx.measureText(label).width;
-    ctx.letterSpacing = "0px";
     const padX = F.arPadX * scale;
     const padY = F.arPadY * scale;
-    const gap = F.arGap * scale;
-    const textW = maxW - padX * 2 - labelW - gap;
+    const textW = maxW - padX * 2;
     const base = F.arMax * scale * 1.06;
 
     let size = base;
@@ -370,8 +360,10 @@
     const clipped = raw.length > maxLines;
     const lines = clampLines(ctx, raw, maxLines, textW);
     const lh = size * 1.3;
+    const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
+    const w = Math.min(maxW, Math.max(F.arMinW * scale, widest + padX * 2 + size * 0.08));
     const h = Math.max(F.arMinH * scale, lines.length * lh + padY * 2);
-    return { label, labelSize, labelTrack, labelW, padX, padY, gap, textW, size, lines, lh, h, clipped };
+    return { padX, padY, textW, size, lines, lh, w, h, clipped };
   }
 
   /* ── Layout: header, body, footer ──────────────────────────────── */
@@ -429,38 +421,31 @@
     };
   }
 
-  function withLabel(b, label, F, scale) {
-    if (!b) return null;
-    const labelScale = Math.min(scale, 1.6);
-    const labelSize = F.labelSize * labelScale;
-    const labelH = labelSize * 1.2;
-    const labelGap = F.labelGap * labelScale;
-    b.label = label;
-    b.labelSize = labelSize;
-    b.labelH = labelH;
-    b.labelGap = labelGap;
-    b.textH = b.h;
-    b.h = labelH + labelGap + b.textH;
-    return b;
+  function bodyRhythm(blocks, F, scale) {
+    const gap = F.bodyGap * scale;
+    const exGap = F.bodyGapEx * scale;
+    const gaps = [];
+    for (let i = 0; i < blocks.length - 1; i++) gaps.push(blocks[i].kind === "ar" ? gap : exGap);
+    const h = blocks.reduce((n, b) => n + b.h, 0) + gaps.reduce((n, g) => n + g, 0);
+    return { gap, exGap, gaps, h };
   }
 
   function measureBody(ctx, data, F, C, scale, includeExample) {
     const maxW = F.w - F.margin * 2 - F.bodyPad * 2;
     const ar = data.arabic ? measureArabic(ctx, data.arabic, maxW, F, scale, F.arLines) : null;
     const def = data.definition
-      ? withLabel(measureLines(ctx, data.definition, maxW, F.defSize * scale, F.defLh, F.defLines, FACE.body, 400, false), "DEFINITION", F, scale)
+      ? measureLines(ctx, data.definition, maxW, F.defSize * scale, F.defLh, F.defLines, FACE.body, 400, false)
       : null;
-    const exW = maxW - 20 * scale;
+    const exW = maxW - 24 * scale;
     const ex = includeExample && data.example
-      ? withLabel(measureLines(ctx, data.example, exW, F.exSize * scale, F.exLh, F.exLines, FACE.ipa, 400, true), "EXAMPLE", F, scale)
+      ? measureLines(ctx, data.example, exW, F.exSize * scale, F.exLh, F.exLines, FACE.ipa, 400, true)
       : null;
     const blocks = [];
     if (ar) blocks.push({ kind: "ar", ...ar });
     if (def) blocks.push({ kind: "def", ...def });
     if (ex) blocks.push({ kind: "ex", ...ex });
-    const gap = F.bodyGap * scale;
-    const h = blocks.reduce((n, b) => n + b.h, 0) + Math.max(0, blocks.length - 1) * gap;
-    return { scale, ar, def, ex, blocks, gap, h };
+    const rhythm = bodyRhythm(blocks, F, scale);
+    return { scale, ar, def, ex, blocks, ...rhythm };
   }
 
   function layoutBody(ctx, data, F, C, available, includeExample) {
@@ -484,14 +469,13 @@
       const maxW = F.w - F.margin * 2 - F.bodyPad * 2;
       const ar = data.arabic ? measureArabic(ctx, data.arabic, maxW, F, scale, 1) : null;
       const def = data.definition
-        ? withLabel(measureLines(ctx, data.definition, maxW, F.defSize * scale, F.defLh, 1, FACE.body, 400, false), "DEFINITION", F, scale)
+        ? measureLines(ctx, data.definition, maxW, F.defSize * scale, F.defLh, 1, FACE.body, 400, false)
         : null;
       const blocks = [];
       if (ar) blocks.push({ kind: "ar", ...ar });
       if (def) blocks.push({ kind: "def", ...def });
-      const gap = F.bodyGap * scale;
-      const h = blocks.reduce((n, b) => n + b.h, 0) + Math.max(0, blocks.length - 1) * gap;
-      best = { scale, ar, def, ex: null, blocks, gap, h };
+      const rhythm = bodyRhythm(blocks, F, scale);
+      best = { scale, ar, def, ex: null, blocks, ...rhythm };
     }
 
     /* A card with only a translation should read as a translation card,
@@ -507,8 +491,6 @@
           if (!cand.clipped && cand.h <= target) { grown = cand; break; }
         }
         if (grown && grown.size > best.ar.size) {
-          grown.labelSize = Math.min(grown.labelSize, F.arLabel * 1.35);
-          grown.labelTrack = px(0.12 * grown.labelSize);
           grown.h = target;
           best.ar = grown;
           best.blocks = [{ kind: "ar", ...grown }];
@@ -517,44 +499,60 @@
       }
     }
 
+    /* One meaning cluster: the translation, then the definition with
+       its example close under it. Spare height opens the gap after the
+       Arabic first; whatever is left centres the cluster. */
     const extra = Math.max(0, available - best.h);
-    const n = Math.max(0, best.blocks.length - 1);
+    const grows = best.blocks.length > 1 && best.blocks[0].kind === "ar";
     const cap = F.bodyGapMax * best.scale;
-    const extraGap = n ? Math.min(extra / n, cap) : 0;
+    const extraGap = grows ? Math.min(extra, Math.max(0, cap - best.gaps[0])) : 0;
     best.extraGap = extraGap;
-    best.extraUsed = extraGap * n;
-    best.top = (available - best.h - best.extraUsed) / 2;
+    best.top = (available - best.h - extraGap) / 2;
     return best;
   }
 
   function layoutFooter(ctx, F, C, card, footerY) {
     const qr = F.qr;
-    const qrX = card.x + card.w - F.footerPad - qr;
-    const qrY = footerY + (F.footer - qr) / 2;
+    const tile = F.qrTile;
+    const tileX = card.x + card.w - F.footerPad - tile;
+    const tileY = footerY + (F.footer - tile) / 2;
+    const qrX = tileX + (tile - qr) / 2;
+    const qrY = tileY + (tile - qr) / 2;
     const textX = card.x + F.footerPad;
-    const textW = qrX - F.ctaGap - textX;
+    const textW = tileX - F.ctaGap - textX;
 
     const kicker = "SCAN TO ADD";
     const kickerFont = `700 ${F.ctaKicker}px ${FACE.body}`;
     const kickerTrack = px(0.14 * F.ctaKicker);
     const kickerH = F.ctaKicker * 1.2;
 
-    const titleText = "Add it to VocabStudy";
+    const titleLines = ["Add this word", "to VocabStudy"];
     let titleSize = F.ctaTitle;
-    ctx.font = `700 ${titleSize}px ${FACE.display}`;
-    while (titleSize > F.ctaTitle - 8 && ctx.measureText(titleText).width > textW) {
-      titleSize -= 2;
+    const fitsTitle = () => {
       ctx.font = `700 ${titleSize}px ${FACE.display}`;
-    }
-    const title = { text: titleText, size: titleSize, h: titleSize * 1.1, font: `700 ${titleSize}px ${FACE.display}` };
+      return titleLines.every((line) => ctx.measureText(line).width <= textW);
+    };
+    while (titleSize > F.ctaTitle - 8 && !fitsTitle()) titleSize -= 1;
+    const titleLh = titleSize * 1.12;
+    const title = {
+      lines: titleLines,
+      size: titleSize,
+      lh: titleLh,
+      h: titleLines.length * titleLh,
+      font: `700 ${titleSize}px ${FACE.display}`,
+    };
 
-    const body = measureLines(ctx, "Scan the code. The word opens ready to add.", textW, F.ctaBody, 1.35, 2, FACE.body, 400, false);
     const trust = { text: "Free. No account. Works offline.", size: F.ctaTrust, h: F.ctaTrust * 1.25, font: `500 ${F.ctaTrust}px ${FACE.body}` };
-    const gap1 = 6; const gap2 = 6; const gap3 = 10;
-    const textH = kickerH + gap1 + title.h + gap2 + body.h + gap3 + trust.h;
+    const gap1 = F.large ? 10 : 8;
+    const gap2 = F.large ? 16 : 12;
+    const textH = kickerH + gap1 + title.h + gap2 + trust.h;
     const textY = footerY + (F.footer - textH) / 2;
 
-    return { y: footerY, h: F.footer, qr, qrX, qrY, textX, textW, kicker, kickerFont, kickerTrack, kickerH, title, body, trust, textH, textY, gap1, gap2, gap3 };
+    return {
+      y: footerY, h: F.footer, qr, qrTile: tile, qrTileR: F.qrTileR,
+      tileX, tileY, qrX, qrY, textX, textW,
+      kicker, kickerFont, kickerTrack, kickerH, title, trust, textH, textY, gap1, gap2,
+    };
   }
 
   function layoutCard(ctx, data, F, C, link) {
@@ -574,9 +572,8 @@
     let y = bodyTop + F.bodyPad + body.top;
     body.blocks.forEach((b, i) => {
       b.y = y;
-      if (b.label) b.textY = b.y + b.labelH + b.labelGap;
       y += b.h;
-      if (i < body.blocks.length - 1) y += body.gap + body.extraGap;
+      if (i < body.blocks.length - 1) y += (body.gaps[i] || 0) + (i === 0 ? body.extraGap : 0);
     });
 
     const footer = layoutFooter(ctx, F, C, card, footerY);
@@ -655,14 +652,17 @@
     );
 
     /* A barely-there paper fall-off keeps the body from reading as a
-       flat rectangle beside the lit header and the dark footer. */
+       flat rectangle beside the lit header and the scan footer. */
     const pg = ctx.createLinearGradient(0, card.y + header.h, 0, footer.y);
     pg.addColorStop(0, C.card);
     pg.addColorStop(1, C.card2);
     ctx.fillStyle = pg;
     ctx.fillRect(card.x, card.y + header.h, card.w, footer.y - card.y - header.h);
 
-    ctx.fillStyle = C.footer;
+    const fg = ctx.createLinearGradient(0, footer.y, 0, footer.y + footer.h);
+    fg.addColorStop(0, C.footer);
+    fg.addColorStop(1, C.footer2);
+    ctx.fillStyle = fg;
     ctx.fillRect(card.x, footer.y, card.w, footer.h);
     ctx.strokeStyle = C.footerLine;
     ctx.lineWidth = 1;
@@ -786,56 +786,38 @@
     const maxW = card.w - F.bodyPad * 2;
     body.blocks.forEach((b) => {
       if (b.kind === "ar") drawArabic(ctx, b, x, maxW, C);
-      else if (b.kind === "def") drawText(ctx, b, x, maxW, C.ink, C);
+      else if (b.kind === "def") drawText(ctx, b, x, maxW, C.ink);
       else if (b.kind === "ex") drawExample(ctx, b, x, maxW, C);
     });
   }
 
-  function drawText(ctx, b, x, maxW, color, C) {
-    if (b.label) {
-      ctx.font = `600 ${b.labelSize}px ${FACE.body}`;
-      ctx.letterSpacing = `${px(0.12 * b.labelSize)}px`;
-      ctx.fillStyle = C.ink3;
-      ctx.direction = "ltr";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillText(b.label, x, b.y + b.labelSize * 0.92);
-      ctx.letterSpacing = "0px";
-    }
-    const textY = b.label ? b.y + b.labelH + b.labelGap : b.y;
+  function drawText(ctx, b, x, maxW, color) {
     ctx.font = b.font;
     ctx.fillStyle = color;
     ctx.direction = b.rtl ? "rtl" : "ltr";
     ctx.textAlign = b.rtl ? "right" : "left";
     ctx.textBaseline = "alphabetic";
     const tx = b.rtl ? x + maxW : x;
-    b.lines.forEach((line, i) => ctx.fillText(line, tx, textY + b.size * 0.82 + i * b.lh));
+    b.lines.forEach((line, i) => ctx.fillText(line, tx, b.y + b.size * 0.82 + i * b.lh));
     ctx.direction = "ltr";
     ctx.textAlign = "left";
   }
 
   function drawArabic(ctx, b, x, maxW, C) {
-    rrect(ctx, x, b.y, maxW, b.h, 12);
+    /* The band hugs the translation instead of ruling the full page:
+       a plaque, not a form field. Long meanings still reach the edge. */
+    const bx = x + (maxW - b.w) / 2;
+    rrect(ctx, bx, b.y, b.w, b.h, Math.min(18, b.h * 0.16));
     ctx.fillStyle = C.band;
     ctx.fill();
     ctx.strokeStyle = C.bandLine;
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    ctx.font = `600 ${b.labelSize}px ${FACE.body}`;
-    ctx.letterSpacing = `${px(b.labelTrack)}px`;
-    ctx.fillStyle = C.bandLabel;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    ctx.direction = "ltr";
-    const labelY = b.h > 220 ? b.y + b.padY + b.labelSize * 0.8 : b.y + b.h / 2 + 1;
-    ctx.fillText(b.label, x + b.padX, labelY);
-    ctx.letterSpacing = "0px";
-
     ctx.font = `700 ${b.size}px ${FACE.arabic}`;
     ctx.fillStyle = C.bandInk;
     ctx.direction = "rtl";
-    ctx.textAlign = "right";
+    ctx.textAlign = "center";
     ctx.textBaseline = "alphabetic";
 
     /* Centre the ink, not the line boxes. Arabic ascenders and
@@ -850,28 +832,18 @@
     });
     const ink = ascent + descent + Math.max(0, b.lines.length - 1) * b.lh;
     const top = b.y + (b.h - ink) / 2;
-    b.lines.forEach((line, i) => ctx.fillText(line, x + maxW - b.padX, top + ascent + i * b.lh));
+    const cx = bx + b.w / 2;
+    b.lines.forEach((line, i) => ctx.fillText(line, cx, top + ascent + i * b.lh));
     ctx.direction = "ltr";
     ctx.textAlign = "left";
   }
 
   function drawExample(ctx, b, x, maxW, C) {
     const ruleW = 3;
-    const gap = 18;
-    const textY = b.label ? b.y + b.labelH + b.labelGap : b.y;
-    if (b.label) {
-      ctx.font = `600 ${b.labelSize}px ${FACE.body}`;
-      ctx.letterSpacing = `${px(0.12 * b.labelSize)}px`;
-      ctx.fillStyle = C.ink3;
-      ctx.direction = "ltr";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "alphabetic";
-      ctx.fillText(b.label, x, b.y + b.labelSize * 0.92);
-      ctx.letterSpacing = "0px";
-    }
+    const gap = Math.max(18, b.size * 0.26);
     const ruleX = b.rtl ? x + maxW - ruleW : x;
     ctx.fillStyle = C.mark;
-    rrect(ctx, ruleX, textY + b.size * 0.12, ruleW, b.textH - b.size * 0.2, 2);
+    rrect(ctx, ruleX, b.y + b.size * 0.12, ruleW, b.h - b.size * 0.2, 2);
     ctx.fill();
 
     ctx.font = b.font;
@@ -880,7 +852,7 @@
     ctx.textAlign = b.rtl ? "right" : "left";
     ctx.textBaseline = "alphabetic";
     const tx = b.rtl ? x + maxW - gap : x + gap;
-    b.lines.forEach((line, i) => ctx.fillText(line, tx, textY + b.size * 0.82 + i * b.lh));
+    b.lines.forEach((line, i) => ctx.fillText(line, tx, b.y + b.size * 0.82 + i * b.lh));
     ctx.direction = "ltr";
     ctx.textAlign = "left";
   }
@@ -888,14 +860,22 @@
   function drawFooter(ctx, F, C, L) {
     const f = L.footer;
 
+    /* The QR is the action: a white tile on the scan strip, framed in
+       brand blue so it reads before the copy does. */
     ctx.save();
-    ctx.shadowColor = "rgba(0,0,0,.28)";
-    ctx.shadowBlur = 22;
-    ctx.shadowOffsetY = 8;
-    rrect(ctx, f.qrX, f.qrY, f.qr, f.qr, 14);
+    ctx.shadowColor = C.qrShadow;
+    ctx.shadowBlur = F.large ? 28 : 20;
+    ctx.shadowOffsetY = F.large ? 10 : 7;
+    rrect(ctx, f.tileX, f.tileY, f.qrTile, f.qrTile, f.qrTileR);
     ctx.fillStyle = C.qr;
     ctx.fill();
     ctx.restore();
+
+    ctx.strokeStyle = C.qrBorder;
+    ctx.lineWidth = 2;
+    rrect(ctx, f.tileX + 1, f.tileY + 1, f.qrTile - 2, f.qrTile - 2, f.qrTileR - 1);
+    ctx.stroke();
+
     drawQr(ctx, L.link, f.qrX, f.qrY, f.qr, C);
 
     let y = f.textY;
@@ -904,35 +884,46 @@
     ctx.direction = "ltr";
     ctx.font = f.kickerFont;
     ctx.letterSpacing = `${f.kickerTrack}px`;
-    ctx.fillStyle = C.mark;
+    ctx.fillStyle = C.footerKicker;
     ctx.fillText(f.kicker, f.textX, y + F.ctaKicker * 0.9);
     ctx.letterSpacing = "0px";
     y += f.kickerH + f.gap1;
 
     ctx.font = f.title.font;
     ctx.fillStyle = C.footerInk;
-    ctx.fillText(f.title.text, f.textX, y + f.title.size * 0.82);
+    f.title.lines.forEach((line, i) => {
+      ctx.fillText(line, f.textX, y + f.title.size * 0.82 + i * f.title.lh);
+    });
     y += f.title.h + f.gap2;
-
-    ctx.font = f.body.font;
-    ctx.fillStyle = C.footerMuted;
-    f.body.lines.forEach((line, i) => ctx.fillText(line, f.textX, y + f.body.size * 0.82 + i * f.body.lh));
-    y += f.body.h + f.gap3;
 
     ctx.font = f.trust.font;
     ctx.fillStyle = C.footerMuted;
-    ctx.globalAlpha = 0.82;
     ctx.fillText(f.trust.text, f.textX, y + f.trust.size * 0.82);
-    ctx.globalAlpha = 1;
   }
 
   function drawQr(ctx, link, x, y, size, C) {
     if (!link) return;
-    const qr = window.qrcode(0, "M");
-    qr.addData(link, "Byte");
-    qr.make();
-    const n = qr.getModuleCount();
-    const cell = Math.max(1, Math.floor(size / (n + 8)));
+
+    /* A long entry can push the QR past the point where a module is
+       three pixels wide, and a dense code stops scanning when the card
+       is shown smaller. Drop to L only then: short entries keep M. */
+    const make = (level) => {
+      const qr = window.qrcode(0, level);
+      qr.addData(link, "Byte");
+      qr.make();
+      return qr;
+    };
+    let qr = make("M");
+    let n = qr.getModuleCount();
+    if (Math.floor(size / n) < 3) {
+      qr = make("L");
+      n = qr.getModuleCount();
+    }
+
+    /* The white tile is the quiet zone. Reserving four more modules
+       inside the QR box would double the margin and shrink the code to
+       a stamp, so the modules fill this box and the tile keeps the gap. */
+    const cell = Math.max(1, Math.floor(size / n));
     const drawn = cell * n;
     const ox = Math.round(x + (size - drawn) / 2);
     const oy = Math.round(y + (size - drawn) / 2);
