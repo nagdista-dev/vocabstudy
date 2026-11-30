@@ -894,36 +894,53 @@ not a menu:
 ## Card image (a word worth sharing)
 
 A word card can become a picture — `Card image` in the card's actions opens a
-second native `<dialog>` over the card. The image is the app's public face on
-social media: bold, friendly, and polished like a global learning app, while
-staying unmistakably VocabStudy.
+second native `<dialog>` over the card. The image is the app's public face, so
+it uses the Study Desk identity itself rather than a separate social template.
 
 - **Preview first.** The canvas is drawn at full size and scaled down in the
-  dialog; nothing leaves until the learner chooses Download or Share. Square
-  1080×1080 and story 1080×1920, Light and Night.
-- **Visual direction.** Three clear zones: a brand-blue header, a warm paper
-  body, and a scan strip that stays light in Light (pale periwinkle) and calm
-  navy in Night. The English word uses Fredoka on a highlighter-yellow band;
-  Atkinson keeps supporting text readable; Bricolage carries the brand and CTA;
-  Baloo Bhaijaan 2 sets the Arabic; Charis carries the example. A contained
-  ghost V adds texture without competing with the content.
+  dialog; nothing leaves until the learner chooses Download or Share. Square is
+  1080×1080 and Story 1080×1920, each in Light or Night. The preview sits on a
+  flat ink desk with square print corners and one restrained shadow. Another
+  ratio is a `FORMATS` entry, not a second drawing engine.
 - **Dictionary only.** The image carries what a dictionary teaches: word,
   learner-written sense, IPA, type, level, Arabic, definition, example. Never
   the learner's context, notes, tags, memory hook, or "your sentences" — an
   image leaves the app, and those are theirs. A sense guessed from the
   definition is omitted rather than shown as a fragment.
-- **Body as one meaning cluster.** The Arabic sits in a plaque that hugs the
-  translation, not a full-width field. Below it, the definition and the
-  italic example sit close together; the gap after the Arabic opens first when
-  there is spare height. No uppercase DEFINITION/EXAMPLE/IN ARABIC labels.
-- **The QR is the point.** The scan strip pairs `SCAN TO ADD` and the CTA with
-  a white tile, a 2px brand-blue frame, and a soft shadow. The modules fill
-  the QR box; the white tile supplies the required quiet zone. The QR encodes
-  a one-word `#/shared` link (the same `VS.share` payload) so scanning opens
-  VocabStudy with the word ready to add. M correction is the default; a long
-  entry drops to L only when M would shrink a module below 3px. At the 1,800-
-  character QR limit the payload sheds example, then definition; it never
-  includes private fields.
+- **Three fields, two materials.** An ink field holds the word, cool paper
+  holds the learning, and a white scan strip closes the card. Light is
+  `#141b2d` / `#f3f5f9` / `#ffffff`; Night is `#171d2b` / `#0f1420` /
+  `#171d2b`, with the ivory text and muted rules from `tokens.css`. One hairline
+  divides each field; no gradients, heavy shadows, chips, plaques or frames.
+- **The word is the one yellow thing.** Atkinson Hyperlegible Next sets the
+  headword at the largest size that fits the field, with a short highlighter
+  swipe (96–168px Square, 132–232px Story) closing the block — never a
+  full-width band. Bricolage Grotesque carries the wordmark and the footer CTA;
+  IBM Plex Sans Arabic carries the translation; Charis SIL carries IPA. The
+  example stays in Atkinson, quieter, indented behind a neutral rule.
+- **A quiet header.** The reversed V mark with its yellow underline, the
+  Bricolage wordmark, and a 1px outlined CEFR label — the level is never a
+  yellow badge. Type and IPA share one line under it; a missing field simply
+  disappears and the rest of the card recentres.
+- **The body is one meaning cluster.** The Arabic sits right-aligned above a
+  short brand-blue rule, the definition follows at reading size, and the
+  example comes last behind a neutral hairline. No DEFINITION / EXAMPLE / IN
+  ARABIC labels. Spare height opens the gap after the Arabic first; whatever
+  remains centres the cluster without moving the scan strip.
+- **Long and missing fields are measured, not guessed.** Every block is sized
+  before it is painted, so nothing clips or overlaps. One- and two-word entries
+  stay on one line whenever one fits; a long single word hyphenates at its
+  fewest lines; a multi-word phrase avoids a stub last line. If an entry is too
+  long to hold all three learning blocks, the example is the one that leaves —
+  the meaning is never truncated to an ellipsis.
+- **The QR is the point.** The scan strip pairs `SCAN TO ADD` and
+  `Keep this word.` with a white tile, one hairline, and whole-pixel modules;
+  the tile itself is the quiet zone. The QR encodes a compact one-word
+  `#/shared` link (the same `VS.share` payload) so scanning opens VocabStudy
+  with the word ready to add. M correction is the default; a long entry drops
+  to L only when M would shrink a module below 3px. The link carries the
+  dictionary core and never the example or private fields; long entries trim
+  sense, Arabic and definition in stages.
 - **Accessible and contained.** The dialog uses `showModal()`, a visible
   close, `aria-labelledby`, status text for save/share feedback, and no manual
   focus trap — the browser owns top-layer focus. On phones it becomes a

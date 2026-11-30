@@ -65,9 +65,7 @@ html.word-image-open body { overflow: hidden; }
   place-items: center;
   min-height: 0;
   padding: var(--s-5);
-  background:
-    radial-gradient(120% 90% at 50% 0%, #1b3160, transparent 70%),
-    #070c16;
+  background: #0d1220;
   overflow: hidden;
 }
 .word-image-canvas {
@@ -76,8 +74,10 @@ html.word-image-open body { overflow: hidden; }
   height: auto;
   max-width: 100%;
   max-height: min(68dvh, 680px);
-  border-radius: 8px;
-  box-shadow: 0 28px 60px -24px rgb(0 0 0 / .7);
+  border-radius: 0;
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / .08),
+    0 20px 48px -26px rgb(0 0 0 / .72);
 }
 .word-image-error {
   max-width: 32ch;
