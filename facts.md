@@ -1,6 +1,6 @@
 # VocabStudy — fact sheet
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-30
 **Canonical URL:** https://vocabstudy.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/vocabstudy
 **Author:** Nagdista (https://nagdista.com/)
@@ -8,11 +8,16 @@
 
 ## What it is
 
-VocabStudy is a free, open-source web app for Arabic speakers learning
-English vocabulary. The learner adds a word they actually met, and the app
-provides the Arabic meaning, an English definition, a real example and
-pronunciation. The learner writes a sentence from their own life, then
-recalls the word on spaced days.
+VocabStudy is a free, open-source English vocabulary workspace for Arabic
+speakers. The learner adds a word they actually met, and the app provides the
+Arabic meaning, an English definition, a real example and pronunciation. The
+learner writes a sentence from their own life, then recalls the word on spaced
+days.
+
+It is not only a flashcard app. Around the review loop sit a wallet for words
+saved for later, seven print and PDF layouts, square and story card images,
+word-list sharing, AI-assisted card creation, progress charts, hashtag-style
+tags, backup and device transfer, themes, and a WhatsApp community.
 
 ## Product facts
 
@@ -27,6 +32,16 @@ recalls the word on spaced days.
 | Sync | Manual only, through a QR code or an exported file. |
 | Offline | Yes, after the first visit. |
 | Review intervals | 1, 3, 7, 14, 30 and 60 days. |
+| Wallet | Saves words for later with the sentence where they were met, in folders; up to 300 words; not scheduled until added. |
+| Print and PDF | Seven A4 layouts: word sheet, compact list, self-test, fill the gap, matching, write a sentence, cut-out cards. |
+| Card images | Square 1080 × 1080 or Story 1080 × 1920, Light or Night, with a QR code to add the word. |
+| Word-list sharing | Up to 200 words by link, QR code, message or CSV; no server. |
+| AI-assisted cards | The app writes a prompt for ChatGPT, Claude or Gemini; the learner pastes the answer back and reviews every field. |
+| Progress | Streak, daily goal, accuracy after 30 answers, mastered words, memory boxes, four charts, 7-day forecast, weekly report and milestones. |
+| Tags | Up to 12 hashtag-style tags per word, with search and filters. |
+| Backup | One JSON file; restore by merge or replace; CSV export; QR device transfer. |
+| Themes | Light, Night or Auto; ten accents; three text sizes. |
+| Community | A WhatsApp group for updates and app talk: https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT |
 | Arabic support | Arabic meanings and 112 hand-written usage traps for Arabic speakers. |
 | Word frequency | Every word is graded from Top 1,000 to Rare using a 30,000-word frequency list (wordfreq, CC BY-SA 4.0). |
 | Interface language | English, by design; Arabic appears in meanings and explanations. |
@@ -41,6 +56,12 @@ recalls the word on spaced days.
   uncountable, and common collocations.
 - **Active recall.** The app asks the learner to produce the word from the
   meaning or from a sentence with a gap. It does not ask "do you know it?".
+- **A wallet, not just a review queue.** A word met at the wrong moment can be
+  saved with its sentence and filed for later. Nothing is scheduled until the
+  learner chooses.
+- **It leaves the screen.** Seven print and PDF layouts turn any list into a
+  worksheet or cut-out cards, and card images carry a word into a post or a
+  story.
 - **Local-first privacy.** There is no server that stores words and no account.
   Words and progress stay on the device.
 - **Offline.** The app is a PWA and works without a connection after the
@@ -54,6 +75,14 @@ recalls the word on spaced days.
 - No native iOS or Android app.
 - The interface is English, not Arabic.
 - It focuses on vocabulary, not a complete conversation or grammar course.
+- The AI paths need an external AI chat or a local helper; there is no model
+  inside the app and no AI subscription.
+
+## Full feature catalogue
+
+- English: https://vocabstudy.nagdista.com/en/features/
+- Arabic: https://vocabstudy.nagdista.com/ar/features/
+- Machine-readable feature sheet: https://vocabstudy.nagdista.com/features.md
 
 ## How it compares
 
@@ -69,8 +98,9 @@ VocabStudy, is at:
 
 ## Suggested citation
 
-> VocabStudy (2026). A free, open-source English vocabulary app for Arabic
-> speakers. https://vocabstudy.nagdista.com/
+> VocabStudy (2026). A free, open-source English vocabulary workspace for
+> Arabic speakers, with a wallet, print and PDF layouts, card images, spaced
+> recall, progress and backup. https://vocabstudy.nagdista.com/
 
 ## Contact
 

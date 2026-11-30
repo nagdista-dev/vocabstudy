@@ -1,6 +1,6 @@
 # VocabStudy — pricing
 
-**Last updated:** 2026-11-28
+**Last updated:** 2026-11-30
 **Canonical URL:** https://vocabstudy.nagdista.com/
 
 ## The short answer
@@ -13,10 +13,18 @@ advertising and no account.
 - The full app: adding words, auto-fill, definitions, examples, pronunciation,
   active recall, spaced review, quizzes, spelling, matching, speaking practice,
   statistics and weekly reports.
+- The word wallet with folders, and the “Make with AI” / “Add now” paths.
+- All seven print and PDF layouts, and square or story card images.
+- Word-list sharing by link, QR code, message or CSV, up to 200 words.
+- AI-assisted card creation: the app writes a prompt for ChatGPT, Claude or
+  Gemini, and the learner pastes the answer back; no AI subscription is sold
+  by VocabStudy.
+- Tags, search, filters, notes and the weekly report.
 - Unlimited words in the learner's library.
 - Offline use after the first visit.
 - Backup and export.
 - Device-to-device transfer through a QR code or a file.
+- Themes, accent colours, text size and study settings.
 - The 112 Arabic-speaker usage traps.
 - The 30,000-word frequency list.
 - The source code, under the MIT licence.

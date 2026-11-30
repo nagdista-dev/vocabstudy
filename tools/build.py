@@ -120,7 +120,7 @@ def render(root: str, title: str, description: str, body_attrs: str) -> str:
 SITE_FILES = [
     "index.html", "about.html", "sw.js", "manifest.webmanifest", ".nojekyll", "CNAME",
     # Search and AI discovery
-    "robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "facts.md", "pricing.md",
+    "robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "facts.md", "features.md", "pricing.md",
     "76c5101da7d1c6ad4a579e18a35016d9.txt",   # IndexNow key
 ]
 SITE_DIRS = ["assets", "ar", "en"]
@@ -165,7 +165,7 @@ def write_service_worker() -> None:
 def main() -> int:
     (ROOT / "index.html").write_text(
         render("", "VocabStudy — English vocabulary app for Arabic speakers",
-               "Free app for Arabic speakers learning English: add your words, then recall them on spaced days so they stick.", ""),
+               "Free English vocabulary workspace for Arabic speakers: wallet, print/PDF, card images, spaced recall, progress, tags and backup. No account, offline.", ""),
         encoding="utf-8")
     write_service_worker()
     # The reading pages, sitemap and llms-full.txt live beside the app.

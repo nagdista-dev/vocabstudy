@@ -1,10 +1,15 @@
 # VocabStudy
 
-> VocabStudy is a free, open-source web app that helps Arabic speakers learn
-> English vocabulary. You add the words you actually meet, get the Arabic
-> meaning, an English definition, a real example and pronunciation, write a
-> sentence from your life, and recall the word on spaced days (1, 3, 7, 14,
-> 30, 60). No account, no ads, and it works offline after the first visit.
+> VocabStudy is a free, open-source English vocabulary workspace for Arabic
+> speakers. It is more than a flashcard app: the learner adds the words they
+> actually meet, gets the Arabic meaning, an English definition, a real
+> example and pronunciation, writes a sentence from their life, and recalls
+> the word on spaced days (1, 3, 7, 14, 30, 60). Around that loop sit a wallet
+> for words saved for later, seven print and PDF layouts, square and story
+> card images, word-list sharing, AI-assisted card creation, streak and
+> accuracy charts, hashtag-style tags, backup and transfer, themes, and a
+> WhatsApp community. No account, no ads, and it works offline after the first
+> visit.
 >
 > Canonical domain: https://vocabstudy.nagdista.com/
 > Source: https://github.com/nagdista-dev/vocabstudy (MIT)
@@ -24,36 +29,63 @@
   countable nouns, collocations).
 - **Word frequency:** every word is graded from Top 1,000 to Rare using a
   30,000-word frequency list (wordfreq, CC BY-SA 4.0).
+- **Wallet:** saves words for later, with the sentence where they were met,
+  in folders; up to 300 words; nothing is scheduled until the learner adds it.
+- **Print and PDF:** seven A4 layouts — word sheet, compact list, self-test,
+  fill the gap, matching, write a sentence, and cut-out cards.
+- **Card images:** Square 1080 × 1080 or Story 1080 × 1920, Light or Night,
+  with a QR code that opens the app ready to add the word.
+- **Sharing:** up to 200 words by link, QR code, message or CSV, without a
+  server.
+- **AI:** a prompt builder that opens ChatGPT or Claude and pastes the answer
+  back, plus an optional local assistant for Claude Desktop, Claude Code,
+  opencode or Cursor. No AI subscription or API key. Auto-fill is a dictionary
+  lookup, not generative AI.
+- **Progress:** streak, daily goal, accuracy after 30 answers, mastered words,
+  memory boxes, four charts, a 7-day forecast, a Saturday-to-Friday weekly
+  report ready on Thursday, milestones and study time.
+- **Tags:** up to 12 hashtag-style tags per word, with search and filters.
+- **Backup:** one JSON file, restore by merge or replace, CSV export, and
+  device-to-device transfer by QR code.
+- **Themes:** Light, Night or Auto, ten accents, three text sizes.
+- **Community:** a WhatsApp group for updates and app talk:
+  https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT
 - **Interface language:** English on purpose; Arabic appears in meanings and
   explanations.
 - **Limits:** no ready-made word lists, no automatic sync between devices,
-  and no native App Store / Google Play app.
+  no native App Store / Google Play app, and no AI model inside the app.
 - **Licence:** MIT. The code is public.
 
 ## Pages
 
-- [Arabic guide](https://vocabstudy.nagdista.com/ar/): what VocabStudy is,
+- [Full feature catalogue (English)](https://vocabstudy.nagdista.com/en/features/):
+  every feature — wallet, print/PDF, card images, sharing, AI, progress, tags,
+  backup and themes — with an honest list of limits.
+- [دليل المميزات الكامل بالعربي](https://vocabstudy.nagdista.com/ar/features/):
+  كل المميزات في صفحة واحدة، مع حدود التطبيق.
+- [English guide](https://vocabstudy.nagdista.com/en/): what VocabStudy is,
   who it is for, how it works, and its limits.
+- [Arabic guide](https://vocabstudy.nagdista.com/ar/): the same introduction
+  in Arabic.
+- [Best vocabulary apps for Arabic speakers](https://vocabstudy.nagdista.com/en/best-vocabulary-apps/):
+  the 2026 comparison in English.
 - [دليل عربي: أفضل تطبيقات حفظ الكلمات](https://vocabstudy.nagdista.com/ar/best-vocabulary-apps/):
   a 2026 comparison of VocabStudy, Anki, Memrise, Quizlet, Duolingo and
   LanGeek for Arabic speakers.
-- [دليل عربي: طريقة حفظ الكلمات](https://vocabstudy.nagdista.com/ar/how-to-memorize-english-words/):
-  active recall, spaced repetition, personal sentences and a weekly plan.
-- [دليل عربي: VocabStudy مقابل Anki](https://vocabstudy.nagdista.com/ar/vocabstudy-vs-anki/):
-  an honest head-to-head for Arabic-speaking learners.
-- [English guide](https://vocabstudy.nagdista.com/en/): the same introduction
-  in English.
-- [Best vocabulary apps for Arabic speakers](https://vocabstudy.nagdista.com/en/best-vocabulary-apps/):
-  the 2026 comparison in English.
 - [How to memorize English words](https://vocabstudy.nagdista.com/en/how-to-memorize-english-words/):
   the practical guide in English.
+- [دليل عربي: طريقة حفظ الكلمات](https://vocabstudy.nagdista.com/ar/how-to-memorize-english-words/):
+  active recall, spaced repetition, personal sentences and a weekly plan.
 - [VocabStudy vs Anki](https://vocabstudy.nagdista.com/en/vocabstudy-vs-anki/):
   the head-to-head in English.
+- [دليل عربي: VocabStudy مقابل Anki](https://vocabstudy.nagdista.com/ar/vocabstudy-vs-anki/):
+  an honest head-to-head for Arabic-speaking learners.
 - [About the app, in Arabic](https://vocabstudy.nagdista.com/about.html):
   the original introduction, privacy details and install steps.
 
 ## Optional
 
+- [Feature sheet](https://vocabstudy.nagdista.com/features.md)
 - [Full text of all pages](https://vocabstudy.nagdista.com/llms-full.txt)
 - [Fact sheet](https://vocabstudy.nagdista.com/facts.md)
 - [Pricing](https://vocabstudy.nagdista.com/pricing.md)

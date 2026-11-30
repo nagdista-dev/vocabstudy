@@ -13,6 +13,11 @@ yours to edit, extend or empty.
 stores your words: your words and progress stay on your device, and it works
 offline.
 
+**Full feature catalogue:** [English](https://vocabstudy.nagdista.com/en/features/) ·
+[العربية](https://vocabstudy.nagdista.com/ar/features/) — wallet, seven print
+and PDF layouts, card images, sharing, AI-assisted cards, progress, tags,
+backup and themes. It is more than a flashcard app.
+
 ## How it works
 
 1. **Add words to your library.** Save a word or phrase from Today to your

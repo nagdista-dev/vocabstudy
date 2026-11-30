@@ -34,10 +34,12 @@ PAGES = [
     "ar/best-vocabulary-apps/index.html",
     "ar/how-to-memorize-english-words/index.html",
     "ar/vocabstudy-vs-anki/index.html",
+    "ar/features/index.html",
     "en/index.html",
     "en/best-vocabulary-apps/index.html",
     "en/how-to-memorize-english-words/index.html",
     "en/vocabstudy-vs-anki/index.html",
+    "en/features/index.html",
 ]
 
 PAIRS = [
@@ -45,11 +47,12 @@ PAIRS = [
     ("ar/best-vocabulary-apps/index.html", "en/best-vocabulary-apps/index.html"),
     ("ar/how-to-memorize-english-words/index.html", "en/how-to-memorize-english-words/index.html"),
     ("ar/vocabstudy-vs-anki/index.html", "en/vocabstudy-vs-anki/index.html"),
+    ("ar/features/index.html", "en/features/index.html"),
 ]
 
 REQUIRED = [
     "robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt",
-    "facts.md", "pricing.md",
+    "facts.md", "features.md", "pricing.md",
 ]
 
 BIDI = re.compile(r"[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]")

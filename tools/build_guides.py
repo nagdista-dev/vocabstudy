@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools" / "templates" / "guide.html"
 SITE = "https://vocabstudy.nagdista.com"
-UPDATED = "2026-11-28"
+UPDATED = "2026-11-30"
 OG_IMAGE = SITE + "/assets/icons/og.png"
 AUTHOR_URL = "https://nagdista.com/"
 GITHUB_URL = "https://github.com/nagdista-dev/vocabstudy"
@@ -41,7 +41,7 @@ PAGES = [
         "slug": "",
         "body": "content/ar/index.html",
         "title": "VocabStudy — تطبيق حفظ كلمات الإنجليزية للعرب | مجاني",
-        "desc": "تطبيق عربي مجاني لحفظ كلمات الإنجليزية: أضف الكلمة التي قابلتها، اكتب جملة عنها، وراجعها في أيام متباعدة حتى تثبت. بدون حساب، ويعمل بدون إنترنت.",
+        "desc": "تطبيق مجاني لحفظ كلمات الإنجليزية للعرب: محفظة كلمات، سبعة قوالب طباعة وPDF، صور بطاقات، بناء بالذكاء الاصطناعي، مراجعة متباعدة، استريك، وسوم، ونسخ احتياطي.",
         "kicker": "دليل VocabStudy · عربي أولًا",
         "h1": "تطبيق لحفظ كلمات الإنجليزية، مبني للعرب من الأساس.",
         "dek": "VocabStudy تطبيق مجاني ومفتوح المصدر. تضيف الكلمة التي قابلتها في مسلسل أو مقال أو إيميل، وتكتب جملة عنها، وتراجعها في أيام متباعدة. لا حساب، ولا إعلانات، ويعمل بدون إنترنت.",
@@ -105,11 +105,26 @@ PAGES = [
         "nav": "compare",
     },
     {
+        "lang": "ar",
+        "slug": "features",
+        "body": "content/ar/features.html",
+        "title": "كل مميزات VocabStudy: المحفظة والطباعة والبطاقات",
+        "desc": "ليست فلاش كاردز فقط: محفظة كلمات بمجلدات، سبعة قوالب طباعة وPDF، صور بطاقات، بناء بالذكاء الاصطناعي، استريك ودقة، وسوم، نسخ احتياطي، وثيمات.",
+        "kicker": "دليل المميزات · كل شيء في صفحة",
+        "h1": "كل مميزات VocabStudy في مكان واحد",
+        "dek": "VocabStudy مساحة عمل للمفردات، وليس تطبيق فلاش كاردز فقط. احفظ الكلمة الآن وادرسها لاحقًا، اطبعها في سبعة قوالب أو PDF، حوّلها إلى صورة، ابنِ بطاقات بالذكاء الاصطناعي، وتابع تقدمك.",
+        "reading": "10 دقائق",
+        "pair": "en/features/index.html",
+        "kind": "guide",
+        "crumb": "كل المميزات",
+        "nav": "features",
+    },
+    {
         "lang": "en",
         "slug": "",
         "body": "content/en/index.html",
         "title": "VocabStudy — English Vocabulary App for Arabic Speakers",
-        "desc": "Free English vocabulary app for Arabic speakers: add the words you meet, learn Arabic-speaker traps, and recall them on spaced days. No account, offline.",
+        "desc": "Free English vocabulary workspace for Arabic speakers: a wallet, seven print layouts, card images, spaced recall, progress and backup. No account, offline.",
         "kicker": "VocabStudy guide · Arabic-first",
         "h1": "The English words you meet, made to stay.",
         "dek": "VocabStudy is a free, open-source app for Arabic speakers. Add the word you met in a series, an article or an email, write a sentence with it, and recall it on spaced days. No account, no ads, and it works offline.",
@@ -172,6 +187,21 @@ PAGES = [
         "crumb": "VocabStudy vs Anki",
         "nav": "compare",
     },
+    {
+        "lang": "en",
+        "slug": "features",
+        "body": "content/en/features.html",
+        "title": "VocabStudy Features: Wallet, PDF, Card Images and AI",
+        "desc": "Not just flashcards: a wallet with folders, seven print and PDF layouts, card images, AI-assisted cards, streaks, tags, backup and themes in VocabStudy.",
+        "kicker": "Feature catalogue · everything in one page",
+        "h1": "Every VocabStudy feature, in one place",
+        "dek": "VocabStudy is a vocabulary workspace, not a flashcard app. Save a word now and study it later, print seven kinds of sheet or PDF, turn a word into an image, build cards with AI, and watch your progress.",
+        "reading": "10 min read",
+        "pair": "ar/features/index.html",
+        "kind": "guide",
+        "crumb": "All features",
+        "nav": "features",
+    },
 ]
 
 
@@ -213,15 +243,18 @@ def lastmod(*rels: str) -> str:
 
 def nav_html(page: dict) -> str:
     ar = page["lang"] == "ar"
+    guide = ("/ar/", "الدليل") if ar else ("/en/", "Guide")
+    features = ("/ar/features/", "المميزات") if ar else ("/en/features/", "Features")
+    compare = ("/ar/best-vocabulary-apps/", "المقارنة") if ar else ("/en/best-vocabulary-apps/", "Compare")
     if page["nav"] == "hub":
         links = [("/ar/#how", "كيف يعمل")] if ar else [("/en/#how", "How it works")]
-        links.append(("/ar/best-vocabulary-apps/", "المقارنة") if ar else ("/en/best-vocabulary-apps/", "Compare"))
+        links += [features, compare]
     elif page["nav"] == "guide":
-        links = [("/ar/", "الدليل")] if ar else [("/en/", "Guide")]
-        links.append(("/ar/best-vocabulary-apps/", "المقارنة") if ar else ("/en/best-vocabulary-apps/", "Compare"))
+        links = [guide, features]
+    elif page["nav"] == "features":
+        links = [guide, compare]
     else:
-        links = [("/ar/", "الدليل")] if ar else [("/en/", "Guide")]
-        links.append(("/ar/how-to-memorize-english-words/", "طريقة الحفظ") if ar else ("/en/how-to-memorize-english-words/", "How to memorize"))
+        links = [guide, features]
     pair_url = url_for_output(page["pair"])
     pair_lang = other_lang(page)
     label = "English" if ar else "العربية"
@@ -339,7 +372,21 @@ def schema_graph(page: dict) -> dict:
             "applicationSubCategory": "English vocabulary learning",
             "operatingSystem": "Any (web browser)",
             "url": SITE + "/",
-            "description": "A free, open-source English vocabulary app for Arabic speakers: add your own words, learn Arabic-speaker usage traps, and recall them on spaced days. No account, works offline.",
+            "description": "A free, open-source English vocabulary workspace for Arabic speakers: a wallet, seven print and PDF layouts, card images, spaced recall, progress, tags and backup. No account, works offline.",
+            "featureList": [
+                "Word wallet with folders for saving words to study later",
+                "Seven print and PDF layouts, including cut-out flashcards",
+                "Square and story card images with a QR code",
+                "Share up to 200 words by link, QR code, message or CSV",
+                "AI-assisted card creation with ChatGPT, Claude or Gemini",
+                "Active recall with spaced review after 1, 3, 7, 14, 30 and 60 days",
+                "112 hand-written usage traps for Arabic speakers",
+                "Quiz, spelling, matching, sentence writing and speaking practice",
+                "Streak, daily goal, accuracy, memory boxes and weekly report",
+                "Up to 12 hashtag-style tags per word, with search and filters",
+                "JSON backup, CSV export and QR device transfer",
+                "Light, Night and Auto themes with ten accent colours",
+            ],
             "inLanguage": "en",
             "availableLanguage": ["ar", "en"],
             "isAccessibleForFree": True,
@@ -459,13 +506,13 @@ def footer_html(page: dict) -> str:
     ar = page["lang"] == "ar"
     if ar:
         return f"""<p>VocabStudy — تطبيق مجاني ومفتوح المصدر للعرب الذين يتعلمون الإنجليزية. <a href="/">افتح التطبيق</a>.</p>
-<p class="foot-links"><a href="/ar/">الدليل</a> <a href="/ar/best-vocabulary-apps/">أفضل التطبيقات</a> <a href="/ar/how-to-memorize-english-words/">طريقة الحفظ</a> <a href="/ar/vocabstudy-vs-anki/">مقارنة Anki</a> <a href="/about.html">عن التطبيق</a> <a href="/en/" hreflang="en" lang="en">English</a></p>
+<p class="foot-links"><a href="/ar/">الدليل</a> <a href="/ar/features/">المميزات</a> <a href="/ar/best-vocabulary-apps/">أفضل التطبيقات</a> <a href="/ar/how-to-memorize-english-words/">طريقة الحفظ</a> <a href="/ar/vocabstudy-vs-anki/">مقارنة Anki</a> <a href="/about.html">عن التطبيق</a> <a href="/en/" hreflang="en" lang="en">English</a></p>
 <p>عمله <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Nagdista</a> · مفتوح المصدر برخصة MIT · <a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></p>
-<p>آخر تحديث: 28 نوفمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> (CC BY-SA 4.0).</p>"""
+<p>آخر تحديث: 30 نوفمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> (CC BY-SA 4.0).</p>"""
     return f"""<p>VocabStudy is a free, open-source app for Arabic speakers learning English. <a href="/">Open the app</a>.</p>
-<p class="foot-links"><a href="/en/">Guide</a> <a href="/en/best-vocabulary-apps/">Best apps</a> <a href="/en/how-to-memorize-english-words/">How to memorize</a> <a href="/en/vocabstudy-vs-anki/">VocabStudy vs Anki</a> <a href="/about.html">About</a> <a href="/ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
+<p class="foot-links"><a href="/en/">Guide</a> <a href="/en/features/">Features</a> <a href="/en/best-vocabulary-apps/">Best apps</a> <a href="/en/how-to-memorize-english-words/">How to memorize</a> <a href="/en/vocabstudy-vs-anki/">VocabStudy vs Anki</a> <a href="/about.html">About</a> <a href="/ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
 <p>Built by <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit">Nagdista</a> · open source under the MIT licence · <a href="{GITHUB_URL}">GitHub</a></p>
-<p>Last updated: 28 November 2026 · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> (CC BY-SA 4.0).</p>"""
+<p>Last updated: 30 November 2026 · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> (CC BY-SA 4.0).</p>"""
 
 
 def render(page: dict) -> str:

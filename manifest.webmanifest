@@ -1,7 +1,7 @@
 {
   "name": "VocabStudy — vocabulary with spaced recall",
   "short_name": "VocabStudy",
-  "description": "Add the English words you meet, learn them the way a good Arab teacher would, and recall them on spaced days so they stay.",
+  "description": "A free English vocabulary workspace for Arabic speakers: wallet, print and PDF layouts, card images, spaced recall and progress. No account, works offline.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
