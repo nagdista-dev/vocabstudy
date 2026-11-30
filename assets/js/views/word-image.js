@@ -5,12 +5,13 @@
    drawn on Canvas at full size, then downloaded or shared.
 
    Editorial Learning Cards, in the app's own Study Desk language: an
-   ink field for the word, cool paper for the learning, and a white scan
-   strip. The highlighter yellow marks only the word; ink blue carries
-   the action. The body labels its Arabic meaning and its example in the
-   small-label voice, never in plaques. The system is a measured grid;
-   every block is sized before it is painted, so a long word, a long
-   definition, or a missing field can never push one block over another.
+   ink field for the word, cool paper for the learning, and an ink clasp
+   at the bottom-right holding the scan window. The highlighter yellow
+   marks only the word; ink blue carries the action. The body labels its
+   Arabic meaning and its example in the small-label voice, never in
+   plaques. The system is a measured grid; every block is sized before
+   it is painted, so a long word, a long definition, or a missing field
+   can never push one block over another.
 
    Only dictionary fields appear on the image: word, learner-written
    sense, IPA, type, level, Arabic, definition, example. Never context,
@@ -40,9 +41,9 @@
       exSize: 25, exLines: 2, exLh: 1.5, exRule: 3, exGap: 16,
       bodyPadTop: 34, bodyGapFooter: 28, bodyGapAr: 30, bodyGapDef: 10, bodyGapMax: 48,
       bodyScale: 1, bodyScaleMin: 0.74,
-      footerH: 232, footerPadX: 64, qr: 176, qrTile: 200, qrR: 2,
-      kickerSize: 13, ctaSize: 36, domainSize: 18, trustSize: 14,
-      ctaGap1: 8, ctaGap2: 10, ctaGap3: 6,
+      footerH: 232, plateW: 232, plateH: 232, qr: 184, qrTile: 208,
+      ctaSize: 52, subSize: 16, brandSize: 17, domainSize: 14, markSize: 20,
+      ctaGap: 14, colGap: 7,
       large: false,
       label: "Square",
     },
@@ -62,9 +63,9 @@
       exSize: 34, exLines: 3, exLh: 1.5, exRule: 4, exGap: 22,
       bodyPadTop: 58, bodyGapFooter: 36, bodyGapAr: 40, bodyGapDef: 14, bodyGapMax: 68,
       bodyScale: 1, bodyScaleMin: 0.76,
-      footerH: 312, footerPadX: 80, qr: 240, qrTile: 272, qrR: 3,
-      kickerSize: 16, ctaSize: 46, domainSize: 22, trustSize: 17,
-      ctaGap1: 11, ctaGap2: 13, ctaGap3: 9,
+      footerH: 312, plateW: 300, plateH: 312, qr: 244, qrTile: 276,
+      ctaSize: 64, subSize: 18, brandSize: 19, domainSize: 16, markSize: 24,
+      ctaGap: 18, colGap: 8,
       large: true,
       label: "Story",
     },
@@ -82,7 +83,8 @@
       topLine: "rgba(255,255,255,.22)",
       accent: "#ffe066",
       bottom: "#f3f5f9",
-      footer: "#ffffff",
+      clasp: "#141b2d",
+      claspLine: null,
       ink: "#141b2d",
       ink2: "#465066",
       ink3: "#56617a",
@@ -91,7 +93,6 @@
       levelInk: "#e8ecf4",
       qrTile: "#ffffff",
       qrInk: "#141b2d",
-      qrLine: "#d9dfe9",
     },
     night: {
       night: true,
@@ -101,16 +102,16 @@
       topLine: "rgba(232,236,244,.18)",
       accent: "#d9bb52",
       bottom: "#0f1420",
-      footer: "#171d2b",
+      clasp: "#1b2333",
+      claspLine: "rgba(232,236,244,.10)",
       ink: "#e8ecf4",
       ink2: "#b7c0d1",
       ink3: "#9aa4b8",
       rule: "#2c3546",
       brand: "#8fa3ff",
       levelInk: "#e8ecf4",
-      qrTile: "#ffffff",
+      qrTile: "#e8ecf4",
       qrInk: "#0f1420",
-      qrLine: "rgba(255,255,255,.14)",
     },
   };
 
@@ -134,6 +135,7 @@
      say so instead, falling back to a hard cut only for a single very
      long token. */
   const clipWords = (v, n) => {
+    if (!n) return "";
     const s = String(v == null ? "" : v).replace(/\s+/g, " ").trim();
     if (s.length <= n) return s;
     const cut = s.slice(0, n);
@@ -694,54 +696,72 @@
 
   function layoutFooter(ctx, F, C) {
     const footerY = F.h - F.footerH;
-    const tile = F.qrTile;
+    const plateW = F.plateW;
+    const plateH = F.plateH;
+    const plateX = F.w - plateW;
+    const plateY = F.h - plateH;
     const qr = F.qr;
-    const tileX = F.w - F.footerPadX - tile;
-    const tileY = footerY + (F.footerH - tile) / 2;
-    const qrX = tileX + (tile - qr) / 2;
-    const qrY = tileY + (tile - qr) / 2;
+    const tile = F.qrTile;
+    const qrX = plateX + (plateW - qr) / 2;
+    const qrY = plateY + (plateH - qr) / 2;
     const textX = F.padX;
-    const textW = tileX - (F.large ? 72 : 48) - textX;
-
-    const kicker = "SCAN TO ADD";
-    const kickerFont = `700 ${F.kickerSize}px ${FACE.body}`;
-    const kickerTrack = px(0.14 * F.kickerSize);
-    const kickerH = F.kickerSize * 1.2;
+    const textW = plateX - (F.large ? 72 : 56) - textX;
 
     const ctaText = "Keep this word.";
     let ctaSize = F.ctaSize;
-    ctx.font = `600 ${ctaSize}px ${FACE.display}`;
-    while (ctaSize > F.ctaSize * 0.72 && ctx.measureText(ctaText).width > textW) ctaSize -= 1;
+    let ctaFont = `600 ${ctaSize}px ${FACE.display}`;
+    ctx.font = ctaFont;
+    while (ctaSize > F.ctaSize * 0.78 && ctx.measureText(ctaText).width > textW) {
+      ctaSize -= 1;
+      ctaFont = `600 ${ctaSize}px ${FACE.display}`;
+      ctx.font = ctaFont;
+    }
     const ctaLh = ctaSize * 1.16;
-    const cta = {
-      text: ctaText,
-      size: ctaSize,
-      lh: ctaLh,
-      h: ctaLh,
-      font: `600 ${ctaSize}px ${FACE.display}`,
+    const cta = { text: ctaText, size: ctaSize, lh: ctaLh, h: ctaLh, font: ctaFont };
+    const ctaBaseOffset = baseline(ctx, cta.size, cta.h);
+
+    const subText = "Scan to add it. Free, no account, works offline.";
+    let subSize = F.subSize;
+    let subFont = `400 ${subSize}px ${FACE.body}`;
+    ctx.font = subFont;
+    while (subSize > F.subSize * 0.82 && ctx.measureText(subText).width > textW) {
+      subSize -= 1;
+      subFont = `400 ${subSize}px ${FACE.body}`;
+      ctx.font = subFont;
+    }
+    const subLh = subSize * 1.35;
+    const sub = { text: subText, size: subSize, lh: subLh, h: subLh, font: subFont };
+    const subBaseOffset = baseline(ctx, sub.size, sub.h);
+
+    const brandText = "VocabStudy";
+    const domainText = "vocabstudy.nagdista.com";
+    const sepText = " · ";
+    ctx.font = `600 ${F.brandSize}px ${FACE.body}`;
+    const brandW = ctx.measureText(brandText).width;
+    ctx.font = `400 ${F.domainSize}px ${FACE.body}`;
+    const domainW = ctx.measureText(domainText).width;
+    const sepW = ctx.measureText(sepText).width;
+    const colH = Math.max(F.markSize, F.brandSize * 1.3, F.domainSize * 1.3);
+    const col = {
+      markSize: F.markSize, brandText, brandSize: F.brandSize, brandW,
+      domainText, domainSize: F.domainSize, domainW, sepText, sepW,
+      h: colH, gap: F.colGap,
     };
 
-    const domain = {
-      text: "vocabstudy.nagdista.com",
-      size: F.domainSize,
-      h: F.domainSize * 1.25,
-      font: `500 ${F.domainSize}px ${FACE.body}`,
-    };
-    const trust = {
-      text: "Free · no account · works offline",
-      size: F.trustSize,
-      h: F.trustSize * 1.25,
-      font: `400 ${F.trustSize}px ${FACE.body}`,
-    };
-
-    const textH = kickerH + F.ctaGap1 + cta.h + F.ctaGap2 + domain.h + F.ctaGap3 + trust.h;
-    const textY = footerY + (F.footerH - textH) / 2;
+    /* The copy is anchored to the scan window, not to the band: the
+       colophon starts on the code's top edge, the CTA baseline sits
+       just above its bottom edge. The air between them is the pause. */
+    const qrTop = qrY;
+    const qrBottom = qrY + qr;
+    const ctaBase = qrBottom - (F.large ? 20 : 16);
+    const subBase = ctaBase - ctaBaseOffset - F.ctaGap - sub.h + subBaseOffset;
+    const colTop = qrTop;
 
     return {
-      y: footerY, h: F.footerH, qr, qrTile: tile, qrTileR: F.qrR,
-      tileX, tileY, qrX, qrY, textX, textW,
-      kicker, kickerFont, kickerTrack, kickerH,
-      cta, domain, trust, textH, textY,
+      y: footerY, h: F.footerH, plateW, plateH, plateX, plateY,
+      tile, tileX: plateX + (plateW - tile) / 2, tileY: plateY + (plateH - tile) / 2,
+      qr, qrX, qrY, textX, textW, cta, sub, col,
+      ctaBase, subBase, colTop,
     };
   }
 
@@ -940,48 +960,52 @@
   function drawFooter(ctx, F, C, L) {
     const f = L.footer;
 
-    ctx.fillStyle = C.footer;
-    ctx.fillRect(0, f.y, F.w, F.h - f.y);
-    ctx.fillStyle = C.rule;
-    ctx.fillRect(0, f.y, F.w, 1);
-
+    /* The clasp is the card's second ink field: a corner plate cut by
+       the trim, holding one white scan window. No band, no full-width
+       rule; Night adds a 1px keyline so the plate keeps its edge. */
+    ctx.fillStyle = C.clasp;
+    ctx.fillRect(f.plateX, f.plateY, f.plateW, f.plateH);
+    if (C.claspLine) {
+      ctx.fillStyle = C.claspLine;
+      ctx.fillRect(f.plateX, f.plateY, f.plateW, 1);
+      ctx.fillRect(f.plateX, f.plateY, 1, f.plateH);
+    }
     ctx.fillStyle = C.qrTile;
-    rrect(ctx, f.tileX, f.tileY, f.qrTile, f.qrTile, f.qrTileR);
-    ctx.fill();
-    ctx.strokeStyle = C.qrLine;
-    ctx.lineWidth = 1;
-    rrect(ctx, f.tileX + 0.5, f.tileY + 0.5, f.qrTile - 1, f.qrTile - 1, f.qrTileR);
-    ctx.stroke();
+    ctx.fillRect(f.tileX, f.tileY, f.tile, f.tile);
 
     drawQr(ctx, L.link, f.qrX, f.qrY, f.qr, C);
 
-    let y = f.textY;
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.direction = "ltr";
 
-    ctx.font = f.kickerFont;
-    ctx.letterSpacing = `${f.kickerTrack}px`;
+    const col = f.col;
+    const markY = f.colTop + (col.h - col.markSize) / 2;
+    drawMark(ctx, f.textX, markY, col.markSize, C.ink, C.accent, 3.4);
+    const tx = f.textX + col.markSize + col.gap;
+    ctx.font = `600 ${col.brandSize}px ${FACE.body}`;
+    const brandLh = col.brandSize * 1.3;
+    const brandBase = f.colTop + (col.h - brandLh) / 2 + baseline(ctx, col.brandSize, brandLh);
+    ctx.fillStyle = C.ink2;
+    ctx.fillText(col.brandText, tx, brandBase);
+
+    ctx.font = `400 ${col.domainSize}px ${FACE.body}`;
+    const domainLh = col.domainSize * 1.3;
+    const domainBase = f.colTop + (col.h - domainLh) / 2 + baseline(ctx, col.domainSize, domainLh);
+    const sepX = tx + col.brandW;
     ctx.fillStyle = C.ink3;
-    ctx.fillText(f.kicker, f.textX, y + baseline(ctx, F.kickerSize, f.kickerH));
-    ctx.letterSpacing = "0px";
-    y += f.kickerH + F.ctaGap1;
+    ctx.fillText(col.sepText, sepX, domainBase);
+    ctx.fillText(col.domainText, sepX + col.sepW, domainBase);
+
+    ctx.font = f.sub.font;
+    ctx.fillStyle = C.ink2;
+    ctx.fillText(f.sub.text, f.textX, f.subBase);
 
     ctx.font = f.cta.font;
     ctx.letterSpacing = `${px(-0.015 * f.cta.size)}px`;
     ctx.fillStyle = C.brand;
-    ctx.fillText(f.cta.text, f.textX, y + baseline(ctx, f.cta.size, f.cta.h));
+    ctx.fillText(f.cta.text, f.textX - (F.large ? 3 : 2), f.ctaBase);
     ctx.letterSpacing = "0px";
-    y += f.cta.h + F.ctaGap2;
-
-    ctx.font = f.domain.font;
-    ctx.fillStyle = C.ink2;
-    ctx.fillText(f.domain.text, f.textX, y + baseline(ctx, f.domain.size, f.domain.h));
-    y += f.domain.h + F.ctaGap3;
-
-    ctx.font = f.trust.font;
-    ctx.fillStyle = C.ink3;
-    ctx.fillText(f.trust.text, f.textX, y + baseline(ctx, f.trust.size, f.trust.h));
   }
 
   function drawQr(ctx, link, x, y, size, C) {
@@ -989,7 +1013,8 @@
 
     /* M is the default. A long entry can push the QR past the point
        where a module is three pixels wide; only then drop to L, which
-       keeps a dense code readable when the card is shown smaller. */
+       keeps a dense code readable when the card is shown smaller.
+       makeLink trims the payload before this fallback is needed. */
     const make = (level) => {
       const qr = window.qrcode(0, level);
       qr.addData(link, "Byte");
@@ -1003,8 +1028,8 @@
       n = qr.getModuleCount();
     }
 
-    /* The white tile is the quiet zone. The modules fill this box and
-       the tile keeps the four-module gap around it. */
+    /* The white window is the quiet zone: the code is centred inside
+       it with at least four modules of light on every side. */
     const cell = Math.max(1, Math.floor(size / n));
     const drawn = cell * n;
     const ox = Math.round(x + (size - drawn) / 2);
@@ -1086,12 +1111,16 @@
     /* The QR opens the word ready to add. It carries the dictionary
        core, not the learner's notes, and it leaves the example on the
        card: a shorter payload keeps every module at least 3px wide.
-       The fullest variant that still scans wins. */
+       The fullest variant that still scans wins. When even the full
+       dictionary will not hold 3px, the definition and then IPA stay
+       on the card instead of shrinking the code. */
     const variants = [
       { sense: 60, arabic: 180, definition: 200 },
       { sense: 48, arabic: 140, definition: 150 },
       { sense: 40, arabic: 100, definition: 110 },
       { sense: 36, arabic: 80, definition: 80 },
+      { sense: 36, arabic: 80, definition: 0 },
+      { sense: 0, arabic: 60, definition: 0, ipa: false },
     ];
     let fallback = "";
     for (const v of variants) {
@@ -1102,7 +1131,7 @@
         definition: clipWords(data.definition, v.definition),
         type: data.type,
         level: data.level,
-        ipa: data.ipa,
+        ipa: v.ipa === false ? "" : data.ipa,
       };
       const link = shareUrl(await VS.share.encode({
         title: "", from: "VocabStudy", note: "", keys: "adpli", words: [word],

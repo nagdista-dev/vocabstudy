@@ -908,10 +908,14 @@ it uses the Study Desk identity itself rather than a separate social template.
   image leaves the app, and those are theirs. A sense guessed from the
   definition is omitted rather than shown as a fragment.
 - **Three fields, two materials.** An ink field holds the word, cool paper
-  holds the learning, and a white scan strip closes the card. Light is
-  `#141b2d` / `#f3f5f9` / `#ffffff`; Night is `#171d2b` / `#0f1420` /
-  `#171d2b`, with the ivory text and muted rules from `tokens.css`. One hairline
-  divides each field; no gradients, heavy shadows, chips, plaques or frames.
+  holds the learning, and an ink clasp at the bottom-right closes the card.
+  Paper runs to the trim: no footer band, no full-width rule. Light is
+  `#141b2d` ink / `#f3f5f9` paper / `#141b2d` clasp; Night is `#171d2b` /
+  `#0f1420` / `#1b2333`, with the ivory text and muted rules from
+  `tokens.css`. The clasp is flush to the right and bottom edges and holds one
+  white (Light) or ivory (Night) scan window; on Night a 1px 10% ivory keyline
+  on its top and left edges keeps the plate from dissolving into the paper.
+  No gradients, heavy shadows, chips, plaques or frames.
 - **The word is the one yellow thing.** Atkinson Hyperlegible Next sets the
   headword at the largest size that fits the field — up to 252px Square and
   372px Story — with a short highlighter swipe (96–168px Square, 132–232px
@@ -934,7 +938,7 @@ it uses the Study Desk identity itself rather than a separate social template.
   uppercase, tracked and ink-3: they name a block without becoming headings.
   No plaques, no chips.
   Spare height opens the gap after the Arabic first; whatever remains centres
-  the cluster without moving the scan strip.
+  the cluster without moving the clasp.
 - **Long and missing fields are measured, not guessed.** Every block, label
   included, is sized before it is painted, so nothing clips or overlaps. One-
   and two-word entries stay on one line whenever one fits; a long single word
@@ -944,17 +948,30 @@ it uses the Study Desk identity itself rather than a separate social template.
   ellipsis. Direction follows the letters that carry the field: a pure Arabic
   translation is set RTL, while an English example that quotes one Arabic word
   stays LTR.
-- **The QR is the point.** The scan strip pairs a muted `SCAN TO ADD`, the one
-  blue line in the footer — `Keep this word.` — and a white tile with one
-  hairline and whole-pixel modules; the tile itself is the quiet zone. The QR
-  encodes a compact one-word `#/shared` link (the same `VS.share` payload) so
-  scanning opens VocabStudy with the word ready to add. M correction is the
+- **The clasp is the footer.** There is no eyebrow and no `SCAN TO ADD`
+  label. The one brand-blue line is the CTA — `Keep this word.` at 52px Square
+  / 64px Story — with one support line directly above it: `Scan to add it.
+  Free, no account, works offline.` at 16 / 18px in ink-2. A small colophon
+  sits on the scan window's top edge: reversed V mark at 20 / 24px, `VocabStudy`
+  at 17 / 19px, `vocabstudy.nagdista.com` at 14 / 16px, separated by a middle
+  dot. Copy is anchored to the window, not centred in a band: the colophon
+  starts on its top edge and the CTA baseline sits just above its bottom edge,
+  so the air between them is the pause. The mark keeps its yellow underline;
+  the footer adds no second highlighter swipe.
+- **The QR is the point.** The clasp holds one white (Light) or ivory (Night)
+  scan window — 208px Square, 276px Story — with the code at 184 / 244px and
+  whole-pixel modules; the window itself is the quiet zone, with at least four
+  modules of light on every side. The QR encodes a compact one-word `#/shared`
+  link (the same `VS.share` payload) so scanning opens VocabStudy with the word
+  ready to add. The link is measured against the Square code, the smaller of
+  the two windows, so one link serves both formats. M correction is the
   default; a long entry drops to L only when M would shrink a module below
   3px. The link carries the dictionary core and never the example or private
-  fields; long entries trim sense, Arabic and definition in stages, and when
-  no variant reaches a 3px module the shortest compact link is used, not the
-  densest one. A trimmed field stops at a word boundary and carries an
-  ellipsis, so a long translation never ends mid-word on the shared page.
+  fields. Long entries trim sense, Arabic and definition in stages, then drop
+  the definition and finally the IPA rather than ship a code below 3px; if
+  even the shortest link cannot reach 3px, that shortest link is still used.
+  A trimmed field stops at a word boundary and carries an ellipsis, so a long
+  translation never ends mid-word on the shared page.
 - **Accessible and contained.** The dialog uses `showModal()`, a visible
   close, `aria-labelledby`, status text for save/share feedback, and no manual
   focus trap — the browser owns top-layer focus. On phones it becomes a
