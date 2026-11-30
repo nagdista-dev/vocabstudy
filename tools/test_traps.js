@@ -15,11 +15,30 @@ const path = require("path");
 const vm = require("vm");
 
 const root = path.resolve(__dirname, "..");
-const ctx = { window: {}, console };
-ctx.window.VS = { wordKey: (w) => String(w).trim().toLowerCase().replace(/\s+/g, " ") };
-ctx.VS = ctx.window.VS;
+
+// The traps call helpers from core/vs.js (cleanMistake, fixSentence), so load
+// it first. A few DOM stubs are enough: vs.js only wires listeners at load.
+const noop = () => {};
+const stubEl = () => ({
+  style: {}, dataset: {}, classList: { add: noop, remove: noop, toggle: noop, contains: () => false },
+  addEventListener: noop, removeEventListener: noop, appendChild: noop, setAttribute: noop,
+  querySelector: () => null, querySelectorAll: () => [], focus: noop, closest: () => null,
+});
+const doc = new Proxy({
+  addEventListener: noop, removeEventListener: noop,
+  querySelector: () => null, querySelectorAll: () => [],
+  createElement: stubEl, head: { appendChild: noop },
+  body: { classList: { add: noop, remove: noop, toggle: noop, contains: () => false } },
+  documentElement: { style: { setProperty: noop } }, activeElement: { tagName: "BODY" },
+}, { get: (target, key) => (key in target ? target[key] : noop) });
+const ctx = { window: {}, console, document: doc };
+ctx.window.document = doc;
+ctx.window.addEventListener = noop;
+ctx.window.matchMedia = () => ({ matches: false, addEventListener: noop });
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(root, "assets/js/core/usage-traps.js"), "utf8"), ctx);
+vm.runInContext(fs.readFileSync(path.join(root, "assets/js/core/vs.js"), "utf8"), ctx, { filename: "vs.js" });
+ctx.VS = ctx.window.VS;   // the browser exposes window.VS as the global VS
+vm.runInContext(fs.readFileSync(path.join(root, "assets/js/core/usage-traps.js"), "utf8"), ctx, { filename: "usage-traps.js" });
 const VS = ctx.window.VS;
 
 const CLEAN = [

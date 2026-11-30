@@ -231,7 +231,7 @@ content/ar, content/en    the source fragments for the eight reading pages
 assets/js/views/          one file per screen
 assets/js/app.js          routing, navigation, settings, keyboard
 tools/                    build · check · seo_check · build_guides · indexnow · screenshots · templates
-docs/                     architecture, design, learning guide, SEO strategy and setup
+docs/                     architecture, learning guide, sharing, SEO strategy and setup
 marketing/                launch kit and the monthly AI-visibility log
 ```
 
@@ -242,6 +242,7 @@ marketing/                launch kit and the monthly AI-visibility log
 | [docs/SEO-STRATEGY.md](docs/SEO-STRATEGY.md) | see the keyword map, page map, metrics and 90-day plan |
 | [docs/SEO-SETUP.md](docs/SEO-SETUP.md) | verify Search Console and Bing, submit the sitemap, run IndexNow |
 | [marketing/launch-kit.md](marketing/launch-kit.md) | launch copy for X, LinkedIn, Product Hunt, HN and communities |
+| [PRODUCT.md](PRODUCT.md) | read who the app is for, its promise and its principles |
 | [DESIGN.md](DESIGN.md) | change colours, fonts, spacing, motion or sounds safely |
 | [docs/LEARN.md](docs/LEARN.md) | learn web development from this codebase (Arabic) |
 | [mcp/README.md](mcp/README.md) | connect Claude, opencode or Cursor (local MCP) |

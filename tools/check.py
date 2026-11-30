@@ -80,7 +80,13 @@ def check_traps(errors: list[str]) -> None:
         return
     run = subprocess.run([node, str(ROOT / "tools" / "test_traps.js")], capture_output=True, text=True)
     if run.returncode:
-        errors.extend(line.strip() for line in run.stdout.splitlines() if "FAIL" in line)
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            # A crash has no FAIL line — report it instead of passing silently.
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_traps.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
 def check_mcp(errors: list[str]) -> None:
