@@ -791,6 +791,10 @@
     const hadController = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       if (!hadController) return;                 // first install, nothing to announce
+      /* The studio is a task with a file at the end. A reload offer
+         over the export buttons can only lose the sheet the learner
+         is working on; the new version can wait for the next screen. */
+      if (current && current.name === "image") return;
       if (document.querySelector(".update-bar")) return;
       const bar = document.createElement("div");
       bar.className = "update-bar";
@@ -827,8 +831,12 @@
     // between steps is the opposite of help. It can wait for a later visit.
     const flow = document.querySelector("#aiFlow");
     const aiBusy = !!flow && Number(flow.dataset.aiStep) > 1;
+    // The card studio is a task with a file at the end: an install sheet
+    // that lands over the export buttons is the opposite of help. It waits
+    // for another screen, where the invitation is not in the way.
+    const studio = current && current.name === "image";
     return !isStandalone() && !installedNow && phoneOnly() && !typing && !aiBusy
-      && current && current.name !== "start"
+      && current && current.name !== "start" && !studio
       && document.body.dataset.mode !== "activity"
       && !document.querySelector("#settings[open], dialog[open]:not(#installNudge), .update-bar, .toast.is-on");
   }
@@ -896,7 +904,13 @@
   }
 
   function syncInstallNudge() {
-    if (VS.$("#installNudge")) return;          // already on screen (or fading)
+    if (VS.$("#installNudge")) {
+      // A sheet that was already open must not follow the learner into a
+      // screen where the invitation is not wanted (the card studio, an
+      // activity): it is modal, so it would sit over the whole task.
+      if (!nudgeWanted()) hideNudge();
+      return;                                   // already on screen (or fading)
+    }
     clearTimeout(nudgeTimer);
     nudgeTimer = 0;
     if (!nudgeWanted()) { removeNudge(); return; }

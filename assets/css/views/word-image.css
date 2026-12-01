@@ -12,6 +12,8 @@
    The dark stage is deliberate in both themes: a print is judged under
    the lamp, not on the wall it will hang on. */
 
+html.studio-busy { overflow: hidden; }
+
 .studio-page { display: grid; gap: var(--s-5); align-content: start; }
 
 /* ── Head: the word is the title ───────────────────────────────── */
@@ -99,7 +101,7 @@
 }
 .studio-canvas {
   display: block; width: auto; height: auto;
-  max-width: 100%; max-height: min(50dvh, 620px);
+  max-width: 100%; max-height: min(60dvh, 640px);
   border-radius: 1px; background: #fbf7ed;
   box-shadow:
     0 0 0 1px rgb(255 255 255 / .08),
@@ -109,6 +111,11 @@
   transition: opacity var(--base) var(--ease), transform var(--base) var(--ease);
 }
 .studio-stage.is-ready .studio-canvas { opacity: 1; transform: none; }
+.studio-canvas.is-repainting { animation: studio-repaint .32s var(--ease) both; }
+@keyframes studio-repaint {
+  from { opacity: .55; transform: scale(.996); }
+  to { opacity: 1; transform: none; }
+}
 
 /* Colours for the tiny state line under the print. */
 .studio-stage-foot {
@@ -157,15 +164,23 @@
 }
 .studio-sheet {
   position: relative;
-  width: min(55%, calc(min(58dvh, 560px) * var(--studio-ar, 1)));
+  width: min(55%, calc(min(60dvh, 600px) * var(--studio-ar, 1)));
   aspect-ratio: var(--studio-ratio, 1 / 1);
   padding: 9%;
   border-radius: 2px;
   background: #fbf7ed;
-  box-shadow:
-    0 0 0 1px rgb(0 0 0 / .22),
-    0 26px 54px -24px rgb(0 0 0 / .9);
+  clip-path: polygon(
+    7% 0, 100% 0, 100% 100%, 4% 100%,
+    9% 94%, 3% 88%, 10% 81%, 4% 74%, 9% 67%, 2% 60%,
+    8% 53%, 4% 46%, 11% 39%, 3% 32%, 8% 25%, 2% 18%, 7% 9%
+  );
+  filter: drop-shadow(0 26px 54px rgb(0 0 0 / .72));
   overflow: hidden;
+  animation: studio-sheet-breathe 2.6s var(--ease) infinite;
+}
+@keyframes studio-sheet-breathe {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(2px) rotate(-.25deg); }
 }
 .studio-sheet-word,
 .studio-sheet-line {
@@ -213,6 +228,107 @@
 .studio-error-card h3 { margin: 0; font-size: var(--text-lg); line-height: 1.25; }
 .studio-error-card p { margin: 0; max-width: 36ch; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; }
 .studio-error-card .btn { margin-top: var(--s-2); min-width: 140px; }
+
+/* ── The press: the 2× file takes a breath ─────────────────────── */
+/* The file is painted again at full size before it can be encoded.
+   While that happens the page behind a native modal is inert, a small
+   sheet is pressed under the lamp, and the bar reports the two real
+   stages — paint, then pack — instead of pretending to know a percent. */
+.studio-veil {
+  position: fixed; inset: 0; z-index: var(--z-dialog);
+  box-sizing: border-box;
+  width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: var(--s-5);
+  border: 0; background: transparent; color: #eef1f7;
+  display: none;
+}
+.studio-veil[open] { display: grid; place-items: center; }
+.studio-veil::backdrop {
+  background: rgb(8 12 18 / .68);
+  backdrop-filter: blur(3px) saturate(.9);
+}
+.studio-veil-card {
+  display: grid; justify-items: center; gap: 13px;
+  width: min(330px, 100%);
+  padding: 27px 25px 22px;
+  border: 1px solid rgb(255 255 255 / .10);
+  border-radius: var(--r-lg);
+  background: linear-gradient(180deg, #1a2231 0%, #121926 100%);
+  box-shadow:
+    0 34px 90px -34px rgb(0 0 0 / .95),
+    inset 0 1px 0 rgb(255 255 255 / .07);
+  text-align: center;
+  animation: studio-veil-in .26s var(--ease) both;
+}
+@keyframes studio-veil-in {
+  from { opacity: 0; transform: translateY(10px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+.studio-veil-sheet {
+  position: relative;
+  width: 58px; height: 72px;
+  background:
+    linear-gradient(180deg, transparent 0 42%, rgb(255 214 94 / .36) 50%, transparent 58%) 0 0 / 100% 220%,
+    #fbf7ed;
+  clip-path: polygon(
+    8% 0, 100% 0, 100% 100%, 4% 100%,
+    10% 94%, 4% 87%, 11% 80%, 5% 73%, 10% 66%, 3% 59%,
+    9% 52%, 5% 45%, 12% 38%, 4% 31%, 8% 24%, 3% 17%, 9% 9%
+  );
+  filter: drop-shadow(0 14px 20px rgb(0 0 0 / .55));
+  animation:
+    studio-veil-scan 1.7s linear infinite,
+    studio-veil-press 1.35s var(--ease) infinite;
+}
+.studio-veil-sheet::before {
+  content: ""; position: absolute; left: 23%; top: 23%;
+  width: 56%; height: 5px; border-radius: 2px;
+  background: #2c3444;
+}
+.studio-veil-sheet::after {
+  content: ""; position: absolute; left: 23%; top: 38%;
+  width: 44%; height: 2px; border-radius: 1px;
+  background: #f3cf54;
+  box-shadow: 0 9px 0 #cfc6b5, 0 16px 0 #d8d0c1;
+}
+.studio-veil-sheet i {
+  position: absolute; right: 11%; bottom: 11%;
+  width: 16px; height: 16px;
+  border: 1px dashed #b9ae99; background: #f4eee1;
+}
+@keyframes studio-veil-scan {
+  from { background-position: 0 -110%, 0 0; }
+  to { background-position: 0 210%, 0 0; }
+}
+@keyframes studio-veil-press {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(2px) rotate(-.6deg); }
+}
+.studio-veil-title {
+  margin: 3px 0 0; color: #f3f5fa;
+  font-family: var(--font-body); font-size: var(--text-md); font-weight: 700;
+  line-height: 1.3;
+}
+.studio-veil-sub {
+  margin: -7px 0 0; color: #8d97a9;
+  font-size: var(--text-xs); line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.studio-veil-bar {
+  width: 100%; height: 4px; overflow: hidden;
+  border-radius: 2px; background: rgb(255 255 255 / .10);
+}
+.studio-veil-bar i {
+  display: block; height: 100%;
+  width: calc(var(--p, .16) * 100%);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #f3cf54, #ffe9a3);
+  transition: width .45s var(--ease);
+}
+.studio-veil-note {
+  margin: 0; color: #7f899b;
+  font-size: 11.5px; line-height: 1.4;
+}
 
 /* ── Choices: one sheet, three quiet decisions ─────────────────── */
 .studio-panel {
@@ -325,8 +441,16 @@
   transform: rotate(-8deg);
   box-shadow: 0 1px 2px rgb(0 0 0 / .14);
 }
-.studio-choice-focus[data-value="ink"] .studio-marker::before { background: #2b48d6; }
-:root[data-theme="night"] .studio-choice-focus[data-value="ink"] .studio-marker::before { background: #9aabff; }
+/* The ink choice is a pen rule, not a sweep of colour: the swatch shows
+   the same tapered underline the sheet gets. */
+.studio-marker.is-ink::before {
+  width: 24px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%, var(--mark) 16%, var(--mark) 88%, transparent 100%);
+  transform: rotate(-3deg);
+  box-shadow: none;
+}
+:root[data-theme="night"] .studio-marker.is-ink::before { background: linear-gradient(90deg, transparent 0%, #9aabff 16%, #9aabff 88%, transparent 100%); }
 
 /* ── The two ways out ──────────────────────────────────────────── */
 .studio-actions {
@@ -336,6 +460,7 @@
 }
 .studio-actions .btn { width: 100%; }
 .studio-actions .btn-primary { min-height: 50px; font-size: var(--text-md); }
+.studio-actions .btn:disabled { opacity: .58; }
 
 .studio-fine {
   display: grid; gap: var(--s-2);
@@ -353,7 +478,13 @@
 /* ── Phones and tablets: the thumb's own door ──────────────────── */
 .studio-dock { display: none; }
 @media (max-width: 1023px) {
-  .studio-canvas { max-height: min(52dvh, 560px); }
+  /* The studio is a task with one sheet on the table. The tab bar and
+     its raised Add would sit on the card's footer and steal the height
+     the Story preview needs; the back link, brand and menu still carry
+     navigation. The studio dock takes the bar's place when it is needed. */
+  body:has(.studio-canvas) .tab-bar { display: none; }
+  body:has(.studio-canvas) { --tab-clear: 0px; }
+  .studio-canvas { max-height: min(62dvh, 560px); }
   .studio-page { padding-bottom: calc(var(--s-8) + var(--tab-clear) + env(safe-area-inset-bottom)); }
   .studio-dock {
     display: block;
@@ -371,11 +502,15 @@
 }
 @media (max-width: 599px) {
   .studio-page { gap: var(--s-4); padding-top: var(--s-4); }
-  .studio-head { position: relative; align-items: flex-start; padding-top: 1px; }
-  .studio-title { padding-right: 78px; }
+  .studio-head {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start; gap: var(--s-2);
+    position: static; padding-top: 1px;
+  }
+  .studio-title { padding-right: 0; }
   .studio-head-actions {
-    position: absolute; top: -6px; right: 0;
-    margin: 0;
+    position: static; top: auto; right: auto;
+    margin: 0; padding-top: 3px;
   }
   .studio-head-actions .btn {
     min-height: 32px; padding: 0 4px;
@@ -391,7 +526,14 @@
   .studio-block + .studio-block { padding-top: var(--s-4); }
   .studio-actions { padding-top: var(--s-4); }
 }
-@media (max-width: 399px) {
+@media (max-width: 359px) {
+  /* At 320 the page is all preview: the deck would push the stage under
+     the tab bar, and the word card is the thing to see. */
+  .studio-deck { display: none; }
+  .studio-page { gap: var(--s-3); padding-top: var(--s-3); }
+  .studio-stage { padding: 10px; gap: 6px; }
+  .studio-frame { padding: 5px; }
+  .studio-stage-foot { font-size: 11px; gap: var(--s-2); }
   .studio-choices { grid-template-columns: minmax(0, 1fr); }
   .studio-choice { min-height: 56px; padding-block: 7px; }
   .studio-choice-copy b { font-size: var(--text-sm); }
@@ -399,5 +541,7 @@
 @media (prefers-reduced-motion: reduce) {
   .studio-canvas, .studio-loading, .studio-error, .studio-choice-check, .studio-choice { transition: none; }
   .studio-sheet-word, .studio-sheet-line { animation: none; background: #e9e1d2; }
+  .studio-sheet, .studio-canvas.is-repainting,
+  .studio-veil-card, .studio-veil-sheet, .studio-veil-bar i { animation: none; transition: none; }
   .studio-export[data-state="working"]::before { animation: none; }
 }

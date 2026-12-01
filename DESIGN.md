@@ -980,25 +980,34 @@ rather than a separate social template.
   drawing engine. Files are named for what they are
   (`vocabstudy-serendipity-story-night-ink.png`).
 - **Three quiet decisions, one strong exit.** Shape and Paper are drawn as
-  miniature sheets and real swatches; Focus is the marker stroke itself. Each
-  is a 60px card with `aria-pressed`, a check and a one-line reason (`1:1 ·
+  miniature sheets and real swatches; Focus is the mark itself — a chisel
+  marker stroke for Highlighter, a drawn pen rule under the baseline for Ink.
+  Each is a 60px card with `aria-pressed`, a check and a one-line reason (`1:1 ·
   feed`, `Ivory paper`). Download PNG is the only primary button; Share image
   is tonal and hands the PNG to the system share sheet where files are
   supported, falling back to a save. The fine print says what the stamp does
   and what never leaves the app.
 - **A phone gets the thumb's door.** Below 1024px the choices stack under the
-  print. A dock slides up only once the print has left the viewport
-  (`IntersectionObserver`, not a scroll guess), so it never covers the first
-  choice, and it steps aside while the panel's own Download and Share are on
-  screen. It sits above the tab bar with safe-area padding and repeats the
-  two actions; the panel keeps the labelled buttons for keyboard and
-  screen-reader use.
+  print and the global tab bar steps aside: the studio ends in a file, and a
+  raised Add over the sheet's footer is the wrong door. The back link, brand
+  and menu still carry navigation. A dock slides up only once the print has
+  left the viewport (`IntersectionObserver`, not a scroll guess), so it never
+  covers the first choice, and it steps aside while the panel's own Download
+  and Share are on screen. It sits above the safe area and repeats the two
+  actions; the panel keeps the labelled buttons for keyboard and screen-reader
+  use.
 - **States are part of the page.** While fonts, the QR encoder and the link
   are prepared, the stage shows a paper skeleton with a shimmer and the line
   "Writing the note…". The export chip reads `Rendering 2×…`, then `2× file
   ready` (or `2× unavailable`). A failure becomes a card on the same desk
   with the reason and Try again; `aria-busy` and a live region carry the same
   news to a screen reader.
+- **The press is held.** Exporting is the one slow job in the app, so the 2×
+  paint raises a modal press sheet: a sheet under a scanning bar, the size
+  being written and `Painting` → `Packing` → `Ready`. It cannot be dismissed
+  (no Escape, no backdrop tap) and page scroll is locked, so a second press
+  cannot start a second canvas; when it closes, focus returns to the button
+  that opened it.
 - **Dictionary only.** The image carries what a dictionary teaches: word,
   learner-written sense, IPA, type, level, Arabic, definition, example. Never
   the learner's context, notes, tags, memory hook, or "your sentences" — an
@@ -1008,8 +1017,8 @@ rather than a separate social template.
   desk: a torn left edge with bite marks, page-stack slivers at the
   bottom-right, paper grain and fibres, and a layered cast shadow. Daylight is
   ivory `#fbf7ed` on a warm `#d7d1c4` desk; Lamplight is a dark notebook page
-  `#1b2230` under a lamp, with an ivory stamp. The highlighter, the ink-blue
-  signature and the postmark are the only accents. No wire binding, boxes,
+  `#1b2230` under a lamp, with an ivory stamp. The highlighter wash, the ink
+  pen rule and the postmark are the only accents. No wire binding, boxes,
   plaques or chips.
 - **One written voice.** Instrument Serif italic carries the headword (up to
   132px Square / 204px Story, shrinking to 54 / 74) and the sense (44 / 68);

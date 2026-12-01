@@ -562,6 +562,10 @@
 body.has-undo .update-bar { visibility: hidden; }
 /* In an activity the answers are the primary actions: the update waits for the round to end. */
 body:has(.activity) .update-bar { display: none; }       /* one bar at a time at the bottom: the Undo wins for 10 s */
+/* The card studio ends in a file. An update bar over the export buttons
+   can only invite a reload that loses the sheet; it waits for a screen
+   where nothing is in progress. */
+body:has(.studio-canvas) .update-bar { display: none; }
 /* The Menu is a modal map: a notice behind it can wait until it closes. */
 body:has(.index-dialog[open]) .update-bar,
 body:has(.index-dialog[open]) .install-nudge,

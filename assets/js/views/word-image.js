@@ -45,7 +45,7 @@
       bodyGapAr: 28, bodyGapDef: 22, bodyScaleMin: 0.74,
       bodyMax: { 1: 1.36, 2: 1.28, 3: 1.22 },
       footerH: 172, stamp: 172, qr: 136,
-      ctaSize: 46, subSize: 17, domainSize: 14.5,
+      ctaSize: 46, subSize: 17, domainSize: 16,
       ctaGap: 7, subGap: 6, footerTextGap: 32,
       postmark: 46,
     },
@@ -66,7 +66,7 @@
       bodyGapAr: 44, bodyGapDef: 34, bodyScaleMin: 0.76,
       bodyMax: { 1: 1.75, 2: 1.65, 3: 1.52 },
       footerH: 234, stamp: 234, qr: 186,
-      ctaSize: 60, subSize: 21, domainSize: 17,
+      ctaSize: 60, subSize: 21, domainSize: 18,
       ctaGap: 9, subGap: 8, footerTextGap: 48,
       postmark: 68,
     },
@@ -93,14 +93,14 @@
       grainLight: "rgba(255,255,255,.34)",
       ink: "#1c2433",
       ink2: "#4c5565",
-      ink3: "#6f7683",
-      labelInk: "#6f7683",
+      ink3: "#5a616e",
+      labelInk: "#565d6a",
       hair: "#d8cfbd",
       brand: "#2b48d6",
       logoTile: "#2b48d6",
       logoMark: "#ffe066",
       logoOn: "#ffffff",
-      postmark: "rgba(40,48,62,.40)",
+      postmark: "rgba(40,48,62,.50)",
       stamp: "#fffdf6",
       stampEdge: "rgba(28,36,51,.20)",
       qrInk: "#141b2d",
@@ -128,7 +128,7 @@
       logoTile: "#3d5bf0",
       logoMark: "#ffe066",
       logoOn: "#ffffff",
-      postmark: "rgba(226,231,241,.34)",
+      postmark: "rgba(226,231,241,.43)",
       stamp: "#f2ecdc",
       stampEdge: "rgba(0,0,0,.24)",
       qrInk: "#10151f",
@@ -136,8 +136,8 @@
   };
 
   const ACCENTS = {
-    highlighter: { paper: "#f3cf54", night: "#f7d76b" },
-    ink: { paper: "#2b48d6", night: "#9aabff" },
+    highlighter: { paper: "#f5d94f", night: "#f7d76b" },
+    ink: { paper: "#0f5fc8", night: "#9aabff" },
   };
 
   /* Instrument Serif is the written word: a broad-nib hand with the
@@ -214,7 +214,7 @@
   function themeColors(theme, accent) {
     const base = THEMES[theme] || THEMES.paper;
     const chosen = ACCENTS[accent] || ACCENTS.highlighter;
-    return Object.assign({}, base, { accent: chosen[theme] || chosen.paper });
+    return Object.assign({}, base, { accent: chosen[theme] || chosen.paper, accentName: accent });
   }
 
   /* ── Canvas primitives ─────────────────────────────────────────── */
@@ -636,12 +636,16 @@
       const quoteFont = `italic 400 ${Math.round(quote)}px ${FACE.body}`;
       ctx.font = quoteFont;
       const quoteW = ctx.measureText("“").width;
-      /* The quote hangs in the margin; every written line still starts
-         on the same left edge as the label and the meaning. */
-      ex = measureLines(ctx, data.example, measureW, F.exSize * scale, F.exLh, F.exLines, FACE.body, "italic 400");
+      const sample = String(data.example).trim();
+      const quoted = /^[“"']/.test(sample) || /[”"']$/.test(sample);
+      /* The opening quote hangs in the margin; the closing one is
+         measured with the last line, so it can never be orphaned. */
+      const closeW = quoted || rtl(sample) ? 0 : ctx.measureText("”").width + quote * 0.02;
+      ex = measureLines(ctx, data.example, measureW - closeW, F.exSize * scale, F.exLh, F.exLines, FACE.body, "italic 400");
       if (ex) {
-        ex.quote = quote;
+        ex.quote = quoted || rtl(sample) ? 0 : quote;
         ex.quoteW = quoteW;
+        ex.quoteClose = !quoted && !rtl(sample);
         attachLabel(ex, "as in", F.exLabelSize);
       }
     }
@@ -666,7 +670,7 @@
     const maxScale = (F.bodyMax && F.bodyMax[count]) || (F.bodyMax && F.bodyMax[3]) || 1.1;
     /* The sense is the deck under the headword. The body may grow to fill
        a tall sheet, but it never grows past the line that introduces it. */
-    const senseCap = data.sense ? (F.senseSize / F.defSize) * 1.03 : maxScale;
+    const senseCap = data.sense ? (F.senseSize / F.defSize) : maxScale;
     const bodyCap = Math.min(maxScale, senseCap);
     let best = null;
     let smallest = null;
@@ -853,57 +857,112 @@
     ctx.restore();
   }
 
-  /* The note is not a poster: it is a sheet cut from a larger book.
-     Three edges are trimmed straight, the left edge keeps the bite marks
-     of the tear, and a sliver of the pages beneath it shows at the
-     bottom-right. The path is seeded so the same entry always tears the
-     same way. */
+  /* The note is not a poster: it is a sheet torn from a larger book.
+     Three edges are trimmed straight, the left edge keeps the rag of the
+     tear, and the pages beneath show as a thin stack at the bottom-right.
+     The path is seeded so the same entry always tears the same way. */
+
+  function tearPoints(F, seed, dx, dy) {
+    const x0 = F.desk + dx;
+    const y0 = F.desk + dy;
+    const y1 = F.h - F.desk + dy;
+    const r = rng(seed);
+    const pts = [];
+    const amp = F.large ? 1.12 : 0.96;
+    let y = y0 + 3;
+    while (y < y1 - 3) {
+      /* Three scales of damage: the slow drift of the tear, a medium
+         wander, and the grain of the fibre itself. The fine spacing is
+         what separates a tear from a decorative sawtooth. */
+      const slow = 3.6
+        + 4.2 * Math.sin(y * 0.0062 + 1.1)
+        + 2.6 * Math.sin(y * 0.021 + 4.2);
+      const fine = (r() - 0.5) * 1.7;
+      let bite = (slow + fine + Math.pow(r(), 3) * 4.6) * amp;
+      if (r() < 0.018) bite += (6 + r() * 11) * amp;
+      pts.push([x0 + bite, y]);
+      y += (2.4 + r() * 3.4) * amp;
+    }
+    return pts;
+  }
+
   function paperPath(ctx, F, seed = 41, dx = 0, dy = 0) {
     const x0 = F.desk + dx;
     const y0 = F.desk + dy;
     const x1 = F.w - F.desk + dx;
     const y1 = F.h - F.desk + dy;
-    const r = rng(seed);
+    const r = rng(seed + 7);
+    const pts = tearPoints(F, seed, dx, dy);
     ctx.beginPath();
-    ctx.moveTo(x0 + 7, y0 + 1);
-    for (let x = x0 + 7; x < x1 - 6; x += 24) {
-      ctx.lineTo(x, y0 + 0.5 + (r() - 0.5) * 0.6);
+    ctx.moveTo(x0 + 13, y0 + 0.6);
+    for (let x = x0 + 13; x < x1 - 8; x += 22) {
+      ctx.lineTo(x, y0 + 0.6 + (r() - 0.5) * 0.7);
     }
     ctx.lineTo(x1 - 2, y0 + 0.5);
-    for (let y = y0 + 10; y < y1 - 6; y += 26) {
-      ctx.lineTo(x1 + (r() - 0.5) * 1.2, y);
+    for (let y = y0 + 12; y < y1 - 8; y += 24) {
+      ctx.lineTo(x1 + (r() - 0.5) * 1.0, y);
     }
     ctx.lineTo(x1, y1 - 2);
-    for (let x = x1 - 10; x > x0 + 8; x -= 22) {
+    for (let x = x1 - 10; x > x0 + 14; x -= 20) {
       ctx.lineTo(x, y1 + (r() - 0.5) * 1.8);
     }
-    ctx.lineTo(x0 + 5, y1);
-    for (let y = y1 - 2; y > y0 + 4; y -= 11) {
-      const bite = 2 + r() * 6;
-      ctx.lineTo(x0 + bite, y);
-      if (y - 5 > y0) ctx.lineTo(x0 + 1 + r() * 2.2, y - 5);
+    ctx.lineTo(x0 + 12, y1);
+    for (let i = pts.length - 1; i >= 0; i--) {
+      ctx.lineTo(pts[i][0], pts[i][1]);
     }
-    ctx.lineTo(x0 + 7, y0 + 1);
     ctx.closePath();
   }
 
   function drawPageStack(ctx, F, C) {
-    for (let i = 2; i >= 1; i--) {
-      const dx = 4 + i * 4;
-      const dy = 6 + i * 5;
+    /* Three sheets under the note: enough to read as a small pile, not
+       a deck of cards. The deepest one is the darkest so the edges
+       separate without another shadow. */
+    for (let i = 3; i >= 1; i--) {
+      const dx = 5 + i * 5;
+      const dy = 7 + i * 7;
       ctx.save();
       ctx.shadowColor = C.shadow;
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = 7;
       ctx.shadowOffsetY = 3;
-      ctx.fillStyle = i === 2 ? C.paperLow : C.paper;
+      ctx.fillStyle = i === 1 ? C.paper : C.paperLow;
       paperPath(ctx, F, 41, dx, dy);
       ctx.fill();
       ctx.restore();
       ctx.strokeStyle = C.edge;
-      ctx.lineWidth = 0.8;
+      ctx.lineWidth = 0.75;
       paperPath(ctx, F, 41, dx, dy);
       ctx.stroke();
     }
+  }
+
+  function drawTearFibres(ctx, F, C) {
+    const pts = tearPoints(F, 41, 0, 0);
+    const r = rng(1201);
+    const fibre = C.night ? "rgba(196,205,222,.5)" : C.paperHigh;
+    ctx.save();
+    ctx.lineCap = "round";
+    for (let i = 0; i < pts.length; i++) {
+      if (r() < 0.42) continue;
+      const [ex, ey] = pts[i];
+      const len = 1.1 + r() * 5.4;
+      ctx.globalAlpha = 0.12 + r() * 0.34;
+      ctx.strokeStyle = i % 3 === 0 ? C.edge : fibre;
+      ctx.lineWidth = 0.55 + r() * 0.85;
+      ctx.beginPath();
+      ctx.moveTo(ex + 0.4, ey);
+      ctx.lineTo(ex - len, ey + (r() - 0.5) * 5.5);
+      ctx.stroke();
+    }
+    /* A few crumbs caught on the desk, the way a fresh tear leaves
+       them. They sit outside the sheet, never on the writing. */
+    for (let i = 0; i < 14; i++) {
+      const p = pts[Math.floor(r() * pts.length)];
+      if (!p) break;
+      ctx.globalAlpha = 0.12 + r() * 0.22;
+      ctx.fillStyle = fibre;
+      ctx.fillRect(p[0] - 3 - r() * 9, p[1] + (r() - 0.5) * 10, 0.8 + r() * 1.2, 0.8 + r() * 1.2);
+    }
+    ctx.restore();
   }
 
   function drawPaper(ctx, F, C) {
@@ -971,6 +1030,27 @@
       ctx.fillRect(x + r() * w, y + r() * h, 2 + r() * 7, 1);
     }
     ctx.globalAlpha = 1;
+
+    /* The deckle: a pale lip just inside the tear, then a soft shade
+       that makes the rag look lifted from the page below. Both follow
+       the same seed as the path, so the light sits on the tear. */
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x - 2, y, 34, h);
+    ctx.clip();
+    /* The ragged edge has no hard border. A soft shadow sinks inward
+       from the tear (two wide, faint passes), and a single fibre-light
+       line sits on the edge itself. */
+    ctx.strokeStyle = C.night ? "rgba(0,0,0,.10)" : "rgba(74,54,28,.032)";
+    ctx.lineWidth = 20;
+    paperPath(ctx, F, 41, 8, 0);
+    ctx.stroke();
+    ctx.strokeStyle = C.night ? "rgba(255,255,255,.09)" : "rgba(255,255,255,.40)";
+    ctx.lineWidth = 1.3;
+    paperPath(ctx, F, 41, 0.25, 0);
+    ctx.stroke();
+    ctx.restore();
+
     ctx.restore();
 
     ctx.strokeStyle = C.edge;
@@ -978,25 +1058,10 @@
     paperPath(ctx, F);
     ctx.stroke();
 
-    /* Paper fibres along the tear: short, pale, mostly outside the
-       sheet, the way a torn edge keeps a little fuzz. */
-    const fib = rng(991);
-    ctx.save();
-    ctx.strokeStyle = C.night ? C.paperLow : C.paperHigh;
-    ctx.lineWidth = 0.8;
-    for (let yy = y + 8; yy < y + h - 8; yy += 6) {
-      if (fib() < 0.45) continue;
-      ctx.globalAlpha = 0.20 + fib() * 0.30;
-      const sx = x + 1 + fib() * 8;
-      ctx.beginPath();
-      ctx.moveTo(sx, yy);
-      ctx.lineTo(sx + 3 + fib() * 6, yy + (fib() - 0.5) * 3);
-      ctx.stroke();
-    }
-    ctx.restore();
+    drawTearFibres(ctx, F, C);
   }
 
-  function drawMarker(ctx, x, y, w, h, color, seed, night) {
+  function drawMarker(ctx, x, y, w, h, color, seed, night, ink) {
     const r = rng(seed);
     const width = Math.max(24, w);
     ctx.save();
@@ -1029,17 +1094,18 @@
         ctx.closePath();
       };
       const glow = ctx.createLinearGradient(0, midY - half * 4, 0, midY + half * 4);
-      glow.addColorStop(0, "rgba(255,214,94,0)");
-      glow.addColorStop(0.38, "rgba(255,214,94,.16)");
-      glow.addColorStop(0.52, "rgba(255,214,94,.30)");
-      glow.addColorStop(1, "rgba(255,214,94,0)");
+      const halo = ink ? "154,171,255" : "255,214,94";
+      glow.addColorStop(0, `rgba(${halo},0)`);
+      glow.addColorStop(0.38, `rgba(${halo},${ink ? ".20" : ".16"})`);
+      glow.addColorStop(0.52, `rgba(${halo},${ink ? ".38" : ".30"})`);
+      glow.addColorStop(1, `rgba(${halo},0)`);
       ctx.fillStyle = glow;
       path();
       ctx.fill();
 
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = color;
-      ctx.globalAlpha = 0.62;
+      ctx.globalAlpha = ink ? 0.8 : 0.62;
       ctx.beginPath();
       ctx.moveTo(top[0][0], midY);
       for (let i = 1; i <= n; i++) {
@@ -1057,30 +1123,97 @@
       return;
     }
 
-    /* On paper the marker deepens what is already there: two passes,
-       both nearly blunt, so the stroke has the chisel of a highlighter
-       rather than the lens shape of a wash. */
-    ctx.globalCompositeOperation = "multiply";
-    ctx.fillStyle = color;
-    const passes = [
-      { dx: 0, dy: 0, len: 1.02, alpha: 0.28, tilt: (r() - 0.5) * Math.min(11, width * 0.045) },
-      { dx: width * 0.025, dy: 1.4, len: 0.94, alpha: 0.10, tilt: (r() - 0.5) * Math.min(8, width * 0.035) },
-    ];
-    passes.forEach((p) => {
-      const x0 = x + p.dx + (r() - 0.5) * 1.2;
-      const x1 = x0 + width * p.len;
-      const midY = y + h * 0.5 + p.dy;
-      const n = 22;
+    /* Ink is a pen, not a highlighter. The same colour laid wide enough
+       for a wash reads as a blue slab behind the word, so the blue mark
+       becomes the gesture a pen actually makes: a drawn rule under the
+       baseline — heavier through the middle, lifting off at both ends. */
+    if (ink) {
+      const midY = y + h * 0.94;
+      const half = Math.max(1.8, h * 0.085);
+      const slope = (r() - 0.5) * Math.min(7, width * 0.024);
+      const arc = h * 0.085 * (r() * 0.6 + 0.7);
+      const lift = h * 0.13;
+      const n = 48;
       const top = [];
       const bot = [];
       for (let i = 0; i <= n; i++) {
         const t = i / n;
-        const xx = x0 + (x1 - x0) * t;
-        const env = Math.pow(Math.sin(Math.PI * t), 0.22);
-        const half = h * 0.5 * (0.66 + 0.34 * env);
-        const mid = midY + p.tilt * (t - 0.5) + (r() - 0.5) * 0.6;
-        top.push([xx, mid - half]);
-        bot.push([xx, mid + half]);
+        const xx = x + width * t;
+        /* A nib lands, presses through the middle and lifts off at the
+           last moment: full weight only while the hand is moving. */
+        const env = Math.pow(Math.sin(Math.PI * Math.pow(t, 0.96)), 0.62);
+        const press = 0.86 + 0.14 * Math.sin(t * Math.PI * 2.2 + 0.9);
+        const thick = half * env * press;
+        const leave = t > 0.9 ? Math.pow((t - 0.9) / 0.1, 2) : 0;
+        const mid = midY + slope * (t - 0.5) + Math.sin(t * Math.PI) * arc
+          + (r() - 0.5) * 0.35 - leave * lift;
+        top.push([xx, mid - thick]);
+        bot.push([xx, mid + thick]);
+      }
+      ctx.globalCompositeOperation = "multiply";
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(top[0][0], top[0][1]);
+      for (let i = 1; i < top.length; i++) ctx.lineTo(top[i][0], top[i][1]);
+      for (let i = bot.length - 1; i >= 0; i--) ctx.lineTo(bot[i][0], bot[i][1]);
+      ctx.closePath();
+      ctx.fill();
+      /* The ink pools where the nib rested: a short second pass just
+         under the first, so the line has weight rather than a flat edge. */
+      ctx.globalAlpha = 0.2;
+      ctx.beginPath();
+      const p0 = Math.floor(n * 0.2);
+      const p1 = Math.floor(n * 0.68);
+      ctx.moveTo(top[p0][0], top[p0][1] + half * 0.55);
+      for (let i = p0 + 1; i <= p1; i++) ctx.lineTo(top[i][0], top[i][1] + half * 0.55);
+      for (let i = p1; i >= p0; i--) ctx.lineTo(bot[i][0], bot[i][1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      return;
+    }
+
+    /* On paper the marker deepens what is already there: three passes,
+       nearly blunt at the ends, with a slight lean. */
+    const strength = { first: 0.48, second: 0.18, third: 0.08 };
+    ctx.globalCompositeOperation = "multiply";
+    ctx.fillStyle = color;
+    const cx = x + width * 0.5;
+    const cy = y + h * 0.5;
+    ctx.translate(cx, cy);
+    ctx.rotate(-0.012);
+    ctx.translate(-cx, -cy);
+    const passes = [
+      { dx: 0, dy: 0, len: 1.02, alpha: strength.first, scale: 1, tilt: (r() - 0.5) * Math.min(11, width * 0.045) },
+      { dx: width * 0.028, dy: 1.8, len: 0.94, alpha: strength.second, scale: 0.94, tilt: (r() - 0.5) * Math.min(8, width * 0.035) },
+      { dx: -width * 0.014, dy: -2.2, len: 0.97, alpha: strength.third, scale: 0.52, tilt: (r() - 0.5) * Math.min(5, width * 0.022) },
+    ];
+    passes.forEach((p) => {
+      const x0 = x + p.dx + (r() - 0.5) * 1.2;
+      const x1 = x0 + width * p.len;
+      const span = x1 - x0;
+      const midY = y + h * 0.5 + p.dy;
+      const n = 36;
+      const top = [];
+      const bot = [];
+      /* The chisel tip is a slanted edge, not a vertical cut: the top
+         of the stroke runs a little ahead of the bottom at both ends. */
+      const cap = h * 0.10 * p.scale;
+      /* A slow, shallow arc is what a wrist does across a long word. */
+      const wave = h * 0.026 * (r() - 0.5);
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        const xx = x0 + span * t;
+        const mid = midY + p.tilt * (t - 0.5)
+          + Math.sin(t * Math.PI) * wave
+          + (r() - 0.5) * 0.6;
+        const edge = 0.05;
+        const fall = t < edge ? t / edge : t > 1 - edge ? (1 - t) / edge : 1;
+        const ease = fall * fall * (3 - 2 * fall);
+        const half = h * 0.5 * p.scale * (0.76 + 0.24 * ease);
+        top.push([xx + cap, mid - half + (r() - 0.5) * 1.15]);
+        bot.push([xx - cap, mid + half + (r() - 0.5) * 1.15]);
       }
       ctx.globalAlpha = p.alpha;
       ctx.beginPath();
@@ -1229,15 +1362,15 @@
         ctx, box.x + word.size * 0.02, lineTop + word.baseline - word.size * 0.13,
         Math.min(F.accentMax, lastW - word.size * 0.04),
         word.size * 0.18,
-        C.accent, 17, true,
+        C.accent, 17, true, C.accentName === "ink",
       );
     } else {
       drawMarker(
-        ctx, box.x - word.size * 0.02,
-        lineTop + word.baseline - word.size * 0.29,
-        Math.min(F.accentMax, lastW + word.size * 0.09),
-        word.size * 0.41,
-        C.accent, 17, false,
+        ctx, box.x - word.size * 0.025,
+        lineTop + word.baseline - word.size * 0.395,
+        Math.min(F.accentMax, lastW + word.size * 0.10),
+        word.size * 0.50,
+        C.accent, 17, false, C.accentName === "ink",
       );
     }
 
@@ -1302,15 +1435,18 @@
     drawLabel(ctx, b, box.x, C);
 
     const textTop = b.y + b.textTop;
-    ctx.save();
-    ctx.font = `italic 400 ${Math.round(b.quote)}px ${FACE.body}`;
-    ctx.fillStyle = C.labelInk || C.ink3;
-    ctx.globalAlpha = C.night ? 0.62 : 0.58;
-    ctx.textAlign = "right";
-    ctx.textBaseline = "alphabetic";
-    ctx.direction = "ltr";
-    ctx.fillText("“", box.x - 7, textTop + b.baseline);
-    ctx.restore();
+    const lastBase = textTop + b.baseline + (b.lines.length - 1) * b.lh;
+    if (b.quote) {
+      ctx.save();
+      ctx.font = `italic 400 ${Math.round(b.quote)}px ${FACE.body}`;
+      ctx.fillStyle = C.ink;
+      ctx.globalAlpha = C.night ? 0.76 : 0.7;
+      ctx.textAlign = "right";
+      ctx.textBaseline = "alphabetic";
+      ctx.direction = "ltr";
+      ctx.fillText("“", box.x - 7, textTop + b.baseline);
+      ctx.restore();
+    }
 
     ctx.font = b.font;
     ctx.fillStyle = C.ink;
@@ -1318,6 +1454,20 @@
     ctx.textAlign = b.rtl ? "right" : "left";
     const baseX = b.rtl ? box.x + box.w : box.x;
     b.lines.forEach((line, i) => ctx.fillText(line, baseX, textTop + b.baseline + i * b.lh));
+
+    if (b.quoteClose) {
+      const last = b.lines[b.lines.length - 1] || "";
+      const lastW = ctx.measureText(last).width;
+      ctx.save();
+      ctx.font = `italic 400 ${Math.round(b.quote)}px ${FACE.body}`;
+      ctx.fillStyle = C.ink;
+      ctx.globalAlpha = C.night ? 0.76 : 0.7;
+      ctx.textAlign = "left";
+      ctx.direction = "ltr";
+      ctx.fillText("”", box.x + lastW + b.quote * 0.02, lastBase);
+      ctx.restore();
+    }
+
     ctx.direction = "ltr";
     ctx.textAlign = "left";
   }
@@ -1421,12 +1571,12 @@
     ctx.letterSpacing = `${px(-0.01 * r * 0.34)}px`;
     ctx.fillText(day, 0, -r * 0.04);
 
-    ctx.globalAlpha = 0.78;
+    ctx.globalAlpha = 0.9;
     ctx.font = `400 ${Math.round(r * 0.24)}px ${FACE.mark}`;
     ctx.letterSpacing = `${px(0.08 * r * 0.24)}px`;
     ctx.fillText(year, 0, r * 0.26);
 
-    ctx.globalAlpha = 0.7;
+    ctx.globalAlpha = 0.82;
     ctx.font = `600 ${Math.round(r * 0.115)}px ${FACE.mark}`;
     ctx.letterSpacing = `${px(0.1 * r * 0.115)}px`;
     ctx.fillText("PASS IT ON", 0, r * 0.52);
@@ -1579,6 +1729,9 @@
   let dockObserver = null;
   let exportKey = "";
   let exportState = "idle"; // idle | working | ready | error
+  let exportPromise = null;
+  let exportPromiseKey = "";
+  let lastFocus = null;
   let fonts = null;
 
   function fresh(id) {
@@ -1587,7 +1740,7 @@
       id, w,
       data: w ? VS.wordImageData(w) : null,
       format: REMEMBER.format, theme: REMEMBER.theme, accent: REMEMBER.accent,
-      link: "", ready: false, error: "", token: 0, exportToken: 0,
+      link: "", ready: false, painted: false, error: "", token: 0,
     };
   }
 
@@ -1630,7 +1783,6 @@
       st.error = "";
       paintPreview();
       setStatus("Preview ready.");
-      scheduleExport();
     } catch (err) {
       if (s !== st || st.token !== token) return;
       st.ready = false;
@@ -1707,12 +1859,37 @@
     }
   }
 
+  /* The two doors stay shut until the sheet is written. A disabled
+     download that says why is kinder than a live button that can only
+     answer with a toast. */
+  function syncActions() {
+    if (!root || !s) return;
+    const ready = !!(s.ready && s.link);
+    root.querySelectorAll('[data-action="studio-download"], [data-action="studio-share"]').forEach((b) => {
+      b.disabled = !ready;
+      b.setAttribute("aria-busy", String(!ready && !s.error));
+    });
+    root.querySelectorAll("[data-studio-download-label]").forEach((el) => {
+      el.textContent = ready || s.error ? "Download PNG" : "Writing the note…";
+    });
+    root.querySelectorAll("[data-studio-share-label]").forEach((el) => {
+      el.textContent = ready || s.error ? "Share image" : "Preparing…";
+    });
+  }
+
   function paintPreview() {
     if (!root || !s || !s.link) return;
     const canvas = stageEl(".studio-canvas");
     const stage = stageEl(".studio-stage");
     if (!canvas || !stage) return;
+    const repaint = s.painted;
     paint(canvas, s.data, s.link, s.format, s.theme, s.accent, 1);
+    if (repaint) {
+      canvas.classList.remove("is-repainting");
+      void canvas.offsetWidth;
+      canvas.classList.add("is-repainting");
+    }
+    s.painted = true;
     canvas.setAttribute("aria-label",
       `Card for “${s.data.word}”, ${FORMATS[s.format].label.toLowerCase()}, ${THEME_NAME[s.theme].toLowerCase()} paper, ${ACCENT_NAME[s.accent].toLowerCase()} mark`);
     stage.classList.add("is-ready");
@@ -1721,6 +1898,7 @@
     const page = stage.closest(".studio-page");
     if (page) page.classList.add("is-ready");
     syncControls();
+    syncActions();
     syncExportChip();
   }
 
@@ -1728,6 +1906,7 @@
     if (!root) return;
     const stage = stageEl(".studio-stage");
     if (!stage) return;
+    hideVeil();
     stage.classList.remove("is-ready");
     stage.classList.add("has-error");
     stage.setAttribute("aria-busy", "false");
@@ -1735,6 +1914,7 @@
     if (page) page.classList.remove("is-ready");
     const text = stageEl("[data-studio-error-text]");
     if (text) text.textContent = s && s.error ? s.error : "The card couldn't be drawn.";
+    syncActions();
     syncExportChip();
   }
 
@@ -1750,65 +1930,118 @@
   function syncExportChip() {
     const el = stageEl("[data-studio-export]");
     if (!el) return;
-    el.dataset.state = exportState;
+    const failed = !!(s && s.error);
+    const state = failed ? "error" : exportState;
+    el.dataset.state = state;
     const F = FORMATS[s ? s.format : "square"];
-    el.textContent = exportState === "ready" ? "2× file ready"
-      : exportState === "working" ? "Rendering 2×…"
-      : exportState === "error" ? "2× unavailable"
+    el.textContent = state === "ready" ? "2× file ready"
+      : state === "working" ? "Rendering 2×…"
+      : state === "error" ? "2× unavailable"
       : `2× export · ${F.w * 2} px`;
   }
 
-  function scheduleExport() {
-    if (!s || !s.link) return;
-    const key = currentKey();
-    if (exportBlob && exportKey === key) {
-      exportState = "ready";
-      syncExportChip();
-      return;
+  const nextFrame = () => new Promise((resolve) => {
+    let done = false;
+    const go = () => { if (!done) { done = true; resolve(); } };
+    requestAnimationFrame(() => requestAnimationFrame(go));
+    setTimeout(go, 90);
+  });
+
+  /* The 2× file is the slow part of the studio: a full sheet is painted
+     again and encoded while the main thread is busy. A modal press sheet
+     tells the learner the app is working, keeps taps from firing twice,
+     and gives the finished file somewhere to land. */
+  function setVeilStage(stage) {
+    const d = stageEl("[data-studio-veil]");
+    if (!d) return;
+    const F = FORMATS[s ? s.format : "square"];
+    const p = stage === "encode" ? 0.68 : stage === "done" ? 1 : 0.16;
+    d.style.setProperty("--p", String(p));
+    d.dataset.stage = stage;
+    const title = d.querySelector("[data-studio-veil-title]");
+    const sub = d.querySelector("[data-studio-veil-sub]");
+    if (title) {
+      title.textContent = stage === "encode" ? "Packing the PNG…"
+        : stage === "done" ? "Ready."
+        : "Painting the 2× sheet…";
     }
-    const token = (s.exportToken = (s.exportToken || 0) + 1);
-    exportState = "working";
-    syncExportChip();
-    setTimeout(() => {
-      if (!s || s.exportToken !== token || !s.link) return;
-      const canvas = document.createElement("canvas");
-      paint(canvas, s.data, s.link, s.format, s.theme, s.accent, 2);
-      canvas.toBlob((b) => {
-        if (!s || s.exportToken !== token) return;
-        if (!b) { exportState = "error"; syncExportChip(); return; }
-        exportBlob = b;
-        exportKey = key;
-        exportState = "ready";
-        syncExportChip();
-      }, "image/png");
-    }, 90);
+    if (sub) sub.textContent = `${F.w * 2} × ${F.h * 2} · PNG`;
   }
 
-  async function exportNow() {
-    if (!s || !s.link) return null;
+  function showVeil() {
+    const d = stageEl("[data-studio-veil]");
+    if (!d || typeof d.showModal !== "function") return;
+    if (!d.open) {
+      lastFocus = document.activeElement;
+      try { d.showModal(); } catch (e) { return; }
+      document.documentElement.classList.add("studio-busy");
+    }
+    setVeilStage("paint");
+  }
+
+  function hideVeil() {
+    const d = stageEl("[data-studio-veil]");
+    if (d && d.open) d.close();
+    document.documentElement.classList.remove("studio-busy");
+    if (lastFocus && document.contains(lastFocus) && typeof lastFocus.focus === "function") {
+      try { lastFocus.focus({ preventScroll: true }); } catch (e) { /* gone */ }
+    }
+    lastFocus = null;
+  }
+
+  function ensureExport(stage) {
+    if (!s || !s.link) return Promise.resolve(null);
+    const key = currentKey();
     const chosen = {
       data: s.data, link: s.link,
       format: s.format, theme: s.theme, accent: s.accent,
     };
-    const key = currentKey();
-    if (exportBlob && exportKey === key) return { blob: exportBlob, chosen };
+    if (exportBlob && exportKey === key) return Promise.resolve({ blob: exportBlob, chosen });
+    if (exportPromise && exportPromiseKey === key) return exportPromise;
+    /* One press at a time: a second sheet waits for the first rather
+       than painting a 2160px canvas on top of it. */
+    if (exportPromise) return exportPromise.then(() => ensureExport(stage));
+
+    exportPromiseKey = key;
     exportState = "working";
     syncExportChip();
     const canvas = document.createElement("canvas");
-    paint(canvas, chosen.data, chosen.link, chosen.format, chosen.theme, chosen.accent, 2);
-    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-    if (!blob) {
-      exportState = "error";
-      syncExportChip();
+    exportPromise = (async () => {
+      if (stage) stage("paint");
+      await nextFrame();
+      paint(canvas, chosen.data, chosen.link, chosen.format, chosen.theme, chosen.accent, 2);
+      if (stage) stage("encode");
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) {
+        if (s && currentKey() === key) { exportState = "error"; syncExportChip(); }
+        return null;
+      }
+      if (s && currentKey() === key) {
+        exportBlob = blob;
+        exportKey = key;
+        exportState = "ready";
+        syncExportChip();
+      }
+      return { blob, chosen };
+    })().catch(() => {
+      if (s && currentKey() === key) { exportState = "error"; syncExportChip(); }
       return null;
+    }).finally(() => {
+      if (exportPromiseKey === key) { exportPromise = null; exportPromiseKey = ""; }
+    });
+    return exportPromise;
+  }
+
+  function exportNow(stage) {
+    if (!s || !s.link) return Promise.resolve(null);
+    const key = currentKey();
+    if (exportBlob && exportKey === key) {
+      return Promise.resolve({
+        blob: exportBlob,
+        chosen: { data: s.data, link: s.link, format: s.format, theme: s.theme, accent: s.accent },
+      });
     }
-    if (currentKey() === key) {
-      exportBlob = blob;
-      exportKey = key;
-      exportState = "ready";
-      syncExportChip();
-    }
-    return { blob, chosen };
+    return ensureExport(stage);
   }
 
   function choose(kind, value) {
@@ -1828,7 +2061,6 @@
     exportKey = "";
     exportState = "idle";
     paintPreview();
-    scheduleExport();
     syncControls();
   }
 
@@ -1855,23 +2087,63 @@
   }
 
   async function download() {
-    const out = await exportNow();
-    if (!out) { VS.toast("The image isn't ready yet. Try again in a moment."); return; }
-    save(out.blob, filename(out.chosen));
-    VS.toast(`Saved — ${FORMATS[out.chosen.format].w * 2} × ${FORMATS[out.chosen.format].h * 2} PNG.`);
+    if (!s || !s.ready || !s.link) {
+      VS.toast("Still writing the note — one moment.");
+      return;
+    }
+    const cached = !!(exportBlob && exportKey === currentKey());
+    if (!cached) {
+      showVeil();
+      await nextFrame();
+    }
+    try {
+      const out = await exportNow((stage) => setVeilStage(stage));
+      if (!out) {
+        hideVeil();
+        VS.toast("The file couldn't be made. Try again in a moment.");
+        return;
+      }
+      if (!cached) {
+        setVeilStage("done");
+        await new Promise((resolve) => setTimeout(resolve, 170));
+        hideVeil();
+      }
+      save(out.blob, filename(out.chosen));
+      VS.toast(`Saved — ${FORMATS[out.chosen.format].w * 2} × ${FORMATS[out.chosen.format].h * 2} PNG.`);
+    } catch (e) {
+      hideVeil();
+      VS.toast("The file couldn't be made. Try again in a moment.");
+    }
   }
 
   async function share() {
-    const out = await exportNow();
-    if (!out) { VS.toast("The image isn't ready yet. Try again in a moment."); return; }
+    if (!s || !s.ready || !s.link) {
+      VS.toast("Still writing the note — one moment.");
+      return;
+    }
+    const cached = !!(exportBlob && exportKey === currentKey());
+    if (!cached) {
+      showVeil();
+      await nextFrame();
+    }
+    let out = null;
+    try {
+      out = await exportNow((stage) => setVeilStage(stage));
+    } finally {
+      hideVeil();
+    }
+    if (!out) {
+      VS.toast("The file couldn't be made. Try again in a moment.");
+      return;
+    }
     const name = filename(out.chosen);
     const file = new File([out.blob], name, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "VocabStudio" }); return; }
+      try { await navigator.share({ files: [file], title: "VocabStudy" }); return; }
       catch (e) { if (e && e.name === "AbortError") return; }
     }
     save(out.blob, name);
-    VS.toast("Saved — share it from your photos.");
+    VS.toast("Saved — share it from your device.");
   }
 
   /* ── Markup ─────────────────────────────────────────────────────── */
@@ -1895,7 +2167,7 @@
   const focusChoice = (v, title, color) => html`
     <button class="studio-choice studio-choice-focus" type="button" data-action="studio-accent" data-value="${v}"
       aria-pressed="${s.accent === v}">
-      <span class="studio-marker" style="--mark:${color}" aria-hidden="true"></span>
+      <span class="studio-marker${v === "ink" ? " is-ink" : ""}" style="--mark:${color}" aria-hidden="true"></span>
       <span class="studio-choice-copy"><b>${title}</b></span>
       <span class="studio-choice-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
     </button>`;
@@ -1933,7 +2205,7 @@
         </header>
 
         <div class="studio-grid">
-          <section class="studio-stage ${s.ready ? "is-ready" : ""}" aria-labelledby="studioPreviewTitle"
+          <section class="studio-stage" aria-labelledby="studioPreviewTitle"
             aria-busy="${!s.ready && !s.error}">
             <div class="studio-stage-head">
               <div class="studio-stage-copy">
@@ -1987,36 +2259,51 @@
                 ${lookChoice("night", "Lamplight", "Dark paper")}
               </div>`)}
 
-            ${block("Focus", "The only colour on the page.", html`
+            ${block("Focus", "The one colour that is yours.", html`
               <div class="studio-choices" role="group" aria-label="Focus colour">
                 ${focusChoice("highlighter", "Highlighter", "#f3cf54")}
-                ${focusChoice("ink", "Ink blue", "#2b48d6")}
+                ${focusChoice("ink", "Ink blue", "#0f5fc8")}
               </div>`)}
 
             <div class="studio-actions">
-              <button class="btn btn-primary btn-lg" type="button" data-action="studio-download">
-                ${icon("download", "icon-sm")} Download PNG
+              <button class="btn btn-primary btn-lg" type="button" data-action="studio-download"
+                ${s.ready ? "" : "disabled"}>
+                ${icon("download", "icon-sm")} <span data-studio-download-label>${s.ready ? "Download PNG" : "Writing the note…"}</span>
               </button>
-              <button class="btn btn-tonal" type="button" data-action="studio-share">
-                ${icon("share", "icon-sm")} Share image
+              <button class="btn btn-tonal" type="button" data-action="studio-share"
+                ${s.ready ? "" : "disabled"}>
+                ${icon("share", "icon-sm")} <span data-studio-share-label>${s.ready ? "Share image" : "Preparing…"}</span>
               </button>
             </div>
 
             <div class="studio-fine">
               <p>${icon("qr", "icon-sm")}<span><b>Scan the stamp</b> to open this word with its meaning, IPA, level and Arabic.</span></p>
-              <p>${icon("lock", "icon-sm")}<span>Dictionary fields only — never your notes, sentences or progress.</span></p>
+              <p>${icon("lock", "icon-sm")}<span>Dictionary fields only — never your notes or progress.</span></p>
             </div>
           </aside>
         </div>
 
         <p class="sr-only" role="status" aria-live="polite" data-studio-live></p>
 
+        <dialog class="studio-veil" data-studio-veil tabindex="-1"
+          aria-labelledby="studioVeilTitle" aria-describedby="studioVeilSub">
+          <div class="studio-veil-card">
+            <div class="studio-veil-sheet" aria-hidden="true"><i></i></div>
+            <p class="studio-veil-title" id="studioVeilTitle" data-studio-veil-title>Painting the 2× sheet…</p>
+            <p class="studio-veil-sub" id="studioVeilSub" data-studio-veil-sub>2160 × 2160 · PNG</p>
+            <div class="studio-veil-bar" aria-hidden="true"><i></i></div>
+            <p class="studio-veil-note">Keep this page open for a moment.</p>
+          </div>
+        </dialog>
+
         <div class="studio-dock" aria-hidden="true">
           <div class="studio-dock-inner">
-            <button class="btn btn-primary" type="button" data-action="studio-download" tabindex="-1">
-              ${icon("download", "icon-sm")} Download PNG
+            <button class="btn btn-primary" type="button" data-action="studio-download" tabindex="-1"
+              ${s.ready ? "" : "disabled"}>
+              ${icon("download", "icon-sm")} <span data-studio-download-label>${s.ready ? "Download PNG" : "Writing the note…"}</span>
             </button>
-            <button class="btn" type="button" data-action="studio-share" tabindex="-1" aria-label="Share image">
+            <button class="btn" type="button" data-action="studio-share" tabindex="-1" aria-label="Share image"
+              ${s.ready ? "" : "disabled"}>
               ${icon("share", "icon-sm")}
             </button>
           </div>
@@ -2049,12 +2336,13 @@
     start(params) {
       const id = new URLSearchParams(params.query || "").get("id") || "";
       if (s) s.token++;
+      hideVeil();
+      clearTimeout(statusTimer);
       s = fresh(id);
       root = null;
       exportBlob = null;
       exportKey = "";
       exportState = "idle";
-      clearTimeout(statusTimer);
       if (s.data) prepare();
     },
     render() {
@@ -2064,10 +2352,12 @@
     mount(el) {
       root = el;
       syncControls();
+      syncActions();
+      const veil = stageEl("[data-studio-veil]");
+      if (veil) veil.addEventListener("cancel", (event) => event.preventDefault());
       if (s && s.ready) {
         paintPreview();
         setStatus("Preview ready.");
-        scheduleExport();
       }
       if (s && s.error) showError();
       syncExportChip();
@@ -2075,9 +2365,10 @@
     },
     leave() {
       if (s) s.token++;
+      hideVeil();
+      clearTimeout(statusTimer);
       if (dockObserver) { dockObserver.disconnect(); dockObserver = null; }
       root = null;
-      clearTimeout(statusTimer);
     },
     actions: {
       "studio-format"(el) { choose("format", el.dataset.value); },
@@ -2087,8 +2378,10 @@
       "studio-share"() { share(); },
       "studio-retry"() {
         if (!s || !s.data) return;
-        s.token++;
+        hideVeil();
+          s.token++;
         s.ready = false;
+        s.painted = false;
         s.error = "";
         s.link = "";
         exportBlob = null;
@@ -2102,6 +2395,7 @@
             const page = stage.closest(".studio-page");
             if (page) page.classList.remove("is-ready");
           }
+          syncActions();
         }
         prepare();
       },
