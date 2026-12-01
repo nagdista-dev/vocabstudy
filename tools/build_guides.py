@@ -306,7 +306,7 @@ def head_html(page: dict) -> str:
     css = "\n".join(
         f'<link rel="stylesheet" href="{{{{ROOT}}}}{p}?v={version(p)}">'
         for p in ("assets/css/fonts.css", "assets/css/tokens.css", "assets/css/photos.css",
-                  "assets/css/about.css", "assets/css/guide.css")
+                  "assets/css/about.css", "assets/css/guide.css", "assets/css/footer.css")
     )
     schema = json.dumps(schema_graph(page), ensure_ascii=False, indent=2)
     return f"""<meta charset="utf-8">
@@ -403,8 +403,7 @@ def schema_graph(page: dict) -> dict:
             "primaryImageOfPage": {"@type": "ImageObject", "url": OG_IMAGE},
         },
     ]
-    if page["kind"] == "hub":
-        graph.append({
+    graph.append({
             "@type": "SoftwareApplication",
             "@id": app_id,
             "name": qualified_name,
@@ -436,7 +435,7 @@ def schema_graph(page: dict) -> dict:
             "license": "https://opensource.org/licenses/MIT",
             "sameAs": [GITHUB_URL],
         })
-    else:
+    if page["kind"] != "hub":
         graph.append({
             "@type": "Article",
             "@id": url + "#article",
@@ -546,17 +545,106 @@ def extract_faq(page: dict) -> list[tuple[str, str]]:
 
 def footer_html(page: dict) -> str:
     ar = page["lang"] == "ar"
+    brand_mark = (
+        '<svg class="foot-mark" viewBox="0 0 32 32" aria-hidden="true">'
+        '<rect width="32" height="32" rx="8" fill="var(--brand)"/>'
+        '<path d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/>'
+        '<path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" '
+        'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    )
+    lock = (
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" '
+        'height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
+    )
     if ar:
-        return f"""<p>VocabStudy — تطبيق مجاني ومفتوح المصدر للعرب الذين يتعلمون الإنجليزية. <a href="/">افتح التطبيق</a>.</p>
-<p class="foot-links"><a href="/ar/">الدليل</a> <a href="/ar/features/">المميزات</a> <a href="/ar/best-vocabulary-apps/">أفضل التطبيقات</a> <a href="/ar/how-to-memorize-english-words/">طريقة الحفظ</a> <a href="/ar/vocabstudy-vs-anki/">مقارنة Anki</a> <a href="/about.html">عن التطبيق</a> <a href="/en/" hreflang="en" lang="en">English</a></p>
-<p>عمله <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Nagdista</a> · مفتوح المصدر برخصة MIT · <a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></p>
-<p class="foot-links">للآلات: <a href="/llms.txt">llms.txt</a> · <a href="/facts.md">facts.md</a> · <a href="/pricing.md">pricing.md</a> · <a href="/features.md">features.md</a> · <a href="/sitemap.xml">sitemap.xml</a></p>
-<p>آخر تحديث: 1 ديسمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> (CC BY-SA 4.0).</p>"""
-    return f"""<p>VocabStudy is a free, open-source app for Arabic speakers learning English. <a href="/">Open the app</a>.</p>
-<p class="foot-links"><a href="/en/">Guide</a> <a href="/en/features/">Features</a> <a href="/en/best-vocabulary-apps/">Best apps</a> <a href="/en/how-to-memorize-english-words/">How to memorize</a> <a href="/en/vocabstudy-vs-anki/">VocabStudy vs Anki</a> <a href="/about.html">About</a> <a href="/ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
-<p>Built by <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit">Nagdista</a> · open source under the MIT licence · <a href="{GITHUB_URL}">GitHub</a></p>
-<p class="foot-links">For machines: <a href="/llms.txt">llms.txt</a> · <a href="/facts.md">facts.md</a> · <a href="/pricing.md">pricing.md</a> · <a href="/features.md">features.md</a> · <a href="/sitemap.xml">sitemap.xml</a></p>
-<p>Last updated: 1 December 2026 · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> (CC BY-SA 4.0).</p>"""
+        return f"""<div class="foot-inner">
+  <div class="foot-brand">
+    <a class="foot-brand-link" href="/" lang="en" dir="ltr" aria-label="VocabStudy — افتح التطبيق">{brand_mark}<span>VocabStudy</span></a>
+    <p class="foot-tagline">تطبيق مجاني ومفتوح المصدر للعرب الذين يتعلمون الإنجليزية.</p>
+    <p class="foot-note">{lock}<span>من غير حساب ولا سيرفر. كلماتك على جهازك.</span></p>
+  </div>
+  <nav class="foot-nav" aria-label="موقع VocabStudy">
+    <div class="foot-col">
+      <h2 class="foot-head">استكشف</h2>
+      <div class="foot-links">
+        <a href="/">افتح التطبيق</a>
+        <a href="/ar/">الدليل العربي</a>
+        <a href="/ar/features/">المميزات</a>
+        <a href="/about.html">عن التطبيق</a>
+      </div>
+    </div>
+    <div class="foot-col">
+      <h2 class="foot-head">تعلّم</h2>
+      <div class="foot-links">
+        <a href="/ar/best-vocabulary-apps/">أفضل التطبيقات</a>
+        <a href="/ar/how-to-memorize-english-words/">طريقة الحفظ</a>
+        <a href="/ar/vocabstudy-vs-anki/">مقارنة Anki</a>
+        <a href="/ar/vocabulary-app-without-internet/">تطبيق بدون نت</a>
+      </div>
+    </div>
+    <div class="foot-col foot-col-machines">
+      <h2 class="foot-head">للآلات</h2>
+      <div class="foot-links">
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/facts.md">facts.md</a>
+        <a href="/pricing.md">pricing.md</a>
+        <a href="/features.md">features.md</a>
+        <a href="/sitemap.xml">sitemap.xml</a>
+      </div>
+    </div>
+  </nav>
+</div>
+<div class="foot-meta">
+  <p>عمله <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Nagdista</a> · مفتوح المصدر برخصة MIT · <a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></p>
+  <p class="foot-lang"><span lang="ar">العربية</span> <span aria-hidden="true">·</span> <a href="/en/" hreflang="en" lang="en" dir="ltr">English</a></p>
+</div>
+<div class="foot-fine">
+  <p>آخر تحديث: 1 ديسمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> (CC BY-SA 4.0).</p>
+</div>"""
+    return f"""<div class="foot-inner">
+  <div class="foot-brand">
+    <a class="foot-brand-link" href="/" aria-label="VocabStudy — open the app">{brand_mark}<span>VocabStudy</span></a>
+    <p class="foot-tagline">A free, open-source English vocabulary workspace for Arabic speakers.</p>
+    <p class="foot-note">{lock}<span>No account, no server. Your words stay on this device.</span></p>
+  </div>
+  <nav class="foot-nav" aria-label="VocabStudy site">
+    <div class="foot-col">
+      <h2 class="foot-head">Explore</h2>
+      <div class="foot-links">
+        <a href="/">Open the app</a>
+        <a href="/en/">English guide</a>
+        <a href="/en/features/">Features</a>
+        <a href="/about.html">About</a>
+      </div>
+    </div>
+    <div class="foot-col">
+      <h2 class="foot-head">Learn</h2>
+      <div class="foot-links">
+        <a href="/en/best-vocabulary-apps/">Best vocabulary apps</a>
+        <a href="/en/how-to-memorize-english-words/">How to memorize words</a>
+        <a href="/en/vocabstudy-vs-anki/">VocabStudy vs Anki</a>
+        <a href="/en/vocabulary-app-without-internet/">Works offline</a>
+      </div>
+    </div>
+    <div class="foot-col foot-col-machines">
+      <h2 class="foot-head">For machines</h2>
+      <div class="foot-links">
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/facts.md">facts.md</a>
+        <a href="/pricing.md">pricing.md</a>
+        <a href="/features.md">features.md</a>
+        <a href="/sitemap.xml">sitemap.xml</a>
+      </div>
+    </div>
+  </nav>
+</div>
+<div class="foot-meta">
+  <p>Built by <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit">Nagdista</a> · open source under the MIT licence · <a href="{GITHUB_URL}">GitHub</a></p>
+  <p class="foot-lang"><span lang="en">English</span> <span aria-hidden="true">·</span> <a href="/ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
+</div>
+<div class="foot-fine">
+  <p>Last updated: 1 December 2026 · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> (CC BY-SA 4.0).</p>
+</div>"""
 
 
 def render(page: dict) -> str:

@@ -44,6 +44,7 @@ STYLES = [
     "assets/css/motion.css",
     "assets/css/system.css",        # the floors: 44px targets, visible focus, one stacking order (v10)
     "assets/css/glass.css",         # the tenth accent: Liquid Glass material
+    "assets/css/footer.css",        # the shared site colophon
 ]
 SCRIPTS = [
     "assets/js/core/vs.js",          # must come first: defines VS.addWords
@@ -165,7 +166,7 @@ def write_service_worker() -> None:
 def main() -> int:
     (ROOT / "index.html").write_text(
         render("", "VocabStudy — English vocabulary app for Arabic speakers",
-               "Free English vocabulary workspace for Arabic speakers: wallet, print/PDF, card images, spaced recall, progress, tags and backup. No account, offline.", ""),
+               "Free open-source vocabulary workspace for Arabic speakers: wallet, 112 usage traps, 7 print/PDF layouts, card images, spaced recall, progress, backup. No account, offline.", ""),
         encoding="utf-8")
     write_service_worker()
     # The reading pages, sitemap and llms-full.txt live beside the app.

@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="assets/css/tokens.css">
 <link rel="stylesheet" href="assets/css/photos.css">
 <link rel="stylesheet" href="assets/css/about.css">
+<link rel="stylesheet" href="assets/css/footer.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -389,12 +390,56 @@
 </main>
 
 <footer class="foot">
-  <p>عمله <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=about&amp;utm_campaign=credit" target="_blank" rel="noopener" lang="en" dir="ltr"><b>Nagdista</b></a> — <span lang="en" dir="ltr">nagdista.com</span></p>
-  <p>VocabStudy مفتوح المصدر (رخصة MIT):</p>
-  <p><a href="https://github.com/nagdista-dev/vocabstudy" lang="en" dir="ltr">github.com/nagdista-dev/vocabstudy</a></p>
-  <p>أرقام شيوع الكلمات جاية من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> <span class="nowrap" lang="en" dir="ltr">(CC BY-SA 4.0)</span>.</p>
-  <p>الصور: <a href="https://unsplash.com/@cathrynlavery" lang="en" dir="ltr">Cathryn Lavery</a> و<a href="https://www.pexels.com/photo/white-blank-notebook-733857/" lang="en" dir="ltr">Tirachard Kumtanom</a> (Pexels) و<a href="https://unsplash.com/photos/book-lot-on-black-wooden-shelf-zeH-ljawHtg" lang="en" dir="ltr">Giammarco Boscaro</a> (Unsplash).</p>
-  <p>اقرأ كذلك: <a href="ar/features/">كل المميزات</a> · <a href="ar/">الدليل العربي</a> · <a href="ar/best-vocabulary-apps/">أفضل تطبيقات حفظ الكلمات</a> · <a href="ar/how-to-memorize-english-words/">طريقة الحفظ</a> · <a href="ar/vocabstudy-vs-anki/">VocabStudy مقابل Anki</a></p>
+  <div class="foot-inner">
+    <div class="foot-brand">
+      <a class="foot-brand-link" href="./" lang="en" dir="ltr" aria-label="VocabStudy — افتح التطبيق">
+        <svg class="foot-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>VocabStudy</span>
+      </a>
+      <p class="foot-tagline">تطبيق مجاني ومفتوح المصدر للعرب الذين يتعلمون الإنجليزية.</p>
+      <p class="foot-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>من غير حساب ولا سيرفر. كلماتك على جهازك.</span></p>
+    </div>
+
+    <nav class="foot-nav" aria-label="موقع VocabStudy">
+      <div class="foot-col">
+        <h2 class="foot-head">استكشف</h2>
+        <div class="foot-links">
+          <a href="./">افتح التطبيق</a>
+          <a href="ar/">الدليل العربي</a>
+          <a href="ar/features/">المميزات</a>
+          <a href="about.html" aria-current="page">عن التطبيق</a>
+        </div>
+      </div>
+      <div class="foot-col">
+        <h2 class="foot-head">تعلّم</h2>
+        <div class="foot-links">
+          <a href="ar/best-vocabulary-apps/">أفضل التطبيقات</a>
+          <a href="ar/how-to-memorize-english-words/">طريقة الحفظ</a>
+          <a href="ar/vocabstudy-vs-anki/">مقارنة Anki</a>
+          <a href="ar/vocabulary-app-without-internet/">تطبيق بدون نت</a>
+        </div>
+      </div>
+      <div class="foot-col foot-col-machines">
+        <h2 class="foot-head">للآلات</h2>
+        <div class="foot-links">
+          <a href="llms.txt">llms.txt</a>
+          <a href="facts.md">facts.md</a>
+          <a href="pricing.md">pricing.md</a>
+          <a href="features.md">features.md</a>
+          <a href="sitemap.xml">sitemap.xml</a>
+        </div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="foot-meta">
+    <p>عمله <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=about&amp;utm_campaign=credit" target="_blank" rel="noopener" lang="en" dir="ltr">Nagdista</a> · مفتوح المصدر برخصة MIT · <a href="https://github.com/nagdista-dev/vocabstudy" target="_blank" rel="noopener" lang="en" dir="ltr">GitHub</a></p>
+    <p class="foot-lang"><span lang="ar">العربية</span> <span aria-hidden="true">·</span> <a href="en/" hreflang="en" lang="en" dir="ltr">English</a></p>
+  </div>
+  <div class="foot-fine">
+    <p>آخر تحديث: 1 ديسمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> (CC BY-SA 4.0).</p>
+    <p>الصور: <a href="https://unsplash.com/@cathrynlavery" lang="en" dir="ltr">Cathryn Lavery</a> و<a href="https://www.pexels.com/photo/white-blank-notebook-733857/" lang="en" dir="ltr">Tirachard Kumtanom</a> (Pexels) و<a href="https://unsplash.com/photos/book-lot-on-black-wooden-shelf-zeH-ljawHtg" lang="en" dir="ltr">Giammarco Boscaro</a> (Unsplash).</p>
+  </div>
 </footer>
 </body>
 </html>

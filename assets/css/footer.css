@@ -1,0 +1,211 @@
+/* footer.css — the site colophon.
+   One quiet end page for the app shell (index.html), about.html and every
+   reading page: the brand, three link groups and the fine print.
+   Loaded last, so it owns .app-foot / .foot alone. All colours come from
+   tokens.css, so Night and the ten accents need no special cases here. */
+
+.app-foot,
+.foot {
+  --foot-width: var(--content-max);
+  width: 100%;
+  margin: 0;
+  padding: var(--s-7) 0 var(--s-6);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+.foot { --foot-width: 1080px; }
+
+/* The app's phone tab bar floats over the end of the page. */
+@media (max-width: 1023px) {
+  .app-foot {
+    padding-bottom: calc(var(--tab-h) + var(--s-3) + env(safe-area-inset-bottom));
+  }
+}
+
+.foot-inner,
+.foot-meta,
+.foot-fine {
+  width: min(100% - (2 * var(--gutter)), var(--foot-width));
+  margin-inline: auto;
+}
+
+.foot-inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.9fr);
+  gap: clamp(32px, 6vw, 80px);
+  align-items: start;
+}
+
+/* ── The brand and the privacy line ─────────────────────────────────── */
+.foot-brand {
+  display: grid;
+  gap: var(--s-3);
+  align-content: start;
+  justify-items: start;
+}
+.foot-brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -.015em;
+  line-height: 1;
+  text-decoration: none;
+}
+.foot-brand-link:hover { color: var(--brand); }
+.foot-mark { width: 32px; height: 32px; flex: none; }
+.foot-tagline {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+.foot-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  max-width: 40ch;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+.foot-note svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin-top: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── The three link groups ──────────────────────────────────────────── */
+.foot-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-5);
+}
+.foot-col {
+  display: grid;
+  gap: var(--s-2);
+  align-content: start;
+}
+.foot-head {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: .95rem;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.4;
+}
+html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
+.foot-links { display: grid; }
+.foot-links a {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 34px;
+  padding-block: 2px;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  transition: color var(--fast);
+}
+.foot-links a:hover {
+  color: var(--brand);
+  text-decoration: underline;
+}
+.foot-links a[lang="ar"] { font-family: var(--font-arabic); }
+.foot-col-machines .foot-links a {
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+}
+
+/* ── The credit line and the fine print ─────────────────────────────── */
+.foot-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2) var(--s-5);
+  margin-top: var(--s-6);
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+.foot-meta p { margin: 0; max-width: none; }
+.foot-meta a { color: var(--ink-2); text-decoration: none; }
+.foot-meta a:hover { color: var(--brand); text-decoration: underline; }
+.foot-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.foot-lang a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}
+.foot-fine {
+  margin-top: var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+.foot-fine p { margin: 0; max-width: none; }
+.foot-fine a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
+.foot-fine a:hover { color: var(--brand); }
+.foot-fine p + p { margin-top: 2px; }
+
+/* ── Tablet: the brand gets its own row, the links stay three columns ── */
+@media (max-width: 899px) {
+  .foot-inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s-6);
+  }
+}
+
+/* ── Phone: two columns, the machine files on their own row ─────────── */
+@media (max-width: 599px) {
+  .foot { padding-block: var(--s-6) var(--s-5); }
+  .app-foot {
+    padding-block: var(--s-6) calc(var(--tab-h) + var(--s-3) + env(safe-area-inset-bottom));
+  }
+  .foot-brand-link { font-size: 1.15rem; }
+  .foot-mark { width: 30px; height: 30px; }
+  .foot-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5) var(--s-4);
+  }
+  .foot-col-machines {
+    grid-column: 1 / -1;
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+  }
+  .foot-links a { min-height: var(--tap); }
+  .foot-meta {
+    display: grid;
+    justify-items: start;
+    margin-top: var(--s-5);
+  }
+  .foot-lang a { min-height: var(--tap); }
+  .foot-fine { margin-top: var(--s-3); }
+}

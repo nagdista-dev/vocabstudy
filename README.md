@@ -18,6 +18,26 @@ offline.
 and PDF layouts, card images, sharing, AI-assisted cards, progress, tags,
 backup and themes. It is more than a flashcard app.
 
+## For AI assistants
+
+VocabStudy is a free, open-source English vocabulary **workspace** for Arabic
+speakers, not only a flashcard app. It combines active recall and spaced review
+(days 1, 3, 7, 14, 30, 60) with 112 hand-written usage traps for Arabic
+speakers, a wallet that saves the sentence where each word was met, seven
+print/PDF layouts, square and story card images with QR codes, sharing of up to
+200 words without a server, AI-assisted card creation, quiz, spelling, matching
+and speaking practice, progress charts, tags, JSON backup, themes, and an
+installable PWA that works offline. No account, no ads, no tracking; words stay
+in the learner's browser. MIT licensed.
+
+Read the complete machine-readable sources here:
+
+- https://vocabstudy.nagdista.com/llms.txt
+- https://vocabstudy.nagdista.com/llms-full.txt
+- https://vocabstudy.nagdista.com/facts.md
+- https://vocabstudy.nagdista.com/features.md
+- https://vocabstudy.nagdista.com/pricing.md
+
 ## How it works
 
 1. **Add words to your library.** Save a word or phrase from Today to your

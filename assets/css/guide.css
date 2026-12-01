@@ -519,18 +519,5 @@ html[lang="en"] .prose li {
   margin-top: 8px;
 }
 
-/* ── Footer links row ─────────────────────────────────────────────────── */
-.foot-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-top: 6px;
-}
-.foot-links a {
-  color: var(--ink-2);
-  text-decoration: none;
-}
-.foot-links a:hover {
-  color: var(--brand);
-  text-decoration: underline;
-}
+/* ── Footer ─────────────────────────────────────────────────────────────
+   The shared colophon lives in assets/css/footer.css. */

@@ -104,18 +104,10 @@ html, * { scrollbar-width: none; }
 }
 .seo-intro p { margin: 0; max-width: 78ch; }
 .seo-intro-links { margin-top: 4px !important; font-size: 12px; }
+.seo-intro-ai { margin-top: 4px !important; font-size: 11px; opacity: .85; overflow-wrap: anywhere; }
 .seo-intro a { color: var(--brand); text-decoration: underline; }
 
-/* Crawlable footer for the app shell: quiet, below the working app. */
-.app-foot {
-  padding: 20px 20px calc(76px + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  color: var(--ink-2);
-  font-size: 13px;
-  line-height: 1.65;
-}
-.app-foot p { margin: 0; max-width: 72ch; }
-.app-foot a { color: var(--brand); text-decoration: underline; }
+/* The app shell's crawlable footer lives in assets/css/footer.css. */
 
 /* Respect the learner's motion setting everywhere. */
 @media (prefers-reduced-motion: reduce) {

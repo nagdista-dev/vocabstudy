@@ -45,7 +45,7 @@ s { text-decoration-color: var(--bad); text-decoration-thickness: 2px; }
 }
 
 /* Sections sit in the middle of the desk; the header is sticky paper. */
-main, .foot, .top-inner {
+main, .top-inner {
   width: min(100% - (2 * var(--gutter)), 1080px);
   margin-inline: auto;
 }
@@ -495,14 +495,7 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
 }
 
 /* ── Footer ──────────────────────────────────────────────────── */
-.foot {
-  display: grid; gap: 4px;
-  padding-block: 26px 44px;
-  border-top: 1px solid var(--line);
-  color: var(--ink-3); font-size: .92rem; line-height: 1.8;
-}
-.foot p { max-width: none; }
-.foot a { color: var(--ink-2); }
+/* The footer is the shared colophon in assets/css/footer.css. */
 .nowrap { white-space: nowrap; }
 
 /* ── The wordmark ─────────────────────────────────────────────────────
