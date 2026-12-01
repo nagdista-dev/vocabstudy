@@ -335,12 +335,13 @@ JS). It keeps the same desk without imitating an app screen:
 - App bar: 56px on phones, 64px from 600px; opaque paper with a 1px line
   (under Glass: blurred glass). On a computer the bar carries five daily
   destinations as plain text links (Today, Words, Read, Recall, Wallet),
-  then two doors on the right: Add, the one action, and Menu, a quiet
-  ghost trigger. Phones and tablets keep the five-stop bottom bar (Today,
-  Words, the raised Add, Recall, Wallet) and show the wordmark and Menu in
-  the bar. The Menu opens as a bottom sheet below 1200px — phones, tablets
-  and a narrow desktop window — and as a floating panel under the bar
-  above it. Every other screen lives in the Menu.
+  then Add as a quiet tonal button ending the same row; the Menu — a ghost
+  trigger — stands alone on the right. Phones and tablets keep the
+  five-stop bottom bar (Today, Words, the raised Add, Recall, Wallet) and
+  show the wordmark and an icon-only Menu in the bar. The Menu opens as a
+  bottom sheet below 1200px — phones, tablets and a narrow desktop window
+  — and as a floating panel under the bar above it, with a light blur on
+  the page behind. Every other screen lives in the Menu.
 - **Today and Words are two pages** (v10 final): Today (#/) is the plan, the
   add box (which saves to the wallet for later) and the newest five words with
   "All N words →"; Words (#/words) is the whole library — title, search, status
@@ -687,13 +688,15 @@ page.
 ## The app bar on desktop (≥1024px)
 
 The wordmark on the left; beside it the five daily destinations as plain
-text links, each with its count but no icon. On the right, two doors: Add, a
-quiet tonal button, and Menu, a ghost trigger with a hamburger and a label.
-Add is the one action, not a sixth destination; Menu opens the map and keeps
-a small dot when the current screen lives only inside it. No breadcrumbs on a
-browse screen (the highlighted link and the page title say where you are).
-Below 1024px the bar keeps the wordmark and the Menu trigger; the bottom tab
-bar carries the five touch destinations and the raised Add.
+text links, each with its count but no icon, then Add as a quiet tonal button
+ending the same row. The Menu is alone on the right: a ghost trigger with a
+hamburger and a label on a computer. Add is the one action, not a sixth
+destination; Menu opens the map and keeps a small dot when the current screen
+lives only inside it. No breadcrumbs on a browse screen (the highlighted link
+and the page title say where you are). Below 1024px the bar keeps the
+wordmark and an icon-only Menu trigger — the hamburger carries the meaning on
+its own; the bottom tab bar carries the five touch destinations and the
+raised Add.
 
 ## Feedback
 
@@ -808,13 +811,14 @@ notes are true at that moment. The visible label is `Menu`; the internal
 `index*` names and `#indexBtn` keep their old spelling to limit churn.
 
 - **Top bar.** On a computer the wordmark, five text destinations (Today,
-  Words, Read, Recall, Wallet), then Add and Menu on the right. On a phone the
-  wordmark and the Menu trigger; the bottom bar carries the five touch
-  destinations and the raised Add. The trigger is a ghost row with a
-  hamburger and the word `Menu`, no chevron; a small dot appears when the
-  current screen lives only inside the panel (`stats`, `week`, `share`,
-  `shared`, `print`, `data`, `transfer`, every practice mode, Articles, and
-  Learn new words).
+  Words, Read, Recall, Wallet), then Add at the end of the row, and the Menu
+  alone on the right. On a phone the wordmark and an icon-only Menu trigger;
+  the bottom bar carries the five touch destinations and the raised Add. The
+  trigger is a ghost row with a hamburger, no chevron; on a computer it also
+  carries the word `Menu`, while a phone shows the mark alone. A small dot
+  appears when the current screen lives only inside the panel (`stats`,
+  `week`, `share`, `shared`, `print`, `data`, `transfer`, every practice
+  mode, Articles, and Learn new words).
 - **Three learning groups.** Study (Today, Recall, 5-minute review, Learn new
   words, Articles), Practice (Cards, Quiz, Spelling, Matching, Use it, and
   Speaking when the browser can listen), and Library (Your words, Add words,
@@ -851,13 +855,15 @@ notes are true at that moment. The visible label is `Menu`; the internal
 - **Layout.** Three columns with descriptions plus the utility band from
   1200px; two columns from 600px; one column under 600px. At 1024px the same
   labels would wrap, so the Menu becomes a sheet below 1200px while the rest
-  of the app keeps its 1024px bar. The top panel is 1024px at most, floats
-  under the bar and hugs its content up to the viewport; its right edge lines
-  up with the Menu trigger. The sheet is at most 90dvh and 560px wide, centred
-  at the bottom; the phone sheet is full width and at most 90dvh. A phone held
-  sideways (under 540px tall) gives the map the whole screen and folds the
-  head to one row — title, field and close — so the body keeps the little
-  height there is. The body scrolls alone; the head stays put.
+  of the app keeps its 1024px bar. The top panel grows to 1120px at most and
+  may use the left gutter, but never crosses it; it floats under the bar and
+  hugs its content up to the viewport, its right edge lined up with the Menu
+  trigger. A 2px blur on the backdrop softens the page behind it. The sheet
+  is at most 90dvh and 560px wide, centred at the bottom; a phone sheet takes
+  the full viewport width and at most 90dvh. A phone held sideways (under
+  540px tall) gives the map the whole screen and folds the head to one row —
+  title, field and close — so the body keeps the little height there is. The
+  body scrolls alone; the head stays put.
 - **Behaviour.** `closedby="any"` gives light dismissal where supported, with
   a pointer-position fallback for Safari. Escape clears a search before it
   closes the map; the ×, the backdrop and choosing a row close it. A manual
@@ -879,8 +885,9 @@ notes are true at that moment. The visible label is `Menu`; the internal
   it was noise — so the link carries `aria-label="Add words"` and the four
   destinations keep their words. The order keeps the four destinations'
   relative order and puts the one action in the thumb's centre; desktop keeps
-  its own labelled order (Today, Words, Read, Recall, Wallet, then Add and
-  Menu). The bar is 69px with safe-area padding; `--tab-clear` (94px) gives
+  its own labelled order (Today, Words, Read, Recall, Wallet, Add, then the
+  Menu alone at the right edge). The bar is 69px with safe-area padding;
+  `--tab-clear` (94px) gives
   browse pages, toasts and the break card room for the raised Add square.
 - **Motion.** A real tab switch settles the new current-tab block once (140ms,
   0.84 → 1); a due or wallet count that changed pops once. There is no

@@ -138,11 +138,11 @@ learner with no profile to `#/start` instead).
 ## Navigation and the Menu
 
 `NAV` in `app.js` is the one list of daily destinations. It is drawn twice:
-five labelled text links plus Add and Menu in the desktop bar (`BAR_ORDER`;
-`navMarkup()` filters Add out of the nav and the template draws it once in
-`.bar-actions`), and five tab stops on phones and tablets (`TAB_ORDER`, with
-Add in the thumb's centre). Activities hide both bars until their empty state
-or results.
+five labelled text links plus Add ending the same row in the desktop bar
+(`BAR_ORDER`; `navMarkup()` draws Add last and styles it as the tonal action),
+with the Menu alone in `.bar-actions`, and five tab stops on phones and
+tablets (`TAB_ORDER`, with Add in the thumb's centre). Activities hide both
+bars until their empty state or results.
 
 The Menu (`#indexBtn` → `<dialog id="indexDialog">`) is the complete map. It
 is not another route: `indexGroups()` builds the groups from live store data
@@ -170,8 +170,9 @@ opens the first match.
 
 Focus starts on the search field on a fine-pointer desktop and on the close
 button elsewhere, then returns to the trigger. The panel is a floating,
-right-aligned 1024px panel under the bar from 1200px, a 560px bottom sheet
-from 600px, and full width under 600px; below 1200px a group rail follows the
+right-aligned panel under the bar from 1200px — up to 1120px, growing into
+the left gutter and blurred over the page behind — a 560px bottom sheet from
+600px, and full width on a phone; below 1200px a group rail follows the
 scroll and jumps to any group (it leaves under 380px). The body scrolls while
 the head stays put.
 

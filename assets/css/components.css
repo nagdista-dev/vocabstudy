@@ -194,10 +194,10 @@
 }
 .bar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--s-1); }
 
-/* Add is the bar's one action: a quiet tonal button, not a sixth
-   destination. The plus keeps the accent. */
+/* Add ends the destinations as the bar's one action: a quiet tonal
+   button, not a sixth place to read. The plus keeps the accent. */
 .bar-add {
-  margin-inline-start: 0;
+  margin-inline-start: var(--s-2);
   padding-inline: var(--s-3);
   border: 0;
   background: var(--brand-soft);
@@ -233,6 +233,13 @@
 @media (max-width: 1023px) {
   /* The bottom bar already carries the raised Add on touch screens. */
   .bar-add { display: none; }
+  /* A thumb knows the hamburger: the label is room the bar does not have. */
+  .bar-index {
+    position: relative; width: var(--tap); padding: 0;
+    justify-content: center; gap: 0;
+  }
+  .bar-index-label { display: none; }
+  .bar-index-dot { position: absolute; top: 9px; inset-inline-end: 9px; }
 }
 
 /* ── Icons ─────────────────────────────────────────────────────── */
@@ -596,11 +603,14 @@ body:has(.index-dialog[open]) .break-card { display: none; }
    the dimmed page for free. One search field is the short way through
    the map. */
 .index-dialog {
+  /* The panel's right edge sits on the Menu trigger; its left edge may
+     grow into the gutter, but never past it. */
+  --index-edge: max(var(--gutter), calc((100vw - var(--content-max)) / 2 + var(--gutter)));
   position: fixed;
   inset-block-start: calc(var(--bar-h) + env(safe-area-inset-top) + var(--s-2));
   inset-block-end: auto;
-  inset-inline: auto max(var(--gutter), calc((100vw - var(--content-max)) / 2 + var(--gutter)));
-  width: min(1024px, calc(100vw - var(--gutter) * 2));
+  inset-inline: auto var(--index-edge);
+  width: min(1120px, calc(100vw - var(--index-edge) - var(--gutter)));
   max-height: calc(100dvh - var(--bar-h) - env(safe-area-inset-top) - var(--s-4));
   margin: 0; padding: 0;
   display: flex; flex-direction: column; overflow: hidden;
@@ -616,6 +626,18 @@ body:has(.index-dialog[open]) .break-card { display: none; }
 .index-dialog:not([open]) { display: none; }
 .index-dialog:modal { overscroll-behavior: contain; }
 .index-dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(10 14 25 / .18); }
+/* On a computer, soften what is behind the panel so the map holds the
+   eye. Below 1200px the sheet already owns the lower half and the dim
+   does the same job without a full-screen blur. */
+@media (min-width: 1200px) {
+  .index-dialog::backdrop {
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .index-dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
 .index-dialog:focus-visible { outline: none; }   /* the panel itself takes focus, not a link */
 
 .index-head { flex: none; background: var(--surface); border-bottom: 1px solid var(--line); }
@@ -787,6 +809,9 @@ body:has(.index-dialog[open]) .break-card { display: none; }
     inset-block-start: auto; inset-block-end: 0;
     inset-inline: 0; margin-inline: auto;
     width: min(560px, 100%);
+    /* The browser's own dialog max-width would leave a gutter on a phone;
+       the sheet is the thumb's surface, so it takes the full width. */
+    max-width: 100%;
     max-height: 90dvh;
     border: 0;
     border-radius: var(--r-lg) var(--r-lg) 0 0;
@@ -1585,18 +1610,20 @@ kbd {
 .brand-text { display: inline-flex; align-items: center; line-height: 1; }
 .brand-name { line-height: 1.1; }
 
-/* ── The desktop bar: one line of places, then the Index ──────────────
-   The wordmark on the left; on the right, the four daily destinations,
-   Add set apart by a border, and the Index for everything else. The
-   breadcrumbs leave the bar: the highlighted nav link and each page's
-   own title already say where you are (phones never showed them). */
+/* ── The desktop bar: one line of destinations and one action ─────────
+   The wordmark on the left; beside it Today, Words, Read, Recall, Wallet
+   and Add. The Menu sits alone at the right edge for everything else.
+   The breadcrumbs leave the bar: the highlighted nav link and each
+   page's own title already say where you are (phones never showed them). */
 @media (min-width: 1024px) {
   .app-bar-inner { gap: var(--s-3); }
   .app-bar-inner > .crumbs { display: none; }
-  /* The destinations stand beside the wordmark; the actions hold the right
+  /* The destinations stand beside the wordmark; the Menu holds the right
      edge, so the eye reads left to right: who, where, what to do. */
   .bar-nav { margin-inline-start: var(--s-4); }
   .bar-nav .bar-ico { display: none; }
+  /* Add keeps its plus: it is the action, not a sixth word. */
+  .bar-nav .bar-add .bar-ico { display: inline-grid; }
   .bar-link { padding-inline: var(--s-2); }
   .bar-actions { margin-inline-start: auto; }
 }

@@ -206,7 +206,7 @@
   ];
   // The phone bar has its own order: the one action sits in the centre,
   // between the two library doors and the two study/collection doors.
-  // Desktop keeps the labelled order, with Add last and set apart.
+  // Desktop keeps the labelled order, with Add last after Wallet.
   const BAR_ORDER = ["home", "words", "read", "recall", "wallet", "add"];
   const TAB_ORDER = ["home", "words", "add", "recall", "wallet"];
   const ACTIVITIES = ["cards", "quiz", "spell", "match", "recall", "speak", "write"];
@@ -226,9 +226,8 @@
 
   function navMarkup(due, kept, cls) {
     // Today is in both bars: on a desktop the logo was the only way home.
-    // The bar shows destinations only; Add is drawn once in .bar-actions.
+    // Add sits at the end of the destinations; the Menu stands alone.
     const items = (cls === "tab" ? TAB_ORDER : BAR_ORDER)
-      .filter((id) => cls === "tab" || id !== "add")
       .map((id) => NAV.find((n) => n.id === id)).filter(Boolean);
     return items.map((n) => {
       const on = navOn(n);
@@ -267,11 +266,6 @@
       : ACTIVITIES.includes(current.name) && !resting ? "activity" : "browse";
     const barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar");
     if (barNav) barNav.innerHTML = String(html`${navMarkup(due, kept, "bar")}`);
-    const addBtn = VS.$("#barAdd");
-    if (addBtn) {
-      if (current.name === "import") addBtn.setAttribute("aria-current", "page");
-      else addBtn.removeAttribute("aria-current");
-    }
     if (tabBar) {
       // The bar changes only when the place or a count does. Anything else
       // (typing, a setting, a re-render) leaves the links — and focus — alone.
@@ -1240,7 +1234,6 @@
   fill("brandLink", html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VocabStudy</span></span>`, VS.homeHref);
   const brandLink = VS.$("#brandLink");
   if (brandLink) brandLink.setAttribute("aria-label", "VocabStudy — Today");
-  fill("barAdd", html`${icon("plus")}<span>Add</span>`);
   fill("indexBtn", html`${icon("menu")}<span class="bar-index-label">Menu</span><span class="bar-index-dot" aria-hidden="true"></span>`);
   bindIndexDialog(VS.$("#indexDialog"));
   applySettings();
