@@ -217,8 +217,13 @@ html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
   line-height: 1.5;
 }
 .foot-meta p { margin: 0; max-width: none; }
-.foot-meta a { color: var(--ink-2); text-decoration: none; }
-.foot-meta a:hover { color: var(--brand); text-decoration: underline; }
+.foot-meta a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 2px;
+}
+.foot-meta a:hover { color: var(--brand); text-decoration-color: currentColor; }
 .foot-lang {
   display: inline-flex;
   align-items: center;

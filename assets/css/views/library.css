@@ -66,7 +66,7 @@
 .chip:hover { border-color: var(--line-strong); color: var(--ink); }
 /* The chosen filter wears the action colour (it follows Settings → Accent), never black ink. */
 .chip[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-weight: 700; }
-.chip[aria-pressed="true"] .chip-n { color: var(--brand); opacity: .8; }
+.chip[aria-pressed="true"] .chip-n { color: var(--brand); }
 .chip:disabled { opacity: .4; pointer-events: none; }
 
 /* ── Filter sheet ───────────────────────────────────────────────

@@ -1730,13 +1730,18 @@
      * Every word in a sentence becomes a button: tap one for a small pop-up
      * that translates it or keeps it in the wallet, with this sentence. `o.tab === false` keeps a card's twenty
      * sentence words out of the tab order; the word page leaves them in.
+     * `o.all` also opens the short, common words (a, in, its): an article
+     * promises that any word answers, and a word that does nothing reads
+     * as broken. Those words wear a quieter rule so the page stays calm.
      */
     tapWords(text, o) {
       const opts = o || {};
       const skip = /^(a|an|the|and|or|but|if|so|to|of|in|on|at|by|for|with|from|as|is|are|was|were|be|been|being|am|do|does|did|have|has|had|will|would|can|could|should|may|might|must|i|you|he|she|it|we|they|me|him|her|us|them|my|your|his|its|our|their|this|that|these|those|there|here|not|no|yes|than|then|too|very)$/i;
-      return html`${String(text || "").split(/([A-Za-z][A-Za-z'’]*)/).map((t) => {
-        if (!/^[A-Za-z]/.test(t) || t.length < 3 || skip.test(t)) return t;
-        return VS.raw(`<button class="tap-word" type="button" dir="ltr" data-action="word-pop" aria-haspopup="dialog" aria-expanded="false" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t)}</button>`);
+      return html`${String(text || "").split(/([A-Za-z0-9][A-Za-z0-9'’]*)/).map((t) => {
+        if (!/^[A-Za-z]/.test(t) || (t.length === 1 && !/^[ai]$/i.test(t)) || (!opts.all && t.length < 3)) return t;
+        const common = skip.test(t);
+        if (common && !opts.all) return t;
+        return VS.raw(`<button class="tap-word${common ? " tap-word-common" : ""}" type="button" dir="ltr" data-action="word-pop" aria-haspopup="dialog" aria-expanded="false" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t)}</button>`);
       })}`;
     },
 

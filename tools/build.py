@@ -31,6 +31,7 @@ STYLES = [
     "assets/css/views/home.css",
     "assets/css/views/start.css",   # the first run: country, level, learner card
     "assets/css/views/library.css",
+    "assets/css/views/articles.css",  # the reading room and the reader
     "assets/css/views/activities.css",
     "assets/css/views/stats.css",
     "assets/css/views/print.css",
@@ -65,6 +66,7 @@ SCRIPTS = [
     "assets/js/core/importer.js",
     "assets/data/overrides.js",       # meanings checked by hand (core/autofill.js uses them first)
     "assets/data/starters.js",        # five complete words for each CEFR level (views/start.js)
+    "assets/data/articles.js",        # real articles from The Conversation (tools/articles.py)
     "assets/js/core/autofill.js",
     "assets/js/core/spelling.js",      # "Did you mean receive?" before a typo becomes a lesson
     "assets/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
@@ -81,6 +83,7 @@ SCRIPTS = [
     "assets/js/views/speak.js",
     "assets/js/views/write.js",
     "assets/js/views/library.js",
+    "assets/js/views/articles.js",     # the reading room and one article at a time
     "assets/js/views/stats.js",
     "assets/js/views/week.js",
     "assets/js/views/print.js",

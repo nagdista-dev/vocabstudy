@@ -5,6 +5,10 @@ name: Publish site
 on:
   push:
     branches: [main]
+  # The reading room is refreshed daily, so the site keeps offering new
+  # articles without a server or an account.
+  schedule:
+    - cron: "17 4 * * *"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +28,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # Real articles from The Conversation, refreshed for the day. If the
+      # feed is unreachable the script keeps the last file, so the deploy
+      # still has a reading room.
+      - name: Refresh articles
+        run: python3 tools/articles.py
+        continue-on-error: true
       # build.py knows which files the app needs (SITE_FILES) and puts them in _site/,
       # then runs the app check and the SEO/GEO check. A red check blocks the deploy.
       - name: Check and build

@@ -128,6 +128,7 @@
     if (kind === "meaning") return "From the meaning of";
     if (kind === "memory") return "From the memory hook for";
     if (kind === "mistake") return "From a mistake to avoid for";
+    if (kind === "article") return "From the article";
     return "From the example for";
   }
 

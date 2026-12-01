@@ -319,8 +319,25 @@
     return VS.store.wallet().filter((e) => !VS.findWord(e.word)).length;
   }
 
-  function updateFilterButton() {
-    const btn = VS.$('[data-action="lib-panel"]');
+  /* A door to real reading on Today: the reading room is one tap away, and
+     the next article is named so the door is a place, not a slogan. */
+  function readingRow() {
+    const list = Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES : [];
+    if (!list.length) return "";
+    const m = window.VS_ARTICLES_META || {};
+    const next = list.find((a) => !VS.store.articleIsRead(a.id)) || list[0];
+    return html`
+      <a class="reading-row" href="#/articles">
+        <span class="reading-row-ico">${icon("read", "icon-sm")}</span>
+        <span class="reading-row-copy">
+          <b>Articles</b>
+          <span class="hint">${m.count ? m.count + " real articles" : "Real articles"}, by topic · next: ${next.title}</span>
+        </span>
+        ${icon("arrow-right", "icon-sm reading-row-go")}
+      </a>`;
+  }
+
+  function updateFilterButton() {    const btn = VS.$('[data-action="lib-panel"]');
     if (!btn) return;
     btn.setAttribute("aria-expanded", String(panelOpen));
     const pill = VS.$("[data-filter-pill]", btn);
@@ -377,6 +394,7 @@
                 ${VS.today.strip()}
                 ${weekReady()}
                 ${addBox()}
+                ${readingRow()}
                 ${communityCard()}
                 ${backupNudge()}
                 <section class="home-recent" aria-labelledby="recent-title">

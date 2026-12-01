@@ -44,12 +44,14 @@
     communityHiddenAt: "",                         // date the learner hid the community invitation
     wallet: [],                                    // words met in an example, kept for later: [{ id, word, sentence, source, added, folder }]
     walletFolders: BUILTIN_FOLDERS.map((f) => ({ ...f })),   // General and Shared are built in; the rest are the learner's
+    readArticles: {},                              // article id → the day it was finished (views/articles.js)
     reminder: "",                                  // "9 PM": the daily calendar reminder the learner added (views/home.js)
     weekSeen: "",                                  // the Saturday of the last weekly report opened (core/week.js)
     milestone: 0,                                  // the highest mastered-words milestone celebrated
     best: {},                                      // "match" → best time in ms
     settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true,
                 accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, cardFront: "ar", newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false,
+                readingSize: "md", readingFace: "sans", readingLead: "normal", readingMarks: true,
                 quizTypes: ["meaning", "arabic", "english", "gap", "listen"] },
   };
 
@@ -519,14 +521,18 @@
       if (found) return { ok: true, entry: found, existed: true };
       const fallback = kind === "shared" ? "shared" : "general";
       const folderId = folder && (state.walletFolders || []).some((f) => f.id === folder) ? folder : fallback;
+      // A headline is the source for an article word: long, but it should
+      // reach the wallet whole rather than stopping in the middle of a word.
+      const from = String(source || "").trim();
       const entry = {
         id, word: text, folder: folderId,
         sentence: String(sentence || "").trim().slice(0, 300),
-        source: String(source || "").slice(0, 80),
+        source: from.length > 160 ? from.slice(0, 157).trimEnd() + "…" : from,
         added: VS.todayKey(),
       };
-      // Where it was met: a definition, a memory hook, a mistake, or a friend.
-      if (kind === "meaning" || kind === "memory" || kind === "mistake" || kind === "shared") entry.kind = kind;
+      // Where it was met: a definition, a memory hook, a mistake, a friend,
+      // or an article in the reading room.
+      if (kind === "meaning" || kind === "memory" || kind === "mistake" || kind === "shared" || kind === "article") entry.kind = kind;
       if (arabic) entry.arabic = String(arabic).slice(0, 120);   // the gloss the word card showed, if it had loaded
       list.push(entry);
       if (list.length > 300) list.splice(0, list.length - 300);
@@ -584,6 +590,20 @@
     },
 
     notesAll: () => state.notes,
+    /* ── Articles ─────────────────────────────────────────────────
+       The reading room keeps one small fact per article: the day it was
+       finished. It is not a lesson and carries no schedule — it only lets
+       the list say "Read" and pick something new to offer. */
+    articlesRead: () => state.readArticles || {},
+    articleIsRead: (id) => !!(state.readArticles || {})[id],
+    articleMarkRead(id) {
+      if (!id) return false;
+      const seen = state.readArticles || (state.readArticles = {});
+      if (seen[id]) return false;
+      seen[id] = VS.todayKey();
+      save();
+      return true;
+    },
     lastBackup: () => state.lastBackup,
     markBackup() { state.lastBackup = VS.todayKey(); save(); },
     backupNudgeIgnored: () => state.backupNudgeIgnored,
@@ -661,6 +681,9 @@
       });
       Object.entries(data.done || {}).forEach(([k, d]) => { if (!state.done[k] || d > state.done[k]) state.done[k] = d; });
       Object.entries(data.best || {}).forEach(([k, ms]) => { if (!state.best[k] || ms < state.best[k]) state.best[k] = ms; });
+      Object.entries(data.readArticles || {}).forEach(([id, day]) => {
+        if (!state.readArticles[id] || day < state.readArticles[id]) state.readArticles[id] = day;
+      });
       if (data.streak && data.streak.last > state.streak.last) state.streak = data.streak;
       // Folders first: the same id wins; a new id with the same name joins
       // the local folder; anything else is added. Entries are remapped.

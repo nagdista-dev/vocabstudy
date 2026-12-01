@@ -63,6 +63,12 @@
     if (parts[0] === "transfer") return { view: "transfer" };
     if (parts[0] === "stats") return { view: "stats" };
     if (parts[0] === "wallet") return { view: "wallet", query };
+    // The reading room, and one article inside it (#/articles/<id>).
+    if (parts[0] === "articles") {
+      return parts[1]
+        ? { view: "article", id: parts[1], query }
+        : { view: "articles", query };
+    }
     if (parts[0] === "share") return { view: "share", query };          // Share with: send words (docs/SHARE.md)
     if (parts[0] === "shared") return { view: "shared", query };        // …and open words a friend sent
     if (parts[0] === "week") return { view: "week", query };
@@ -192,6 +198,7 @@
   const NAV = [
     { id: "home", label: "Today", icon: "home", href: () => "#/", match: ["library"] },
     { id: "words", label: "Words", icon: "book", href: () => "#/words", match: ["library"] },
+    { id: "read", label: "Read", icon: "read", href: () => "#/articles", match: ["articles", "article"] },
     { id: "recall", label: "Recall", icon: "review", href: () => "#/recall", match: ["recall"] },
     { id: "wallet", label: "Wallet", icon: "wallet", href: () => "#/wallet", match: ["wallet"] },
     { id: "add", label: "Add", icon: "plus", href: () => "#/add", match: ["import"] },
@@ -199,12 +206,12 @@
   // The phone bar has its own order: the one action sits in the centre,
   // between the two library doors and the two study/collection doors.
   // Desktop keeps the labelled order, with Add last and set apart.
-  const BAR_ORDER = ["home", "words", "recall", "wallet", "add"];
+  const BAR_ORDER = ["home", "words", "read", "recall", "wallet", "add"];
   const TAB_ORDER = ["home", "words", "add", "recall", "wallet"];
   const ACTIVITIES = ["cards", "quiz", "spell", "match", "recall", "speak", "write"];
   // Screens that live only in the Index: the trigger keeps a small dot for
   // them, so a learner knows the screen they are on is still inside the panel.
-  const INDEX_PLACES = ["stats", "week", "share", "shared", "print", "data"];
+  const INDEX_PLACES = ["stats", "week", "share", "shared", "print", "data", "articles", "article"];
 
   function navOn(n) {
     if (n.id === "home") return current.name === "library" && !current.params.words;
@@ -311,6 +318,7 @@
       learn: current.name === "cards" && p.scope === "new",
       add: current.name === "import",
       wallet: current.name === "wallet",
+      articles: current.name === "articles" || current.name === "article",
       print: current.name === "print",
       stats: current.name === "stats",
       week: current.name === "week",
@@ -326,6 +334,7 @@
     const newCount = VS.store.newWords().length;
     const perDay = VS.store.settings().newPerDay || 10;
     const learnCount = Math.min(newCount, perDay);
+    const articles = Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES.length : 0;
     const on = indexOn();
     return [
       {
@@ -338,6 +347,7 @@
           { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due now` : "Nothing due — come back tomorrow", icon: "review", href: "#/recall", on: on.recall, count: t.due },
           { id: "quick", label: "5-minute review", detail: "The ten words that matter most", icon: "bolt", href: "#/quick", on: on.quick },
           { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready for today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards", href: "#/new/cards", on: on.learn },
+          { id: "articles", label: "Articles", detail: articles ? `${articles} real articles, by topic` : "Real articles, by topic", icon: "read", href: "#/articles", on: on.articles },
         ],
       },
       {

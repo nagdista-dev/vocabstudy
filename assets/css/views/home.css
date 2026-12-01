@@ -197,6 +197,30 @@
 .backup-arrow { color: var(--ink-3); flex: none; }
 .backup-dismiss { width: var(--tap); height: var(--tap); flex: none; color: var(--ink-3); }
 
+/* ── Articles: a door to real reading on Today ──────────────────
+   One row, named article, plain words. It sits after the capture bar
+   so it never pushes the day's work down the screen. */
+.reading-row {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s-3); align-items: center;
+  margin: var(--s-3) 0 0; padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  color: inherit; text-decoration: none;
+  transition: border-color var(--fast), background var(--fast);
+}
+.reading-row:hover { border-color: var(--brand); background: var(--brand-soft); }
+.reading-row-ico {
+  display: grid; place-items: center; width: 36px; height: 36px;
+  border-radius: var(--r-sm); background: var(--brand-soft); color: var(--brand);
+}
+.reading-row-copy { display: grid; gap: 2px; min-width: 0; }
+.reading-row-copy b { font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
+.reading-row-copy .hint {
+  font-size: var(--text-2xs); line-height: 1.45;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.reading-row-go { color: var(--ink-3); }
+
 /* ── The community: a labelled door on Today ─────────────────────
    Not a billboard and not chrome: one dismissible row after the capture
    bar, only once a word has been studied. Paper and brand-soft (never

@@ -1,0 +1,420 @@
+/* views/articles.css — the reading room and one article at a time.
+   ------------------------------------------------------------------
+   The list is an index of clippings on the desk: a topic, a title, a
+   line of what it is about, and where it came from. No photographs:
+   the articles' pictures are licensed separately, and a reading app
+   that works offline should not hotlink them anyway.
+
+   The reader is one measured column. It borrows the app's type and
+   paper, and adds only what long reading needs: a wider leading, the
+   article's own headings, and a hairline progress bar under the bar. */
+
+/* ── The list ──────────────────────────────────────────────────── */
+.articles-page { padding-bottom: var(--s-7); }
+.articles-head { align-items: end; }
+.articles-updated {
+  margin: 0; color: var(--ink-3); font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+
+.articles-source {
+  display: flex; align-items: flex-start; gap: var(--s-2);
+  margin: var(--s-6) 0 0; padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+  max-width: 72ch;
+  color: var(--ink-3); font-size: var(--text-xs); line-height: 1.6;
+}
+.articles-source .icon { flex: none; margin-top: 2px; color: var(--ink-2); }
+.articles-source a { color: var(--ink-2); text-decoration-color: var(--line-strong); }
+.articles-source a:hover { color: var(--brand); }
+
+/* The cover: a plate of ruled paper with one ink drawing for the topic.
+   It is the app's own mark, not a stand-in photograph — the articles'
+   pictures are licensed separately and are never republished here. */
+.article-cover {
+  position: relative; display: block; height: 86px; overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background-color: var(--surface-2);
+  background-image: radial-gradient(color-mix(in srgb, var(--ink-3) 18%, transparent) 1px, transparent 1.4px);
+  background-size: 11px 11px;
+}
+.article-cover-no {
+  position: absolute; top: 12px; left: var(--s-4);
+  font-family: var(--font-display); font-size: var(--text-xl); font-weight: 600;
+  line-height: 1; color: var(--ink-3); opacity: .4; font-variant-numeric: tabular-nums;
+}
+.article-cover-art {
+  position: absolute; right: 4px; bottom: -7px; width: 176px; height: 88px;
+  color: var(--brand); opacity: .42; pointer-events: none;
+  transition: opacity var(--fast);
+}
+.article-cover-link { display: block; color: inherit; text-decoration: none; }
+.article-cover-link:hover .article-cover-art { opacity: .55; }
+.article-cover-link:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.article-feature .article-cover { height: 156px; }
+.article-feature .article-cover-no { top: 18px; left: var(--s-6); font-size: 2.35rem; }
+.article-feature .article-cover-art { right: 10px; bottom: -12px; width: 336px; height: 168px; opacity: .38; }
+
+/* The one invitation: the newest thing this learner has not read. */
+.article-feature {
+  position: relative; display: grid; gap: 0;
+  margin: var(--s-5) 0 var(--s-6); padding: 0; overflow: hidden;
+  background: var(--surface); border: 1px solid var(--line);
+  border-left: 5px solid var(--brand); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1); color: inherit; text-decoration: none;
+  transition: box-shadow var(--fast), transform var(--fast), border-color var(--fast);
+}
+.article-feature:hover {
+  transform: translateY(-2px); box-shadow: var(--shadow-2);
+  border-color: var(--line-strong); border-left-color: var(--brand);
+}
+.article-feature-body {
+  display: grid; gap: var(--s-3);
+  padding: var(--s-5) var(--s-6) var(--s-5);
+}
+.article-kicker {
+  color: var(--brand); font-size: var(--text-2xs); font-weight: 700;
+  letter-spacing: .07em; text-transform: uppercase;
+}
+.article-feature-title {
+  font-family: var(--font-display); font-size: clamp(1.65rem, 1.2rem + 1.7vw, 2.35rem);
+  font-weight: 700; line-height: 1.12; letter-spacing: -.02em; max-width: 22ch;
+}
+.article-feature-deck {
+  max-width: 62ch; color: var(--ink-2);
+  font-size: var(--text-md); line-height: 1.6;
+}
+.article-open {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-top: var(--s-1); color: var(--brand); font-size: var(--text-sm); font-weight: 600;
+  text-decoration: none;
+}
+.article-open:hover, .article-open:focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.article-open .icon { transition: transform var(--fast); }
+.article-feature:hover .article-open .icon { transform: translateX(3px); }
+
+/* Shared meta line: byline, date, time, and what the learner did with it. */
+.article-meta {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+  color: var(--ink-3); font-size: var(--text-xs); line-height: 1.5;
+}
+.article-byline { color: var(--ink-2); font-weight: 500; }
+.article-dot { opacity: .6; }
+.article-read, .article-kept {
+  display: inline-flex; align-items: center; gap: 4px;
+  margin-left: 4px; color: var(--ink-3); font-weight: 600;
+}
+.article-read .icon, .article-kept .icon { color: var(--ink-3); }
+
+.articles-chips { margin: var(--s-2) 0 var(--s-4); }
+.articles-bar {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--s-3); flex-wrap: wrap;
+  padding-bottom: var(--s-2); border-bottom: 1px solid var(--line);
+}
+.articles-count { margin: 0; font-size: var(--text-sm); color: var(--ink-2); }
+.articles-count b { color: var(--ink); }
+
+.article-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-4); margin-top: var(--s-4);
+}
+.article-card {
+  display: grid; gap: 0; align-content: start; overflow: hidden;
+  min-width: 0; padding: 0;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-lg); box-shadow: var(--shadow-1);
+  color: inherit; text-decoration: none;
+  transition: border-color var(--fast), box-shadow var(--fast), transform var(--fast);
+}
+.article-card:hover {
+  border-color: var(--line-strong); box-shadow: var(--shadow-2); transform: translateY(-2px);
+}
+.article-card-body {
+  display: grid; gap: var(--s-2); align-content: start;
+  padding: var(--s-4) var(--s-5) var(--s-5);
+}
+.article-card-title {
+  font-family: var(--font-display); font-size: 1.15rem; font-weight: 600;
+  line-height: 1.28; letter-spacing: -.01em;
+}
+.article-card-deck {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3;
+  overflow: hidden; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55;
+}
+/* A headline and a summary stay quiet until a word is under the pointer:
+   the page's hint says a tap opens the Arabic, and dotted rules under every
+   word of a headline would turn the index into a field of links. */
+.article-card-title .tap-word, .article-feature-title .tap-word,
+.article-card-deck .tap-word, .article-feature-deck .tap-word,
+.reading-title .tap-word, .reading-deck .tap-word {
+  text-decoration-color: transparent;
+}
+.article-card-title .tap-word:hover, .article-card-title .tap-word:focus-visible,
+.article-feature-title .tap-word:hover, .article-feature-title .tap-word:focus-visible,
+.article-card-deck .tap-word:hover, .article-card-deck .tap-word:focus-visible,
+.article-feature-deck .tap-word:hover, .article-feature-deck .tap-word:focus-visible,
+.reading-title .tap-word:hover, .reading-title .tap-word:focus-visible,
+.reading-deck .tap-word:hover, .reading-deck .tap-word:focus-visible {
+  text-decoration-color: var(--brand);
+}
+/* "The", "in", "its" answer too, but they stay quiet: a rule under every
+   small word would turn a paragraph into a field of links. */
+.tap-word.tap-word-common { text-decoration-color: transparent; }
+.tap-word.tap-word-common:hover, .tap-word.tap-word-common:focus-visible { text-decoration-color: var(--brand); }
+.article-card .article-open { margin-top: 0; min-height: 36px; }
+.article-card .article-meta { margin-top: var(--s-2); }
+@media (pointer: coarse), (max-width: 599px) {
+  .article-open, .article-card .article-open { min-height: var(--tap); }
+}
+
+.articles-none { margin: var(--s-5) 0; color: var(--ink-2); }
+.articles-more { margin-top: var(--s-5); }
+.articles-empty { margin-top: var(--s-6); }
+
+/* ── The reader ───────────────────────────────────────────────────
+   The progress line sits under the sticky bar, over nothing, so it can
+   be read at a glance without moving the article. */
+.reading {
+  /* The article's own scale, set once and changed only by the reader's
+     settings sheet. Everything inside the column inherits it, so size,
+     face and leading stay in step from the headline to the last quote. */
+  --read-size: clamp(1.0625rem, 1rem + .28vw, 1.1875rem);
+  --read-leading: 1.78;
+  --read-gap: 1.35em;
+  --read-face: var(--font-body);
+  width: 100%; max-width: 760px; margin-inline: auto;
+  padding: var(--s-5) var(--gutter) var(--s-8);
+}
+.reading[data-read-size="sm"] { --read-size: 1rem; }
+.reading[data-read-size="md"] { --read-size: clamp(1.0625rem, 1rem + .28vw, 1.1875rem); }
+.reading[data-read-size="lg"] { --read-size: clamp(1.15rem, 1.06rem + .4vw, 1.3rem); }
+.reading[data-read-size="xl"] { --read-size: clamp(1.25rem, 1.12rem + .55vw, 1.45rem); }
+.reading[data-read-face="serif"] { --read-face: var(--font-ipa); }
+.reading[data-read-lead="snug"] { --read-leading: 1.58; --read-gap: 1.1em; }
+.reading[data-read-lead="airy"] { --read-leading: 1.98; --read-gap: 1.7em; }
+.reading-progress {
+  position: fixed; top: calc(var(--bar-h) + env(safe-area-inset-top));
+  left: 0; right: 0; height: 3px; z-index: var(--z-sticky);
+  background: transparent; pointer-events: none;
+}
+.reading-progress i {
+  display: block; height: 100%; width: 0; background: var(--brand);
+  transition: width 120ms linear;
+}
+.reading-sheet { max-width: 42rem; margin-inline: auto; }
+.reading-tools {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-3);
+}
+.reading-aa {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 40px;
+  padding: 0 var(--s-2) 0 10px;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink-2);
+  font: inherit; font-size: var(--text-sm); cursor: pointer;
+  transition: border-color var(--fast), color var(--fast), background var(--fast);
+}
+.reading-aa:hover { border-color: var(--line-strong); background: var(--surface-hover); color: var(--ink); }
+.reading-aa-mark {
+  font-family: var(--font-display); font-size: 1.05rem; font-weight: 700;
+  line-height: 1; letter-spacing: -.04em; color: var(--ink);
+}
+.reading-aa-label { font-weight: 500; }
+.reading-back {
+  display: inline-flex; align-items: center; gap: 6px;
+  color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; text-decoration: none;
+}
+.reading-back:hover { color: var(--brand); }
+
+.reading-head {
+  margin-top: var(--s-5); padding-bottom: var(--s-5);
+  border-bottom: 1px solid var(--line);
+}
+.reading-kicker {
+  margin: 0 0 var(--s-2); color: var(--brand);
+  font-size: var(--text-2xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.reading-title {
+  margin: 0; max-width: 24ch;
+  font-family: var(--font-display); font-size: clamp(1.9rem, 1.4rem + 2.4vw, 3rem);
+  font-weight: 700; line-height: 1.08; letter-spacing: -.025em;
+}
+.reading-deck {
+  margin: var(--s-4) 0 0; max-width: 62ch;
+  color: var(--ink-2); font-size: var(--text-lg); line-height: 1.5;
+  font-family: var(--read-face);
+}
+.reading-byline {
+  margin: var(--s-4) 0 0; color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 400; line-height: 1.55; max-width: 68ch;
+}
+.reading-byline summary {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  width: fit-content; list-style: none; cursor: pointer;
+}
+.reading-byline summary::-webkit-details-marker { display: none; }
+.reading-byline summary::before {
+  content: "+"; flex: none; color: var(--ink-3); font-weight: 600;
+}
+.reading-byline details[open] summary::before { content: "−"; }
+.reading-byline summary:hover { color: var(--ink-2); }
+.reading-byline details span { display: block; margin-top: 2px; }
+.reading-source {
+  margin: var(--s-1) 0 0; color: var(--ink-3);
+  font-size: var(--text-xs); font-variant-numeric: tabular-nums;
+}
+.reading-read { color: var(--ink-2); font-weight: 600; }
+.reading-hint {
+  display: flex; align-items: flex-start; gap: var(--s-2);
+  margin: var(--s-5) 0 0; padding: var(--s-3);
+  border-radius: var(--r-md); background: var(--note-soft); color: var(--note-ink);
+  font-size: var(--text-sm); line-height: 1.5;
+}
+.reading-hint .icon { flex: none; width: 18px; height: 18px; margin-top: 1px; }
+
+/* Long reading: the size, face and leading all come from the reader's
+   settings. The measure stays near 70 characters even on a wide screen. */
+.reading-body {
+  padding-top: var(--s-5); color: var(--ink);
+  font-family: var(--read-face);
+  font-size: var(--read-size); line-height: var(--read-leading);
+}
+.reading-p { margin: 0 0 var(--read-gap); }
+.reading-p:first-child { font-size: 1.06em; color: var(--ink); }
+.reading-h2 {
+  margin: 1.9em 0 .55em; font-family: var(--read-face);
+  font-size: 1.3em; line-height: 1.22; letter-spacing: -.01em;
+}
+.reading-h3 {
+  margin: 1.6em 0 .45em; font-family: var(--read-face);
+  font-size: 1.08em; line-height: 1.28;
+}
+.reading-quote {
+  margin: 1.6em 0; padding: 0 0 0 var(--s-4);
+  border-left: 3px solid var(--line-strong); color: var(--ink-2); font-style: italic;
+  font-family: var(--read-face);
+}
+/* The invitation is always there, but quiet: a dotted rule on the word,
+   not a field of links. Touch keeps it visible (there is no hover). */
+.reading-body .tap-word { text-decoration-color: color-mix(in srgb, var(--ink-3) 32%, transparent); }
+.reading-body .tap-word:hover, .reading-body .tap-word:focus-visible {
+  text-decoration-color: var(--brand);
+}
+.reading-body .tap-word.tap-word-common { text-decoration-color: transparent; }
+.reading-body .tap-word.tap-word-common:hover,
+.reading-body .tap-word.tap-word-common:focus-visible { text-decoration-color: var(--brand); }
+/* "Hide" leaves the page clean; the word still opens on a tap, and the
+   rule returns under the pointer or the keyboard's focus. */
+.reading[data-read-marks="off"] .reading-body .tap-word { text-decoration-color: transparent; }
+.reading[data-read-marks="off"] .reading-body .tap-word:hover,
+.reading[data-read-marks="off"] .reading-body .tap-word:focus-visible { text-decoration-color: var(--brand); }
+
+.reading-foot { display: grid; gap: var(--s-5); max-width: 42rem; margin: var(--s-6) auto 0; }
+.reading-credit {
+  padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface-2); color: var(--ink-2);
+  font-size: var(--text-xs); line-height: 1.65;
+}
+.reading-credit p { margin: 0; }
+.reading-credit p + p { margin-top: var(--s-2); }
+.reading-credit a { color: var(--ink-2); text-decoration-color: var(--line-strong); }
+.reading-credit a:hover { color: var(--brand); }
+
+.reading-end {
+  display: grid; gap: var(--s-3);
+  padding: var(--s-5); border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface); box-shadow: var(--shadow-1);
+}
+.reading-end-kicker {
+  margin: 0; color: var(--ink-3);
+  font-size: var(--text-2xs); font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+}
+.reading-end h2 { margin: 0; font-size: var(--text-lg); line-height: 1.3; }
+.reading-end .hint { margin: 0; }
+.reading-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-1); }
+
+.reading-next {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto; column-gap: var(--s-4); row-gap: 4px;
+  align-items: center; padding: var(--s-4) var(--s-5);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface); color: inherit; text-decoration: none;
+  transition: border-color var(--fast), box-shadow var(--fast);
+}
+.reading-next:hover { border-color: var(--brand); box-shadow: var(--shadow-1); }
+.reading-next-kicker {
+  grid-column: 1; grid-row: 1;
+  color: var(--ink-3); font-size: var(--text-2xs); font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+}
+.reading-next-title {
+  grid-column: 1; grid-row: 2;
+  font-family: var(--font-display); font-size: var(--text-md); font-weight: 600; line-height: 1.3;
+}
+.reading-next .icon { grid-column: 2; grid-row: 1 / span 2; color: var(--brand); }
+
+/* ── Reading settings ────────────────────────────────────────────
+   A small sheet, opened from "Aa" beside the back link. The preview at
+   the top is the same column the article uses, so a change is felt before
+   the sheet closes; nothing re-renders, so the reader keeps their place. */
+.reading-prefs { max-width: 100%; }
+.reading-prefs-body { gap: var(--s-4); }
+.reading-preview {
+  padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--paper);
+}
+.reading-preview-kicker {
+  margin: 0 0 6px; color: var(--ink-3);
+  font-size: var(--text-2xs); font-weight: 700; letter-spacing: .07em; text-transform: uppercase;
+}
+.reading-preview-text {
+  margin: 0; color: var(--ink);
+  font-family: var(--read-face); font-size: var(--read-size); line-height: var(--read-leading);
+}
+.reading-preview-text .tap-word { pointer-events: none; text-decoration-color: color-mix(in srgb, var(--ink-3) 40%, transparent); }
+.reading[data-read-marks="off"] .reading-preview-text .tap-word { text-decoration-color: transparent; }
+.reading-pref { display: grid; gap: var(--s-2); }
+.reading-pref-title { margin: 0; font-size: var(--text-sm); font-weight: 600; }
+.reading-pref .seg { width: 100%; }
+.reading-pref .seg button { flex: 1; }
+.reading-pref-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: 1.55; }
+.reading-pref-reset { justify-self: start; min-height: var(--tap); }
+
+@media (max-width: 1023px) {
+  .article-feature-title { max-width: 26ch; }
+}
+@media (max-width: 599px) {
+  .article-cover { height: 74px; }
+  .article-cover-no { top: 10px; left: var(--s-3); font-size: var(--text-lg); }
+  .article-cover-art { right: 0; bottom: -8px; width: 160px; height: 80px; }
+  .article-feature .article-cover { height: 118px; }
+  .article-feature .article-cover-no { top: 12px; left: var(--s-4); font-size: 1.9rem; }
+  .article-feature .article-cover-art { right: 2px; bottom: -12px; width: 256px; height: 128px; }
+  .article-feature { margin-top: var(--s-4); }
+  .article-feature-body { padding: var(--s-4) var(--s-4) var(--s-4) var(--s-5); }
+  .article-feature-title { max-width: none; font-size: 1.55rem; }
+  .article-feature-deck { font-size: var(--text-sm); }
+  .article-grid { grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
+  .article-card-body { padding: var(--s-3) var(--s-4) var(--s-4); }
+  .articles-updated { display: none; }
+  .reading { padding-top: var(--s-3); }
+  .reading-head { margin-top: var(--s-3); padding-bottom: var(--s-4); }
+  .reading-title { max-width: none; font-size: 1.9rem; }
+  .reading-deck { font-size: var(--text-md); }
+  .reading-hint { margin-top: var(--s-4); }
+  .reading-body { padding-top: var(--s-4); }
+  .reading-aa { min-height: var(--tap); }
+  .reading-end { padding: var(--s-4); }
+  .reading-next { padding: var(--s-4); }
+}
+@media (max-width: 374px) {
+  .article-cover-no { display: none; }
+  .article-cover-art { width: 132px; height: 68px; right: -6px; }
+  .article-feature .article-cover-art { width: 200px; height: 100px; right: -10px; }
+  .reading-pref .seg button { padding-inline: 6px; font-size: var(--text-xs); }
+}
