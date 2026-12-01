@@ -187,8 +187,8 @@ def check_pages(errors: list[str]) -> None:
         h1s = len(re.findall(r"<h1\b", text, re.I))
         if rel != "index.html" and h1s != 1:
             errors.append(f"{name}: has {h1s} <h1> tags (expected exactly 1)")
-        if rel == "index.html" and h1s:
-            errors.append(f"{name}: the app shell should not hard-code an <h1>")
+        if rel == "index.html" and h1s != 1:
+            errors.append(f"{name}: the app shell should have exactly one crawlable <h1>")
 
         canonical = canonical_of(text)
         if not canonical:

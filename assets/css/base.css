@@ -86,6 +86,26 @@ html, * { scrollbar-width: none; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
+/* Crawlable introduction for the app shell: one h1, real links, small enough
+   to stay out of the way of the working app. */
+.seo-intro {
+  padding: 14px 20px 10px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.seo-intro h1 {
+  margin: 0 0 4px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.seo-intro p { margin: 0; max-width: 78ch; }
+.seo-intro-links { margin-top: 4px !important; font-size: 12px; }
+.seo-intro a { color: var(--brand); text-decoration: underline; }
+
 /* Crawlable footer for the app shell: quiet, below the working app. */
 .app-foot {
   padding: 20px 20px calc(76px + env(safe-area-inset-bottom));
