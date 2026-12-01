@@ -224,29 +224,20 @@
 }
 .bar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--s-1); }
 
-/* Add ends the destinations as the bar's one action: a quiet tonal
-   button, not a sixth place to read. A word, like its neighbours — the
-   plus belongs to the raised phone tab. */
-.bar-add {
-  margin-inline-start: var(--s-2);
-  padding-inline: var(--s-3);
-  border: 0;
-  background: var(--brand-soft);
-  color: var(--brand);
-  font-weight: 600;
-}
-.bar-add:hover { background: var(--brand); color: var(--on-brand); }
-.bar-add[aria-current="page"] { background: var(--brand); color: var(--on-brand); }
+/* Add has no rule of its own: on a computer it is one more destination,
+   sharing the bar link's type and colour. Only the raised Add in the
+   phone's tab bar stands apart. */
 
-/* The Menu trigger: a door at the end of the bar, labelled on every
-   screen. It reads as a place in the bar, not as a second bordered
-   button; the dot says the current screen lives inside the panel. */
+/* The Menu trigger: a door at the end of the bar. The hamburger carries
+   the meaning alone on every screen; the dot says the current screen
+   lives inside the panel. */
 .bar-index {
-  display: inline-flex; align-items: center; gap: 8px; height: var(--tap);
-  margin-inline-start: var(--s-1); padding: 0 var(--s-3);
+  position: relative;
+  display: inline-grid; place-items: center;
+  width: var(--tap); height: var(--tap);
+  margin-inline-start: var(--s-1); padding: 0;
   border: 0; border-radius: var(--r-md);
   background: transparent; color: var(--ink-2);
-  font: inherit; font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
   cursor: pointer; transition: background var(--fast), color var(--fast);
 }
 .bar-index > .icon { color: var(--ink-3); }
@@ -254,23 +245,12 @@
 .bar-index:hover > .icon { color: var(--ink); }
 .bar-index[aria-expanded="true"] { background: var(--brand-soft); color: var(--brand); }
 .bar-index[aria-expanded="true"] > .icon { color: var(--brand); }
-.bar-index-label { line-height: 1; }
 .bar-index-dot {
+  position: absolute; top: 9px; inset-inline-end: 9px;
   display: none; width: 6px; height: 6px; border-radius: 50%;
   background: var(--brand);
 }
 .bar-index[data-current="true"] .bar-index-dot { display: block; }
-@media (max-width: 1023px) {
-  /* The bottom bar already carries the raised Add on touch screens. */
-  .bar-add { display: none; }
-  /* A thumb knows the hamburger: the label is room the bar does not have. */
-  .bar-index {
-    position: relative; width: var(--tap); padding: 0;
-    justify-content: center; gap: 0;
-  }
-  .bar-index-label { display: none; }
-  .bar-index-dot { position: absolute; top: 9px; inset-inline-end: 9px; }
-}
 
 /* ── Icons ─────────────────────────────────────────────────────── */
 .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor;
@@ -848,6 +828,9 @@ body:has(.index-dialog[open]) .break-card { display: none; }
     transform-origin: bottom center;
   }
   .index-dialog::backdrop { background: rgb(10 14 25 / .45); }
+  /* The jump rail is the last row of the head, so the head's own rule would
+     draw a line under the tabs. The search field already ends the head. */
+  .index-head { border-bottom: 0; }
   .index-head-inner {
     grid-template-columns: minmax(0, 1fr) var(--tap);
     grid-template-areas: "copy close" "search search" "jump jump";
@@ -862,13 +845,15 @@ body:has(.index-dialog[open]) .break-card { display: none; }
   }
   .index-jump button {
     flex: 1 1 auto; min-width: 0; min-height: var(--tap);
-    padding: 0 var(--s-1); border: 0; border-bottom: 2px solid transparent;
+    padding: 0 var(--s-1); border: 0;
     background: transparent; color: var(--ink-3);
     font: 600 var(--text-xs)/1 var(--font-body); white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis; cursor: pointer;
   }
   .index-jump button:hover { color: var(--ink); }
-  .index-jump button[aria-current="true"] { color: var(--brand); border-bottom-color: var(--brand); }
+  /* No rule under the tabs: the current group is brand ink and a step
+     heavier, which names it without drawing a line across the sheet. */
+  .index-jump button[aria-current="true"] { color: var(--brand); font-weight: 700; }
   .index-dialog[data-searching="true"] .index-jump { display: none; }
   .index-main, .index-rail { display: contents; }
   .index-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); }
@@ -886,6 +871,9 @@ body:has(.index-dialog[open]) .break-card { display: none; }
   .index-group-head {
     position: sticky; top: 0; z-index: var(--z-base);
     padding-top: var(--s-2); background: var(--surface);
+    /* The heading is already a small uppercase label; a rule under it
+       adds a second line the phone sheet does not need. */
+    border-bottom: 0;
   }
   .index-dialog[data-searching="true"] .index-group-head { position: static; }
   .index-link { min-height: 52px; }
@@ -1652,5 +1640,4 @@ kbd {
 @media (min-width: 1024px) and (max-width: 1199px) {
   .bar-nav { margin-inline-start: var(--s-3); }
   .bar-link { padding-inline: 8px; }
-  .bar-index { padding-inline: 10px; }
 }

@@ -138,9 +138,9 @@ learner with no profile to `#/start` instead).
 ## Navigation and the Menu
 
 `NAV` in `app.js` is the one list of daily destinations. It is drawn twice:
-five labelled text links plus Add ending the same row in the desktop bar
-(`BAR_ORDER`; `navMarkup()` draws Add last as the tonal action and omits its
-icon there — the plus belongs to the phone tab), with the Menu alone in
+six labelled text links ending the same row in the desktop bar (`BAR_ORDER`;
+`navMarkup()` draws Add last as one more link and omits its icon there — the
+plus belongs to the phone tab), with the icon-only Menu alone in
 `.bar-actions`, and five tab stops on phones and tablets (`TAB_ORDER`, with
 Add in the thumb's centre). Activities hide both bars until their empty state
 or results.

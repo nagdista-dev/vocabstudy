@@ -127,7 +127,7 @@ scoped under `:root[data-accent="glass"]`, so the other nine accents are
 untouched.
 
 - **What turns to glass:** the app bar, the phone tab bar and its current-tab
-  block, the Add and Menu triggers, today's plan and its practice chips, the
+  block, the Menu trigger, today's plan and its practice chips, the
   primary actions (`.btn-primary`, `.today-cta`, `.mic`), tonal
   buttons, speaker buttons and the swatch itself.
 - **What never does:** cards, text surfaces, the Menu panel, the word being
@@ -333,12 +333,12 @@ JS). It keeps the same desk without imitating an app screen:
   the bar share one edge.
 - 4px spacing grid (`--s-1` … `--s-8`).
 - App bar: 56px on phones, 64px from 600px; opaque paper with a 1px line
-  (under Glass: blurred glass). On a computer the bar carries five daily
-  destinations as plain text links (Today, Words, Read, Recall, Wallet),
-  then Add as a quiet tonal button ending the same row; the Menu — a ghost
-  trigger — stands alone on the right. Beside the wordmark sits the country
-  stamp: the ISO initials, then the country's name from 600px, the Arabic
-  chosen at the start. Phones and tablets keep the five-stop bottom bar
+  (under Glass: blurred glass). On a computer the bar carries six daily
+  destinations as plain text links (Today, Words, Read, Recall, Wallet,
+  Add); the Menu — an icon-only ghost trigger — stands alone on the right.
+  Beside the wordmark sits the country stamp: the ISO initials, then the
+  country's name from 600px, the Arabic chosen at the start. Phones and
+  tablets keep the five-stop bottom bar
   (Today, Words, the raised Add, Recall, Wallet) and show the wordmark, the
   stamp and an icon-only Menu in the bar. The Menu opens as a bottom sheet
   below 1200px — phones, tablets and a narrow desktop window — and as a
@@ -690,18 +690,17 @@ page.
 ## The app bar on desktop (≥1024px)
 
 The wordmark on the left, the chosen country as a small highlighter stamp
-beside it (ISO initials, then the name), then the five daily destinations as
-plain text links, each with its count but no icon, then Add as a quiet tonal
-button ending the same row. The Menu is alone on the right: a ghost trigger
-with a hamburger and a label on a computer. Add is the one action, not a
-sixth destination, and it is a word like its neighbours — the plus belongs to
-the raised phone tab; Menu opens the map and keeps a small dot when the
-current screen lives only inside it. The stamp opens the same level-and-Arabic
-sheet as the profile chip. No breadcrumbs on a browse screen (the highlighted
-link and the page title say where you are). Below 1024px the bar keeps the
-wordmark, the stamp (the initials alone on a phone) and an icon-only Menu
-trigger — the hamburger carries the meaning on its own; the bottom tab bar
-carries the five touch destinations and the raised Add.
+beside it (ISO initials, then the name), then six daily destinations as plain
+text links, each with its count but no icon — Today, Words, Read, Recall,
+Wallet, Add. The Menu is alone on the right: an icon-only ghost trigger with
+a hamburger. Add is a page like its neighbours, not a special button — the
+plus belongs to the raised phone tab. Menu opens the map and keeps a small
+dot when the current screen lives only inside it. The stamp opens the same
+level-and-Arabic sheet as the profile chip. No breadcrumbs on a browse screen
+(the highlighted link and the page title say where you are). Below 1024px the
+bar keeps the wordmark, the stamp (the initials alone on a phone) and the
+icon-only Menu trigger — the hamburger carries the meaning on its own; the
+bottom tab bar carries the five touch destinations and the raised Add.
 
 ## Feedback
 
@@ -812,22 +811,22 @@ It opens `https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT` in a new tab.
 The bars hold what a learner needs every day; the Menu holds every place. It
 is one native `<dialog>` — a floating, right-aligned panel under the bar from
 1200px, a bottom sheet below that — rebuilt on every open so its counts and
-notes are true at that moment. The visible label is `Menu`; the internal
-`index*` names and `#indexBtn` keep their old spelling to limit churn.
+notes are true at that moment. The trigger is the hamburger alone; the
+internal `index*` names and `#indexBtn` keep their old spelling to limit
+churn.
 
-- **Top bar.** On a computer the wordmark, the country stamp, five text
-  destinations (Today, Words, Read, Recall, Wallet), then Add at the end of
-  the row, and the Menu alone on the right. On a phone the wordmark, the
-  stamp and an icon-only Menu trigger; the bottom bar carries the five touch
-  destinations and the raised Add. The stamp is the country the learner chose
-  at the start — a 27 × 21px tag in the start screen's highlighter yellow,
-  with the ISO initials and, from 600px, the country's name. It opens the
-  profile sheet, so changing country stays one tap away. The trigger is a
-  ghost row with a hamburger, no chevron; on a computer it also
-  carries the word `Menu`, while a phone shows the mark alone. A small dot
-  appears when the current screen lives only inside the panel (`stats`,
-  `week`, `share`, `shared`, `print`, `data`, `transfer`, every practice
-  mode, Articles, and Learn new words).
+- **Top bar.** On a computer the wordmark, the country stamp, six text
+  destinations (Today, Words, Read, Recall, Wallet, Add), and the Menu alone
+  on the right. On a phone the wordmark, the stamp and the icon-only Menu
+  trigger; the bottom bar carries the five touch destinations and the raised
+  Add. The stamp is the country the learner chose at the start — a 27 × 21px
+  tag in the start screen's highlighter yellow, with the ISO initials and,
+  from 600px, the country's name. It opens the profile sheet, so changing
+  country stays one tap away. The trigger is a ghost square with a
+  hamburger, no chevron and no label. A small dot appears when the current
+  screen lives only inside the panel (`stats`, `week`, `share`, `shared`,
+  `print`, `data`, `transfer`, every practice mode, Articles, and Learn new
+  words).
 - **Three learning groups.** Study (Today, Recall, 5-minute review, Learn new
   words, Articles), Practice (Cards, Quiz, Spelling, Matching, Use it, and
   Speaking when the browser can listen), and Library (Your words, Add words,
@@ -856,11 +855,12 @@ notes are true at that moment. The visible label is `Menu`; the internal
   holds the height it opened with while filtering, so the field never moves
   under the thumb.
 - **A rail on touch.** Below 1200px the five group names sit in a single row
-  under the search. It follows the scroll, and tapping a name jumps the body
-  to that group and puts the first row in focus. Group headings stick to the
-  top on a phone, so a long map always says where the learner is. The rail
-  leaves while searching; the five names fit on every phone, so it never has
-  to abbreviate or hide.
+  under the search, with no rule under the row. It follows the scroll, and
+  tapping a name jumps the body to that group and puts the first row in
+  focus. The current name is brand ink and a step heavier. Group headings
+  stick to the top on a phone, so a long map always says where the learner
+  is. The rail leaves while searching; the five names fit on every phone, so
+  it never has to abbreviate or hide.
 - **Layout.** Three columns with descriptions plus the utility band from
   1200px; two columns from 600px; one column under 600px. At 1024px the same
   labels would wrap, so the Menu becomes a sheet below 1200px while the rest
@@ -887,7 +887,7 @@ notes are true at that moment. The visible label is `Menu`; the internal
   is solid `--surface` so labels and focus never compete with the page
   behind, and the utility band is `--paper`. Night uses its own paper and
   lines. Forced colours paints the current row and the active rail name with
-  Highlight/HighlightText and keeps the trigger and Add as
+  Highlight/HighlightText and keeps the Menu trigger as
   ButtonFace/ButtonText.
 - **Bottom bar.** Five even `1fr` columns: Today, Words, the raised Add,
   Recall, Wallet. Add is a 54px ink rounded square that rises 13px above the
