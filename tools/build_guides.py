@@ -586,6 +586,7 @@ def footer_html(page: dict) -> str:
       <h2 class="foot-head">للآلات</h2>
       <div class="foot-links">
         <a href="/llms.txt">llms.txt</a>
+        <a href="/llms-full.txt">llms-full.txt</a>
         <a href="/facts.md">facts.md</a>
         <a href="/pricing.md">pricing.md</a>
         <a href="/features.md">features.md</a>
@@ -595,11 +596,11 @@ def footer_html(page: dict) -> str:
   </nav>
 </div>
 <div class="foot-meta">
-  <p class="foot-credit"><span>عمله <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Nagdista</a></span><span>مفتوح المصدر برخصة MIT</span><span><a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></span></p>
+  <p>عمله <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Nagdista</a>&nbsp;· مفتوح المصدر برخصة MIT&nbsp;· <a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></p>
   <p class="foot-lang"><span lang="ar">العربية</span> <span aria-hidden="true">·</span> <a href="/en/" hreflang="en" lang="en" dir="ltr">English</a></p>
 </div>
 <div class="foot-fine">
-  <p>آخر تحديث: 1 ديسمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0)</span>.</p>
+  <p>آخر تحديث: 1 ديسمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
 </div>"""
     return f"""<div class="foot-inner">
   <div class="foot-brand">
@@ -630,6 +631,7 @@ def footer_html(page: dict) -> str:
       <h2 class="foot-head">For machines</h2>
       <div class="foot-links">
         <a href="/llms.txt">llms.txt</a>
+        <a href="/llms-full.txt">llms-full.txt</a>
         <a href="/facts.md">facts.md</a>
         <a href="/pricing.md">pricing.md</a>
         <a href="/features.md">features.md</a>
@@ -639,11 +641,11 @@ def footer_html(page: dict) -> str:
   </nav>
 </div>
 <div class="foot-meta">
-  <p class="foot-credit"><span>Built by <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit">Nagdista</a></span><span>open source under the MIT licence</span><span><a href="{GITHUB_URL}">GitHub</a></span></p>
+  <p>Built by <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit">Nagdista</a>&nbsp;· open source under the MIT licence&nbsp;· <a href="{GITHUB_URL}">GitHub</a></p>
   <p class="foot-lang"><span lang="en">English</span> <span aria-hidden="true">·</span> <a href="/ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
 </div>
 <div class="foot-fine">
-  <p>Last updated: 1 December 2026 · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0)</span>.</p>
+  <p>Last updated: 1 December 2026 · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
 </div>"""
 
 

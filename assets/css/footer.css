@@ -9,20 +9,28 @@
   --foot-width: var(--content-max);
   width: 100%;
   margin: 0;
-  padding: var(--s-7) 0 var(--s-6);
+  padding: var(--s-6) 0;
   border-top: 1px solid var(--line);
   background: var(--paper);
   color: var(--ink-2);
   font-size: var(--text-sm);
   line-height: 1.6;
 }
+/* The app's page box is --content-max wide with a gutter of inner padding;
+   the footer mirrors that inner edge so the two columns line up. */
+.app-foot { --foot-width: calc(var(--content-max) - (2 * var(--gutter))); }
 .foot { --foot-width: 1080px; }
 
-/* The app's phone tab bar floats over the end of the page. */
+/* The app's phone tab bar floats over the end of the page. The footer now
+   ends the page, so it takes over the clearance main used to carry. */
 @media (max-width: 1023px) {
   .app-foot {
-    padding-bottom: calc(var(--tab-h) + var(--s-3) + env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom));
   }
+  body[data-mode="browse"] main { padding-bottom: 0; }
+  /* The setup and activity screens have no tab bar to clear. */
+  body[data-mode="start"] .app-foot,
+  body[data-mode="activity"] .app-foot { padding-bottom: var(--s-6); }
 }
 
 .foot-inner,
@@ -61,12 +69,66 @@
 }
 .foot-brand-link:hover { color: var(--brand); }
 .foot-mark { width: 32px; height: 32px; flex: none; }
+.foot-title {
+  margin: 0;
+  max-width: 38ch;
+  color: var(--ink-2);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+html[lang="ar"] .foot-title {
+  font-family: var(--font-arabic);
+  line-height: 1.7;
+}
 .foot-tagline {
   margin: 0;
-  max-width: 34ch;
+  max-width: 36ch;
   color: var(--ink-2);
   font-size: var(--text-sm);
   line-height: 1.6;
+}
+.foot-about {
+  max-width: 44ch;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+.foot-about summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: var(--tap);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  list-style: none;
+}
+.foot-about summary::-webkit-details-marker { display: none; }
+.foot-about summary:hover { color: var(--brand); }
+.foot-about summary .icon {
+  width: 15px;
+  height: 15px;
+  transition: transform var(--fast);
+}
+.foot-about[open] summary .icon { transform: rotate(180deg); }
+.foot-about p {
+  margin: 0;
+  max-width: 44ch;
+  color: var(--ink-3);
+  font-size: var(--text-xs);
+  line-height: 1.6;
+}
+@media (min-width: 600px) {
+  .foot-about summary { min-height: 32px; }
 }
 .foot-note {
   display: flex;
@@ -131,6 +193,10 @@ html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
   text-decoration: underline;
 }
 .foot-links a[lang="ar"] { font-family: var(--font-arabic); }
+.foot-col-machines .foot-links {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--s-4);
+}
 .foot-col-machines .foot-links a {
   color: var(--ink-3);
   font-size: var(--text-xs);
@@ -143,7 +209,7 @@ html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
   align-items: baseline;
   justify-content: space-between;
   gap: var(--s-2) var(--s-5);
-  margin-top: var(--s-6);
+  margin-top: var(--s-5);
   padding-top: var(--s-4);
   border-top: 1px solid var(--line);
   color: var(--ink-3);
@@ -153,21 +219,6 @@ html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
 .foot-meta p { margin: 0; max-width: none; }
 .foot-meta a { color: var(--ink-2); text-decoration: none; }
 .foot-meta a:hover { color: var(--brand); text-decoration: underline; }
-.foot-credit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 8px;
-}
-.foot-credit span {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
-}
-.foot-credit span + span::before {
-  content: "·";
-  color: var(--line-strong);
-}
 .foot-lang {
   display: inline-flex;
   align-items: center;
@@ -203,7 +254,7 @@ html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
 @media (max-width: 599px) {
   .foot { padding-block: var(--s-6) var(--s-5); }
   .app-foot {
-    padding-block: var(--s-6) calc(var(--tab-h) + var(--s-3) + env(safe-area-inset-bottom));
+    padding-block: var(--s-6) calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom));
   }
   .foot-brand-link { font-size: 1.15rem; }
   .foot-mark { width: 30px; height: 30px; }
@@ -215,9 +266,6 @@ html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
     grid-column: 1 / -1;
     padding-top: var(--s-4);
     border-top: 1px solid var(--line);
-  }
-  .foot-col-machines .foot-links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .foot-links a { min-height: var(--tap); }
   .foot-meta {
