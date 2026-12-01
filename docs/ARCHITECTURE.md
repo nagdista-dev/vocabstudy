@@ -139,10 +139,18 @@ learner with no profile to `#/start` instead).
 
 `NAV` in `app.js` is the one list of daily destinations. It is drawn twice:
 five labelled text links plus Add ending the same row in the desktop bar
-(`BAR_ORDER`; `navMarkup()` draws Add last and styles it as the tonal action),
-with the Menu alone in `.bar-actions`, and five tab stops on phones and
-tablets (`TAB_ORDER`, with Add in the thumb's centre). Activities hide both
-bars until their empty state or results.
+(`BAR_ORDER`; `navMarkup()` draws Add last as the tonal action and omits its
+icon there — the plus belongs to the phone tab), with the Menu alone in
+`.bar-actions`, and five tab stops on phones and tablets (`TAB_ORDER`, with
+Add in the thumb's centre). Activities hide both bars until their empty state
+or results.
+
+Beside the wordmark, `#barCountry` shows the country the learner chose. The
+ISO initials and name come from `VS.countryInfo()` / `VS.countries`, built on
+the start screen from `DIALECTS`; `renderBar()` reads `settings().dialect`, so
+the stamp follows a change made in the profile sheet. The button itself opens
+that sheet (`data-action="open-profile"`); a phone keeps the stamp alone,
+while screens from 600px add the name and a chevron.
 
 The Menu (`#indexBtn` → `<dialog id="indexDialog">`) is the complete map. It
 is not another route: `indexGroups()` builds the groups from live store data
@@ -170,11 +178,10 @@ opens the first match.
 
 Focus starts on the search field on a fine-pointer desktop and on the close
 button elsewhere, then returns to the trigger. The panel is a floating,
-right-aligned panel under the bar from 1200px — up to 1120px, growing into
-the left gutter and blurred over the page behind — a 560px bottom sheet from
-600px, and full width on a phone; below 1200px a group rail follows the
-scroll and jumps to any group (it leaves under 380px). The body scrolls while
-the head stays put.
+right-aligned panel under the bar from 1200px, as wide as the app's content
+frame and blurred over the page behind, a 560px bottom sheet from 600px, and
+full width on a phone; below 1200px a group rail follows the scroll and jumps
+to any group. The body scrolls while the head stays put.
 
 ## Today's plan
 

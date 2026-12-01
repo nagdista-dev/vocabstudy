@@ -236,7 +236,7 @@
       return html`<a class="${cls}-link ${n.id === "add" ? cls + "-add" : ""}" data-id="${n.id}" href="${n.href()}" ${on ? VS.raw('aria-current="page"') : ""}
         ${n.id === "recall" ? VS.raw(`aria-label="Recall — ${due ? due + " words due" : "nothing due"}"`) : ""}
         ${n.id === "add" ? VS.raw('aria-label="Add words"') : ""}>
-        <span class="${cls}-ico">${icon(n.icon)}${cls === "tab" ? count : ""}</span><span class="${cls}-label">${n.label}</span>${cls === "bar" ? count : ""}</a>`;
+        ${cls === "tab" || n.id !== "add" ? html`<span class="${cls}-ico">${icon(n.icon)}${cls === "tab" ? count : ""}</span>` : ""}<span class="${cls}-label">${n.label}</span>${cls === "bar" ? count : ""}</a>`;
     });
   }
 
@@ -295,6 +295,29 @@
     if (indexBtn) {
       indexBtn.dataset.current = INDEX_PLACES.includes(current.name) ? "true" : "false";
       indexBtn.setAttribute("aria-expanded", String(indexOpen()));
+    }
+    // The country stamp beside the wordmark: the learner's own Arabic, shown
+    // the way the app asked for it at the start. It opens the same sheet as
+    // the profile chip, so changing country is always one tap away.
+    const countryBtn = VS.$("#barCountry");
+    if (countryBtn) {
+      const d = VS.myDialect();
+      countryBtn.hidden = !d;
+      if (d) {
+        const info = VS.countryInfo ? VS.countryInfo(d[0]) : null;
+        const name = info ? info.name : d[2];
+        const dialect = info ? info.dialect : d[1].replace(/\s*\(.*$/, "");
+        if (countryBtn.dataset.value !== d[0]) {
+          countryBtn.dataset.value = d[0];
+          const iso = info ? info.iso : d[0].slice(0, 2).toUpperCase();
+          countryBtn.innerHTML = String(html`<span class="bar-country-stamp" aria-hidden="true">${iso}</span><span class="bar-country-name">${name}</span>${icon("chevron-down")}`);
+          // The stamp is aria-hidden, so the code is repeated in the name:
+          // a phone shows only `EG`, and voice control must find that word.
+          const label = d[0] === "msa" ? `Arabic: ${iso} ${name} — ${dialect}` : `Country: ${iso} ${name} — ${dialect}`;
+          countryBtn.setAttribute("aria-label", `${label}. Change`);
+          countryBtn.title = `${label} · Change`;
+        }
+      }
     }
     crumbsEl.innerHTML = String(html`
       ${crumbs.length ? html`<a href="#/">Today</a>` : ""}
@@ -568,13 +591,15 @@
     if (!body || !jump) return;
     const groups = [...body.querySelectorAll(".index-group")].filter((g) => !g.hidden);
     if (!groups.length) return;
-    const top = body.scrollTop + 8;
+    // Compare painted positions, not `offsetTop`: that one is measured from
+    // the dialog, while the reader is measured from the scrollport.
+    const top = body.getBoundingClientRect().top + 8;
     // The last group may be shorter than the scrollport: at the bottom it
     // owns the view even though its heading never reaches the top edge.
     const atEnd = body.scrollHeight > body.clientHeight + 2 &&
       body.scrollTop + body.clientHeight >= body.scrollHeight - 2;
     let current = atEnd ? groups[groups.length - 1] : groups[0];
-    if (!atEnd) groups.forEach((g) => { if (g.offsetTop <= top) current = g; });
+    if (!atEnd) groups.forEach((g) => { if (g.getBoundingClientRect().top <= top) current = g; });
     const id = "index-group-" + current.id.replace("index-group-", "");
     jump.querySelectorAll("button").forEach((btn) => {
       if (btn.dataset.target === id) btn.setAttribute("aria-current", "true");
@@ -590,8 +615,12 @@
     if (!section || !body) return;
     const first = section.querySelector(".index-link");
     if (first) first.focus({ preventScroll: true });
+    // Both boxes are read in viewport coordinates: `offsetTop` counts from
+    // the dialog (the fixed offset parent), so using it as a scrollTop would
+    // overshoot by the head and hide the first rows of the group.
+    const top = body.scrollTop + section.getBoundingClientRect().top - body.getBoundingClientRect().top;
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    body.scrollTo({ top: Math.max(0, section.offsetTop - 4), behavior: smooth ? "smooth" : "auto" });
+    body.scrollTo({ top: Math.max(0, top - 4), behavior: smooth ? "smooth" : "auto" });
     syncIndexJump(dlg);
   }
 

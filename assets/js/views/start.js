@@ -86,6 +86,11 @@
     return list;
   })();
 
+  /* The same country card data feeds the small stamp beside the wordmark,
+     so the code and the English name never drift from first run. */
+  VS.countries = COUNTRIES;
+  VS.countryInfo = (value) => COUNTRIES.find((c) => c.value === value) || null;
+
   let step = 1;          // 1 = country, 2 = level
   let country = "eg";
   let level = "A2";

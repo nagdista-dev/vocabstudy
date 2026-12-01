@@ -336,12 +336,14 @@ JS). It keeps the same desk without imitating an app screen:
   (under Glass: blurred glass). On a computer the bar carries five daily
   destinations as plain text links (Today, Words, Read, Recall, Wallet),
   then Add as a quiet tonal button ending the same row; the Menu — a ghost
-  trigger — stands alone on the right. Phones and tablets keep the
-  five-stop bottom bar (Today, Words, the raised Add, Recall, Wallet) and
-  show the wordmark and an icon-only Menu in the bar. The Menu opens as a
-  bottom sheet below 1200px — phones, tablets and a narrow desktop window
-  — and as a floating panel under the bar above it, with a light blur on
-  the page behind. Every other screen lives in the Menu.
+  trigger — stands alone on the right. Beside the wordmark sits the country
+  stamp: the ISO initials, then the country's name from 600px, the Arabic
+  chosen at the start. Phones and tablets keep the five-stop bottom bar
+  (Today, Words, the raised Add, Recall, Wallet) and show the wordmark, the
+  stamp and an icon-only Menu in the bar. The Menu opens as a bottom sheet
+  below 1200px — phones, tablets and a narrow desktop window — and as a
+  floating panel under the bar above it, with a light blur on the page
+  behind. Every other screen lives in the Menu.
 - **Today and Words are two pages** (v10 final): Today (#/) is the plan, the
   add box (which saves to the wallet for later) and the newest five words with
   "All N words →"; Words (#/words) is the whole library — title, search, status
@@ -687,16 +689,19 @@ page.
 
 ## The app bar on desktop (≥1024px)
 
-The wordmark on the left; beside it the five daily destinations as plain
-text links, each with its count but no icon, then Add as a quiet tonal button
-ending the same row. The Menu is alone on the right: a ghost trigger with a
-hamburger and a label on a computer. Add is the one action, not a sixth
-destination; Menu opens the map and keeps a small dot when the current screen
-lives only inside it. No breadcrumbs on a browse screen (the highlighted link
-and the page title say where you are). Below 1024px the bar keeps the
-wordmark and an icon-only Menu trigger — the hamburger carries the meaning on
-its own; the bottom tab bar carries the five touch destinations and the
-raised Add.
+The wordmark on the left, the chosen country as a small highlighter stamp
+beside it (ISO initials, then the name), then the five daily destinations as
+plain text links, each with its count but no icon, then Add as a quiet tonal
+button ending the same row. The Menu is alone on the right: a ghost trigger
+with a hamburger and a label on a computer. Add is the one action, not a
+sixth destination, and it is a word like its neighbours — the plus belongs to
+the raised phone tab; Menu opens the map and keeps a small dot when the
+current screen lives only inside it. The stamp opens the same level-and-Arabic
+sheet as the profile chip. No breadcrumbs on a browse screen (the highlighted
+link and the page title say where you are). Below 1024px the bar keeps the
+wordmark, the stamp (the initials alone on a phone) and an icon-only Menu
+trigger — the hamburger carries the meaning on its own; the bottom tab bar
+carries the five touch destinations and the raised Add.
 
 ## Feedback
 
@@ -810,11 +815,15 @@ is one native `<dialog>` — a floating, right-aligned panel under the bar from
 notes are true at that moment. The visible label is `Menu`; the internal
 `index*` names and `#indexBtn` keep their old spelling to limit churn.
 
-- **Top bar.** On a computer the wordmark, five text destinations (Today,
-  Words, Read, Recall, Wallet), then Add at the end of the row, and the Menu
-  alone on the right. On a phone the wordmark and an icon-only Menu trigger;
-  the bottom bar carries the five touch destinations and the raised Add. The
-  trigger is a ghost row with a hamburger, no chevron; on a computer it also
+- **Top bar.** On a computer the wordmark, the country stamp, five text
+  destinations (Today, Words, Read, Recall, Wallet), then Add at the end of
+  the row, and the Menu alone on the right. On a phone the wordmark, the
+  stamp and an icon-only Menu trigger; the bottom bar carries the five touch
+  destinations and the raised Add. The stamp is the country the learner chose
+  at the start — a 27 × 21px tag in the start screen's highlighter yellow,
+  with the ISO initials and, from 600px, the country's name. It opens the
+  profile sheet, so changing country stays one tap away. The trigger is a
+  ghost row with a hamburger, no chevron; on a computer it also
   carries the word `Menu`, while a phone shows the mark alone. A small dot
   appears when the current screen lives only inside the panel (`stats`,
   `week`, `share`, `shared`, `print`, `data`, `transfer`, every practice
@@ -850,16 +859,17 @@ notes are true at that moment. The visible label is `Menu`; the internal
   under the search. It follows the scroll, and tapping a name jumps the body
   to that group and puts the first row in focus. Group headings stick to the
   top on a phone, so a long map always says where the learner is. The rail
-  leaves while searching, and under 380px it leaves for good: five names
-  would only abbreviate, and the sticky headings already carry the map.
+  leaves while searching; the five names fit on every phone, so it never has
+  to abbreviate or hide.
 - **Layout.** Three columns with descriptions plus the utility band from
   1200px; two columns from 600px; one column under 600px. At 1024px the same
   labels would wrap, so the Menu becomes a sheet below 1200px while the rest
-  of the app keeps its 1024px bar. The top panel grows to 1120px at most and
-  may use the left gutter, but never crosses it; it floats under the bar and
-  hugs its content up to the viewport, its right edge lined up with the Menu
-  trigger. A 2px blur on the backdrop softens the page behind it. The sheet
-  is at most 90dvh and 560px wide, centred at the bottom; a phone sheet takes
+  of the app keeps its 1024px bar. The top panel is the width of the app's
+  content frame — never wider than the wordmark and the page cards — and
+  floats under the bar, its right edge lined up with the Menu trigger. A 2px
+  blur on the backdrop softens the page behind it, on a computer and a phone
+  alike. The sheet is at most 90dvh and 560px wide, centred at the bottom; a
+  phone sheet takes
   the full viewport width and at most 90dvh. A phone held sideways (under
   540px tall) gives the map the whole screen and folds the head to one row —
   title, field and close — so the body keeps the little height there is. The

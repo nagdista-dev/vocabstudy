@@ -193,6 +193,9 @@
   };
   VS.actions["profile-pick"] = (el) => {
     VS.store.setSetting(el.dataset.name, el.dataset.value);
+    // The country stamp in the bar follows the pick at once, so a sheet
+    // closed with Escape can never leave it naming the old country.
+    if (el.dataset.name === "dialect") VS.app.bar();
     const dlg = document.getElementById("profile");
     dlg.querySelectorAll(`[data-name="${el.dataset.name}"]`).forEach((b) => b.setAttribute("aria-pressed", String(b === el)));
     dlg.querySelector(".profile-done").disabled = !VS.profileSet();

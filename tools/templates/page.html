@@ -128,6 +128,7 @@ try { var s = JSON.parse(localStorage.getItem("vocabstudy") || "{}").settings ||
 <header class="app-bar">
   <div class="app-bar-inner">
     <a class="brand" id="brandLink" href="{{ROOT}}./"><span>VocabStudy</span></a>
+    <button class="bar-country" id="barCountry" type="button" data-action="open-profile" aria-haspopup="dialog" hidden></button>
     <nav class="bar-nav" id="barNav" aria-label="Main"></nav>
     <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
     <div class="bar-actions">

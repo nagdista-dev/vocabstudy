@@ -87,6 +87,29 @@
   color: var(--ink); text-decoration: none; white-space: nowrap; letter-spacing: -.015em;
 }
 .brand-mark { width: 30px; height: 30px; flex: none; }
+/* The country stamp: the Arabic the learner chose, beside the wordmark —
+   a small tag in the same paper-and-highlighter language as the start
+   screen. It opens the profile sheet, where the country can change. */
+.bar-country {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: var(--tap); margin-inline-start: 2px; padding: 0 7px 0 5px;
+  border: 0; border-radius: var(--r-md);
+  background: transparent; color: var(--ink-2);
+  font: 500 var(--text-xs)/1 var(--font-body); white-space: nowrap; cursor: pointer;
+  transition: background var(--fast), color var(--fast);
+}
+.bar-country[hidden] { display: none; }
+.bar-country:hover { background: var(--surface-2); color: var(--ink); }
+.bar-country-stamp {
+  display: inline-grid; place-items: center; flex: none;
+  min-width: 27px; height: 21px; padding: 0 5px;
+  border: 1px solid var(--on-mark-soft); border-radius: 5px;
+  background: var(--mark-soft); color: var(--on-mark-soft);
+  font-family: var(--font-display); font-size: 10px; font-weight: 700;
+  letter-spacing: .06em; line-height: 1; transform: rotate(-2deg);
+}
+.bar-country > .icon { width: 13px; height: 13px; color: var(--ink-3); }
+.bar-country-name { line-height: 1; }
 .crumbs {
   display: flex; align-items: center; gap: var(--s-2); min-width: 0;
   color: var(--ink-3); font-size: var(--text-sm);
@@ -102,6 +125,13 @@
   /* The page headline already names the screen; the bar stays brand chrome. */
   .crumbs { display: none; }
   .bar-actions { gap: 4px; }
+  /* On a phone the stamp is the whole country marker; the name and the
+     chevron would be two more words in a bar that already fits tightly. */
+  .bar-country {
+    justify-content: center; min-width: var(--tap);
+    padding-inline: var(--s-1); margin-inline-start: 0;
+  }
+  .bar-country-name, .bar-country > .icon { display: none; }
 }
 /* An activity is a focused task, not a place to browse: the phone shows its
    own header with one exit, so the app bar would only repeat it. */
@@ -195,7 +225,8 @@
 .bar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--s-1); }
 
 /* Add ends the destinations as the bar's one action: a quiet tonal
-   button, not a sixth place to read. The plus keeps the accent. */
+   button, not a sixth place to read. A word, like its neighbours — the
+   plus belongs to the raised phone tab. */
 .bar-add {
   margin-inline-start: var(--s-2);
   padding-inline: var(--s-3);
@@ -204,7 +235,6 @@
   color: var(--brand);
   font-weight: 600;
 }
-.bar-add .bar-ico { color: currentColor; }
 .bar-add:hover { background: var(--brand); color: var(--on-brand); }
 .bar-add[aria-current="page"] { background: var(--brand); color: var(--on-brand); }
 
@@ -603,14 +633,14 @@ body:has(.index-dialog[open]) .break-card { display: none; }
    the dimmed page for free. One search field is the short way through
    the map. */
 .index-dialog {
-  /* The panel's right edge sits on the Menu trigger; its left edge may
-     grow into the gutter, but never past it. */
-  --index-edge: max(var(--gutter), calc((100vw - var(--content-max)) / 2 + var(--gutter)));
+  /* The panel's right edge sits on the Menu trigger; its width is the
+     app's content frame, so its left edge never crosses the wordmark. */
+  --index-edge: max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--gutter)));
   position: fixed;
   inset-block-start: calc(var(--bar-h) + env(safe-area-inset-top) + var(--s-2));
   inset-block-end: auto;
   inset-inline: auto var(--index-edge);
-  width: min(1120px, calc(100vw - var(--index-edge) - var(--gutter)));
+  width: min(calc(var(--content-max) - var(--gutter) * 2), calc(100% - var(--gutter) * 2));
   max-height: calc(100dvh - var(--bar-h) - env(safe-area-inset-top) - var(--s-4));
   margin: 0; padding: 0;
   display: flex; flex-direction: column; overflow: hidden;
@@ -625,15 +655,13 @@ body:has(.index-dialog[open]) .break-card { display: none; }
    `dialog:not([open]) { display: none }`: a closed panel must leave. */
 .index-dialog:not([open]) { display: none; }
 .index-dialog:modal { overscroll-behavior: contain; }
-.index-dialog::backdrop { overflow: hidden; overscroll-behavior: contain; background: rgb(10 14 25 / .18); }
-/* On a computer, soften what is behind the panel so the map holds the
-   eye. Below 1200px the sheet already owns the lower half and the dim
-   does the same job without a full-screen blur. */
-@media (min-width: 1200px) {
-  .index-dialog::backdrop {
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
-  }
+.index-dialog::backdrop {
+  overflow: hidden; overscroll-behavior: contain;
+  background: rgb(10 14 25 / .18);
+  /* Soften whatever sits behind the map — panel or sheet — so the map
+     holds the eye without turning the page into a blur. */
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
 }
 @media (prefers-reduced-transparency: reduce) {
   .index-dialog::backdrop { -webkit-backdrop-filter: none; backdrop-filter: none; }
@@ -862,12 +890,6 @@ body:has(.index-dialog[open]) .break-card { display: none; }
   .index-dialog[data-searching="true"] .index-group-head { position: static; }
   .index-link { min-height: 52px; }
   .index-empty { padding-top: var(--s-4); }
-}
-/* A 320 px phone cannot show five group names without clipping every one
-   of them. The sticky group headings already say where the learner is, so
-   the jump rail leaves before it starts abbreviating. */
-@media (max-width: 379px) {
-  .index-jump { display: none; }
 }
 /* A phone on its side has height to spare for width, not for a stacked
    head. The map takes the whole screen: title, field and close share one
@@ -1622,8 +1644,6 @@ kbd {
      edge, so the eye reads left to right: who, where, what to do. */
   .bar-nav { margin-inline-start: var(--s-4); }
   .bar-nav .bar-ico { display: none; }
-  /* Add keeps its plus: it is the action, not a sixth word. */
-  .bar-nav .bar-add .bar-ico { display: inline-grid; }
   .bar-link { padding-inline: var(--s-2); }
   .bar-actions { margin-inline-start: auto; }
 }
