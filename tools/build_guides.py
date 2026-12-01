@@ -280,6 +280,7 @@ def head_html(page: dict) -> str:
     )
     schema = json.dumps(schema_graph(page), ensure_ascii=False, indent=2)
     return f"""<meta charset="utf-8">
+<meta name="google-site-verification" content="BxGIGgYgIAEDpfUP1RiTUpCBy_e0Reas2aukQHyE3bI" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(page["title"])}</title>
 <meta name="description" content="{esc(page["desc"])}">
