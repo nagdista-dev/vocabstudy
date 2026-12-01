@@ -2165,7 +2165,7 @@
     </button>`;
 
   const focusChoice = (v, title, color) => html`
-    <button class="studio-choice studio-choice-focus" type="button" data-action="studio-accent" data-value="${v}"
+    <button class="studio-choice" type="button" data-action="studio-accent" data-value="${v}"
       aria-pressed="${s.accent === v}">
       <span class="studio-marker${v === "ink" ? " is-ink" : ""}" style="--mark:${color}" aria-hidden="true"></span>
       <span class="studio-choice-copy"><b>${title}</b></span>
