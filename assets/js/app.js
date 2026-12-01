@@ -190,11 +190,12 @@
   };
 
   /* ── Navigation ──────────────────────────────────────────────────
-     One list of destinations, drawn three ways: labelled links and one
-     quiet Add in the top bar on wide screens, a bottom tab bar on phones
-     and tablets (where the thumb is), and the Index — every place in the
-     app, including the ones that would crowd a bar. Activities hide the
-     bars so nothing distracts. */
+     One list of destinations, drawn three ways: five labelled links in
+     the top bar on wide screens, a bottom tab bar on phones and tablets
+     (where the thumb is), and the Menu — every place in the app,
+     including the ones that would crowd a bar. Add is the bar's one
+     action, not a sixth destination. Activities hide the bars so
+     nothing distracts. */
   const NAV = [
     { id: "home", label: "Today", icon: "home", href: () => "#/", match: ["library"] },
     { id: "words", label: "Words", icon: "book", href: () => "#/words", match: ["library"] },
@@ -209,22 +210,25 @@
   const BAR_ORDER = ["home", "words", "read", "recall", "wallet", "add"];
   const TAB_ORDER = ["home", "words", "add", "recall", "wallet"];
   const ACTIVITIES = ["cards", "quiz", "spell", "match", "recall", "speak", "write"];
-  // Screens that live only in the Index: the trigger keeps a small dot for
+  // Screens that live only in the Menu: the trigger keeps a small dot for
   // them, so a learner knows the screen they are on is still inside the panel.
-  const INDEX_PLACES = ["stats", "week", "share", "shared", "print", "data", "articles", "article"];
+  const INDEX_PLACES = ["stats", "week", "share", "shared", "print", "data", "transfer",
+    "cards", "quiz", "spell", "match", "speak", "write", "articles", "article"];
 
   function navOn(n) {
     if (n.id === "home") return current.name === "library" && !current.params.words;
     if (n.id === "words") return current.name === "library" && !!current.params.words;
     // A quick review is still Recall: the bar keeps its place even though
-    // the Index names the narrower door.
+    // the Menu names the narrower door.
     if (n.id === "recall") return current.name === "recall";
     return n.match.includes(current.name);
   }
 
   function navMarkup(due, kept, cls) {
     // Today is in both bars: on a desktop the logo was the only way home.
+    // The bar shows destinations only; Add is drawn once in .bar-actions.
     const items = (cls === "tab" ? TAB_ORDER : BAR_ORDER)
+      .filter((id) => cls === "tab" || id !== "add")
       .map((id) => NAV.find((n) => n.id === id)).filter(Boolean);
     return items.map((n) => {
       const on = navOn(n);
@@ -263,6 +267,11 @@
       : ACTIVITIES.includes(current.name) && !resting ? "activity" : "browse";
     const barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar");
     if (barNav) barNav.innerHTML = String(html`${navMarkup(due, kept, "bar")}`);
+    const addBtn = VS.$("#barAdd");
+    if (addBtn) {
+      if (current.name === "import") addBtn.setAttribute("aria-current", "page");
+      else addBtn.removeAttribute("aria-current");
+    }
     if (tabBar) {
       // The bar changes only when the place or a count does. Anything else
       // (typing, a setting, a re-render) leaves the links — and focus — alone.
@@ -290,9 +299,7 @@
     }
     const indexBtn = VS.$("#indexBtn");
     if (indexBtn) {
-      const inIndex = INDEX_PLACES.includes(current.name) ||
-        (current.name === "cards" && current.params.scope === "new");
-      indexBtn.dataset.current = inIndex ? "true" : "false";
+      indexBtn.dataset.current = INDEX_PLACES.includes(current.name) ? "true" : "false";
       indexBtn.setAttribute("aria-expanded", String(indexOpen()));
     }
     crumbsEl.innerHTML = String(html`
@@ -300,14 +307,26 @@
       ${crumbs.map((c) => html`<span aria-hidden="true">/</span>${c.href ? html`<a href="${c.href}">${c.label}</a>` : html`<span aria-current="page">${c.label}</span>`}`)}`);
   }
 
-  /* ── The Index: every place, one page ───────────────────────────
-     The bar holds the four places a learner needs every day. Everything
-     else — progress, sharing, printing, settings, the community — lives
-     here, in one panel that stays legible as the app grows. A native
-     dialog gives the focus trap, Escape and the dimmed page for free;
-     the same map is a top panel on a computer and a bottom sheet on a
-     phone. It is rebuilt on every open, so its counts and notes are true
-     at the moment it appears. */
+  /* ── The Menu: every place, one page ────────────────────────────
+     The bar holds the places a learner needs every day. Everything else
+     — practice, progress, sharing, printing, settings, the community —
+     lives here, in one panel that stays legible as the app grows. A native
+     dialog gives the focus trap, Escape and the dimmed page for free; the
+     same map is a floating panel from 1200px and a bottom sheet below it.
+     It is rebuilt on every open, so its counts are true at the moment it
+     appears. One search field is the short way through the map. */
+  const KEYHINT = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K";
+  let indexStatusTimer = 0;
+
+  /* The key a search compares: lower case, no accents, no punctuation.
+     Arabic diacritics go too, so an Arabic word finds the same row. */
+  const indexKey = (value) => String(value || "")
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+
   function indexOn() {
     const p = current.params;
     return {
@@ -316,6 +335,12 @@
       recall: current.name === "recall" && p.scope !== "quick",
       quick: current.name === "recall" && p.scope === "quick",
       learn: current.name === "cards" && p.scope === "new",
+      cards: current.name === "cards" && p.scope !== "new",
+      quiz: current.name === "quiz",
+      spell: current.name === "spell",
+      match: current.name === "match",
+      speak: current.name === "speak",
+      write: current.name === "write",
       add: current.name === "import",
       wallet: current.name === "wallet",
       articles: current.name === "articles" || current.name === "article",
@@ -325,6 +350,7 @@
       share: current.name === "share",
       shared: current.name === "shared",
       data: current.name === "data",
+      transfer: current.name === "transfer",
     };
   }
 
@@ -336,121 +362,243 @@
     const learnCount = Math.min(newCount, perDay);
     const articles = Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES.length : 0;
     const on = indexOn();
+    // Practise today's words once there are some; otherwise the library is
+    // still a useful deck. Match needs two words, Speak needs a listening
+    // browser with Speak practice on, so the list tells the truth instead
+    // of offering a dead end.
+    const practiceScope = t.learnedToday.length ? "today" : "all";
+    const practiceCount = practiceScope === "today" ? t.learnedToday.length : t.words;
+    const practice = [
+      { id: "cards", label: "Cards", detail: "Flip, then recall", icon: "cards", href: `#/${practiceScope}/cards`, on: on.cards, keywords: "cards flashcards flip recall practise practice review بطاقات" },
+      { id: "quiz", label: "Quiz", detail: "Pick the right answer", icon: "quiz", href: `#/${practiceScope}/quiz`, on: on.quiz, keywords: "quiz test multiple choice questions practise practice اختبار" },
+      { id: "spell", label: "Spelling", detail: "Hear it, then type it", icon: "spell", href: `#/${practiceScope}/spell`, on: on.spell, keywords: "spell spelling type hear dictation practise practice تهجئة إملاء" },
+      { id: "match", label: "Matching", detail: "Pair the words", icon: "match", href: `#/${practiceScope}/match`, on: on.match, keywords: "match matching pairs game practise practice مطابقة" },
+      { id: "write", label: "Use it", detail: "Write your own sentence", icon: "pen", href: `#/${practiceScope}/write`, on: on.write, keywords: "use it write sentence grammar practise practice جملة كتابة" },
+      { id: "speak", label: "Speaking", detail: "Say it out loud", icon: "mic", href: `#/${practiceScope}/speak`, on: on.speak, keywords: "speak speaking pronunciation microphone say aloud practise practice نطق تحدث" },
+    ].filter((link) =>
+      (link.id !== "match" || practiceCount > 1) &&
+      (link.id !== "speak" || VS.todaySteps().includes("speak")));
     return [
       {
         id: "study", title: "Study",
-        note: t.due ? `${VS.plural(t.due, "word")} due today`
-          : newCount ? `${VS.plural(newCount, "new word")} waiting`
-            : t.words ? "All caught up" : "A fresh page",
         links: [
-          { id: "home", label: "Today", detail: "Your plan, and where you left off", icon: "home", href: "#/", on: on.home },
-          { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due now` : "Nothing due — come back tomorrow", icon: "review", href: "#/recall", on: on.recall, count: t.due },
-          { id: "quick", label: "5-minute review", detail: "The ten words that matter most", icon: "bolt", href: "#/quick", on: on.quick },
-          { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready for today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards", href: "#/new/cards", on: on.learn },
-          { id: "articles", label: "Articles", detail: articles ? `${articles} real articles, by topic` : "Real articles, by topic", icon: "read", href: "#/articles", on: on.articles },
+          { id: "home", label: "Today", detail: "Your plan, and where you left off", icon: "home", href: "#/", on: on.home, keywords: "home today plan start dashboard اليوم" },
+          { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due now` : "Nothing due — come back tomorrow", icon: "review", href: "#/recall", on: on.recall, count: t.due, keywords: "recall review due spaced repetition revision مراجعة تذكر" },
+          { id: "quick", label: "5-minute review", detail: "The ten words that matter most", icon: "bolt", href: "#/quick", on: on.quick, keywords: "quick 5 five minute short review bolt مراجعة سريعة" },
+          { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready for today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards", href: "#/new/cards", on: on.learn, keywords: "learn new words cards study flashcard تعلم كلمات جديدة" },
+          { id: "articles", label: "Articles", detail: articles ? `${articles} articles, by topic` : "Real articles, by topic", icon: "read", href: "#/articles", on: on.articles, keywords: "articles read reading library texts مقالات قراءة" },
         ],
       },
+      ...(t.words ? [{
+        id: "practice", title: "Practice",
+        links: practice,
+      }] : []),
       {
         id: "library", title: "Library",
-        note: t.words ? `${VS.plural(t.words, "word")}${kept ? ` · ${kept} kept` : ""}`
-          : kept ? `${VS.plural(kept, "word")} in your wallet` : "Your first word goes here",
         links: [
-          { id: "words", label: "Your words", detail: "Search, filter and organise", icon: "book", href: "#/words", on: on.words },
-          { id: "add", label: "Add words", detail: "Type, paste a table or upload a file", icon: "plus", href: "#/add", on: on.add },
-          { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words you save while reading", icon: "wallet", href: "#/wallet", on: on.wallet, count: kept },
-          { id: "print", label: "Print & PDF", detail: "A worksheet, a test or a list", icon: "print", href: "#/print/pick", on: on.print },
+          { id: "words", label: "Your words", detail: "Search, filter and organise", icon: "book", href: "#/words", on: on.words, keywords: "words library search filter tags organise كلمات مكتبة" },
+          { id: "add", label: "Add words", detail: "Type, paste or upload", icon: "plus", href: "#/add", on: on.add, keywords: "add import paste upload file csv tsv excel إضافة كلمات" },
+          { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words saved from examples", icon: "wallet", href: "#/wallet", on: on.wallet, count: kept, keywords: "wallet saved keep examples محفظة" },
+          { id: "print", label: "Print & PDF", detail: "A worksheet, test or list", icon: "print", href: "#/print/pick", on: on.print, keywords: "print pdf worksheet test list paper طباعة" },
+          { id: "share", label: "Share words", detail: "Send a list to a friend", icon: "share", href: "#/share", on: on.share, keywords: "share send link qr csv message friend مشاركة" },
+          { id: "shared", label: "Shared with you", detail: "Words a friend sent", icon: "folder", href: "#/shared", on: on.shared, keywords: "shared with you received friend مشاركة" },
         ],
       },
       {
         id: "progress", title: "Progress",
-        note: t.streak ? `${t.streak}-day streak` : "Your first day",
         links: [
-          { id: "stats", label: "Progress", detail: "Charts, memory boxes and streak", icon: "chart", href: "#/stats", on: on.stats },
-          { id: "week", label: "Your week", detail: "Saturday to Friday, ready on Thursday", icon: "clock", href: "#/week", on: on.week },
-          { id: "share", label: "Share words", detail: "Send a list to a friend", icon: "share", href: "#/share", on: on.share },
-          { id: "shared", label: "Shared with you", detail: "Open words a friend sent", icon: "folder", href: "#/shared", on: on.shared },
+          { id: "stats", label: "Progress", detail: "Charts and memory boxes", icon: "chart", href: "#/stats", on: on.stats, keywords: "progress charts memory boxes streak statistics تقدم إحصائيات" },
+          { id: "week", label: "Your week", detail: "Saturday to Friday", icon: "clock", href: "#/week", on: on.week, keywords: "week weekly report saturday friday أسبوع تقرير" },
         ],
       },
       {
         id: "app", title: "The app",
-        note: "Free · no account · offline",
         links: [
-          { id: "settings", label: "Settings", detail: "Level, Arabic, sound and look", icon: "gear", action: "open-settings" },
-          { id: "data", label: "Backup & export", detail: "Keep a copy; move to a new device", icon: "download", href: "#/data", on: on.data },
-          { id: "share-app", label: "Share VocabStudy", detail: "Send the app to a friend", icon: "link", action: "share-app" },
-          { id: "community", label: "Community", detail: "Updates and app talk on WhatsApp", icon: "whatsapp", href: VS.COMMUNITY_URL, external: true },
-          { id: "about", label: "About VocabStudy", detail: "What it does and why, in Arabic", icon: "info", href: "about.html", external: true },
+          { id: "settings", label: "Settings", detail: "Level, Arabic, sound, look", icon: "gear", action: "open-settings", keywords: "settings preferences options theme night accent level arabic sound look إعدادات" },
+          { id: "data", label: "Backup & export", detail: "Keep a copy of everything", icon: "download", href: "#/data", on: on.data, keywords: "backup export restore json csv data نسخ احتياطي تصدير" },
+          { id: "transfer", label: "Move to a device", detail: "By QR code, phone to phone", icon: "qr", href: "#/transfer", on: on.transfer, keywords: "transfer move another device qr phone new device نقل جهاز" },
+          { id: "share-app", label: "Share the app", detail: "Send VocabStudy to a friend", icon: "link", action: "share-app", keywords: "share app invite friend link شارك التطبيق" },
+          { id: "community", label: "Community", detail: "Updates and app talk", icon: "whatsapp", href: VS.COMMUNITY_URL, external: true, keywords: "community whatsapp group updates مجتمع واتساب" },
+          { id: "about", label: "About", detail: "What it does and why", icon: "info", href: "about.html", external: true, keywords: "about vocabstudy why open source nagdista حول عن" },
         ],
       },
     ];
   }
 
-  function indexLinkMarkup(link) {
+  function indexLinkMarkup(link, groupTitle) {
     // The detail line already names the count; the badge is the visual echo,
     // not a second number to read aloud.
     const count = link.count ? html`<span class="index-count" aria-hidden="true">${link.count > 99 ? "99+" : link.count}</span>` : "";
     const external = link.external
       ? html`${icon("external", "icon-sm index-link-go")}<span class="sr-only"> (opens in a new tab)</span>`
       : "";
+    const end = count || external ? html`<span class="index-link-end">${count}${external}</span>` : "";
+    const key = indexKey([groupTitle, link.label, link.detail, link.keywords].join(" "));
     const inner = html`
       <span class="index-link-ico" aria-hidden="true">${icon(link.icon)}</span>
       <span class="index-link-copy"><span class="index-link-label">${link.label}</span><span class="index-link-detail">${link.detail}</span></span>
-      ${count}${external}`;
+      ${end}`;
     return link.href
-      ? html`<a class="index-link" href="${link.href}" ${link.external ? VS.raw('target="_blank" rel="noopener"') : ""} data-action="close-index" ${link.on ? VS.raw('aria-current="page"') : ""}>${inner}</a>`
-      : html`<button class="index-link" type="button" data-action="${link.action}">${inner}</button>`;
+      ? html`<a class="index-link" href="${link.href}" data-search="${key}" ${link.external ? VS.raw('target="_blank" rel="noopener"') : ""} data-action="close-index" ${link.on ? VS.raw('aria-current="page"') : ""}>${inner}</a>`
+      : html`<button class="index-link" type="button" data-search="${key}" data-action="${link.action}">${inner}</button>`;
   }
 
   function indexGroupMarkup(group) {
     return html`
-      <section class="index-group" aria-labelledby="index-${group.id}">
+      <section class="index-group" id="index-group-${group.id}" aria-labelledby="index-${group.id}">
         <div class="index-group-head">
           <h3 id="index-${group.id}">${group.title}</h3>
-          <p class="index-group-note">${group.note}</p>
         </div>
-        <div class="index-links">${group.links.map(indexLinkMarkup)}</div>
+        <div class="index-links">${group.links.map((link) => indexLinkMarkup(link, group.title))}</div>
       </section>`;
   }
 
-  /* The one next step, chosen from what is actually waiting. */
-  function nextStep() {
-    const t = VS.store.totals();
-    const kept = VS.store.wallet().length;
-    if (t.due) return { href: "#/recall", icon: "review", label: `Recall ${VS.plural(t.due, "word")}` };
-    if (!t.words) {
-      return kept
-        ? { href: "#/wallet", icon: "wallet", label: "Open your wallet" }
-        : { href: "#/add", icon: "plus", label: "Add your first word" };
-    }
-    const newCount = VS.store.newWords().length;
-    if (newCount) {
-      const perDay = VS.store.settings().newPerDay || 10;
-      return { href: "#/new/cards", icon: "cards", label: `Learn ${VS.plural(Math.min(newCount, perDay), "new word")}` };
-    }
-    return { href: "#/", icon: "home", label: "See today's plan" };
-  }
+  /* The three learning groups fill the panel. Progress and the app sit in
+     a quieter band under them on a computer; on a sheet they join the
+     same list. */
+  const INDEX_MAIN = ["study", "practice", "library"];
 
   function indexMarkup() {
-    const step = nextStep();
+    const groups = indexGroups();
+    const t = VS.store.totals();
+    const note = t.due ? `${VS.plural(t.due, "word")} due today`
+      : t.words ? "Nothing due today" : "Your first word is waiting";
+    const main = groups.filter((g) => INDEX_MAIN.includes(g.id));
+    const rail = groups.filter((g) => !INDEX_MAIN.includes(g.id));
     return html`
       <div class="index-head">
         <div class="index-head-inner">
           <div class="index-head-copy">
-            <h2 id="indexTitle">Index</h2>
-            <p class="index-note" id="indexNote">Every place in VocabStudy, on one page.</p>
+            <h2 id="indexTitle">Menu</h2>
+            <p class="index-note" id="indexNote" data-default="${note}">${note}</p>
           </div>
-          <button class="icon-btn" type="button" data-action="close-index" aria-label="Close the index" autofocus>${icon("x")}</button>
+          <button class="icon-btn index-close" type="button" data-action="close-index" aria-label="Close the menu">${icon("x")}</button>
+          <div class="index-search" role="search">
+            <label class="field" for="indexSearch">
+              ${icon("search", "icon-sm")}
+              <span class="sr-only">Search every place and action</span>
+              <input id="indexSearch" type="search" placeholder="Search the menu" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="indexResults">
+            </label>
+            <kbd class="index-kbd" aria-hidden="true">${KEYHINT}</kbd>
+            <button class="index-search-clear" type="button" data-action="clear-index-search" hidden>Clear</button>
+          </div>
+          <nav class="index-jump" aria-label="Jump to a group">
+            ${groups.map((group) => html`<button type="button" data-action="jump-index" data-target="index-group-${group.id}">${group.title}</button>`)}
+          </nav>
         </div>
       </div>
-      <div class="index-body">
-        <div class="index-groups">${indexGroups().map(indexGroupMarkup)}</div>
-      </div>
-      <div class="index-foot">
-        <div class="index-foot-inner">
-          <p class="index-promise">${icon("lock", "icon-sm")}<span>Your words stay on this device. No account, no server, no tracking.</span></p>
-          <a class="index-cta" href="${step.href}" data-action="close-index">${icon(step.icon, "icon-sm")}<span>${step.label}</span>${icon("arrow-right", "icon-sm")}</a>
+      <div class="index-body" id="indexResults">
+        <div class="index-groups">
+          <div class="index-main">${main.map(indexGroupMarkup)}</div>
+          <aside class="index-rail" aria-label="Progress and the app">
+            ${rail.map(indexGroupMarkup)}
+            <p class="index-promise">${icon("lock", "icon-sm")}<span>Your words stay on this device. No account, no server, no tracking.</span></p>
+          </aside>
         </div>
+        <div class="index-empty" id="indexEmpty" hidden>
+          <p><strong>Nothing in the menu matches “<span id="indexEmptyQuery"></span>”.</strong></p>
+          <p>Try a shorter word, or show the whole menu.</p>
+          <button class="btn btn-tonal" type="button" data-action="clear-index-search">Show the whole menu</button>
+        </div>
+        <p class="sr-only" id="indexStatus" role="status" aria-live="polite"></p>
       </div>`;
+  }
+
+  /* Search the map in place. The input lives in the head, outside the
+     results, so typing never steals its focus. Only groups with a match
+     stay on the page; the note says how many places are left. */
+  function filterIndex(dlg, raw) {
+    const input = dlg.querySelector("#indexSearch");
+    const query = String(raw == null ? (input ? input.value : "") : raw).trim();
+    const tokens = indexKey(query).split(" ").filter(Boolean);
+    // Read the full panel before hiding anything: a bottom sheet measured
+    // after the filter would already be short, and pinning that would move
+    // the field. This is the height the learner opened.
+    const openHeight = dlg.getBoundingClientRect().height;
+    const links = [...dlg.querySelectorAll(".index-link")];
+    let count = 0;
+    links.forEach((link) => {
+      const hit = !tokens.length || tokens.every((t) => (link.dataset.search || "").includes(t));
+      link.hidden = !hit;
+      if (hit) count += 1;
+    });
+    dlg.querySelectorAll(".index-group").forEach((group) => {
+      group.hidden = ![...group.querySelectorAll(".index-link")].some((link) => !link.hidden);
+    });
+    const searching = !!tokens.length;
+    // A new result set starts at its first row, even if the map was scrolled
+    // to the last group when the learner began typing.
+    const body = dlg.querySelector(".index-body");
+    if (body) body.scrollTop = 0;
+    // A bottom sheet would shrink upward as results disappear, moving the
+    // field out from under the thumb. Hold the height it opened with until
+    // the search is cleared, so the panel stays put.
+    if (searching && matchMedia("(max-width: 1199px)").matches && !dlg.dataset.pinned) {
+      dlg.style.height = `${openHeight}px`;
+      dlg.dataset.pinned = "true";
+    }
+    dlg.dataset.searching = searching ? "true" : "false";
+    if (!searching && dlg.dataset.pinned) {
+      dlg.style.height = "";
+      delete dlg.dataset.pinned;
+    }
+    const note = dlg.querySelector("#indexNote");
+    if (note) note.textContent = !searching ? (note.dataset.default || "")
+      : count ? `${count} ${count === 1 ? "place matches" : "places match"}` : "No place matches";
+    const clear = dlg.querySelector(".index-search-clear");
+    if (clear) clear.hidden = !searching;
+    const kbd = dlg.querySelector(".index-kbd");
+    if (kbd) kbd.hidden = searching;
+    const empty = dlg.querySelector("#indexEmpty");
+    if (empty) empty.hidden = !searching || count > 0;
+    const emptyQuery = dlg.querySelector("#indexEmptyQuery");
+    if (emptyQuery) emptyQuery.textContent = query;
+    // Keep the live announcement short and still while the learner types.
+    const status = dlg.querySelector("#indexStatus");
+    if (status) {
+      clearTimeout(indexStatusTimer);
+      indexStatusTimer = setTimeout(() => {
+        status.textContent = searching
+          ? (count ? `${count} ${count === 1 ? "place matches" : "places match"} ${query}.` : `No place matches ${query}.`)
+          : "";
+      }, 300);
+    }
+    syncIndexJump(dlg);
+  }
+
+  /* Which group owns the top of the scroll? The rail follows along, so the
+     learner can see where they are and jump elsewhere in one tap. */
+  function syncIndexJump(dlg) {
+    const body = dlg.querySelector(".index-body");
+    const jump = dlg.querySelector(".index-jump");
+    if (!body || !jump) return;
+    const groups = [...body.querySelectorAll(".index-group")].filter((g) => !g.hidden);
+    if (!groups.length) return;
+    const top = body.scrollTop + 8;
+    // The last group may be shorter than the scrollport: at the bottom it
+    // owns the view even though its heading never reaches the top edge.
+    const atEnd = body.scrollHeight > body.clientHeight + 2 &&
+      body.scrollTop + body.clientHeight >= body.scrollHeight - 2;
+    let current = atEnd ? groups[groups.length - 1] : groups[0];
+    if (!atEnd) groups.forEach((g) => { if (g.offsetTop <= top) current = g; });
+    const id = "index-group-" + current.id.replace("index-group-", "");
+    jump.querySelectorAll("button").forEach((btn) => {
+      if (btn.dataset.target === id) btn.setAttribute("aria-current", "true");
+      else btn.removeAttribute("aria-current");
+    });
+  }
+
+  /* A group name in the rail is a door: the body scrolls to that group and
+     the first row takes focus, so a keyboard lands where the thumb did. */
+  function jumpIndex(dlg, target) {
+    const section = dlg && target && dlg.querySelector("#" + target);
+    const body = dlg && dlg.querySelector(".index-body");
+    if (!section || !body) return;
+    const first = section.querySelector(".index-link");
+    if (first) first.focus({ preventScroll: true });
+    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    body.scrollTo({ top: Math.max(0, section.offsetTop - 4), behavior: smooth ? "smooth" : "auto" });
+    syncIndexJump(dlg);
   }
 
   function bindIndexDialog(dlg) {
@@ -471,11 +619,44 @@
         pressedOutside = false;
       });
     }
+    // Typing filters the map; the input is outside the results, so it keeps focus.
+    dlg.addEventListener("input", (e) => {
+      if (e.target && e.target.id === "indexSearch") filterIndex(dlg, e.target.value);
+    });
+    // The rail follows the scroll, so the group under the thumb stays named.
+    let jumpFrame = 0;
+    dlg.addEventListener("scroll", () => {
+      if (jumpFrame) return;
+      jumpFrame = requestAnimationFrame(() => {
+        jumpFrame = 0;
+        syncIndexJump(dlg);
+      });
+    }, true);
+    // Escape clears a search before it closes the map.
+    dlg.addEventListener("cancel", (e) => {
+      const input = dlg.querySelector("#indexSearch");
+      if (input && input.value) {
+        e.preventDefault();
+        input.value = "";
+        filterIndex(dlg, "");
+        input.focus();
+      }
+    });
     // A modal dialog traps Tab in Chromium, but the last control can still
     // hand focus to the browser chrome. Keep the loop inside the panel.
     dlg.addEventListener("keydown", (e) => {
+      if (e.target && e.target.id === "indexSearch" && e.key === "Enter" && e.target.value.trim()) {
+        const first = [...dlg.querySelectorAll(".index-link")].find((el) => !el.hidden && el.getClientRects().length);
+        if (first) { e.preventDefault(); first.click(); }
+        return;
+      }
+      if (e.key === "ArrowDown" && e.target && e.target.id === "indexSearch") {
+        const first = [...dlg.querySelectorAll(".index-link")].find((el) => !el.hidden && el.getClientRects().length);
+        if (first) { e.preventDefault(); first.focus(); }
+        return;
+      }
       if (e.key !== "Tab") return;
-      const items = [...dlg.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+      const items = [...dlg.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
         .filter((el) => el.getClientRects().length);
       if (!items.length) return;
       const first = items[0], last = items[items.length - 1];
@@ -487,8 +668,16 @@
       }
     });
     dlg.addEventListener("close", () => {
+      clearTimeout(indexStatusTimer);
       const btn = VS.$("#indexBtn");
       if (btn) btn.setAttribute("aria-expanded", "false");
+    });
+    // A pinned search height is a pixel snapshot: let the sheet adapt when
+    // the phone turns or the window changes shape.
+    window.addEventListener("resize", () => {
+      if (!dlg.open || !dlg.dataset.pinned) return;
+      dlg.style.height = "";
+      delete dlg.dataset.pinned;
     });
     // Browser back/forward can change the screen under the panel. Close it so
     // the map never floats over a page it was not built for.
@@ -513,16 +702,35 @@
   function openIndex() {
     const dlg = ensureIndexDialog();
     dlg.innerHTML = String(indexMarkup());
+    dlg.dataset.searching = "false";
+    delete dlg.dataset.pinned;
+    dlg.style.height = "";
     if (!dlg.open) {
       dlg.showModal();
     }
     const btn = VS.$("#indexBtn");
     if (btn) btn.setAttribute("aria-expanded", "true");
+    // A computer can type straight away; a thumb gets a quiet close button
+    // and no keyboard over the map.
+    const search = dlg.querySelector("#indexSearch");
+    const close = dlg.querySelector(".index-close");
+    if (search && matchMedia("(pointer: fine)").matches && matchMedia("(min-width: 1200px)").matches) {
+      search.focus({ preventScroll: true });
+    } else if (close) {
+      close.focus({ preventScroll: true });
+    }
+    syncIndexJump(dlg);
     hideNudge();
   }
 
   function closeIndex() {
+    clearTimeout(indexStatusTimer);
     const dlg = VS.$("#indexDialog");
+    if (dlg) {
+      delete dlg.dataset.pinned;
+      dlg.dataset.searching = "false";
+      dlg.style.height = "";
+    }
     if (dlg && dlg.open) dlg.close();
     const btn = VS.$("#indexBtn");
     if (btn) btn.setAttribute("aria-expanded", "false");
@@ -532,6 +740,18 @@
     const dlg = VS.$("#indexDialog");
     return !!(dlg && dlg.open);
   }
+
+  // Ctrl/⌘K is the short way to the map from any screen. Other open
+  // dialogs own the keyboard, so the shortcut waits until they close.
+  document.addEventListener("keydown", (e) => {
+    if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
+    if (String(e.key).toLowerCase() !== "k") return;
+    if ([...document.querySelectorAll("dialog[open]")].some((d) => d.id !== "indexDialog")) return;
+    e.preventDefault();
+    if (!indexOpen()) openIndex();
+    const search = VS.$("#indexSearch");
+    if (search) search.focus({ preventScroll: true });
+  });
 
   /* ── Installable app (PWA) ─────────────────────────────────────
      The service worker only runs over http(s) — opened as a file the
@@ -844,7 +1064,16 @@
     "share-app"() { closeIndex(); VS.openAppShare(); },
     "toggle-index"() { indexOpen() ? closeIndex() : openIndex(); },
     "close-index"() { closeIndex(); },
-    // Older cached markup still says More: it opens the Index now.
+    "clear-index-search"() {
+      const dlg = VS.$("#indexDialog");
+      const input = dlg && dlg.querySelector("#indexSearch");
+      if (!input) return;
+      input.value = "";
+      filterIndex(dlg, "");
+      input.focus();
+    },
+    "jump-index"(el) { jumpIndex(VS.$("#indexDialog"), el && el.dataset.target); },
+    // Older cached markup still says More: it opens the Menu now.
     "open-more"() { openIndex(); },
     "close-more"() { closeIndex(); },
     "more-share"() { closeIndex(); VS.openAppShare(); },
@@ -1011,7 +1240,8 @@
   fill("brandLink", html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VocabStudy</span></span>`, VS.homeHref);
   const brandLink = VS.$("#brandLink");
   if (brandLink) brandLink.setAttribute("aria-label", "VocabStudy — Today");
-  fill("indexBtn", html`${icon("grid")}<span class="bar-index-label">Index</span><span class="bar-index-dot" aria-hidden="true"></span>${icon("chevron-down", "icon-sm bar-index-chev")}`);
+  fill("barAdd", html`${icon("plus")}<span>Add</span>`);
+  fill("indexBtn", html`${icon("menu")}<span class="bar-index-label">Menu</span><span class="bar-index-dot" aria-hidden="true"></span>`);
   bindIndexDialog(VS.$("#indexDialog"));
   applySettings();
   VS.store.onChange(() => current && renderBar());

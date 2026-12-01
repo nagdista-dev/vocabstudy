@@ -14,7 +14,7 @@
 .speak-btn, .icon-btn, .backup-dismiss, .tab-btn, .import-tabs button, .import-tabs a,
 .lib-actions > summary, .lib-bar summary, .lib-filter-btn, .meaning-list .btn, .mine-del,
 .summary-actions .btn, .empty-actions .btn, .row-actions .btn,
-.index-link, .index-cta {
+.index-link, .index-jump button {
   min-height: var(--tap);
 }
 .speak-btn, .icon-btn, .backup-dismiss, .mine-del { min-width: var(--tap); }
@@ -74,14 +74,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .tab-add .tab-ico .icon { color: ButtonText; }
   .tab-add[aria-current="page"] .tab-ico { background: Highlight; color: HighlightText; }
   .tab-add[aria-current="page"] .tab-ico .icon { color: HighlightText; }
-  /* The Index keeps its doors visible when the system flattens the paper:
-     the current place and the one next step use the system highlight. */
+  /* The Menu keeps its doors visible when the system flattens the paper:
+     the current place uses the system highlight. */
   .bar-index, .bar-add {
     forced-color-adjust: none; border: 1px solid ButtonText;
     background: ButtonFace; color: ButtonText;
   }
   .bar-index[aria-expanded="true"], .bar-add[aria-current="page"],
-  .index-link[aria-current="page"], .index-cta {
+  .index-link[aria-current="page"] {
     forced-color-adjust: none; background: Highlight; color: HighlightText;
   }
   .bar-index[aria-expanded="true"] .icon, .bar-add[aria-current="page"] .icon,
@@ -90,6 +90,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .index-link[aria-current="page"] .index-link-ico,
   .index-link[aria-current="page"] .index-link-go { color: HighlightText; background: transparent; }
   .index-count { forced-color-adjust: none; background: Mark; color: MarkText; }
+  .index-jump button[aria-current="true"] {
+    forced-color-adjust: none; color: Highlight; border-bottom-color: Highlight;
+  }
 }
 
 /* No text box shows a resize handle (owner's call): boxes keep their size and

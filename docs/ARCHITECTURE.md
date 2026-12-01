@@ -72,7 +72,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
 | `views/start.js` | `VS.views.start`, `VS.startersFor(level)`, `VS.seedStarters(level)` — choose country + level on a learner card, save five starter cards |
 | `views/*.js` | one screen each: library (home), cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
-| `app.js` | router, app bar, Index, settings, click + keyboard handling, focus keeping, boot |
+| `app.js` | router, app bar, Menu, settings, click + keyboard handling, focus keeping, boot |
 
 ## Routes
 
@@ -135,28 +135,45 @@ If a library is emptied later, Today does not return to the marketing lesson:
 "Get 5 starter words" for the current level (`seed-starters`; it sends a
 learner with no profile to `#/start` instead).
 
-## Navigation and the Index
+## Navigation and the Menu
 
 `NAV` in `app.js` is the one list of daily destinations. It is drawn twice:
-labelled links plus Add in the desktop bar (`BAR_ORDER`), and five tab stops on
-phones and tablets (`TAB_ORDER`, with Add in the thumb's centre). Activities
-hide both bars until their empty state or results.
+five labelled text links plus Add and Menu in the desktop bar (`BAR_ORDER`;
+`navMarkup()` filters Add out of the nav and the template draws it once in
+`.bar-actions`), and five tab stops on phones and tablets (`TAB_ORDER`, with
+Add in the thumb's centre). Activities hide both bars until their empty state
+or results.
 
-The Index (`#indexBtn` → `<dialog id="indexDialog">`) is the complete map. It
-is not another route: `indexGroups()` builds four groups from live store data
-on every open — Study, Library, Progress, The app — with counts, a group note,
-the current place via `aria-current`, and a footer CTA from `nextStep()`.
-Routes that exist only here (`stats`, `week`, `share`, `shared`, `print`,
-`data`, plus Learn new words at `#/new/cards`) are listed in `INDEX_PLACES`
-or detected from the route; the trigger shows a dot while one of them is
-open.
+The Menu (`#indexBtn` → `<dialog id="indexDialog">`) is the complete map. It
+is not another route: `indexGroups()` builds the groups from live store data
+on every open — Study, Practice, Library, Progress, The app — with counts and
+the current place via `aria-current`. `indexMarkup()` gives the three learning
+groups the panel and puts Progress and The app in a tinted utility band under
+them, closed by the privacy promise as one line. Practice only appears once
+there are words, practises today's words when it can, and drops Matching below
+two words or Speaking where the browser cannot listen. Routes that exist only
+here (`stats`, `week`, `share`, `shared`, `print`, `data`, `transfer`, every
+practice mode, Articles, plus Learn new words at `#/new/cards`) are listed in
+`INDEX_PLACES` or detected from the route; the trigger shows a dot while one
+of them is open.
 
 `bindIndexDialog()` adds the behaviour the native modal does not guarantee:
-a Tab loop, a pointer-position backdrop fallback for browsers without
-`closedby`, `aria-expanded` on the trigger, and closing on `hashchange`.
-Focus starts on the close button and returns to the trigger. The panel is
-content-height under the bar from 1024px, a 560px bottom sheet from 600px, and
-full width under 600px; the body scrolls while the head and footer stay put.
+a Tab loop that includes the search field, a pointer-position backdrop
+fallback for browsers without `closedby`, `aria-expanded` on the trigger, and
+closing on `hashchange`. `filterIndex()` searches a `data-search` key built
+from each row's group, label, description and English/Arabic keywords, updates
+the visible count, the context note (`#indexNote`) and the no-results state,
+and announces the result once typing settles. On touch the sheet keeps the
+height it opened with while filtering, so results never move the field.
+`Ctrl/⌘ K` opens the Menu; Escape clears the search before it closes; Enter
+opens the first match.
+
+Focus starts on the search field on a fine-pointer desktop and on the close
+button elsewhere, then returns to the trigger. The panel is a floating,
+right-aligned 1024px panel under the bar from 1200px, a 560px bottom sheet
+from 600px, and full width under 600px; below 1200px a group rail follows the
+scroll and jumps to any group (it leaves under 380px). The body scrolls while
+the head stays put.
 
 ## Today's plan
 
@@ -258,8 +275,8 @@ library.
 
 The wallet is reached from the bottom tab bar on phones and tablets (fifth
 tab, with a count badge), from the `NAV` link on desktop, and from the Library
-group in the Index on every screen size. Progress is not a tab either: it
-lives in the Index's Progress group. `VS.walletCapture`
+group in the Menu on every screen size. Progress is not a tab either: it
+lives in the Menu's Progress group. `VS.walletCapture`
 is the one capture path shared by the wallet's pocket and Today's compact box:
 it resolves typed Arabic through `VS.spelling.chooseEnglish`, keeps the typed
 Arabic as the entry's meaning, refuses words already in the library or the

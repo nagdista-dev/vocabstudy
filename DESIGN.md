@@ -127,10 +127,10 @@ scoped under `:root[data-accent="glass"]`, so the other nine accents are
 untouched.
 
 - **What turns to glass:** the app bar, the phone tab bar and its current-tab
-  block, the Add and Index triggers, today's plan and its practice chips, the
-  primary actions (`.btn-primary`, `.index-cta`, `.today-cta`, `.mic`), tonal
+  block, the Add and Menu triggers, today's plan and its practice chips, the
+  primary actions (`.btn-primary`, `.today-cta`, `.mic`), tonal
   buttons, speaker buttons and the swatch itself.
-- **What never does:** cards, text surfaces, the Index panel, the word being
+- **What never does:** cards, text surfaces, the Menu panel, the word being
   learned, the highlighter, and green / red. Meaning never becomes transparent.
 - **How it is made:** a cool blue-grey tint, a top specular highlight, a white
   rim with a cool inner hairline, and a short soft shadow. Blur is used only
@@ -333,12 +333,14 @@ JS). It keeps the same desk without imitating an app screen:
   the bar share one edge.
 - 4px spacing grid (`--s-1` … `--s-8`).
 - App bar: 56px on phones, 64px from 600px; opaque paper with a 1px line
-  (under Glass: blurred glass). On a computer the bar carries the four daily
-  places (Today, Words, Recall, Wallet), the one action (Add), and the Index
-  trigger, set apart by its own border. Phones and tablets keep the five-stop
-  bottom bar (Today, Words, the raised Add, Recall, Wallet) and open the same
-  Index as a bottom sheet. Every other screen lives in the Index. The tagline
-  waits for 1200px.
+  (under Glass: blurred glass). On a computer the bar carries five daily
+  destinations as plain text links (Today, Words, Read, Recall, Wallet),
+  then two doors on the right: Add, the one action, and Menu, a quiet
+  ghost trigger. Phones and tablets keep the five-stop bottom bar (Today,
+  Words, the raised Add, Recall, Wallet) and show the wordmark and Menu in
+  the bar. The Menu opens as a bottom sheet below 1200px — phones, tablets
+  and a narrow desktop window — and as a floating panel under the bar
+  above it. Every other screen lives in the Menu.
 - **Today and Words are two pages** (v10 final): Today (#/) is the plan, the
   add box (which saves to the wallet for later) and the newest five words with
   "All N words →"; Words (#/words) is the whole library — title, search, status
@@ -641,7 +643,7 @@ library. Nothing in it is studied or scheduled until the learner chooses.
   scope in the title and clears only what is on screen.
 - **Always reachable.** Desktop: `Wallet` is a labelled link in the top nav
   (app.js `NAV`). Phones and tablets: Wallet is the fifth bottom tab, at the
-  end after Recall, and Progress lives in the Index; the wallet no longer has
+  end after Recall, and Progress lives in the Menu; the wallet no longer has
   a top-bar icon. Its count is the same yellow badge as Recall's.
 - **Counts in the bars.** Recall (due) and Wallet share one badge: the
   highlighter yellow with dark bold figures, a 2px paper ring where it sits on
@@ -684,13 +686,14 @@ page.
 
 ## The app bar on desktop (≥1024px)
 
-Two groups: the wordmark on the left; on the right the four daily
-destinations, the one Add action, then the Index, set apart by its own border.
-The Index is a labelled trigger, not a destination: it opens the map and keeps
+The wordmark on the left; beside it the five daily destinations as plain
+text links, each with its count but no icon. On the right, two doors: Add, a
+quiet tonal button, and Menu, a ghost trigger with a hamburger and a label.
+Add is the one action, not a sixth destination; Menu opens the map and keeps
 a small dot when the current screen lives only inside it. No breadcrumbs on a
 browse screen (the highlighted link and the page title say where you are).
-From 1024 to 1199px the nav keeps its words and drops its icons, so the
-wordmark always has room.
+Below 1024px the bar keeps the wordmark and the Menu trigger; the bottom tab
+bar carries the five touch destinations and the raised Add.
 
 ## Feedback
 
@@ -759,8 +762,8 @@ no account; progress, notes and your own sentences are never sent.
 
 A separate, faster flow from sending words: the whole app, in one message.
 
-- **Where.** Index → The app → Share VocabStudy, on every screen size. One
-  tap opens the Index, one opens the sheet. Today carries no Share
+- **Where.** Menu → The app → Share VocabStudy, on every screen size. One
+  tap opens the Menu, one opens the sheet. Today carries no Share
   VocabStudy card: the home screen is the plan, not a billboard.
 - **What it says.** The message is built from the learner's chosen dialect
   (Egyptian, Gulf, Levantine, Maghrebi, Iraqi, Yemeni, and a simple MSA
@@ -782,77 +785,111 @@ One URL, several handles, no network call: `VS.COMMUNITY_URL` in `app.js`,
 and the identical literal in the static About page (which has no app JS).
 It opens `https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT` in a new tab.
 
-- **Index.** A row in The app, with "Updates and app talk on WhatsApp" and an
+- **Menu.** A row in The app, with "Updates and app talk on WhatsApp" and an
   external arrow. It is a door, not a destination: paper, a brand-coloured
   mark, no green fill.
 - **Today.** One dismissible row under the capture bar, and only after the
   learner has added a word — never on the first-run screen. It names the
   community in words, carries the WhatsApp mark in the brand colour, and
   one tonal Join opens the group in a new tab. The X stores the date and
-  keeps the row away for 14 days; Index → Community remains the permanent
+  keeps the row away for 14 days; Menu → The app → Community remains the permanent
   door. The row sits in the page flow: never fixed, never a modal, never
   over a lesson.
 - **Elsewhere.** Settings → Help shape VocabStudy, one quiet line under the
   share sheet's channels, and a CTA on the Arabic About page. The community
   never becomes a nav destination and never floats over the page.
 
-## The Index and the bottom bar (v22)
+## The Menu and the bottom bar (v23)
 
-The bars hold what a learner needs every day; the Index holds every place.
-It is one native `<dialog>` — a content-height panel under the bar on a
-computer, a bottom sheet on a tablet or phone — rebuilt on every open so its
-counts and notes are true at that moment.
+The bars hold what a learner needs every day; the Menu holds every place. It
+is one native `<dialog>` — a floating, right-aligned panel under the bar from
+1200px, a bottom sheet below that — rebuilt on every open so its counts and
+notes are true at that moment. The visible label is `Menu`; the internal
+`index*` names and `#indexBtn` keep their old spelling to limit churn.
 
-- **Top bar.** The wordmark and the Index trigger. On a phone the trigger is
-  the only control beside the brand; on a computer it follows the four daily
-  destinations and Add, set apart by its own border. Its label is `Index`,
-  with a grid mark, and a small dot when the current screen lives only inside
-  the panel (`stats`, `week`, `share`, `shared`, `print`, `data`, and Learn
-  new words).
-- **Four groups, one page.** Study (Today, Recall, 5-minute review, Learn new
-  words), Library (Your words, Add words, Wallet, Print & PDF), Progress
-  (Progress, Your week, Share words, Shared with you), and The app (Settings,
-  Backup & export, Share VocabStudy, Community, About). Each group carries a
-  live note — words due, words kept, streak, privacy — and Recall and Wallet
-  carry the same counts as the bars. The current place is `aria-current="page"`
-  and a tinted row, never a second highlight colour.
-- **One next step.** The footer names the one thing worth doing now, chosen
-  from the data: Recall N words, Open your wallet, Add your first word,
-  Learn N new words, or See today's plan. Beside it, the privacy promise:
-  words stay on this device, no account, no server, no tracking.
-- **Layout.** Four columns from 1024px with descriptions visible; two columns
-  from 600px; one column under 600px. The desktop panel hugs its content and
-  caps at the viewport under the bar; the tablet sheet is at most 90dvh and
-  560px wide, centred at the bottom; the phone sheet is full width and at most
-  90dvh. The body scrolls alone; the head and the dashed footer stay put.
+- **Top bar.** On a computer the wordmark, five text destinations (Today,
+  Words, Read, Recall, Wallet), then Add and Menu on the right. On a phone the
+  wordmark and the Menu trigger; the bottom bar carries the five touch
+  destinations and the raised Add. The trigger is a ghost row with a
+  hamburger and the word `Menu`, no chevron; a small dot appears when the
+  current screen lives only inside the panel (`stats`, `week`, `share`,
+  `shared`, `print`, `data`, `transfer`, every practice mode, Articles, and
+  Learn new words).
+- **Three learning groups.** Study (Today, Recall, 5-minute review, Learn new
+  words, Articles), Practice (Cards, Quiz, Spelling, Matching, Use it, and
+  Speaking when the browser can listen), and Library (Your words, Add words,
+  Wallet, Print & PDF, Share words, Shared with you) fill three columns.
+  Practice opens only once the library has a word; it practises today's words
+  when there are any, otherwise the whole library. Matching appears from two
+  words, Speaking only where the browser can listen and Speak practice is on,
+  so the map never offers a dead end. Recall and Wallet carry the same counts
+  as the bars. The current place is `aria-current="page"` and a tinted row,
+  never a second highlight colour.
+- **A utility band, not a footer.** Progress (Progress, Your week) and The app
+  (Settings, Backup & export, Move to a device, Share the app, Community,
+  About) sit on tinted paper under the three groups: Progress on the left, The
+  app in three compact columns, and the privacy promise as one quiet line
+  closing the band. The labels do the work — one line each, no descriptions —
+  so the utilities never compete with the learning places. There is no
+  next-step CTA: the live note under the title already says what is waiting
+  (`8 words due today`), and Recall is a row in Study like every other place.
+- **One field through the map.** A search at the top filters every row by its
+  group, label, description and a small keyword list (`quiz`, `test`,
+  `اختبار`), so English and Arabic names both work. The note under the title
+  becomes `N places match`; a no-results state names the query and offers the
+  whole map back. The field keeps focus while the rows change. `Ctrl/⌘ K`
+  opens the Menu from any screen and puts the caret in the field; `Enter`
+  opens the first match and `↓` steps into the rows. On a phone the sheet
+  holds the height it opened with while filtering, so the field never moves
+  under the thumb.
+- **A rail on touch.** Below 1200px the five group names sit in a single row
+  under the search. It follows the scroll, and tapping a name jumps the body
+  to that group and puts the first row in focus. Group headings stick to the
+  top on a phone, so a long map always says where the learner is. The rail
+  leaves while searching, and under 380px it leaves for good: five names
+  would only abbreviate, and the sticky headings already carry the map.
+- **Layout.** Three columns with descriptions plus the utility band from
+  1200px; two columns from 600px; one column under 600px. At 1024px the same
+  labels would wrap, so the Menu becomes a sheet below 1200px while the rest
+  of the app keeps its 1024px bar. The top panel is 1024px at most, floats
+  under the bar and hugs its content up to the viewport; its right edge lines
+  up with the Menu trigger. The sheet is at most 90dvh and 560px wide, centred
+  at the bottom; the phone sheet is full width and at most 90dvh. A phone held
+  sideways (under 540px tall) gives the map the whole screen and folds the
+  head to one row — title, field and close — so the body keeps the little
+  height there is. The body scrolls alone; the head stays put.
 - **Behaviour.** `closedby="any"` gives light dismissal where supported, with
-  a pointer-position fallback for Safari. Escape, the ×, the backdrop and
-  choosing a row all close it. A manual Tab loop keeps focus inside even where
-  the browser would hand it to the chrome. A hash change closes the panel, so
+  a pointer-position fallback for Safari. Escape clears a search before it
+  closes the map; the ×, the backdrop and choosing a row close it. A manual
+  Tab loop keeps focus inside even where the browser would hand it to the
+  chrome, and includes the search field. A hash change closes the panel, so
   the map never floats over a page it was not built for.
-- **Motion.** The panel drops 8px from under the bar on a computer and rises
-  28px from the thumb as a sheet below 1024px; the backdrop fades. Reduced
-  motion removes both.
+- **Motion.** The panel drops 8px from under the bar from 1200px and rises
+  28px from the thumb as a sheet below 1200px; the backdrop fades. Reduced
+  motion removes both and makes a rail jump instant.
 - **Glass, Night and forced colours.** The trigger is glass; the panel itself
-  is solid `--surface` so labels, counts and focus never compete with the page
-  behind. Night uses its own paper and lines. Forced colours paints the
-  current row and the next step with Highlight/HighlightText and keeps the
-  trigger and Add as ButtonFace/ButtonText.
+  is solid `--surface` so labels and focus never compete with the page
+  behind, and the utility band is `--paper`. Night uses its own paper and
+  lines. Forced colours paints the current row and the active rail name with
+  Highlight/HighlightText and keeps the trigger and Add as
+  ButtonFace/ButtonText.
 - **Bottom bar.** Five even `1fr` columns: Today, Words, the raised Add,
   Recall, Wallet. Add is a 54px ink rounded square that rises 13px above the
   edge, with a 4px surface ring. The plus is the whole label — the word under
   it was noise — so the link carries `aria-label="Add words"` and the four
   destinations keep their words. The order keeps the four destinations'
   relative order and puts the one action in the thumb's centre; desktop keeps
-  its own labelled order (Today, Words, Recall, Wallet, Add, Index). The bar
-  is 69px with safe-area padding; `--tab-clear` (94px) gives browse pages,
-  toasts and the break card room for the raised Add square.
+  its own labelled order (Today, Words, Read, Recall, Wallet, then Add and
+  Menu). The bar is 69px with safe-area padding; `--tab-clear` (94px) gives
+  browse pages, toasts and the break card room for the raised Add square.
 - **Motion.** A real tab switch settles the new current-tab block once (140ms,
   0.84 → 1); a due or wallet count that changed pops once. There is no
   sliding indicator between tabs. Re-renders that keep the same place do not
   replay either.
-- **Focus.** The Index focuses its close button, not the first row, so opening
-  it is quiet and closing it returns to the trigger.
+- **Focus.** On a computer the Menu opens with the search field ready, so
+  typing is the first thing that works. On touch it opens on the close
+  button, so no keyboard covers the map. Closing returns focus to the
+  trigger.
 
 ## Mixed direction and the AI hand-off (v15)
 

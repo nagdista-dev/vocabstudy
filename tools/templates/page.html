@@ -128,10 +128,11 @@ try { var s = JSON.parse(localStorage.getItem("vocabstudy") || "{}").settings ||
 <header class="app-bar">
   <div class="app-bar-inner">
     <a class="brand" id="brandLink" href="{{ROOT}}./"><span>VocabStudy</span></a>
+    <nav class="bar-nav" id="barNav" aria-label="Main"></nav>
     <nav class="crumbs" id="crumbs" aria-label="Breadcrumb"></nav>
     <div class="bar-actions">
-      <nav class="bar-nav" id="barNav" aria-label="Main"></nav>
-      <button class="bar-index" id="indexBtn" type="button" data-action="toggle-index" aria-expanded="false" aria-controls="indexDialog" aria-haspopup="dialog" aria-label="Index — every section" title="Index"><span class="bar-index-label">Index</span></button>
+      <a class="bar-link bar-add" id="barAdd" href="#/add" data-id="add" aria-label="Add words"></a>
+      <button class="bar-index" id="indexBtn" type="button" data-action="toggle-index" aria-expanded="false" aria-controls="indexDialog" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Menu — every place" title="Menu"><span class="bar-index-label">Menu</span></button>
     </div>
   </div>
 </header>

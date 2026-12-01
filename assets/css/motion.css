@@ -64,12 +64,12 @@
 .sheet[open]::backdrop { animation: fade-in var(--fast) var(--ease); }
 @media (max-width: 599px) { .sheet[open] { animation-name: sheet-up; } }
 
-/* The Index drops from under the bar on a computer and rises from the
-   thumb on a phone: the same map, placed where it was opened. */
+/* The Menu drops from the bar on a computer and rises from the thumb on
+   a phone: the same map, placed where it was opened. */
 @keyframes index-in { from { opacity: 0; transform: translateY(-8px); } }
 .index-dialog[open] { animation: index-in var(--base) var(--ease); }
 .index-dialog[open]::backdrop { animation: fade-in var(--fast) var(--ease); }
-@media (max-width: 1023px) { .index-dialog[open] { animation-name: sheet-up; } }
+@media (max-width: 1199px) { .index-dialog[open] { animation-name: sheet-up; } }
 
 .lib-more[open] .lib-more-menu {
   transform-origin: top center;

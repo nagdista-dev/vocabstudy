@@ -227,7 +227,7 @@
 
   /* The community, in plain words: one labelled row under the capture bar.
      It waits until the library has a word (never on the first-run screen),
-     and the X puts it away for two weeks. Index → Community is the permanent
+     and the X puts it away for two weeks. Menu → The app → Community is the permanent
      door, so hiding this costs nothing. A quiet utility card, not a
      billboard: paper, brand-soft mark, one tonal Join. */
   function communityCard() {
@@ -566,7 +566,7 @@
         VS.store.hideCommunity();
         VS.app.render();
         VS.$("#today-title")?.focus({ preventScroll: true });
-        VS.toast("Community invitation hidden for two weeks. You'll still find it in Index → Community.");
+        VS.toast("Community invitation hidden for two weeks. You'll still find it in Menu → The app → Community.");
       },
       "seed-starters"() {
         if (!VS.profileSet()) { location.hash = "#/start"; return; }
