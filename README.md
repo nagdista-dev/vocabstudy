@@ -179,7 +179,7 @@ phone and laptop. Browsers without a save dialog download the file instead.
 
 ## Search and AI discovery
 
-The app is one page. The site also has eight reading pages, in Arabic and
+The app is one page. The site also has twelve reading pages, in Arabic and
 English, for the questions people actually search:
 
 - what VocabStudy is, who it is for, and its limits;
@@ -227,7 +227,7 @@ assets/fonts, assets/vendor  self-hosted fonts, PDF maker and QR libraries (tool
 assets/img/               the desk photographs, bundled as webp so they work offline
 assets/data/frequency.js  the 30,000 most used English words (tools/frequency.py, wordfreq, CC BY-SA 4.0)
 about.html                the Arabic introduction page (the app itself stays English)
-content/ar, content/en    the source fragments for the eight reading pages
+content/ar, content/en    the source fragments for the twelve reading pages
 assets/js/views/          one file per screen
 assets/js/app.js          routing, navigation, settings, keyboard
 tools/                    build · check · seo_check · build_guides · indexnow · screenshots · templates

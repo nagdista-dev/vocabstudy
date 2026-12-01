@@ -91,7 +91,7 @@ methods. They would add tracking and break the privacy promise.
 4. Status should become **Success** within a day or two. It can say
    "Discovered URLs: 10".
 
-### 1c. Request indexing for the ten URLs
+### 1c. Request indexing for the fourteen URLs
 
 Use **URL Inspection** for each URL above, then **Request indexing**. Google
 limits requests per day, so do them in two batches if needed. Requesting
@@ -141,7 +141,7 @@ Bing uses IndexNow for near-instant discovery. The key file is already in the
 repo and deployed with the site. After every content change and deploy, run:
 
 ```bash
-python3 tools/indexnow.py            # dry run: shows the 10 URLs
+python3 tools/indexnow.py            # dry run: shows the 14 URLs
 python3 tools/indexnow.py --submit   # sends them to IndexNow
 ```
 
@@ -158,7 +158,7 @@ and may see a 404.
 
 | When | Task | Time |
 |---|---|---|
-| Deploy day | verify 10 URLs, robots, sitemap, key file | 10 min |
+| Deploy day | verify 14 URLs, robots, sitemap, key file | 10 min |
 | Deploy day | GSC property + sitemap + request indexing | 20 min |
 | Deploy day | Bing import + sitemap | 10 min |
 | Deploy day | `indexnow.py --submit` | 2 min |
@@ -203,7 +203,7 @@ Common false alarms:
   description.
 - Which Arabic query is closest to the product but still missing? That is the
   next article.
-- Are all 10 URLs indexed? If not, use section 4.
+- Are all 14 URLs indexed? If not, use section 4.
 
 ### Bing
 

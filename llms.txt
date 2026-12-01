@@ -52,7 +52,7 @@
   https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT
 - **Interface language:** English on purpose; Arabic appears in meanings and
   explanations.
-- **Limits:** no ready-made word lists, no automatic sync between devices,
+- **Limits:** no ready-made 1,000-word list or graded course (first open offers five removable starter words for the chosen level), no automatic sync between devices,
   no native App Store / Google Play app, and no AI model inside the app.
 - **Licence:** MIT. The code is public.
 
@@ -80,6 +80,10 @@
   the head-to-head in English.
 - [دليل عربي: VocabStudy مقابل Anki](https://vocabstudy.nagdista.com/ar/vocabstudy-vs-anki/):
   an honest head-to-head for Arabic-speaking learners.
+- [Offline vocabulary app for Arabic speakers](https://vocabstudy.nagdista.com/en/vocabulary-app-without-internet/):
+  what works without a connection, how to start in five minutes, and the limits.
+- [تطبيق مفردات يعمل بدون نت للعرب](https://vocabstudy.nagdista.com/ar/vocabulary-app-without-internet/):
+  ما الذي يعمل دون اتصال، وكيف تبدأ في خمس دقائق، والحدود الصادقة.
 - [About the app, in Arabic](https://vocabstudy.nagdista.com/about.html):
   the original introduction, privacy details and install steps.
 

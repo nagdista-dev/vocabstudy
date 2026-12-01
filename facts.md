@@ -45,7 +45,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Arabic support | Arabic meanings and 112 hand-written usage traps for Arabic speakers. |
 | Word frequency | Every word is graded from Top 1,000 to Rare using a 30,000-word frequency list (wordfreq, CC BY-SA 4.0). |
 | Interface language | English, by design; Arabic appears in meanings and explanations. |
-| Ready-made word lists | None. The library starts empty by design. |
+| Ready-made word lists | No 1,000-word list or graded course. On first open the app offers five starter words for the chosen level so the method can be tried; they can be removed, and after that the learner adds every word. |
 | Licence | MIT. The source is public. |
 
 ## What makes it different
@@ -70,7 +70,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 
 ## Limits (stated honestly)
 
-- No ready-made word lists or graded course from A1 to C1.
+- No ready-made 1,000-word list or graded course from A1 to C1. First open offers five starter words for the chosen level; they can be removed.
 - No automatic sync between devices.
 - No native iOS or Android app.
 - The interface is English, not Arabic.

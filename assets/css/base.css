@@ -86,6 +86,17 @@ html, * { scrollbar-width: none; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
+/* Crawlable footer for the app shell: quiet, below the working app. */
+.app-foot {
+  padding: 20px 20px calc(76px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.app-foot p { margin: 0; max-width: 72ch; }
+.app-foot a { color: var(--brand); text-decoration: underline; }
+
 /* Respect the learner's motion setting everywhere. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

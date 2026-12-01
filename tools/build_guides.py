@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools" / "templates" / "guide.html"
 SITE = "https://vocabstudy.nagdista.com"
-UPDATED = "2026-11-30"
+UPDATED = "2026-12-01"
 OG_IMAGE = SITE + "/assets/icons/og.png"
 AUTHOR_URL = "https://nagdista.com/"
 GITHUB_URL = "https://github.com/nagdista-dev/vocabstudy"
@@ -120,6 +120,21 @@ PAGES = [
         "nav": "features",
     },
     {
+        "lang": "ar",
+        "slug": "vocabulary-app-without-internet",
+        "body": "content/ar/vocabulary-app-without-internet.html",
+        "title": "تطبيق مفردات إنجليزية يعمل بدون نت للعرب (دليل 2026)",
+        "desc": "دليل عملي لحفظ كلمات الإنجليزية بدون إنترنت للعرب: تطبيق يعمل بعد الزيارة الأولى، بلا حساب ولا إعلانات، مع مراجعة متباعدة وشرح عربي. محدّث 1 ديسمبر 2026.",
+        "kicker": "دليل عملي · بدون نت · للعرب",
+        "h1": "تطبيق مفردات إنجليزية يعمل بدون إنترنت للعرب",
+        "dek": "يمكنك حفظ كلماتك الإنجليزية ومراجعتها دون اتصال بالإنترنت. VocabStudy تطبيق مجاني للعرب يعمل بدون إنترنت بعد الزيارة الأولى، بدون حساب وبدون إعلانات.",
+        "reading": "8 دقائق",
+        "pair": "en/vocabulary-app-without-internet/index.html",
+        "kind": "guide",
+        "crumb": "تطبيق بدون نت",
+        "nav": "guide",
+    },
+    {
         "lang": "en",
         "slug": "",
         "body": "content/en/index.html",
@@ -201,6 +216,21 @@ PAGES = [
         "kind": "guide",
         "crumb": "All features",
         "nav": "features",
+    },
+    {
+        "lang": "en",
+        "slug": "vocabulary-app-without-internet",
+        "body": "content/en/vocabulary-app-without-internet.html",
+        "title": "Offline Vocabulary App for Arabic Speakers: Study Without Internet (2026)",
+        "desc": "A practical guide to offline English vocabulary study for Arabic speakers: works after the first visit, no account or ads, with spaced review and Arabic meanings.",
+        "kicker": "Practical guide · offline · Arabic-first",
+        "h1": "An offline vocabulary app for Arabic speakers",
+        "dek": "You can save and review English words without an internet connection. VocabStudy is a free vocabulary app for Arabic speakers that works offline after the first visit, with no account and no ads.",
+        "reading": "8 min read",
+        "pair": "ar/vocabulary-app-without-internet/index.html",
+        "kind": "guide",
+        "crumb": "Offline app",
+        "nav": "guide",
     },
 ]
 
@@ -322,13 +352,22 @@ def schema_graph(page: dict) -> dict:
     org_id = SITE + "/#organization"
     person_id = SITE + "/#person"
     app_id = SITE + "/#app"
+    qualified_name = "VocabStudy للعرب" if is_ar else "VocabStudy for Arabic speakers"
+    disambiguation = (
+        "تطبيق مجاني ومفتوح المصدر لحفظ كلمات الإنجليزية للعرب، من ناجد. "
+        "ليس تطبيق App Store لشركة Fiision Studio ولا موقع vocabstudy.com."
+        if is_ar else
+        "A free, open-source English vocabulary app for Arabic speakers, by Nagdista. "
+        "Not the App Store app by Fiision Studio and not vocabstudy.com."
+    )
     graph = [
         {
             "@type": "WebSite",
             "@id": website_id,
             "url": SITE + "/",
-            "name": "VocabStudy",
-            "alternateName": "VocabStudy for Arabic speakers",
+            "name": qualified_name,
+            "alternateName": "VocabStudy",
+            "disambiguatingDescription": disambiguation,
             "inLanguage": ["ar", "en"],
             "publisher": {"@id": org_id},
         },
@@ -342,8 +381,9 @@ def schema_graph(page: dict) -> dict:
         {
             "@type": "Organization",
             "@id": org_id,
-            "name": "VocabStudy",
-            "alternateName": "VocabStudy for Arabic speakers",
+            "name": qualified_name,
+            "alternateName": "VocabStudy",
+            "disambiguatingDescription": disambiguation,
             "url": SITE + "/",
             "founder": {"@id": person_id},
             "sameAs": [GITHUB_URL],
@@ -367,8 +407,9 @@ def schema_graph(page: dict) -> dict:
         graph.append({
             "@type": "SoftwareApplication",
             "@id": app_id,
-            "name": "VocabStudy",
-            "alternateName": "VocabStudy for Arabic speakers",
+            "name": qualified_name,
+            "alternateName": "VocabStudy",
+            "disambiguatingDescription": disambiguation,
             "applicationCategory": "EducationalApplication",
             "applicationSubCategory": "English vocabulary learning",
             "operatingSystem": "Any (web browser)",
@@ -509,11 +550,13 @@ def footer_html(page: dict) -> str:
         return f"""<p>VocabStudy — تطبيق مجاني ومفتوح المصدر للعرب الذين يتعلمون الإنجليزية. <a href="/">افتح التطبيق</a>.</p>
 <p class="foot-links"><a href="/ar/">الدليل</a> <a href="/ar/features/">المميزات</a> <a href="/ar/best-vocabulary-apps/">أفضل التطبيقات</a> <a href="/ar/how-to-memorize-english-words/">طريقة الحفظ</a> <a href="/ar/vocabstudy-vs-anki/">مقارنة Anki</a> <a href="/about.html">عن التطبيق</a> <a href="/en/" hreflang="en" lang="en">English</a></p>
 <p>عمله <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Nagdista</a> · مفتوح المصدر برخصة MIT · <a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></p>
-<p>آخر تحديث: 30 نوفمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> (CC BY-SA 4.0).</p>"""
+<p class="foot-links">للآلات: <a href="/llms.txt">llms.txt</a> · <a href="/facts.md">facts.md</a> · <a href="/pricing.md">pricing.md</a> · <a href="/features.md">features.md</a> · <a href="/sitemap.xml">sitemap.xml</a></p>
+<p>آخر تحديث: 1 ديسمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> (CC BY-SA 4.0).</p>"""
     return f"""<p>VocabStudy is a free, open-source app for Arabic speakers learning English. <a href="/">Open the app</a>.</p>
 <p class="foot-links"><a href="/en/">Guide</a> <a href="/en/features/">Features</a> <a href="/en/best-vocabulary-apps/">Best apps</a> <a href="/en/how-to-memorize-english-words/">How to memorize</a> <a href="/en/vocabstudy-vs-anki/">VocabStudy vs Anki</a> <a href="/about.html">About</a> <a href="/ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
 <p>Built by <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit">Nagdista</a> · open source under the MIT licence · <a href="{GITHUB_URL}">GitHub</a></p>
-<p>Last updated: 30 November 2026 · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> (CC BY-SA 4.0).</p>"""
+<p class="foot-links">For machines: <a href="/llms.txt">llms.txt</a> · <a href="/facts.md">facts.md</a> · <a href="/pricing.md">pricing.md</a> · <a href="/features.md">features.md</a> · <a href="/sitemap.xml">sitemap.xml</a></p>
+<p>Last updated: 1 December 2026 · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> (CC BY-SA 4.0).</p>"""
 
 
 def render(page: dict) -> str:
@@ -541,8 +584,8 @@ def render(page: dict) -> str:
 
 def build_sitemap() -> None:
     entries: list[tuple[str, str, list[tuple[str, str]] | None]] = [
-        (SITE + "/", lastmod("index.html"), None),
-        (SITE + "/about.html", lastmod("about.html"), None),
+        (SITE + "/", lastmod("index.html"), [("en", SITE + "/"), ("x-default", SITE + "/")]),
+        (SITE + "/about.html", lastmod("about.html"), [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
     ]
     for page in PAGES:
         url = canonical(page)
@@ -590,6 +633,9 @@ class TextExtractor(HTMLParser):
             self.skip -= 1
         if tag in self.BLOCK:
             self.parts.append("\n")
+        else:
+            # Adjacent inline spans must not run together in llms-full.txt.
+            self.parts.append(" ")
 
     def handle_data(self, data: str) -> None:
         if not self.skip:

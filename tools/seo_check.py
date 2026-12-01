@@ -40,6 +40,8 @@ PAGES = [
     "en/how-to-memorize-english-words/index.html",
     "en/vocabstudy-vs-anki/index.html",
     "en/features/index.html",
+    "ar/vocabulary-app-without-internet/index.html",
+    "en/vocabulary-app-without-internet/index.html",
 ]
 
 PAIRS = [
@@ -48,6 +50,7 @@ PAIRS = [
     ("ar/how-to-memorize-english-words/index.html", "en/how-to-memorize-english-words/index.html"),
     ("ar/vocabstudy-vs-anki/index.html", "en/vocabstudy-vs-anki/index.html"),
     ("ar/features/index.html", "en/features/index.html"),
+    ("ar/vocabulary-app-without-internet/index.html", "en/vocabulary-app-without-internet/index.html"),
 ]
 
 REQUIRED = [

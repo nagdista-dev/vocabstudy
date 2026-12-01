@@ -23,8 +23,9 @@ only distribution advantage a new, free product has.
 فعلًا. تضيف الكلمة، تكتب جملة عنها، وتراجعها في أيام متباعدة حتى تثبت. بدون
 حساب، بدون إعلانات، ويعمل بدون إنترنت.
 
-**Long:** أغلب تطبيقات المفردات تبدأ بقائمة جاهزة. VocabStudy يبدأ فارغًا.
-تضيف الكلمة التي قابلتها في مسلسل أو مقال أو إيميل، فيجلب معناها بالعربي
+**Long:** أغلب تطبيقات المفردات تبدأ بقائمة جاهزة. ليس في VocabStudy قائمة من
+ألف كلمة: في أول استخدام يعرض خمس كلمات بداية لمستواك لتجرّب الطريقة، ويمكنك
+حذفها، وبعدها تختار كل كلمة بنفسك. تضيف الكلمة التي قابلتها في مسلسل أو مقال أو إيميل، فيجلب معناها بالعربي
 وتعريفها ومثالًا عليها ونطقها، ثم تكتب جملة من حياتك. بعد ذلك يعيدها عليك في
 اختبارات قصيرة بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30، ثم 60. مع شرح عربي
 لـ112 خطأ شائعًا عند العرب. مجاني ومفتوح المصدر، ويعمل بدون إنترنت.
@@ -37,8 +38,9 @@ only distribution advantage a new, free product has.
 speakers. Add the words you actually meet, learn the traps Arabic speakers
 make, and recall them on spaced days. No account, no ads, offline.
 
-**Long:** Most vocabulary apps start with a ready-made list. VocabStudy starts
-empty. You add a word you met in a series, an article or a work email, and it
+**Long:** Most vocabulary apps start with a ready-made list. VocabStudy has no
+1,000-word list: first open offers five starter words for your level, which you
+can remove. You add a word you met in a series, an article or a work email, and it
 brings the Arabic meaning, an English definition, a real example and
 pronunciation. You write a sentence from your own life. Then it brings the
 word back in short recall tests after 1, 3, 7, 14, 30 and 60 days, with 112
@@ -46,7 +48,7 @@ hand-written usage traps for Arabic speakers. Free, open source, and offline.
 
 ### The honest limits (say them before someone else does)
 
-- No ready-made word lists or graded course. The library starts empty.
+- No 1,000-word list or graded course. First open offers five removable starter words for the chosen level; after that every word is one the learner adds.
 - The interface is English. Arabic is in the meanings and explanations.
 - No automatic sync between devices. Transfer is manual (QR or file).
 - It is an installable web app, not a native App Store or Google Play app.
@@ -310,7 +312,7 @@ actually مش «حاليًا»، advice مبتجمعش. الشرح بالعرب�
 
 **5/**
 مجاني، مفتوح المصدر، بدون حساب، وبيشتغل بدون نت بعد أول زيارة. كلماتك على
-جهازك. مش كورس ومفيش قوائم جاهزة، هو دفتر كلماتك.
+جهازك. مش كورس ومفيش قائمة ألف كلمة، هو دفتر كلماتك.
 جرّبه بكلمة واحدة: https://vocabstudy.nagdista.com/ar/
 
 ### 6.2 LinkedIn (Arabic)
@@ -324,7 +326,7 @@ actually مش «حاليًا»، advice مبتجمعش. الشرح بالعرب�
 
 مجاني ومفتوح المصدر، ويعمل بدون إنترنت. الرابط في التعليق الأول.
 
-ملاحظة صريحة: لا توجد قوائم جاهزة، والواجهة بالإنجليزية عمدًا. هو دفتر كلمات
+ملاحظة صريحة: لا توجد قائمة ألف كلمة، والواجهة بالإنجليزية عمدًا. هو دفتر كلمات
 شخصي، وليس كورسًا كاملًا.
 
 ### 6.3 Facebook group (Arabic, value-first)
@@ -348,12 +350,12 @@ speakers, the hard part is often not the meaning; it's the usage: `depend on`
 vs `depend of`, `borrow` vs `lend`, `actually` vs "currently", `advice` as an
 uncountable noun.
 
-VocabStudy starts empty. You add a word you actually met, get the Arabic
+VocabStudy has no 1,000-word list; first open offers five removable starter words. You add a word you actually met, get the Arabic
 meaning, a definition, an example and pronunciation, write a sentence from
 your life, then recall it on days 1, 3, 7, 14, 30 and 60. It has 112
 hand-written usage traps, works offline, needs no account, and the code is MIT.
 
-It is not a course, it has no ready-made lists, and the interface is English
+It is not a course, it has no ready-made 1,000-word list, and the interface is English
 on purpose. If you teach Arabic speakers or learn English yourself, I'd love
 your feedback on the Arabic explanations and the review flow.
 
@@ -375,7 +377,7 @@ hand-written usage traps. No account, no ads, and no server that stores your
 words; words live in localStorage, and a service worker makes it work offline.
 MIT licensed.
 
-Limits, stated up front: no ready-made study lists, no automatic sync between
+Limits, stated up front: no ready-made 1,000-word list, no automatic sync between
 devices, and the UI is English by design. It is not a course.
 
 Code: https://github.com/nagdista-dev/vocabstudy
@@ -474,7 +476,7 @@ https://vocabstudy.nagdista.com/en/
 ## 8. Launch-day checklist
 
 - [ ] Deploy is green: app check + SEO check.
-- [ ] The ten URLs return 200.
+- [ ] The fourteen URLs return 200.
 - [ ] `robots.txt`, `sitemap.xml`, `llms.txt` and the IndexNow key file are live.
 - [ ] OG image preview looks right on X, LinkedIn and WhatsApp.
 - [ ] Test on a real phone: add a word, write a sentence, go offline, reload,
