@@ -958,17 +958,47 @@ not a menu:
 - **States.** Waiting: two still bars (no loop). Offline, translation off,
   or no answer → one sentence, with Try again where it helps.
 
-## Card image (a word worth sharing)
+## The card studio (`#/image`)
 
-A word card can become a picture — `Card image` in the card's actions opens a
-second native `<dialog>` over the card. The image is the app's public face, so
-it uses the Study Desk identity itself rather than a separate social template.
+A word card can become a picture. `Card image` in the card's actions closes the
+card and opens **the studio**, a screen of its own (`#/image?id=…`) with a large
+print, one quiet column of choices, and room for the next shape or paper. The
+image is the app's public face, so it uses the Study Desk identity itself
+rather than a separate social template.
 
-- **Preview first.** The canvas is drawn at full size and scaled down in the
-  dialog; nothing leaves until the learner chooses Download or Share. Square is
-  1080×1080 and Story 1080×1920, each in Light or Night. The preview sits on a
-  flat ink desk with square print corners and one restrained shadow. Another
-  ratio is a `FORMATS` entry, not a second drawing engine.
+- **The print under the lamp.** The stage stays dark in both app themes: a
+  print is judged under a lamp, not on the wall it will hang on. The canvas
+  floats on that desk with one restrained shadow, a `1080 × 1080` chip, a
+  summary line (`Square · Daylight · Highlighter`) and the state of the 2×
+  file. The page header carries the word as its title, the type · IPA · level
+  facts and a way back to `All words`.
+- **A preview first, a file second.** The canvas is painted at 1× so choices
+  feel immediate; Download PNG and Share image paint a second canvas at 2×
+  (2160px wide) and only then leave the app. Square is 1080×1080, Story
+  1080×1920; Daylight is warm ivory, Lamplight a dark notebook page; the focus
+  is Highlighter or Ink. A new ratio is a `FORMATS` entry, not a second
+  drawing engine. Files are named for what they are
+  (`vocabstudy-serendipity-story-night-ink.png`).
+- **Three quiet decisions, one strong exit.** Shape and Paper are drawn as
+  miniature sheets and real swatches; Focus is the marker stroke itself. Each
+  is a 60px card with `aria-pressed`, a check and a one-line reason (`1:1 ·
+  feed`, `Ivory paper`). Download PNG is the only primary button; Share image
+  is tonal and hands the PNG to the system share sheet where files are
+  supported, falling back to a save. The fine print says what the stamp does
+  and what never leaves the app.
+- **A phone gets the thumb's door.** Below 1024px the choices stack under the
+  print. A dock slides up only once the print has left the viewport
+  (`IntersectionObserver`, not a scroll guess), so it never covers the first
+  choice, and it steps aside while the panel's own Download and Share are on
+  screen. It sits above the tab bar with safe-area padding and repeats the
+  two actions; the panel keeps the labelled buttons for keyboard and
+  screen-reader use.
+- **States are part of the page.** While fonts, the QR encoder and the link
+  are prepared, the stage shows a paper skeleton with a shimmer and the line
+  "Writing the note…". The export chip reads `Rendering 2×…`, then `2× file
+  ready` (or `2× unavailable`). A failure becomes a card on the same desk
+  with the reason and Try again; `aria-busy` and a live region carry the same
+  news to a screen reader.
 - **Dictionary only.** The image carries what a dictionary teaches: word,
   learner-written sense, IPA, type, level, Arabic, definition, example. Never
   the learner's context, notes, tags, memory hook, or "your sentences" — an
@@ -976,68 +1006,63 @@ it uses the Study Desk identity itself rather than a separate social template.
   definition is omitted rather than shown as a fragment.
 - **Paper, not a poster.** The card is one sheet of warm paper on a linen
   desk: a torn left edge with bite marks, page-stack slivers at the
-  bottom-right, paper grain and fibres, and a layered cast shadow. Light is
-  ivory `#fbf7ed` on a warm `#d7d1c4` desk; Night is a dark notebook page
-  `#1a2130` under a lamp, with an ivory stamp. The highlighter, the ink-blue
+  bottom-right, paper grain and fibres, and a layered cast shadow. Daylight is
+  ivory `#fbf7ed` on a warm `#d7d1c4` desk; Lamplight is a dark notebook page
+  `#1b2230` under a lamp, with an ivory stamp. The highlighter, the ink-blue
   signature and the postmark are the only accents. No wire binding, boxes,
   plaques or chips.
-- **One Latin voice.** Newsreader carries every English word: the headword
-  (italic, up to 176px Square / 288px Story), the sense and example
-  (italic), the definition and footer support line (roman), the IPA
-  (italic, as a dictionary would set it), and the tracked caps labels. Caveat appears only in the two places a person would
-  write by hand: `a word for you` beside the wordmark and `Keep this word.`
-  at the close. Bricolage is the printed wordmark; Atkinson is kept for the
-  rubber postmark. Size, weight and italic do the work of hierarchy, so the
-  page does not change voice between blocks.
-- **A printed header, a written hero.** The blue V tile and Bricolage
-  wordmark sit on the left, the handwritten note on the right, closed by a
-  1px hairline. The headword is the largest thing on the sheet and carries
-  one highlighter stroke: a broad tapered swipe in Light, a narrow gold
-  underline in Night (translucent yellow over navy turns olive). The sense
-  sits under it in Newsreader italic, then one facts line: type · IPA · a
-  hand-circled CEFR level. A missing field simply disappears.
+- **One written voice.** Instrument Serif italic carries the headword (up to
+  132px Square / 204px Story, shrinking to 54 / 74) and the sense (44 / 68);
+  Newsreader sets the definition (40 / 52) in roman and the example (36 / 48)
+  in italic. Labels are Newsreader italic, lower-case and quiet (22px Square /
+  28–30px Story) in `--ink-2`, never tracked caps. The IPA is Charis SIL
+  (22 / 28), as a dictionary sets it. Aref Ruqaa sets the Arabic (up to 88 /
+  126px, three / four lines), right-aligned, in bare consonants — the app
+  keeps every vowel and the QR carries the exact entry. Caveat appears only
+  in the two places a person would write by hand: `a word for you` beside the
+  wordmark and `Keep this word.` at the close. Bricolage is the printed
+  wordmark; Atkinson is kept for the rubber postmark. Size, weight and italic
+  do the work of hierarchy, so the page does not change voice between blocks.
+- **A printed header, a written hero.** The blue V tile and Bricolage wordmark
+  sit on the left, the handwritten note on the right, closed by a 1px
+  hairline. The headword is the largest thing on the sheet and carries one
+  highlighter stroke: a broad, nearly blunt two-pass swipe laid first with
+  `multiply`, so the ink stays crisp on the colour. Under the lamp that wash
+  would turn olive, so Night keeps a narrow gold line just below the baseline,
+  softened at both ends. The sense follows in Instrument Serif italic, then
+  one facts line: type · IPA · a hand-circled CEFR level. A missing field
+  simply disappears.
 - **The body is one bilingual note.** The Arabic is set in Aref Ruqaa and
-  right-aligned, while its `IN ARABIC` label stays on the left margin with
-  the other labels. The definition
-  follows in Newsreader roman under `THE MEANING`; the example closes in
-  Newsreader italic under `AS IN`, with a small serif quote hanging in the
-  margin. Labels are 14px Square / 16px Story, uppercase, tracked and
-  brand-blue (light blue in Night), and every label opens at the left
-  margin, so the English column has one edge even when the Arabic runs
-  right. Long fields are measured; the example is the first block to leave
-  when the page is full.
+  right-aligned; its `in arabic` label stays on the left margin, centred
+  against the word rather than pinned to its baseline. The definition follows
+  under `the meaning`, the example under `as in`, with a small serif quote
+  hanging in the margin while every written line keeps one left edge. Long
+  fields are measured. On a tall sheet the body may grow to fill the page,
+  but never meaningfully past the line that introduces it; when an entry is
+  too long the example leaves first, then type falls to 0.74 / 0.76, and only
+  then is one line taken from the Arabic or the meaning — never an ellipsis on
+  a word the learner is trying to remember.
 - **A closing that stays on the sheet.** `Keep this word.` is the one
-  handwritten CTA; `Scan the stamp to keep it.` and the domain are
-  Newsreader, not a UI sans. The postmark carries the date; the stamp
-  carries the QR. On a short note the footer rises a little to meet the
-  writing (up to 96px Square / 100px Story), so the page does not end in a
-  dead band, but the closing stays near the foot of the page.
-- **Long and missing fields are measured, not guessed.** Every block, label
-  included, is sized before it is painted, so nothing clips or overlaps.
-  One- and two-word entries stay on one line whenever one fits; a long
-  single word hyphenates at its fewest lines; a multi-word phrase avoids a
-  stub last line. If an entry is too long to hold all three learning blocks,
-  the example leaves first; after that the type can fall to 0.76 scale
-  before a line is taken from the Arabic or the meaning. Direction follows
-  the letters that carry the field: a pure Arabic translation is set RTL,
-  while an English example that quotes one Arabic word stays LTR.
-- **The QR is the point.** The stamp is 160px Square / 224px Story, with a
-  120 / 168px code at whole-pixel modules; the stamp itself is the quiet
-  zone. The QR encodes a compact one-word `#/shared` link (the same
-  `VS.share` payload) so scanning opens VocabStudy with the word ready to
-  add. The link is measured against the Square code, the smaller of the two,
-  so one link serves both formats. M correction is the default; a long entry
-  drops to L only when M would shrink a module below 3px. The link carries
-  the dictionary core and never the example or private fields. Long entries
-  trim sense, Arabic and definition in stages, then drop the definition and
-  finally the IPA rather than ship a code below 3px; if even the shortest
-  link cannot reach 3px, that shortest link is still used. A trimmed field
-  stops at a word boundary and carries an ellipsis, so a long translation
-  never ends mid-word on the shared page.
-- **Accessible and contained.** The dialog uses `showModal()`, a visible
-  close, `aria-labelledby`, status text for save/share feedback, and no manual
-  focus trap — the browser owns top-layer focus. On phones it becomes a
-  bottom sheet with the preview above the controls.
+  handwritten CTA; `Scan the stamp to keep it.` and the domain are Newsreader,
+  not a UI sans. The postmark carries the date; the perforated stamp carries
+  the QR (172px Square / 234px Story, with a 136 / 186px code). Spare height
+  on a short note is shared between the space after the word (up to 64 / 430)
+  and the gaps between the voices (up to 40 / 280), so the page opens up
+  instead of ending in one dead band.
+- **The QR is the point.** The stamp encodes the whole dictionary entry —
+  word, sense, type, IPA, level, Arabic, definition and example — as the same
+  compact one-word `#/shared` link the Share screen uses, so scanning opens
+  VocabStudy with exactly what the picture showed, ready to add. `keys:
+  "adepli"`; context and other private fields are never in the payload. M
+  correction is the default; a long entry drops to L only when M would shrink
+  a module below 2 logical px. There is no staged trimming any more. The stamp
+  itself is the quiet zone.
+- **Measured, not guessed.** Every block, label included, is sized before it
+  is painted, so nothing clips or overlaps. One- and two-word entries stay on
+  one line whenever one fits; a long single word hyphenates at its fewest
+  lines; a multi-word phrase avoids a stub last line. Direction follows the
+  letters that carry the field: a pure Arabic translation is set RTL, while
+  an English example that quotes one Arabic word stays LTR.
 
 ## Confirming a loss
 

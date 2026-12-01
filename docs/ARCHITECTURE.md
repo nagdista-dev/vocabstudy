@@ -68,7 +68,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `core/grammar.js` | `VS.grammar.check(text)` — LanguageTool for Use it: grammar and spelling, online and optional; skipped quietly when offline |
 | `assets/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
-| `views/word-image.js` | share card image: renders a word as a social-ready square/story PNG (Canvas 2D, Light/Night, editorial layout), preview dialog, download/share, QR to a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
+| `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
 | `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
 | `views/start.js` | `VS.views.start`, `VS.startersFor(level)`, `VS.seedStarters(level)` — choose country + level on a learner card, save five starter cards |
 | `views/*.js` | one screen each: library (home), cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
@@ -97,6 +97,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `#/week[?start=YYYY-MM-DD]` | your week, Saturday to Friday | history |
 | `#/transfer` | move to another device by QR code | everything |
 | `#/print/<scope>[/layout][?filters]` | print / PDF | recall, tricky, all, today, new or pick |
+| `#/image?id=<word>` | Card studio: shape, paper, focus, 2× PNG | that word |
 
 ## First run (`#/start`)
 

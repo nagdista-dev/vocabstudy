@@ -150,9 +150,9 @@ Read the complete machine-readable sources here:
   self-test, fill-the-gap and matching worksheets, write-a-sentence, and
   double-sided cut-out cards.
 - **Card image**: turn any word into a polished social-share card (square or
-  story, Light or Night) with editorial typography, VocabStudy branding, and a
-  QR that opens the word ready to add. Dictionary details only — never your
-  notes or sentences.
+  story, Daylight or Lamplight) with editorial typography, VocabStudy
+  branding, and a QR that opens the whole dictionary entry ready to add.
+  Dictionary details only — never your notes or sentences.
 - **Backup & export**: one-file backup saved wherever you choose, restore by merge or replace, CSV.
 
 **Made for long study days**

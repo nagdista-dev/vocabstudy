@@ -1,31 +1,27 @@
-/* views/word-image.js — a word written on a note and passed to a friend.
+/* views/word-image.js — the Card studio: a word written on a sheet of paper.
    ------------------------------------------------------------------
-   "Card image" in the word card opens a native <dialog> over it: a
-   Square (1080×1080) or Story (1080×1920) card in Light or Night,
-   drawn on Canvas at full size, then downloaded or shared.
+   `Card image` in the word card opens `#/image?id=…`, a real screen with a
+   large preview and room for more than two choices. The card is still the
+   Study Desk's paper note, not a poster: a warm sheet with a torn edge,
+   the headword written in Instrument Serif, the Arabic in Aref Ruqaa, and
+   Caveat only where a person would actually write by hand. The one colour
+   is the highlighter mark under the word (or ink blue, if the learner
+   picks it); the logo and the QR keep the app's own blue and ink.
 
-   The card is not a poster. It is one sheet of warm paper on a desk,
-   composed like a note you would leave with someone: a printed
-   stationery header, the word set in Newsreader Italic under one
-   highlighter stroke, the CEFR level circled like a teacher's mark,
-   the Arabic in Aref Ruqaa on the right, then the sense, meaning and
-   example in Newsreader — roman for the dictionary voice, italic for
-   the gloss and the example. Tracked-cap labels name each block in the
-   same serif. Caveat appears only where a person would actually write
-   by hand: "a word for you" at the top and "Keep this word." at the
-   close. A real postage-stamp QR and a dated postmark finish it. Paper
-   texture, a torn left edge, a cast shadow and the desk are the only
-   chrome. The highlighter and the ink-blue signature are the only
-   accents. Nothing is boxed; nothing floats.
+   Two shapes (Square 1080×1080, Story 1080×1920), two papers (Daylight,
+   Lamplight) and two focus colours. The preview is a 1× canvas; the file
+   is painted again at 2× (2160px wide) so it survives a feed, a print or
+   a projector.
 
    Every block is measured before it is painted, so a long word, long
    Arabic, a long definition or a missing field never crosses another.
-   Only dictionary fields appear on the image: word, learner-written
-   sense, IPA, type, level, Arabic, definition, example. Never context,
-   notes, tags, memory, or learner sentences — images leave the app.
+   Only dictionary fields appear on the image: word, sense, IPA, type,
+   level, Arabic, definition, example. Never context, notes, tags, memory,
+   or learner sentences — images leave the app.
 
-   The QR encodes a compact one-word VS.share link so scanning opens
-   VocabStudy with the word ready to add (core/share.js).
+   The QR carries the whole dictionary entry — word, sense, type, IPA,
+   level, Arabic, definition, example — as the same compact VS.share link
+   the Share screen uses, so scanning opens the word ready to add.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -33,49 +29,53 @@
 
   const FORMATS = {
     square: {
-      w: 1080, h: 1080, label: "Square", large: false,
-      desk: 46, pad: 68,
-      headerMark: 40, headerName: 23, headerGap: 11,
-      noteSize: 22, ruleGap: 16, heroGap: 26,
-      wordMax: 176, wordMin: 58, wordLines: 3, wordLh: 1.08,
-      accentGap: 10, accentMin: 160, accentMax: 900,
-      metaSize: 14, metaGap: 12, ipaSize: 19, metaDot: 6,
-      levelSize: 15, levelW: 54, levelH: 34,
-      senseSize: 28, senseLh: 1.28, senseLines: 2, senseGap: 4,
-      heroBodyGap: 24,
-      arMax: 44, arLines: 3, arLh: 1.55, arLabelSize: 14, arLabelGap: 8,
-      defSize: 31, defLines: 4, defLh: 1.46, defLabelSize: 14,
-      exSize: 29, exLines: 3, exLh: 1.46, exLabelSize: 14, exQuote: 34,
-      bodyGapAr: 20, bodyGapDef: 16, bodyScaleMin: 0.76,
-      footerH: 164, stamp: 160, qr: 120,
-      ctaSize: 46, subSize: 15, domainSize: 13,
-      ctaGap: 9, subGap: 8, footerTextGap: 40,
+      w: 1080, h: 1080, ratio: "1 / 1", label: "Square", large: false,
+      desk: 44, pad: 62,
+      headerMark: 36, headerName: 23, headerGap: 11,
+      noteSize: 28, ruleGap: 14, heroGap: 32,
+      wordMax: 132, wordMin: 54, wordLines: 3, wordLh: 1.08,
+      accentGap: 12, accentMin: 180, accentMax: 880,
+      metaSize: 16, metaGap: 14, ipaSize: 22, metaDot: 8,
+      levelSize: 16, levelW: 58, levelH: 38,
+      senseSize: 44, senseLh: 1.28, senseLines: 2, senseGap: 8,
+      heroBodyGap: 34,
+      arMax: 88, arLines: 3, arLh: 1.55, arLabelSize: 22,
+      defSize: 40, defLines: 4, defLh: 1.4, defLabelSize: 22,
+      exSize: 36, exLines: 3, exLh: 1.4, exLabelSize: 22, exQuote: 46,
+      bodyGapAr: 28, bodyGapDef: 22, bodyScaleMin: 0.74,
+      bodyMax: { 1: 1.36, 2: 1.28, 3: 1.22 },
+      footerH: 172, stamp: 172, qr: 136,
+      ctaSize: 46, subSize: 17, domainSize: 14.5,
+      ctaGap: 7, subGap: 6, footerTextGap: 32,
+      postmark: 46,
     },
     story: {
-      w: 1080, h: 1920, label: "Story", large: true,
-      desk: 58, pad: 88,
-      headerMark: 48, headerName: 30, headerGap: 13,
-      noteSize: 26, ruleGap: 22, heroGap: 38,
-      wordMax: 288, wordMin: 88, wordLines: 4, wordLh: 1.08,
-      accentGap: 16, accentMin: 240, accentMax: 940,
-      metaSize: 17, metaGap: 18, ipaSize: 24, metaDot: 8,
-      levelSize: 18, levelW: 66, levelH: 42,
-      senseSize: 36, senseLh: 1.28, senseLines: 2, senseGap: 6,
-      heroBodyGap: 36,
-      arMax: 62, arLines: 4, arLh: 1.65, arLabelSize: 16, arLabelGap: 9,
-      defSize: 40, defLines: 6, defLh: 1.46, defLabelSize: 16,
-      exSize: 38, exLines: 4, exLh: 1.46, exLabelSize: 16, exQuote: 44,
-      bodyGapAr: 32, bodyGapDef: 26, bodyScaleMin: 0.76,
-      footerH: 230, stamp: 224, qr: 168,
-      ctaSize: 58, subSize: 18, domainSize: 15,
-      ctaGap: 12, subGap: 10, footerTextGap: 52,
+      w: 1080, h: 1920, ratio: "9 / 16", label: "Story", large: true,
+      desk: 52, pad: 80,
+      headerMark: 46, headerName: 29, headerGap: 13,
+      noteSize: 36, ruleGap: 18, heroGap: 48,
+      wordMax: 204, wordMin: 74, wordLines: 4, wordLh: 1.06,
+      accentGap: 16, accentMin: 280, accentMax: 960,
+      metaSize: 21, metaGap: 18, ipaSize: 28, metaDot: 10,
+      levelSize: 20, levelW: 70, levelH: 46,
+      senseSize: 68, senseLh: 1.24, senseLines: 2, senseGap: 10,
+      heroBodyGap: 42,
+      arMax: 126, arLines: 4, arLh: 1.6, arLabelSize: 30,
+      defSize: 52, defLines: 6, defLh: 1.4, defLabelSize: 28,
+      exSize: 48, exLines: 4, exLh: 1.4, exLabelSize: 28, exQuote: 58,
+      bodyGapAr: 44, bodyGapDef: 34, bodyScaleMin: 0.76,
+      bodyMax: { 1: 1.75, 2: 1.65, 3: 1.52 },
+      footerH: 234, stamp: 234, qr: 186,
+      ctaSize: 60, subSize: 21, domainSize: 17,
+      ctaGap: 9, subGap: 8, footerTextGap: 48,
+      postmark: 68,
     },
   };
 
-  /* A sheet of paper is the material in both themes. Light is warm
-     ivory on a linen desk; Night is a dark notebook page under a lamp,
-     with an ivory stamp that reads as a real sticker on the paper. The
-     palette keeps the app's ink, highlighter and ink-blue signature. */
+  /* A sheet of paper is the material in both themes. Light is warm ivory
+     on a linen desk; Night is a dark notebook page under a lamp, with an
+     ivory stamp that reads as a real sticker. The theme is deliberately
+     quiet: one accent (the marker) does the expressive work. */
   const THEMES = {
     paper: {
       night: false,
@@ -94,68 +94,67 @@
       ink: "#1c2433",
       ink2: "#4c5565",
       ink3: "#6f7683",
+      labelInk: "#6f7683",
       hair: "#d8cfbd",
-      accent: "#f4d45c",
-      accentSoft: "rgba(244,212,92,.62)",
       brand: "#2b48d6",
-      labelInk: "#2b48d6",
       logoTile: "#2b48d6",
       logoMark: "#ffe066",
       logoOn: "#ffffff",
-      postmark: "rgba(43,72,214,.52)",
+      postmark: "rgba(40,48,62,.40)",
       stamp: "#fffdf6",
       stampEdge: "rgba(28,36,51,.20)",
       qrInk: "#141b2d",
     },
     night: {
       night: true,
-      desk: "#0c1018",
+      desk: "#0b0f17",
       deskLight: "rgba(255,255,255,.025)",
       deskDark: "rgba(0,0,0,.22)",
       deskVignette: "rgba(0,0,0,.38)",
       shadow: "rgba(0,0,0,.55)",
-      paper: "#1a2130",
-      paperHigh: "#1e2636",
+      paper: "#1b2230",
+      paperHigh: "#202838",
       paperLow: "#161c29",
       edge: "rgba(0,0,0,.46)",
       laid: "rgba(238,233,220,.022)",
       grainDark: "rgba(0,0,0,.10)",
       grainLight: "rgba(255,255,255,.045)",
-      ink: "#eee9dc",
-      ink2: "#b9c0cd",
-      ink3: "#929bab",
-      hair: "#343e50",
-      accent: "#f7d76b",
-      accentSoft: "rgba(247,215,107,.55)",
+      ink: "#f1ecdf",
+      ink2: "#c6ccd8",
+      ink3: "#9aa2b1",
+      labelInk: "#aeb6c4",
+      hair: "#384254",
       brand: "#9aabff",
-      labelInk: "#dbe3ff",
       logoTile: "#3d5bf0",
       logoMark: "#ffe066",
       logoOn: "#ffffff",
-      postmark: "rgba(154,171,255,.60)",
+      postmark: "rgba(226,231,241,.34)",
       stamp: "#f2ecdc",
       stampEdge: "rgba(0,0,0,.24)",
       qrInk: "#10151f",
     },
   };
 
-  /* The note has three voices. Newsreader carries every English word
-     that is read: the headword and example in italic, the sense, the
-     meaning and the IPA in roman or italic, and the small printed
-     labels in tracked caps. One family keeps the page calm; size,
-     weight and italic do the work. Caveat writes only the two asides a
-     person would add by hand — the note beside the logo and the
-     closing line. Aref Ruqaa writes the Arabic like a pen: a Ruq'ah
-     hand, the everyday handwriting of the Arab world, not a UI sans.
-     Bricolage is the printed wordmark; Atkinson is kept for the rubber
-     postmark. */
+  const ACCENTS = {
+    highlighter: { paper: "#f3cf54", night: "#f7d76b" },
+    ink: { paper: "#2b48d6", night: "#9aabff" },
+  };
+
+  /* Instrument Serif is the written word: a broad-nib hand with the
+     elegance of a book plate. Newsreader is the reading voice — the
+     definition, the sense, the labels and the example. Caveat writes
+     only the two asides a person would add by hand; Aref Ruqaa writes
+     the Arabic; Bricolage is the printed wordmark; Atkinson is kept for
+     the rubber postmark. */
   const FACE = {
-    written: "'Newsreader', 'Charis SIL', Georgia, serif",
-    hand: "'Caveat', 'Instrument Serif', 'Charis SIL', cursive",
+    written: "'Instrument Serif', 'Newsreader', 'Charis SIL', Georgia, serif",
     body: "'Newsreader', 'Charis SIL', 'Doulos SIL', Georgia, serif",
+    hand: "'Caveat', 'Instrument Serif', 'Charis SIL', cursive",
     arabic: "'Aref Ruqaa', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
-    label: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif",
+    label: "'Newsreader', 'Charis SIL', Georgia, serif",
+    ipa: "'Charis SIL', 'Doulos SIL', 'Noto Serif', Georgia, serif",
     display: "'Bricolage Grotesque', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
+    mark: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif",
   };
 
   const px = (n) => Math.round(n * 100) / 100;
@@ -169,20 +168,6 @@
     .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
     .replace(/\s+/g, " ")
     .trim();
-
-  /* The compact QR link trims long fields. Cutting inside a word leaves
-     the shared page with half an Arabic word; cut at the last space and
-     say so instead, falling back to a hard cut only for a single very
-     long token. */
-  const clipWords = (v, n) => {
-    if (!n) return "";
-    const s = String(v == null ? "" : v).replace(/\s+/g, " ").trim();
-    if (s.length <= n) return s;
-    const cut = s.slice(0, n);
-    const at = cut.lastIndexOf(" ");
-    const head = at >= Math.floor(n * 0.55) ? cut.slice(0, at) : cut;
-    return head.replace(/[\s،,;:.!?]+$/u, "") + "…";
-  };
 
   /* Direction follows the letters that carry the sentence, not the
      first Arabic word inside an English example. A field is RTL only
@@ -224,6 +209,12 @@
       t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
+  }
+
+  function themeColors(theme, accent) {
+    const base = THEMES[theme] || THEMES.paper;
+    const chosen = ACCENTS[accent] || ACCENTS.highlighter;
+    return Object.assign({}, base, { accent: chosen[theme] || chosen.paper });
   }
 
   /* ── Canvas primitives ─────────────────────────────────────────── */
@@ -374,7 +365,7 @@
 
   function wordOptions(ctx, text, F, maxW, maxH) {
     const out = [];
-    const track = (size) => px(-0.012 * size);
+    const track = (size) => px(-0.013 * size);
     const metrics = (lines, size, lh) => {
       const base = baseline(ctx, size, lh);
       const last = ctx.measureText(lines[lines.length - 1] || "");
@@ -444,7 +435,7 @@
     if (!text) return null;
     const dir = rtl(text);
     const useFont = dir ? FACE.arabic : font;
-    const useWeight = dir ? 500 : weight;
+    const useWeight = dir ? 400 : weight;
     let s = dir ? size * 1.06 : size;
     let fontSpec = `${useWeight} ${s}px ${useFont}`;
     ctx.font = fontSpec;
@@ -478,7 +469,7 @@
 
   function measureMeta(ctx, data, F, maxW) {
     const parts = [];
-    if (data.type) parts.push({ kind: "type", text: clip(data.type, 24).toUpperCase() });
+    if (data.type) parts.push({ kind: "type", text: clip(data.type, 24).toLowerCase() });
     if (data.ipa) parts.push({ kind: "ipa", text: clip(data.ipa, 64) });
     if (!parts.length) return null;
 
@@ -488,10 +479,10 @@
         if (p.kind === "type") {
           p.font = `400 ${F.metaSize + 2}px ${FACE.body}`;
           ctx.font = p.font;
-          ctx.letterSpacing = `${px(0.12 * F.metaSize)}px`;
+          ctx.letterSpacing = `${px(0.045 * F.metaSize)}px`;
           p.w = ctx.measureText(p.text).width;
         } else {
-          p.font = `italic 400 ${F.ipaSize}px ${FACE.body}`;
+          p.font = `400 ${F.ipaSize}px ${FACE.ipa}`;
           ctx.font = p.font;
           ctx.letterSpacing = "0px";
           p.w = ctx.measureText(p.text).width;
@@ -525,9 +516,14 @@
     const label = "in Arabic";
     const note = bareArabic(text);
     const labelSize = F.arLabelSize;
-    const labelH = Math.round(labelSize * 1.3);
-    const labelGap = Math.round(labelSize * 0.55);
-    const textMaxW = maxW;
+    const labelFont = `italic 400 ${labelSize}px ${FACE.label}`;
+    ctx.font = labelFont;
+    const labelW = ctx.measureText(label).width;
+    const labelGapX = Math.round(labelSize * 1.5);
+    /* The label is a margin note on the same line as the word, not a
+       heading above it: the Arabic keeps the right edge, the English
+       label keeps the left one, and the row belongs to both. */
+    const textMaxW = Math.max(Math.round(maxW * 0.5), maxW - labelW - labelGapX);
 
     let size = F.arMax * scale;
     let raw = [];
@@ -554,17 +550,17 @@
     const textH = ascent + descent + Math.max(0, lines.length - 1) * lh;
     return {
       text, lines, size, lh, ascent, descent, textH,
-      label, labelSize, labelH, labelGap,
-      textTop: labelH + labelGap,
-      h: labelH + labelGap + textH,
-      textMaxW, clipped, rtl: true,
+      label, labelSize, labelW, labelGapX,
+      textTop: 0,
+      h: textH,
+      textMaxW, clipped, rtl: true, inlineLabel: true,
     };
   }
 
   function attachLabel(block, label, labelSize) {
     if (!block) return block;
-    const labelH = Math.round(labelSize * 1.3);
-    const labelGap = Math.round(labelSize * 0.55);
+    const labelH = Math.round(labelSize * 1.35);
+    const labelGap = Math.round(labelSize * 0.5);
     block.label = label;
     block.labelSize = labelSize;
     block.labelH = labelH;
@@ -596,14 +592,15 @@
 
   function layoutHero(ctx, data, F, box, heroY, footerY) {
     const empty = !data.arabic && !data.definition && !data.example;
-    const room = Math.max(0, footerY - heroY - 80);
+    const room = Math.max(0, footerY - heroY - (empty ? 54 : 96));
+    const cap = F.wordMax * F.wordLh + F.accentGap;
     const maxWordH = Math.max(
       F.wordMin * F.wordLh + F.accentGap,
-      Math.floor(room * (empty ? 0.72 : F.large ? 0.46 : 0.50)),
+      Math.min(cap, room * (empty ? 0.7 : 0.46)),
     );
     const word = chooseWord(ctx, data.word, F, box.w, maxWordH);
     const sense = data.sense
-      ? measureLines(ctx, data.sense, box.w, F.senseSize, F.senseLh, F.senseLines, FACE.body, "italic 400")
+      ? measureLines(ctx, data.sense, box.w, F.senseSize, F.senseLh, F.senseLines, FACE.written, "italic 400")
       : null;
     const levelText = data.level ? clip(data.level, 4).toUpperCase() : "";
     const levelW = levelText ? F.levelW : 0;
@@ -618,7 +615,7 @@
     const metaY = wordY + word.h + senseH + (meta || levelW ? F.metaGap : 0);
     /* The level sits at the end of the facts line, circled by hand, not
        pushed to the far edge of the sheet. */
-    const levelX = box.x + (meta ? meta.w + F.levelSize * 1.15 : 0);
+    const levelX = box.x + (meta ? meta.w + F.levelSize * 1.5 : 0);
     return { word, sense, meta, levelText, levelW, levelX, levelH: F.levelH, h, top, wordY, senseY, metaY };
   }
 
@@ -639,13 +636,9 @@
       const quoteFont = `italic 400 ${Math.round(quote)}px ${FACE.body}`;
       ctx.font = quoteFont;
       const quoteW = ctx.measureText("“").width;
-      /* The quote hangs in the margin, so every written line starts on
-         the same left edge as "as in" and the meaning. */
-      const exMaxW = measureW;
-      /* The example is a line written on the note, not a dictionary
-         citation: it belongs to a quicker hand than the headline, the
-         way the sentence you add to a note is smaller than the word. */
-      ex = measureLines(ctx, data.example, exMaxW, F.exSize * scale, F.exLh, F.exLines, FACE.body, "italic 400");
+      /* The quote hangs in the margin; every written line still starts
+         on the same left edge as the label and the meaning. */
+      ex = measureLines(ctx, data.example, measureW, F.exSize * scale, F.exLh, F.exLines, FACE.body, "italic 400");
       if (ex) {
         ex.quote = quote;
         ex.quoteW = quoteW;
@@ -670,12 +663,14 @@
     /* Story is a page, not a taller Square: when the sheet has room,
        the body is allowed to grow until it fills it, instead of leaving
        a quiet void above the closing. */
-    const maxScale = F.large
-      ? (count <= 1 ? 1.55 : count === 2 ? 1.28 : 1.16)
-      : (count <= 1 ? 1.5 : count === 2 ? 1.08 : 1);
+    const maxScale = (F.bodyMax && F.bodyMax[count]) || (F.bodyMax && F.bodyMax[3]) || 1.1;
+    /* The sense is the deck under the headword. The body may grow to fill
+       a tall sheet, but it never grows past the line that introduces it. */
+    const senseCap = data.sense ? (F.senseSize / F.defSize) * 1.03 : maxScale;
+    const bodyCap = Math.min(maxScale, senseCap);
     let best = null;
     let smallest = null;
-    for (let scale = maxScale; scale >= F.bodyScaleMin - 0.001; scale -= 0.04) {
+    for (let scale = bodyCap; scale >= F.bodyScaleMin - 0.001; scale -= 0.04) {
       const cand = measureBody(ctx, data, F, scale, includeExample);
       smallest = cand;
       const clipped = [cand.ar, cand.def, cand.ex].some((b) => b && b.clipped);
@@ -725,12 +720,12 @@
     /* The postmark sits in the gutter between the closing and the
        stamp, never over a module. It is the second half of the mailing
        idea: the stamp carries the code, the postmark carries the day. */
-    const pmR = F.large ? 68 : 52;
-    const pmX = sx - pmR - (F.large ? 14 : 10);
+    const pmR = F.postmark;
+    const pmX = sx - pmR - (F.large ? 16 : 10);
     const pmY = sy + stamp * 0.5;
     const textW = Math.min(
       sx - box.x - F.footerTextGap,
-      pmX - pmR - box.x - (F.large ? 34 : 24),
+      (pmX - pmR) - box.x - (F.large ? 26 : 20),
     );
 
     const ctaText = "Keep this word.";
@@ -767,77 +762,56 @@
     const domainBase = box.bottom - (domainH - F.domainSize) / 2;
 
     return {
-      stamp, sx, sy, textX: box.x, textW,
+      stamp, sx, sy, stampTop: sy, textX: box.x, textW,
       cta, ctaBase, sub1, subSize, subFont, subLh, sub1Base,
       domainText, domainFont, domainBase,
       pmX, pmY, pmR,
     };
   }
 
-  function layoutCard(ctx, data, F, C, link) {
+  function layoutCard(ctx, data, F, link) {
     const box = contentBox(F);
     const header = layoutHeader(ctx, data, F);
     const footer = layoutFooter(ctx, F);
-    const hero = layoutHero(ctx, data, F, box, header.heroY, footer.sy - 10);
-    const bodyTop0 = hero.top + hero.h + F.heroBodyGap;
-    const available = Math.max(0, footer.sy - 10 - bodyTop0);
+    const hero = layoutHero(ctx, data, F, box, header.heroY, footer.sy - (F.large ? 40 : 24));
+    const baseTop = hero.top + hero.h + F.heroBodyGap;
+    const footTop = footer.sy - (F.large ? 30 : 18);
+    const available = Math.max(0, footTop - baseTop);
     const body = layoutBody(ctx, data, F, available, true);
+    const blocks = body.blocks.length;
+    const joined = body.gaps.length;
 
-    /* A short note should not cling to the header, but a full note
-       should read straight down from it. Only a sparse card floats
-       toward the optical middle; a full one takes a small breath and
-       gives the rest of the spare height back to its own leading. */
-    const spare = Math.max(0, available - body.h);
-    const full = body.blocks.length >= 2;
-    const shift = Math.min(
-      spare * (full ? (F.large ? 0.22 : 0.18) : (F.large ? 0.4 : 0.3)),
-      full ? (F.large ? 84 : 34) : (F.large ? 340 : 100),
-    );
-    if (shift > 0.5) {
+    /* The paper is a page, not a column: the spare height is shared
+       between the space after the word and the space between the
+       voices, so a short note opens up instead of dropping one hole
+       above the closing. */
+    const free = Math.max(0, available - body.h);
+    const capAfter = F.large ? 430 : 64;
+    const capBetween = F.large ? 280 : 40;
+    const extraHero = blocks ? Math.min(free * 0.52, capAfter) : 0;
+    const extraBetween = joined ? Math.min(free * 0.4, capBetween) : 0;
+    const perGap = joined ? extraBetween / joined : 0;
+
+    if (!blocks) {
+      /* Only a word: let the hero sit in the optical middle instead of
+         hanging from the rule with the whole page empty below it. */
+      const emptyRoom = Math.max(0, footTop - (hero.top + hero.h));
+      const shift = Math.min(emptyRoom * 0.42, F.large ? 430 : 138);
       hero.top += shift;
       hero.wordY += shift;
       hero.senseY += shift;
       hero.metaY += shift;
     }
 
-    /* Spread what is left through the page: a little more air after the
-       word, a little more between the voices, rather than one hole above
-       the closing. */
-    const leftover = Math.max(0, available - body.h - shift);
-    const extraHero = Math.min(leftover * (F.large ? 0.18 : 0.16), F.heroBodyGap * (F.large ? 1.3 : 0.9));
-    body.gaps = body.gaps.map((g) =>
-      g + Math.min(leftover * (F.large ? 0.22 : 0.12), F.large ? 72 : 20));
-
     const bodyTop = hero.top + hero.h + F.heroBodyGap + extraHero;
     let y = bodyTop;
     body.blocks.forEach((b, i) => {
       b.y = y;
       y += b.h;
-      if (i < body.blocks.length - 1) y += body.gaps[i] || 0;
+      if (i < body.blocks.length - 1) y += (body.gaps[i] || 0) + perGap;
     });
 
-    /* A sign-off follows the writing. When the last line leaves more
-       than a comfortable pause before the stamp — a short word, a short
-       example, a sparse note — the footer rises to meet it instead of
-       leaving one dead band of paper above the closing. Full notes keep
-       the footer on the page edge. */
-    const last = body.blocks[body.blocks.length - 1];
-    const lastEnd = last ? last.y + last.h : bodyTop;
-    const pause = F.large ? 160 : 130;
-    const lift = Math.min(
-      F.large ? 100 : 96,
-      Math.max(0, footer.sy - lastEnd - pause) * (F.large ? 0.85 : 0.8),
-    );
-    if (lift > 0.5) {
-      footer.sy -= lift;
-      footer.pmY -= lift;
-      footer.ctaBase -= lift;
-      footer.sub1Base -= lift;
-      footer.domainBase -= lift;
-      footer.lift = lift;
-    }
-
-    return { w: F.w, h: F.h, box, header, hero, body, bodyTop, footer, link, available, spare, shift, extraHero };
+    return { w: F.w, h: F.h, box, header, hero, body, bodyTop, footer, link, available, free, extraHero };
   }
 
   /* ── Drawing ───────────────────────────────────────────────────── */
@@ -984,7 +958,8 @@
     for (let yy = y + 2; yy < y + h; yy += 7) ctx.fillRect(x, yy, w, 1);
 
     const r = rng(4127);
-    for (let i = 0; i < 3000; i++) {
+    const dots = (F.scale || 1) > 1 ? 6000 : 3000;
+    for (let i = 0; i < dots; i++) {
       ctx.fillStyle = i % 2 ? C.grainDark : C.grainLight;
       ctx.globalAlpha = 0.22 + r() * 0.5;
       ctx.fillRect(x + r() * w, y + r() * h, 1, 1);
@@ -1027,9 +1002,9 @@
     ctx.save();
 
     /* A highlighter on a dark page cannot be a wash: any translucent
-       yellow over navy turns olive and reads as a stain. Under the lamp
-       the mark becomes a narrow gilt line, laid just under the baseline
-       and softened at both ends — the same memory mark, spoken in ink. */
+       colour over navy turns muddy. Under the lamp the mark becomes a
+       narrow gilt line, laid just under the baseline and softened at
+       both ends — the same memory mark, spoken in ink. */
     if (night) {
       const midY = y + h * 0.86;
       const half = Math.max(2.1, h * 0.13);
@@ -1059,15 +1034,12 @@
       glow.addColorStop(0.52, "rgba(255,214,94,.30)");
       glow.addColorStop(1, "rgba(255,214,94,0)");
       ctx.fillStyle = glow;
-      ctx.save();
-      ctx.translate(0, 0);
-      ctx.scale(1, 1);
       path();
       ctx.fill();
-      ctx.restore();
 
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "rgba(255,218,104,.60)";
+      ctx.fillStyle = color;
+      ctx.globalAlpha = 0.62;
       ctx.beginPath();
       ctx.moveTo(top[0][0], midY);
       for (let i = 1; i <= n; i++) {
@@ -1086,27 +1058,27 @@
     }
 
     /* On paper the marker deepens what is already there: two passes,
-       both tapered, so the stroke has the blunt chisel of a highlighter
-       instead of the edge of a rectangle. */
+       both nearly blunt, so the stroke has the chisel of a highlighter
+       rather than the lens shape of a wash. */
     ctx.globalCompositeOperation = "multiply";
     ctx.fillStyle = color;
     const passes = [
-      { dx: 0, dy: 0, len: 1, alpha: 0.27, tilt: (r() - 0.5) * 1.8 },
-      { dx: width * 0.03, dy: 1.5, len: 0.9, alpha: 0.11, tilt: (r() - 0.5) * 1.4 },
+      { dx: 0, dy: 0, len: 1.02, alpha: 0.28, tilt: (r() - 0.5) * Math.min(11, width * 0.045) },
+      { dx: width * 0.025, dy: 1.4, len: 0.94, alpha: 0.10, tilt: (r() - 0.5) * Math.min(8, width * 0.035) },
     ];
     passes.forEach((p) => {
-      const x0 = x + p.dx + (r() - 0.5) * 1.4;
+      const x0 = x + p.dx + (r() - 0.5) * 1.2;
       const x1 = x0 + width * p.len;
       const midY = y + h * 0.5 + p.dy;
-      const n = 16;
+      const n = 22;
       const top = [];
       const bot = [];
       for (let i = 0; i <= n; i++) {
         const t = i / n;
         const xx = x0 + (x1 - x0) * t;
-        const env = Math.sin(Math.PI * t);
-        const half = h * 0.5 * (0.14 + 0.86 * Math.pow(env, 0.5));
-        const mid = midY + p.tilt * (t - 0.5) + (r() - 0.5) * 0.7;
+        const env = Math.pow(Math.sin(Math.PI * t), 0.22);
+        const half = h * 0.5 * (0.66 + 0.34 * env);
+        const mid = midY + p.tilt * (t - 0.5) + (r() - 0.5) * 0.6;
         top.push([xx, mid - half]);
         bot.push([xx, mid + half]);
       }
@@ -1121,17 +1093,20 @@
     ctx.restore();
   }
 
-  function drawLabel(ctx, b, x, C) {
+  function drawLabel(ctx, b, x, C, align, atBaseline) {
     if (!b.label) return;
     ctx.save();
-    ctx.font = `400 ${b.labelSize}px ${FACE.body}`;
-    ctx.letterSpacing = `${px(0.13 * b.labelSize)}px`;
-    ctx.fillStyle = C.labelInk || C.brand;
-    ctx.globalAlpha = C.night ? 0.95 : 0.8;
-    ctx.textAlign = b.labelAlign === "right" ? "right" : "left";
+    ctx.font = `italic 400 ${b.labelSize}px ${FACE.label}`;
+    ctx.letterSpacing = `${px(0.015 * b.labelSize)}px`;
+    ctx.fillStyle = C.ink2;
+    ctx.globalAlpha = C.night ? 0.88 : 0.92;
+    ctx.textAlign = align === "right" ? "right" : "left";
     ctx.textBaseline = "alphabetic";
     ctx.direction = "ltr";
-    ctx.fillText(b.label.toUpperCase(), x, b.y + baseline(ctx, b.labelSize, b.labelH));
+    const y = atBaseline == null
+      ? b.y + baseline(ctx, b.labelSize, b.labelH)
+      : atBaseline;
+    ctx.fillText(b.label, x, y);
     ctx.restore();
   }
 
@@ -1242,27 +1217,36 @@
     const h = L.hero;
     const box = L.box;
     const word = h.word;
-
-    /* A highlighter is laid down first, under the ink, across the lower
-       third of the last line: the stroke sits inside the word, so it
-       reads as marked paper rather than a yellow underline. */
     const lastW = word.widths[word.widths.length - 1] || 0;
     const lineTop = h.wordY + (word.lines.length - 1) * word.lh;
-    const markX = box.x + word.size * 0.02;
-    const markY = lineTop + word.baseline - word.size * 0.105;
-    drawMarker(
-      ctx, markX, markY,
-      Math.min(F.accentMax, lastW - word.size * 0.04),
-      word.size * 0.145,
-      C.accent, 17, C.night,
-    );
+
+    /* Under the lamp the mark is a narrow gilt line, laid just below
+       the baseline; a wide wash would turn olive on navy. On paper it
+       is a broad marker stroke laid first, so the ink stays crisp on
+       top of the colour. */
+    if (C.night) {
+      drawMarker(
+        ctx, box.x + word.size * 0.02, lineTop + word.baseline - word.size * 0.13,
+        Math.min(F.accentMax, lastW - word.size * 0.04),
+        word.size * 0.18,
+        C.accent, 17, true,
+      );
+    } else {
+      drawMarker(
+        ctx, box.x - word.size * 0.02,
+        lineTop + word.baseline - word.size * 0.29,
+        Math.min(F.accentMax, lastW + word.size * 0.09),
+        word.size * 0.41,
+        C.accent, 17, false,
+      );
+    }
 
     ctx.textAlign = "left";
     ctx.textBaseline = "alphabetic";
     ctx.direction = "ltr";
     ctx.fillStyle = C.ink;
     ctx.font = `italic 400 ${word.size}px ${FACE.written}`;
-    ctx.letterSpacing = `${px(-0.012 * word.size)}px`;
+    ctx.letterSpacing = `${px(-0.013 * word.size)}px`;
     word.lines.forEach((line, i) => ctx.fillText(line, box.x, h.wordY + word.baseline + i * word.lh));
     ctx.letterSpacing = "0px";
 
@@ -1276,15 +1260,14 @@
         ctx.font = p.font;
         ctx.fillStyle = p.kind === "type" ? C.ink2 : C.ink3;
         ctx.textBaseline = "middle";
-        ctx.letterSpacing = p.kind === "type" ? `${px(0.12 * F.metaSize)}px` : "0px";
+        ctx.letterSpacing = p.kind === "type" ? `${px(0.045 * F.metaSize)}px` : "0px";
         ctx.fillText(p.text, box.x + p.x, base);
         if (i) {
-          ctx.font = `400 ${F.metaSize + 2}px ${FACE.body}`;
           ctx.fillStyle = C.ink3;
           ctx.letterSpacing = "0px";
-          ctx.textAlign = "center";
-          ctx.fillText(h.meta.dot, box.x + p.x - F.metaDot + 1, base);
-          ctx.textAlign = "left";
+          ctx.beginPath();
+          ctx.arc(box.x + p.x - F.metaDot, base - 1, Math.max(2.2, F.metaSize * 0.15), 0, Math.PI * 2);
+          ctx.fill();
         }
       });
       ctx.letterSpacing = "0px";
@@ -1300,7 +1283,9 @@
   }
 
   function drawArabic(ctx, F, C, b, box) {
-    drawLabel(ctx, b, box.x, C);
+    /* The label is a margin note centred against the word, not set on its
+       baseline: at 90–180px the Arabic would leave a caption at its feet. */
+    drawLabel(ctx, b, box.x, C, "left", b.y + b.textH * 0.5 + b.labelSize * 0.34);
 
     ctx.font = `400 ${b.size}px ${FACE.arabic}`;
     ctx.fillStyle = C.ink;
@@ -1319,12 +1304,12 @@
     const textTop = b.y + b.textTop;
     ctx.save();
     ctx.font = `italic 400 ${Math.round(b.quote)}px ${FACE.body}`;
-    ctx.fillStyle = C.brand;
-    ctx.globalAlpha = C.night ? 0.78 : 0.66;
+    ctx.fillStyle = C.labelInk || C.ink3;
+    ctx.globalAlpha = C.night ? 0.62 : 0.58;
     ctx.textAlign = "right";
     ctx.textBaseline = "alphabetic";
     ctx.direction = "ltr";
-    ctx.fillText("“", box.x - 6, textTop + b.baseline);
+    ctx.fillText("“", box.x - 7, textTop + b.baseline);
     ctx.restore();
 
     ctx.font = b.font;
@@ -1426,23 +1411,23 @@
     ctx.stroke();
     ctx.globalAlpha = 1;
 
-    ctx.font = `600 ${Math.round(r * 0.16)}px ${FACE.label}`;
+    ctx.font = `600 ${Math.round(r * 0.16)}px ${FACE.mark}`;
     ctx.letterSpacing = `${px(r * 0.01)}px`;
     arcText(ctx, "VOCABSTUDY", r * 0.90, -Math.PI / 2, r * 0.16);
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `600 ${Math.round(r * 0.34)}px ${FACE.label}`;
+    ctx.font = `600 ${Math.round(r * 0.34)}px ${FACE.mark}`;
     ctx.letterSpacing = `${px(-0.01 * r * 0.34)}px`;
     ctx.fillText(day, 0, -r * 0.04);
 
     ctx.globalAlpha = 0.78;
-    ctx.font = `400 ${Math.round(r * 0.24)}px ${FACE.label}`;
+    ctx.font = `400 ${Math.round(r * 0.24)}px ${FACE.mark}`;
     ctx.letterSpacing = `${px(0.08 * r * 0.24)}px`;
     ctx.fillText(year, 0, r * 0.26);
 
     ctx.globalAlpha = 0.7;
-    ctx.font = `600 ${Math.round(r * 0.115)}px ${FACE.label}`;
+    ctx.font = `600 ${Math.round(r * 0.115)}px ${FACE.mark}`;
     ctx.letterSpacing = `${px(0.1 * r * 0.115)}px`;
     ctx.fillText("PASS IT ON", 0, r * 0.52);
 
@@ -1475,23 +1460,25 @@
   }
 
   function drawQr(ctx, link, x, y, size, C) {
-    if (!link) return;
+    if (!link || !window.qrcode) return;
 
     /* M is the default. A long entry can push the QR past the point
-       where a module is three pixels wide; only then drop to L, which
-       keeps a dense code readable when the card is shown smaller.
-       makeLink trims the payload before this fallback is needed. */
+       where a module is two logical pixels wide; only then drop to L,
+       which keeps a dense code readable when the card is shown smaller. */
     const make = (level) => {
       const qr = window.qrcode(0, level);
       qr.addData(link, "Byte");
       qr.make();
       return qr;
     };
-    let qr = make("M");
+    let qr;
+    try { qr = make("M"); } catch (e) { return; }
     let n = qr.getModuleCount();
-    if (Math.floor(size / n) < 3) {
-      qr = make("L");
-      n = qr.getModuleCount();
+    if (Math.floor(size / n) < 2) {
+      try {
+        const lighter = make("L");
+        if (lighter.getModuleCount() <= n) { qr = lighter; n = lighter.getModuleCount(); }
+      } catch (e) { /* keep M */ }
     }
 
     /* The stamp is the quiet zone: the code is centred inside it with
@@ -1508,18 +1495,20 @@
     }
   }
 
-  function paint(canvas, data, link, format, theme) {
-    const F = FORMATS[format];
-    const C = THEMES[theme];
-    canvas.width = F.w;
-    canvas.height = F.h;
+  function paint(canvas, data, link, format, theme, accent, scale) {
+    const base = FORMATS[format] || FORMATS.square;
+    const F = Object.assign({}, base, { scale: scale || 1 });
+    const C = themeColors(theme, accent);
+    canvas.width = Math.round(F.w * F.scale);
+    canvas.height = Math.round(F.h * F.scale);
     const ctx = canvas.getContext("2d");
+    ctx.setTransform(F.scale, 0, 0, F.scale, 0, 0);
     ctx.clearRect(0, 0, F.w, F.h);
 
     drawGround(ctx, F, C);
     drawPaper(ctx, F, C);
 
-    const L = layoutCard(ctx, data, F, C, link);
+    const L = layoutCard(ctx, data, F, link);
     drawHeader(ctx, F, C, L);
     drawHero(ctx, F, C, L);
     drawBody(ctx, F, C, L);
@@ -1533,9 +1522,9 @@
   VS.wordImageData = function (w) {
     const ipa = clip(VS.ipaText(w), 80);
     const data = {
-      word: VS.cap(clip(w.word, 80)),
+      word: clip(w.word, 80),
       sense: clip(w.sense, 60),
-      arabic: clip(w.arabic, 300),
+      arabic: clip(w.arabic, 400),
       definition: clip(w.definition, 500),
       example: clip(w.example, 300),
       type: clip(w.type, 30),
@@ -1557,118 +1546,49 @@
     return location.origin + path + "#/shared?d=" + payload;
   }
 
-  function qrFits(link, size) {
-    if (!window.qrcode) return link.length <= 340;
-    for (const level of ["M", "L"]) {
-      try {
-        const qr = window.qrcode(0, level);
-        qr.addData(link, "Byte");
-        qr.make();
-        if (Math.floor(size / qr.getModuleCount()) >= 3) return true;
-      } catch (e) { /* try the next correction level */ }
-    }
-    return false;
-  }
-
   async function makeLink(data) {
-    /* The QR opens the word ready to add. It carries the dictionary
-       core, not the learner's notes, and it leaves the example on the
-       card: a shorter payload keeps every module at least 3px wide.
-       The fullest variant that still scans wins. When even the full
-       dictionary will not hold 3px, the definition and then IPA stay
-       on the card instead of shrinking the code. */
-    const variants = [
-      { sense: 60, arabic: 180, definition: 200 },
-      { sense: 48, arabic: 140, definition: 150 },
-      { sense: 40, arabic: 100, definition: 110 },
-      { sense: 36, arabic: 80, definition: 80 },
-      { sense: 36, arabic: 80, definition: 0 },
-      { sense: 0, arabic: 60, definition: 0, ipa: false },
-    ];
-    let fallback = "";
-    for (const v of variants) {
-      const word = {
-        word: data.word,
-        sense: clipWords(data.sense, v.sense),
-        arabic: clipWords(data.arabic, v.arabic),
-        definition: clipWords(data.definition, v.definition),
-        type: data.type,
-        level: data.level,
-        ipa: v.ipa === false ? "" : data.ipa,
-      };
-      const link = shareUrl(await VS.share.encode({
-        title: "", from: "VocabStudy", note: "", keys: "adpli", words: [word],
-      }));
-      /* The last variant is the shortest: if even that cannot keep a
-         3px module, the compact link is still the better scan. */
-      fallback = link;
-      if (qrFits(link, FORMATS.square.qr)) return link;
-    }
-    return fallback;
+    /* The QR opens the word ready to add. It carries the whole
+       dictionary entry, including the example: a learner who scans it
+       gets the same page the picture shows. The share encoder clips
+       each field at its own generous limit, never mid-word here. */
+    const word = {
+      word: data.word,
+      sense: data.sense,
+      arabic: data.arabic,
+      definition: data.definition,
+      example: data.example,
+      type: data.type,
+      level: data.level,
+      ipa: data.ipa,
+    };
+    return shareUrl(await VS.share.encode({
+      title: "", from: "", note: "", keys: "adepli", words: [word],
+    }));
   }
 
-  /* ── Dialog ─────────────────────────────────────────────────────── */
+  /* ════════════════════════════ STUDIO ═════════════════════════════ */
 
-  let dlg = null; let state = null; let fonts = null; let statusTimer = 0;
+  const REMEMBER = { format: "square", theme: "paper", accent: "highlighter" };
+  const THEME_NAME = { paper: "Daylight", night: "Lamplight" };
+  const ACCENT_NAME = { highlighter: "Highlighter", ink: "Ink" };
 
-  function ensure() {
-    if (dlg) return dlg;
-    dlg = document.createElement("dialog");
-    dlg.className = "word-image";
-    dlg.setAttribute("aria-labelledby", "wordImageTitle");
-    dlg.addEventListener("click", (e) => {
-      if (e.target === dlg) { dlg.close(); return; }
-      const f = e.target.closest("[data-image-format]");
-      if (f && state) { state.format = f.dataset.imageFormat; render(); return; }
-      const t = e.target.closest("[data-image-theme]");
-      if (t && state) { state.theme = t.dataset.imageTheme; render(); }
-    });
-    dlg.addEventListener("close", () => {
-      if (dlg.open) return;
-      clearTimeout(statusTimer);
-      state = null;
-      document.documentElement.classList.remove("word-image-open");
-    });
-    document.body.appendChild(dlg);
-    return dlg;
-  }
+  let s = null;             // the screen's state
+  let root = null;          // the mounted page
+  let statusTimer = 0;
+  let exportBlob = null;
+  let dockObserver = null;
+  let exportKey = "";
+  let exportState = "idle"; // idle | working | ready | error
+  let fonts = null;
 
-  function shell(w) {
-    return html`
-      <div class="word-image-shell">
-        <header class="word-image-head">
-          <div class="word-image-head-copy">
-            <h2 id="wordImageTitle">Pass this word on</h2>
-            <p class="hint">A note you can send. Word details only — never your sentences or notes.</p>
-          </div>
-          <button class="icon-btn" type="button" data-action="word-image-close" aria-label="Close share card" title="Close">${icon("x")}</button>
-        </header>
-        <div class="word-image-stage">
-          <canvas class="word-image-canvas" role="img" aria-label="Card image being drawn"></canvas>
-        </div>
-        <div class="word-image-controls">
-          <div class="word-image-group">
-            <span class="word-image-label" id="wordImageShape">Format</span>
-            <div class="seg" role="group" aria-labelledby="wordImageShape">
-              <button type="button" data-image-format="square" aria-pressed="true">Square <small>1:1</small></button>
-              <button type="button" data-image-format="story" aria-pressed="false">Story <small>9:16</small></button>
-            </div>
-          </div>
-          <div class="word-image-group">
-            <span class="word-image-label" id="wordImageTheme">Style</span>
-            <div class="seg" role="group" aria-labelledby="wordImageTheme">
-              <button type="button" data-image-theme="paper" aria-pressed="true">Light</button>
-              <button type="button" data-image-theme="night" aria-pressed="false">Night</button>
-            </div>
-          </div>
-          <p class="word-image-status" role="status" aria-live="polite"></p>
-          <div class="word-image-actions">
-            <button class="btn btn-primary" type="button" data-action="word-image-download">${icon("download", "icon-sm")} Download PNG</button>
-            <button class="btn btn-tonal" type="button" data-action="word-image-share">${icon("share", "icon-sm")} Share image</button>
-          </div>
-          <p class="word-image-note">${icon("qr", "icon-sm")} QR opens this word in VocabStudy, ready to add.</p>
-        </div>
-      </div>`;
+  function fresh(id) {
+    const w = id ? VS.byId[id] : null;
+    return {
+      id, w,
+      data: w ? VS.wordImageData(w) : null,
+      format: REMEMBER.format, theme: REMEMBER.theme, accent: REMEMBER.accent,
+      link: "", ready: false, error: "", token: 0, exportToken: 0,
+    };
   }
 
   function fontsReady() {
@@ -1676,19 +1596,19 @@
     const arabic = "مرحبا بالعالم";
     const ipa = "əˈraɪv ʃ θ ð ŋ";
     const list = [
-      ["400 100px 'Atkinson Hyperlegible Next'", "VocabStudy"],
-      ["600 100px 'Atkinson Hyperlegible Next'", "VocabStudy"],
-      ["700 100px 'Bricolage Grotesque'", "VocabStudy"],
-      ["500 100px 'Caveat'", "a word for you"],
-      ["600 100px 'Caveat'", "Keep this word."],
+      ["400 100px 'Instrument Serif'", "Early serendipity"],
+      ["italic 400 100px 'Instrument Serif'", "Early serendipity"],
       ["400 100px 'Newsreader'", "the meaning"],
       ["italic 400 100px 'Newsreader'", "a happy accident"],
       ["400 100px 'Newsreader'", ipa],
       ["400 100px 'Charis SIL'", ipa],
       ["italic 400 100px 'Charis SIL'", "as in"],
+      ["500 100px 'Caveat'", "a word for you"],
+      ["600 100px 'Caveat'", "Keep this word."],
+      ["700 100px 'Bricolage Grotesque'", "VocabStudy"],
+      ["400 100px 'Atkinson Hyperlegible Next'", "VocabStudy"],
+      ["600 100px 'Atkinson Hyperlegible Next'", "VocabStudy"],
       ["400 100px 'Aref Ruqaa'", arabic],
-      ["700 100px 'IBM Plex Sans Arabic'", arabic],
-      ["600 100px 'IBM Plex Sans Arabic'", arabic],
       ["500 100px 'IBM Plex Sans Arabic'", arabic],
       ["400 100px 'IBM Plex Sans Arabic'", arabic],
     ];
@@ -1696,58 +1616,232 @@
     return fonts;
   }
 
+  async function prepare() {
+    const st = s;
+    if (!st || !st.data) return;
+    const token = ++st.token;
+    try {
+      await fontsReady();
+      await VS.loadScript("assets/vendor/qrcode.js", "qrcode");
+      const link = await makeLink(st.data);
+      if (s !== st || st.token !== token) return;
+      st.link = link;
+      st.ready = true;
+      st.error = "";
+      paintPreview();
+      setStatus("Preview ready.");
+      scheduleExport();
+    } catch (err) {
+      if (s !== st || st.token !== token) return;
+      st.ready = false;
+      st.error = (err && err.message) || "The card couldn't be drawn. Reload the app and try again.";
+      showError();
+    }
+  }
+
+  function currentKey() {
+    return s ? [s.format, s.theme, s.accent, s.link].join("|") : "";
+  }
+
+  function stageEl(sel) {
+    return root ? root.querySelector(sel) : null;
+  }
+
+  /* On a phone the download bar belongs to the preview, not to the
+     options. It waits until the print has left the screen, so it never
+     covers the first choices; once the learner is among the options it
+     stays within the thumb's reach. */
+  function watchDock() {
+    if (dockObserver) { dockObserver.disconnect(); dockObserver = null; }
+    const stage = stageEl(".studio-stage");
+    const actions = stageEl(".studio-actions");
+    const page = stage && stage.closest(".studio-page");
+    if (!page) return;
+    page.classList.remove("is-dock-ready");
+    if (!stage || !("IntersectionObserver" in window)) return;
+    let pastPreview = false;
+    let actionsSeen = false;
+    const update = () => page.classList.toggle("is-dock-ready", pastPreview && !actionsSeen);
+    dockObserver = new IntersectionObserver((entries) => {
+      pastPreview = !entries[entries.length - 1].isIntersecting;
+      update();
+    }, { rootMargin: "-40% 0px 0px 0px", threshold: 0 });
+    dockObserver.observe(stage);
+    if (actions) {
+      const actionsObserver = new IntersectionObserver((entries) => {
+        actionsSeen = entries[entries.length - 1].isIntersecting;
+        update();
+      }, { threshold: 0.01 });
+      actionsObserver.observe(actions);
+      const stageObserver = dockObserver;
+      dockObserver = {
+        disconnect() { stageObserver.disconnect(); actionsObserver.disconnect(); },
+      };
+    }
+  }
+
+  function syncControls() {
+    if (!root || !s) return;
+    const F = FORMATS[s.format] || FORMATS.square;
+    root.querySelectorAll('[data-action="studio-format"]').forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.value === s.format));
+    });
+    root.querySelectorAll('[data-action="studio-theme"]').forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.value === s.theme));
+    });
+    root.querySelectorAll('[data-action="studio-accent"]').forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.value === s.accent));
+    });
+    const size = stageEl("[data-studio-size]");
+    if (size) size.textContent = `${F.w} × ${F.h}`;
+    const summary = stageEl("[data-studio-summary]");
+    if (summary) {
+      summary.textContent = `${F.label} · ${THEME_NAME[s.theme]} · ${ACCENT_NAME[s.accent]}`;
+    }
+    const frame = stageEl(".studio-frame");
+    if (frame) {
+      frame.style.setProperty("--studio-ratio", F.ratio);
+      frame.style.setProperty("--studio-ar", String(F.w / F.h));
+      frame.style.setProperty("--studio-w", String(F.w));
+      frame.style.setProperty("--studio-h", String(F.h));
+    }
+  }
+
+  function paintPreview() {
+    if (!root || !s || !s.link) return;
+    const canvas = stageEl(".studio-canvas");
+    const stage = stageEl(".studio-stage");
+    if (!canvas || !stage) return;
+    paint(canvas, s.data, s.link, s.format, s.theme, s.accent, 1);
+    canvas.setAttribute("aria-label",
+      `Card for “${s.data.word}”, ${FORMATS[s.format].label.toLowerCase()}, ${THEME_NAME[s.theme].toLowerCase()} paper, ${ACCENT_NAME[s.accent].toLowerCase()} mark`);
+    stage.classList.add("is-ready");
+    stage.classList.remove("has-error");
+    stage.setAttribute("aria-busy", "false");
+    const page = stage.closest(".studio-page");
+    if (page) page.classList.add("is-ready");
+    syncControls();
+    syncExportChip();
+  }
+
+  function showError() {
+    if (!root) return;
+    const stage = stageEl(".studio-stage");
+    if (!stage) return;
+    stage.classList.remove("is-ready");
+    stage.classList.add("has-error");
+    stage.setAttribute("aria-busy", "false");
+    const page = stage.closest(".studio-page");
+    if (page) page.classList.remove("is-ready");
+    const text = stageEl("[data-studio-error-text]");
+    if (text) text.textContent = s && s.error ? s.error : "The card couldn't be drawn.";
+    syncExportChip();
+  }
+
   function setStatus(text) {
-    const el = dlg && dlg.querySelector(".word-image-status");
+    if (!root) return;
+    const el = stageEl("[data-studio-live]");
     if (!el) return;
     el.textContent = text;
     clearTimeout(statusTimer);
-    statusTimer = setTimeout(() => { if (el) el.textContent = ""; }, 4200);
+    if (text) statusTimer = setTimeout(() => { if (el) el.textContent = ""; }, 4200);
   }
 
-  function render() {
-    const s = state;
+  function syncExportChip() {
+    const el = stageEl("[data-studio-export]");
+    if (!el) return;
+    el.dataset.state = exportState;
+    const F = FORMATS[s ? s.format : "square"];
+    el.textContent = exportState === "ready" ? "2× file ready"
+      : exportState === "working" ? "Rendering 2×…"
+      : exportState === "error" ? "2× unavailable"
+      : `2× export · ${F.w * 2} px`;
+  }
+
+  function scheduleExport() {
     if (!s || !s.link) return;
-    const canvas = dlg.querySelector(".word-image-canvas");
-    if (!canvas) return;
-    paint(canvas, s.data, s.link, s.format, s.theme);
-    canvas.setAttribute("aria-label", `VocabStudy card for “${s.data.word}”, ${FORMATS[s.format].label.toLowerCase()}, ${s.theme} theme`);
-    dlg.querySelectorAll("[data-image-format]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.imageFormat === s.format)));
-    dlg.querySelectorAll("[data-image-theme]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.imageTheme === s.theme)));
-    s.blob = null;
-    const token = (s.render = (s.render || 0) + 1);
-    canvas.toBlob((b) => { if (state === s && s.render === token) s.blob = b; }, "image/png");
+    const key = currentKey();
+    if (exportBlob && exportKey === key) {
+      exportState = "ready";
+      syncExportChip();
+      return;
+    }
+    const token = (s.exportToken = (s.exportToken || 0) + 1);
+    exportState = "working";
+    syncExportChip();
+    setTimeout(() => {
+      if (!s || s.exportToken !== token || !s.link) return;
+      const canvas = document.createElement("canvas");
+      paint(canvas, s.data, s.link, s.format, s.theme, s.accent, 2);
+      canvas.toBlob((b) => {
+        if (!s || s.exportToken !== token) return;
+        if (!b) { exportState = "error"; syncExportChip(); return; }
+        exportBlob = b;
+        exportKey = key;
+        exportState = "ready";
+        syncExportChip();
+      }, "image/png");
+    }, 90);
   }
 
-  function open(id) {
-    const w = VS.byId[id];
-    if (!w) return;
-    const d = ensure();
-    clearTimeout(statusTimer);
-    state = { id, w, data: VS.wordImageData(w), format: "square", theme: "paper", link: "", blob: null };
-    d.innerHTML = String(shell(w));
-    document.documentElement.classList.add("word-image-open");
-    if (!d.open) d.showModal();
-    d.focus({ preventScroll: true });
-    const s = state;
-    Promise.all([fontsReady(), VS.loadScript("assets/vendor/qrcode.js", "qrcode")])
-      .then(() => makeLink(s.data))
-      .then((link) => { if (state !== s) return; s.link = link; render(); })
-      .catch((err) => {
-        if (state !== s) return;
-        const stage = d.querySelector(".word-image-stage");
-        if (stage) stage.innerHTML = String(html`<p class="word-image-error">${err && err.message ? err.message : "The card couldn't be drawn. Reload the app and try again."}</p>`);
-      });
+  async function exportNow() {
+    if (!s || !s.link) return null;
+    const chosen = {
+      data: s.data, link: s.link,
+      format: s.format, theme: s.theme, accent: s.accent,
+    };
+    const key = currentKey();
+    if (exportBlob && exportKey === key) return { blob: exportBlob, chosen };
+    exportState = "working";
+    syncExportChip();
+    const canvas = document.createElement("canvas");
+    paint(canvas, chosen.data, chosen.link, chosen.format, chosen.theme, chosen.accent, 2);
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) {
+      exportState = "error";
+      syncExportChip();
+      return null;
+    }
+    if (currentKey() === key) {
+      exportBlob = blob;
+      exportKey = key;
+      exportState = "ready";
+      syncExportChip();
+    }
+    return { blob, chosen };
   }
 
-  function toBlob() {
-    const canvas = dlg && dlg.querySelector(".word-image-canvas");
-    if (!canvas) return Promise.resolve(null);
-    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+  function choose(kind, value) {
+    if (!s) return;
+    if (kind === "format") {
+      if (!FORMATS[value] || s.format === value) return;
+      s.format = value;
+    } else if (kind === "theme") {
+      if (!THEMES[value] || s.theme === value) return;
+      s.theme = value;
+    } else if (kind === "accent") {
+      if (!ACCENTS[value] || s.accent === value) return;
+      s.accent = value;
+    } else return;
+    REMEMBER[kind] = value;
+    exportBlob = null;
+    exportKey = "";
+    exportState = "idle";
+    paintPreview();
+    scheduleExport();
+    syncControls();
   }
 
-  function filename(s) {
-    const word = String((s && s.w && s.w.word) || "word").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "word";
-    return `vocabstudy-${word}-${s.format}.png`;
+  function slug(v) {
+    return String(v || "word").toLowerCase().normalize("NFKD")
+      .replace(/[^\w\s-]/g, "").replace(/\s+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "word";
+  }
+
+  function filename(chosen) {
+    const bits = ["vocabstudy", slug(chosen.data.word), chosen.format];
+    if (chosen.theme === "night") bits.push("night");
+    if (chosen.accent === "ink") bits.push("ink");
+    return bits.join("-") + ".png";
   }
 
   function save(blob, name) {
@@ -1761,35 +1855,267 @@
   }
 
   async function download() {
-    const s = state;
-    if (!s) return;
-    const b = s.blob || await toBlob();
-    if (!b) { setStatus("The image isn't ready yet. Try again in a moment."); return; }
-    save(b, filename(s));
-    setStatus("Saved to your downloads.");
+    const out = await exportNow();
+    if (!out) { VS.toast("The image isn't ready yet. Try again in a moment."); return; }
+    save(out.blob, filename(out.chosen));
+    VS.toast(`Saved — ${FORMATS[out.chosen.format].w * 2} × ${FORMATS[out.chosen.format].h * 2} PNG.`);
   }
 
   async function share() {
-    const s = state;
-    if (!s) return;
-    const b = s.blob || await toBlob();
-    if (!b) { setStatus("The image isn't ready yet. Try again in a moment."); return; }
-    const name = filename(s);
-    const file = new File([b], name, { type: "image/png" });
+    const out = await exportNow();
+    if (!out) { VS.toast("The image isn't ready yet. Try again in a moment."); return; }
+    const name = filename(out.chosen);
+    const file = new File([out.blob], name, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "VocabStudy" }); return; }
+      try { await navigator.share({ files: [file], title: "VocabStudio" }); return; }
       catch (e) { if (e && e.name === "AbortError") return; }
     }
-    save(b, name);
-    setStatus("Saved — share it from your photos.");
+    save(out.blob, name);
+    VS.toast("Saved — share it from your photos.");
   }
 
-  VS.openWordImage = open;
-  VS.wordImageClose = () => { if (dlg) dlg.close(); };
+  /* ── Markup ─────────────────────────────────────────────────────── */
+
+  const shapeChoice = (v, title, sub) => html`
+    <button class="studio-choice" type="button" data-action="studio-format" data-value="${v}"
+      aria-pressed="${s.format === v}">
+      <span class="studio-glyph studio-glyph-${v}" aria-hidden="true"><i></i></span>
+      <span class="studio-choice-copy"><b>${title}</b><small>${sub}</small></span>
+      <span class="studio-choice-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
+    </button>`;
+
+  const lookChoice = (v, title, sub) => html`
+    <button class="studio-choice" type="button" data-action="studio-theme" data-value="${v}"
+      aria-pressed="${s.theme === v}">
+      <span class="studio-glyph studio-paper-${v}" aria-hidden="true"><i></i></span>
+      <span class="studio-choice-copy"><b>${title}</b><small>${sub}</small></span>
+      <span class="studio-choice-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
+    </button>`;
+
+  const focusChoice = (v, title, color) => html`
+    <button class="studio-choice studio-choice-focus" type="button" data-action="studio-accent" data-value="${v}"
+      aria-pressed="${s.accent === v}">
+      <span class="studio-marker" style="--mark:${color}" aria-hidden="true"></span>
+      <span class="studio-choice-copy"><b>${title}</b></span>
+      <span class="studio-choice-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
+    </button>`;
+
+  function block(title, hint, body) {
+    return html`
+      <section class="studio-block">
+        <div class="studio-block-head"><h2>${title}</h2>${hint ? html`<p>${hint}</p>` : ""}</div>
+        ${body}
+      </section>`;
+  }
+
+  function studioMarkup() {
+    const w = s.w;
+    const F = FORMATS[s.format];
+    const bits = [s.data.type, s.data.ipa, s.data.level].filter(Boolean);
+    const exportText = exportState === "ready" ? "2× file ready"
+      : exportState === "working" ? "Rendering 2×…"
+      : exportState === "error" ? "2× unavailable"
+      : `2× export · ${F.w * 2} px`;
+    return html`
+      <div class="page studio-page view-enter">
+        <header class="page-head studio-head">
+          <div class="studio-head-copy">
+            <h1 class="studio-title">${VS.cap(w.word)}</h1>
+            ${bits.length ? html`
+              <p class="studio-facts">
+                ${bits.map((b, i) => html`${i ? html`<span aria-hidden="true">·</span>` : ""}<span>${b}</span>`)}
+              </p>` : ""}
+            <p class="studio-deck">A note for the feed — the word, what it means, and a stamp that keeps it.</p>
+          </div>
+          <div class="studio-head-actions">
+            <a class="btn btn-quiet" href="#/words">${icon("arrow-left", "icon-sm")} All words</a>
+          </div>
+        </header>
+
+        <div class="studio-grid">
+          <section class="studio-stage ${s.ready ? "is-ready" : ""}" aria-labelledby="studioPreviewTitle"
+            aria-busy="${!s.ready && !s.error}">
+            <div class="studio-stage-head">
+              <div class="studio-stage-copy">
+                <h2 id="studioPreviewTitle">Preview</h2>
+                <p>Scaled for the screen. The file leaves at 2×.</p>
+              </div>
+              <span class="studio-chip" data-studio-size>${F.w} × ${F.h}</span>
+            </div>
+            <div class="studio-frame" data-studio-frame
+              style="--studio-ratio:${F.ratio};--studio-ar:${F.w / F.h};--studio-w:${F.w};--studio-h:${F.h}">
+              <canvas class="studio-canvas" width="${F.w}" height="${F.h}" role="img"
+                aria-label="Card preview for “${w.word}”"></canvas>
+              <div class="studio-loading" data-studio-loading>
+                <div class="studio-loading-inner">
+                  <div class="studio-sheet" aria-hidden="true">
+                    <span class="studio-sheet-line is-short"></span>
+                    <span class="studio-sheet-word"></span>
+                    <span class="studio-sheet-line"></span>
+                    <span class="studio-sheet-line is-mid"></span>
+                    <span class="studio-sheet-stamp"></span>
+                  </div>
+                  <p>Writing the note…</p>
+                  <span>Setting the type, the Arabic and the stamp</span>
+                </div>
+              </div>
+              <div class="studio-error" data-studio-error>
+                <div class="studio-error-card">
+                  <span class="studio-error-mark" aria-hidden="true">${icon("image", "icon-lg")}</span>
+                  <h3>The card couldn't be drawn</h3>
+                  <p data-studio-error-text>${s.error || "Reload the app and try again."}</p>
+                  <button class="btn btn-primary" type="button" data-action="studio-retry">Try again</button>
+                </div>
+              </div>
+            </div>
+            <div class="studio-stage-foot">
+              <span class="studio-summary" data-studio-summary>${F.label} · ${THEME_NAME[s.theme]} · ${ACCENT_NAME[s.accent]}</span>
+              <span class="studio-export" data-studio-export data-state="${exportState}">${exportText}</span>
+            </div>
+          </section>
+
+          <aside class="studio-panel" aria-label="Card options">
+            ${block("Shape", "Where it will live.", html`
+              <div class="studio-choices" role="group" aria-label="Image shape">
+                ${shapeChoice("square", "Square", "1:1 · feed")}
+                ${shapeChoice("story", "Story", "9:16 · story")}
+              </div>`)}
+
+            ${block("Paper", "The sheet under the word.", html`
+              <div class="studio-choices" role="group" aria-label="Paper">
+                ${lookChoice("paper", "Daylight", "Ivory paper")}
+                ${lookChoice("night", "Lamplight", "Dark paper")}
+              </div>`)}
+
+            ${block("Focus", "The only colour on the page.", html`
+              <div class="studio-choices" role="group" aria-label="Focus colour">
+                ${focusChoice("highlighter", "Highlighter", "#f3cf54")}
+                ${focusChoice("ink", "Ink blue", "#2b48d6")}
+              </div>`)}
+
+            <div class="studio-actions">
+              <button class="btn btn-primary btn-lg" type="button" data-action="studio-download">
+                ${icon("download", "icon-sm")} Download PNG
+              </button>
+              <button class="btn btn-tonal" type="button" data-action="studio-share">
+                ${icon("share", "icon-sm")} Share image
+              </button>
+            </div>
+
+            <div class="studio-fine">
+              <p>${icon("qr", "icon-sm")}<span><b>Scan the stamp</b> to open this word with its meaning, IPA, level and Arabic.</span></p>
+              <p>${icon("lock", "icon-sm")}<span>Dictionary fields only — never your notes, sentences or progress.</span></p>
+            </div>
+          </aside>
+        </div>
+
+        <p class="sr-only" role="status" aria-live="polite" data-studio-live></p>
+
+        <div class="studio-dock" aria-hidden="true">
+          <div class="studio-dock-inner">
+            <button class="btn btn-primary" type="button" data-action="studio-download" tabindex="-1">
+              ${icon("download", "icon-sm")} Download PNG
+            </button>
+            <button class="btn" type="button" data-action="studio-share" tabindex="-1" aria-label="Share image">
+              ${icon("share", "icon-sm")}
+            </button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function emptyMarkup() {
+    return html`
+      <div class="page studio-page view-enter">
+        <header class="page-head studio-head">
+          <div class="studio-head-copy">
+            <h1 class="studio-title">Make a card</h1>
+            <p class="studio-deck">A note for the feed — the word, what it means, and a stamp that keeps it.</p>
+          </div>
+        </header>
+        <div class="empty">
+          <h2>That word isn't in your library</h2>
+          <p>Open one of your words and choose <b>Card image</b> to start a card.</p>
+          <div class="row empty-actions"><a class="btn btn-primary" href="#/words">Go to Your words</a></div>
+        </div>
+      </div>`;
+  }
+
+  /* ── The screen ────────────────────────────────────────────────── */
+
+  VS.views.image = {
+    title: () => (s && s.w ? `Card studio: ${VS.cap(s.w.word)}` : "Card studio"),
+    crumbs: () => [{ label: "Card studio" }],
+    start(params) {
+      const id = new URLSearchParams(params.query || "").get("id") || "";
+      if (s) s.token++;
+      s = fresh(id);
+      root = null;
+      exportBlob = null;
+      exportKey = "";
+      exportState = "idle";
+      clearTimeout(statusTimer);
+      if (s.data) prepare();
+    },
+    render() {
+      if (!s) s = fresh("");
+      return s && s.w ? studioMarkup() : emptyMarkup();
+    },
+    mount(el) {
+      root = el;
+      syncControls();
+      if (s && s.ready) {
+        paintPreview();
+        setStatus("Preview ready.");
+        scheduleExport();
+      }
+      if (s && s.error) showError();
+      syncExportChip();
+      watchDock();
+    },
+    leave() {
+      if (s) s.token++;
+      if (dockObserver) { dockObserver.disconnect(); dockObserver = null; }
+      root = null;
+      clearTimeout(statusTimer);
+    },
+    actions: {
+      "studio-format"(el) { choose("format", el.dataset.value); },
+      "studio-theme"(el) { choose("theme", el.dataset.value); },
+      "studio-accent"(el) { choose("accent", el.dataset.value); },
+      "studio-download"() { download(); },
+      "studio-share"() { share(); },
+      "studio-retry"() {
+        if (!s || !s.data) return;
+        s.token++;
+        s.ready = false;
+        s.error = "";
+        s.link = "";
+        exportBlob = null;
+        exportKey = "";
+        exportState = "idle";
+        if (root) {
+          const stage = stageEl(".studio-stage");
+          if (stage) {
+            stage.classList.remove("is-ready", "has-error");
+            stage.setAttribute("aria-busy", "true");
+            const page = stage.closest(".studio-page");
+            if (page) page.classList.remove("is-ready");
+          }
+        }
+        prepare();
+      },
+    },
+  };
+
+  /* The card is a screen of its own now, so the word card must close before
+     the address changes: a native <dialog> would otherwise stay in the top
+     layer over the studio. */
+  VS.openWordImage = (id) => {
+    if (VS.closeWordCard) VS.closeWordCard();
+    location.hash = "#/image?id=" + encodeURIComponent(id);
+  };
 
   VS.actions = VS.actions || {};
-  VS.actions["word-image"] = (el) => open(el.dataset.id);
-  VS.actions["word-image-close"] = () => { if (dlg) dlg.close(); };
-  VS.actions["word-image-download"] = () => { download(); };
-  VS.actions["word-image-share"] = () => { share(); };
+  VS.actions["word-image"] = (el) => VS.openWordImage(el.dataset.id);
 })();

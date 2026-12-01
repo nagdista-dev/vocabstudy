@@ -71,6 +71,7 @@
     }
     if (parts[0] === "share") return { view: "share", query };          // Share with: send words (docs/SHARE.md)
     if (parts[0] === "shared") return { view: "shared", query };        // …and open words a friend sent
+    if (parts[0] === "image") return { view: "image", query };          // the card studio for one word
     if (parts[0] === "week") return { view: "week", query };
     // An optional last part picks the layout: #/print/pick/test?level=B2
     if (parts[0] === "print" && PRINT_SCOPES.includes(parts[1])) return { view: "print", scope: parts[1], layout: parts[2], query };
