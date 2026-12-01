@@ -13,6 +13,7 @@
 >
 > Canonical domain: https://vocabstudy.nagdista.com/
 > Source: https://github.com/nagdista-dev/vocabstudy (MIT)
+> Content version: 2026-12-01 — full feature catalog and AI-readable URLs included.
 
 ## Full feature catalog
 

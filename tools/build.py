@@ -165,8 +165,8 @@ def write_service_worker() -> None:
 
 def main() -> int:
     (ROOT / "index.html").write_text(
-        render("", "VocabStudy — English vocabulary app for Arabic speakers",
-               "Free open-source vocabulary workspace for Arabic speakers: wallet, 112 usage traps, 7 print/PDF layouts, card images, spaced recall, progress, backup. No account, offline.", ""),
+        render("", "VocabStudy — Vocabulary Workspace for Arabic Speakers",
+               "Free open-source vocabulary workspace for Arabic speakers: wallet, 112 usage traps, 7 print/PDF layouts, QR cards, sharing, AI cards, quiz, tags, backup. No account.", ""),
         encoding="utf-8")
     write_service_worker()
     # The reading pages, sitemap and llms-full.txt live beside the app.

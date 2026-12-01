@@ -153,6 +153,21 @@ html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
 .foot-meta p { margin: 0; max-width: none; }
 .foot-meta a { color: var(--ink-2); text-decoration: none; }
 .foot-meta a:hover { color: var(--brand); text-decoration: underline; }
+.foot-credit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.foot-credit span {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.foot-credit span + span::before {
+  content: "·";
+  color: var(--line-strong);
+}
 .foot-lang {
   display: inline-flex;
   align-items: center;
@@ -174,6 +189,7 @@ html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
 .foot-fine a { color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; }
 .foot-fine a:hover { color: var(--brand); }
 .foot-fine p + p { margin-top: 2px; }
+.foot-nowrap { white-space: nowrap; }
 
 /* ── Tablet: the brand gets its own row, the links stay three columns ── */
 @media (max-width: 899px) {
@@ -199,6 +215,9 @@ html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
     grid-column: 1 / -1;
     padding-top: var(--s-4);
     border-top: 1px solid var(--line);
+  }
+  .foot-col-machines .foot-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .foot-links a { min-height: var(--tap); }
   .foot-meta {
