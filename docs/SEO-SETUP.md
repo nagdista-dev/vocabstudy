@@ -246,6 +246,8 @@ mentions and citations; do not chase a single answer.
 | 2026-11-28 | Runbook created; technical SEO and 8 pages built; IndexNow key added | Nagdista |
 | 2026-11-28 | Deployed commit `0187daa` to GitHub Pages; all 10 URLs verified `200` | Nagdista |
 | 2026-11-28 | IndexNow submission accepted: `api.indexnow.org` returned `202`, Bing returned `200` | Nagdista |
+| 2026-12-01 | Deployed commit `25f9793`; 14 URLs verified `200`; two offline-app guides added; IndexNow accepted (`api.indexnow.org` 200, Bing 200) | Nagdista |
+| 2026-12-01 | GitHub Pages was interrupted when the repository was made private; repository returned to public, Pages re-enabled and the custom domain re-saved. Site restored and verified `200` | Nagdista |
 
 Add a row whenever verification, sitemap submission, or a significant content
 change happens.
