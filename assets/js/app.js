@@ -1,7 +1,7 @@
 /* app.js — boots the app: routing, the app bar, settings and input.
    ------------------------------------------------------------------
    ROUTES (the part after # in the address bar)
-     #/start                 first run: choose a level and Arabic, begin with five words
+     #/start                 first run: choose a country and level, begin with five words
      #/                      home = the library: add a word, today's plan, your words
      #/recall                daily recall: the words due today
      #/quick                 the 5-minute review: the 10 words that matter most, for five minutes
@@ -1021,5 +1021,5 @@
   window.addEventListener("hashchange", go);
   go();
   // The first run is a screen, not a modal: go() sends a visitor with no
-  // level, words or wallet to #/start, where the five starter cards wait.
+  // profile, words or wallet to #/start, where the first five are prepared.
 })();

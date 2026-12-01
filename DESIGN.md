@@ -222,41 +222,54 @@ width is measured in `views/library.js`) — you are marking the word to keep.
 
 ## First run (`#/start`)
 
-A visitor with no level, no words and no wallet does not meet an empty
-library or a marketing page: `app.js` sends them to a setup screen. The app
-bar and phone tab bar are hidden there (`body[data-mode="start"]`), so the
-only way forward is the choice in front of them.
+A visitor with no profile, no words and no wallet has not started yet:
+`firstRun()` in `app.js` is true only while `!VS.profileSet() &&
+!VS.allWords().length && !VS.store.wallet().length`. Opening `#/` or `#/words`
+then replaces the history entry with `#/start`, so an empty Today is never a
+place to go back to. The app bar, phone tab bar and site footer are hidden
+there (`body[data-mode="start"]`), so the setup is one self-contained desk.
 
-- **Two questions, one promise.** The h1 says the order ("Your Arabic first.
-  Then your level."); the lede names the two choices. Step 1 is the Arabic
-  dialect — one native `<select>` with all 23 choices, so a phone gets its own
-  picker and a keyboard gets type-ahead. Step 2 is the six CEFR levels, each
-  with a name and a practical note. The chosen dialect is what the AI writes
-  new meanings in; the five starter cards deliberately use clear Arabic every
-  learner understands.
-- **The cards are the proof.** The right-hand panel shows the actual five
-  cards that will be saved — headword, IPA, type · level, Arabic, definition
-  and example, with a speaker when speech is available. Changing level swaps
-  the five immediately. The note under them names the fields the preview
-  does not show: the memory hook and one mistake to avoid.
-- **Nothing is saved until the last tap.** Level and dialect stay in the
-  view's memory while the learner is choosing. Closing the tab returns them
-  to this screen, not to an empty library. "Add these 5 words and start"
-  writes both settings and seeds the library, then goes to Today.
+- **Two questions, in order.** Country first ("Where are you from?"), then
+  level ("How good is your English?"). A two-step rail above the question
+  says where you are and lets you go back or skip ahead. The defaults are
+  Egypt and A2, so the primary button works on the first tap. Country is the
+  23 dialects in `VS.DIALECTS` plus Clear Arabic (MSA); one native `<select>`
+  sits invisibly over a document field showing the ISO stamp, English name,
+  Arabic name and dialect, so a phone gets its own picker and a keyboard gets
+  type-ahead. Level is six cards with a name and a practical note.
+- **The learner card is the object.** The right-hand panel is a passport-like
+  learner card: two stamps (ISO country code and CEFR code), the English and
+  Arabic names, the dialect, the promise and a serial (`EG / A2 · No. 001`).
+  It fills itself in as choices change; the changed stamp presses once. It
+  deliberately previews no cards — the five starter words are a surprise
+  until Today.
+- **Nothing is saved until the last tap.** Country and level stay in the
+  view's memory while the learner is choosing; closing the tab returns them
+  to this screen, not to an empty library. "Add 5 words and start" writes
+  both settings, seeds the five starter cards only if the library is empty,
+  then goes to Today.
+- **One authored entrance.** The card settles onto the desk and the
+  highlighter under "five words" draws once. A forward step enters from the
+  right and a backward step from the left; focus moves to the new question.
+  `prefers-reduced-motion` removes all of it.
 - **Offline by construction.** `assets/data/starters.js` ships five complete
   cards for every level (30 in all) with Arabic, definition, example, IPA,
   memory hook, mistake and collocations. No network or AI call happens on the
   first run. `tools/check.py` verifies every group is complete.
-- **Edges.** On phones the page is one column: promise, Arabic, level grid
-  (two columns), the five cards, then the action. From 600px the level
-  grid is three columns and the page is a centred 700px column; from 1024px
-  the questions sit left and the five cards right, with the action under the
-  questions and the preview sticky beside them. Checked at 320/390/768/1280
-  in Light and Night; no horizontal scroll.
-- **Returning and existing users.** The gate needs all three conditions —
-  no profile, no words, no wallet. Anyone with words keeps Today even if
-  they never chose a level; Settings still offers the level/Arabic chip. An
-  existing learner who opens `#/start` gets a "Back to Today" link.
+- **Edges.** On phones the learner card leads above the questions as a
+  compact pass: two columns, the dialect line hidden, `No. 001` at the top
+  right. The primary action and back link fit one 390×844 screen. At 320px
+  each card column stacks its stamp over the name and the level grid drops to
+  two columns. Tablet is one centred 700px column with the full card under
+  the questions; from 1024px the questions sit left and the card is sticky
+  and slightly rotated on the right. Checked at 320/360/375/390/768/1280 in
+  Light and Night, with forced colours and reduced motion.
+- **Returning and existing users.** The gate needs all three conditions — no
+  profile, no words, no wallet. Anyone with words keeps Today even if they
+  never chose a level; Settings still offers the level/Arabic chip. An
+  existing learner who opens `#/start` gets a "Back to Today" link, the card
+  says the settings are saved, the final action becomes "Save and go to
+  Today", and the library is never seeded twice.
 - **Empty library, later.** If someone deletes every word, Today shows one
   compact recovery card — Add a word, or "Get 5 starter words" for the
   current level. It is deliberately not the old three-act marketing lesson.

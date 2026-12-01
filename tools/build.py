@@ -29,7 +29,7 @@ STYLES = [
     "assets/css/components.css",
     "assets/css/photos.css",        # the desk, photographed: shared picture frames
     "assets/css/views/home.css",
-    "assets/css/views/start.css",   # the first run: level, Arabic, five ready words
+    "assets/css/views/start.css",   # the first run: country, level, learner card
     "assets/css/views/library.css",
     "assets/css/views/activities.css",
     "assets/css/views/stats.css",
@@ -72,7 +72,7 @@ SCRIPTS = [
     "assets/js/views/shared.js",
     "assets/js/views/word-image.js",   # a word as a shareable card image (Canvas + QR)
     "assets/js/views/home.js",
-    "assets/js/views/start.js",        # first run: Arabic + level → five starter cards
+    "assets/js/views/start.js",        # first run: country + level → five starter cards
     "assets/js/views/cards.js",
     "assets/js/views/recall.js",
     "assets/js/views/quiz.js",

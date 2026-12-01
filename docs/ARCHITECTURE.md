@@ -70,7 +70,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
 | `views/word-image.js` | share card image: renders a word as a social-ready square/story PNG (Canvas 2D, Light/Night, editorial layout), preview dialog, download/share, QR to a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
 | `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
-| `views/start.js` | `VS.views.start`, `VS.startersFor(level)`, `VS.seedStarters(level)` — choose Arabic + level, preview and save five cards |
+| `views/start.js` | `VS.views.start`, `VS.startersFor(level)`, `VS.seedStarters(level)` — choose country + level on a learner card, save five starter cards |
 | `views/*.js` | one screen each: library (home), cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
 | `app.js` | router, app bar, Index, settings, click + keyboard handling, focus keeping, boot |
 
@@ -78,7 +78,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 
 | Hash | Screen | Words |
 | --- | --- | --- |
-| `#/start` | first run: choose an Arabic dialect, then a CEFR level, then save five starter cards | five bundled starters |
+| `#/start` | first run: choose a country, then a CEFR level, then save five starter cards | five bundled starters |
 | `#/` | home = the library: add a word, today's plan, your words | every word |
 | `#/recall` | recall | words due today |
 | `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
@@ -100,7 +100,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 
 ## First run (`#/start`)
 
-A visitor with no level, no words and no wallet has not started yet:
+A visitor with no profile, no words and no wallet has not started yet:
 `firstRun()` in `app.js` is true only while `!VS.profileSet() &&
 !VS.allWords().length && !VS.store.wallet().length`. Opening `#/` or `#/words`
 then replaces the history entry with `#/start`, so an empty Today is never a
@@ -108,21 +108,27 @@ place to go back to. The gate is deliberately narrow: someone with words keeps
 their library even if they never chose a level, and explicit routes such as
 `#/add`, `#/shared`, `#/wallet` and share links still open.
 
-`views/start.js` asks two things — Arabic dialect first, then CEFR level — and
-shows the five cards that will be saved. The cards come from `assets/data/starters.js`
-(`VS_STARTERS`), five complete entries for each of A1–C2, with Arabic,
-definition, example, IPA, type, memory hook, mistake and collocations. Nothing
-is fetched: the first lesson works offline. `VS.startersFor(level)` returns a
-deep copy; `VS.seedStarters(level)` passes it to `VS.store.saveUserWords`.
-Level and dialect stay in the view until the final "Add these 5 words and
-start", which writes both settings and seeds the library, then goes to `#/`.
-Closing the tab mid-setup therefore leaves the learner here, not in an empty
-library.
+`views/start.js` asks two things — country first, then CEFR level — and fills
+a learner card beside them. The country is chosen with one native `<select>`
+over a document field; the card shows the country's ISO stamp, English and
+Arabic names, the dialect, the level stamp and the combined serial (`EG / A2`).
+The cards themselves are never previewed. The five starter cards come from
+`assets/data/starters.js` (`VS_STARTERS`), five complete entries for each of
+A1–C2, with Arabic, definition, example, IPA, type, memory hook, mistake and
+collocations. Nothing is fetched: the first lesson works offline.
+`VS.startersFor(level)` returns a deep copy; `VS.seedStarters(level)` passes it
+to `VS.store.saveUserWords`. The defaults are Egypt and A2, so the primary
+button is ready immediately. Country and level stay in the view until the
+final "Add 5 words and start", which writes both settings and seeds the
+library, then goes to `#/`. Closing the tab mid-setup therefore leaves the
+learner here, not in an empty library.
 
-`body[data-mode="start"]` hides the app bar and phone tab bar on this screen.
-The starter Arabic is clear Arabic for every learner; the chosen dialect is
-what `core/autofill.js` uses for meanings written later. An existing learner
-who opens `#/start` sees a "Back to Today" link.
+`body[data-mode="start"]` hides the app bar, phone tab bar and site footer on
+this screen. The starter Arabic is clear Arabic for every learner; the chosen
+dialect is what `core/autofill.js` uses for meanings written later. An existing
+learner who opens `#/start` sees a "Back to Today" link, the promise becomes
+"Your level and dialect are saved when you start", the final action reads
+"Save and go to Today", and their library is never seeded again.
 
 If a library is emptied later, Today does not return to the marketing lesson:
 `views/library.js` draws one compact `.empty-home` card with Add a word and

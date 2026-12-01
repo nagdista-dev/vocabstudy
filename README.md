@@ -4,7 +4,7 @@
 Tell it a word you want to remember — the app fills in its Arabic meaning,
 definition, example and pronunciation, teaches it to you, and brings it back
 on spaced days (1, 3, 7, 14, 30, 60 days later) until it stays. First open
-asks for your Arabic dialect, then your CEFR level, and fills your library
+asks for your country, then your CEFR level, and fills your library
 with five complete starter words for that level; after that the library is
 yours to edit, extend or empty.
 
