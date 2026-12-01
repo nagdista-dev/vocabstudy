@@ -86,8 +86,7 @@ html, * { scrollbar-width: none; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-/* The app shell's crawlable introduction and footer live in
-   assets/css/footer.css. */
+/* The marketing pages' footer lives in assets/css/footer.css. */
 
 /* Respect the learner's motion setting everywhere. */
 @media (prefers-reduced-motion: reduce) {

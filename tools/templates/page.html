@@ -123,6 +123,8 @@ try { var s = JSON.parse(localStorage.getItem("vocabstudy") || "{}").settings ||
 <body{{BODY_ATTRS}}>
 <!-- {{GENERATED_NOTE}} -->
 <a class="skip-link" href="#view">Skip to content</a>
+<!-- One crawlable h1 for search and AI; the app screens have no visible footer. -->
+<h1 class="sr-only">VocabStudy — a free English vocabulary workspace for Arabic speakers</h1>
 <header class="app-bar">
   <div class="app-bar-inner">
     <a class="brand" id="brandLink" href="{{ROOT}}./"><span>VocabStudy</span></a>
@@ -140,63 +142,6 @@ try { var s = JSON.parse(localStorage.getItem("vocabstudy") || "{}").settings ||
 <dialog class="sheet" id="settings" aria-labelledby="settingsTitle"></dialog>
 <dialog class="index-dialog" id="indexDialog" closedby="any" aria-labelledby="indexTitle" aria-describedby="indexNote"></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<footer class="app-foot">
-  <div class="foot-inner">
-    <div class="foot-brand">
-      <a class="foot-brand-link" href="{{ROOT}}./" aria-label="VocabStudy — open the app">
-        <svg class="foot-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        <span>VocabStudy</span>
-      </a>
-      <h1 class="foot-title">A vocabulary workspace for Arabic speakers, not just flashcards.</h1>
-      <p class="foot-note"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><span>Free and open source. No account, no ads — your words stay on this device.</span></p>
-      <details class="foot-about">
-        <summary>Everything inside VocabStudy <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-        <p>112 hand-written usage traps for Arabic speakers, a wallet for words saved with the sentence where you met them, seven print/PDF layouts, square and story card images with QR codes, sharing up to 200 words without a server, AI-assisted card creation, quiz, spelling, listening and speaking practice, progress charts, hashtag-style tags, JSON backup, themes, and an installable web app that works offline. No account, no ads, no tracking — your words stay in your browser.</p>
-      </details>
-    </div>
-
-    <nav class="foot-nav" aria-label="VocabStudy site">
-      <div class="foot-col">
-        <h2 class="foot-head">Explore</h2>
-        <div class="foot-links">
-          <a href="{{ROOT}}ar/">Arabic guide</a>
-          <a href="{{ROOT}}en/">English guide</a>
-          <a href="{{ROOT}}en/features/">Features</a>
-          <a href="{{ROOT}}about.html">About</a>
-        </div>
-      </div>
-      <div class="foot-col">
-        <h2 class="foot-head">Learn</h2>
-        <div class="foot-links">
-          <a href="{{ROOT}}en/best-vocabulary-apps/">Best vocabulary apps</a>
-          <a href="{{ROOT}}en/how-to-memorize-english-words/">How to memorize words</a>
-          <a href="{{ROOT}}en/vocabstudy-vs-anki/">VocabStudy vs Anki</a>
-          <a href="{{ROOT}}en/vocabulary-app-without-internet/">Works offline</a>
-        </div>
-      </div>
-      <div class="foot-col foot-col-machines">
-        <h2 class="foot-head">For machines</h2>
-        <div class="foot-links">
-          <a href="{{ROOT}}llms.txt">llms.txt</a>
-          <a href="{{ROOT}}llms-full.txt">llms-full.txt</a>
-          <a href="{{ROOT}}facts.md">facts.md</a>
-          <a href="{{ROOT}}pricing.md">pricing.md</a>
-          <a href="{{ROOT}}features.md">features.md</a>
-          <a href="{{ROOT}}sitemap.xml">sitemap.xml</a>
-        </div>
-      </div>
-    </nav>
-  </div>
-
-  <div class="foot-meta">
-    <p>Built by <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=app&amp;utm_campaign=credit">Nagdista</a>&nbsp;· open source under the MIT licence&nbsp;· <a href="https://github.com/nagdista-dev/vocabstudy">GitHub</a></p>
-    <p class="foot-lang"><span lang="en">English</span> <span aria-hidden="true">·</span> <a href="{{ROOT}}ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
-  </div>
-  <div class="foot-fine">
-    <p>Last updated: 1 December 2026 · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
-  </div>
-</footer>
 
 <!-- App core, the screens, then app.js boots it all. -->
 {{SCRIPTS}}

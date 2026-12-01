@@ -1,7 +1,7 @@
 /* views/start.css — the first run: country, level, and the learner card.
    ------------------------------------------------------------------
-   A new learner arrives here before the library exists. The app bar,
-   phone tab bar and site footer are hidden (body[data-mode="start"]),
+   A new learner arrives here before the library exists. The app bar
+   and the phone tab bar are hidden (body[data-mode="start"]),
    so the page is one self-contained desk: a quiet brand line, two
    numbered questions in order, and a paper learner card that fills
    itself in beside them.
@@ -12,8 +12,7 @@
    highlighter draws once. Every colour, radius and duration is a token. */
 
 body[data-mode="start"] .app-bar,
-body[data-mode="start"] .tab-bar,
-body[data-mode="start"] .app-foot { display: none; }
+body[data-mode="start"] .tab-bar { display: none; }
 body[data-mode="start"] main {
   display: flex; flex-direction: column;
   min-height: 100dvh; padding-bottom: 0;

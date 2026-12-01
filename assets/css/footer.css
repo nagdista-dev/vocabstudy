@@ -1,12 +1,11 @@
-/* footer.css — the site colophon.
-   One quiet end page for the app shell (index.html), about.html and every
-   reading page: the brand, three link groups and the fine print.
-   Loaded last, so it owns .app-foot / .foot alone. All colours come from
-   tokens.css, so Night and the ten accents need no special cases here. */
+/* footer.css — the marketing pages' colophon.
+   One quiet end page for about.html and every reading page: the brand,
+   three link groups and the fine print. The app shell has no footer.
+   All colours come from tokens.css, so Night and the ten accents need no
+   special cases here. */
 
-.app-foot,
 .foot {
-  --foot-width: var(--content-max);
+  --foot-width: 1080px;
   width: 100%;
   margin: 0;
   padding: var(--s-6) 0;
@@ -15,22 +14,6 @@
   color: var(--ink-2);
   font-size: var(--text-sm);
   line-height: 1.6;
-}
-/* The app's page box is --content-max wide with a gutter of inner padding;
-   the footer mirrors that inner edge so the two columns line up. */
-.app-foot { --foot-width: calc(var(--content-max) - (2 * var(--gutter))); }
-.foot { --foot-width: 1080px; }
-
-/* The app's phone tab bar floats over the end of the page. The footer now
-   ends the page, so it takes over the clearance main used to carry. */
-@media (max-width: 1023px) {
-  .app-foot {
-    padding-bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom));
-  }
-  body[data-mode="browse"] main { padding-bottom: 0; }
-  /* The setup and activity screens have no tab bar to clear. */
-  body[data-mode="start"] .app-foot,
-  body[data-mode="activity"] .app-foot { padding-bottom: var(--s-6); }
 }
 
 .foot-inner,
@@ -258,9 +241,6 @@ html[lang="ar"] .foot-head { font-family: var(--font-arabic); }
 /* ── Phone: two columns, the machine files on their own row ─────────── */
 @media (max-width: 599px) {
   .foot { padding-block: var(--s-6) var(--s-5); }
-  .app-foot {
-    padding-block: var(--s-6) calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom));
-  }
   .foot-brand-link { font-size: 1.15rem; }
   .foot-mark { width: 30px; height: 30px; }
   .foot-nav {
