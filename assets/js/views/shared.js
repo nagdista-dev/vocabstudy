@@ -1740,11 +1740,21 @@
     tapWords(text, o) {
       const opts = o || {};
       const skip = /^(a|an|the|and|or|but|if|so|to|of|in|on|at|by|for|with|from|as|is|are|was|were|be|been|being|am|do|does|did|have|has|had|will|would|can|could|should|may|might|must|i|you|he|she|it|we|they|me|him|her|us|them|my|your|his|its|our|their|this|that|these|those|there|here|not|no|yes|than|then|too|very)$/i;
-      return html`${String(text || "").split(/([A-Za-z0-9][A-Za-z0-9'’]*)/).map((t) => {
+      const parts = String(text || "").split(/([A-Za-z0-9][A-Za-z0-9'’]*)/);
+      return html`${parts.map((t, i) => {
         if (!/^[A-Za-z]/.test(t) || (t.length === 1 && !/^[ai]$/i.test(t)) || (!opts.all && t.length < 3)) return t;
         const common = skip.test(t);
         if (common && !opts.all) return t;
-        return VS.raw(`<button class="tap-word${common ? " tap-word-common" : ""}" type="button" dir="ltr" data-action="word-pop" aria-haspopup="dialog" aria-expanded="false" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t)}</button>`);
+        /* A word button is an inline boundary, and a browser may break a
+           line between it and the comma that follows. Reading text asks for
+           punctuation to cling to its word: keep the mark on the word, but
+           paint the punctuation inside the same button. */
+        let tail = "";
+        if (opts.punctuation && i + 1 < parts.length) {
+          const m = /^[,.;:!?…%)\]}’”"]+/.exec(parts[i + 1]);
+          if (m) { tail = m[0]; parts[i + 1] = parts[i + 1].slice(1); }
+        }
+        return VS.raw(`<button class="tap-word${common ? " tap-word-common" : ""}" type="button" dir="ltr" data-action="word-pop" aria-haspopup="dialog" aria-expanded="false" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t + tail)}</button>`);
       })}`;
     },
 

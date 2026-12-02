@@ -264,6 +264,7 @@
     // screen is a dead end ("Nothing to recall right now" had no way home).
     const resting = viewRoot.querySelector(".activity > .empty, .activity > .summary");
     document.body.dataset.mode = current.name === "start" ? "start"
+      : current.name === "article" ? "read"
       : ACTIVITIES.includes(current.name) && !resting ? "activity" : "browse";
     const barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar");
     if (barNav) barNav.innerHTML = String(html`${navMarkup(due, kept, "bar")}`);
@@ -835,8 +836,12 @@
     // that lands over the export buttons is the opposite of help. It waits
     // for another screen, where the invitation is not in the way.
     const studio = current && current.name === "image";
+    // Reading is the task. A sheet that lands over the paragraph three
+    // seconds in interrupts the one thing the screen exists for; the
+    // invitation can wait for the list or any other screen.
+    const reading = current && current.name === "article";
     return !isStandalone() && !installedNow && phoneOnly() && !typing && !aiBusy
-      && current && current.name !== "start" && !studio
+      && current && current.name !== "start" && !studio && !reading
       && document.body.dataset.mode !== "activity"
       && !document.querySelector("#settings[open], dialog[open]:not(#installNudge), .update-bar, .toast.is-on");
   }
