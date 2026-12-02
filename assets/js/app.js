@@ -63,6 +63,13 @@
     if (parts[0] === "transfer") return { view: "transfer" };
     if (parts[0] === "stats") return { view: "stats" };
     if (parts[0] === "wallet") return { view: "wallet", query };
+    // Confusing pairs: the list, a new comparison, or one saved pair.
+    if (parts[0] === "pairs") {
+      if (parts[1] === "new") return { view: "pairs", mode: "new", query };
+      return parts[1]
+        ? { view: "pairs", mode: "one", id: parts[1], query }
+        : { view: "pairs", mode: "list", query };
+    }
     // The reading room, and one article inside it (#/articles/<id>).
     if (parts[0] === "articles") {
       return parts[1]
@@ -214,7 +221,8 @@
   // Screens that live only in the Menu: the trigger keeps a small dot for
   // them, so a learner knows the screen they are on is still inside the panel.
   const INDEX_PLACES = ["stats", "week", "share", "shared", "print", "data", "transfer",
-    "cards", "quiz", "spell", "match", "speak", "write", "articles", "article"];
+    "cards", "quiz", "spell", "match", "speak", "write", "articles", "article",
+    "pairs"];
 
   function navOn(n) {
     if (n.id === "home") return current.name === "library" && !current.params.words;
@@ -362,6 +370,7 @@
       write: current.name === "write",
       add: current.name === "import",
       wallet: current.name === "wallet",
+      pairs: current.name === "pairs",
       articles: current.name === "articles" || current.name === "article",
       print: current.name === "print",
       stats: current.name === "stats",
@@ -376,6 +385,7 @@
   function indexGroups() {
     const t = VS.store.totals();
     const kept = VS.store.wallet().length;
+    const pairsKept = VS.store.pairs().length;
     const newCount = VS.store.newWords().length;
     const perDay = VS.store.settings().newPerDay || 10;
     const learnCount = Math.min(newCount, perDay);
@@ -418,6 +428,7 @@
           { id: "words", label: "Your words", detail: "Search, filter and organise", icon: "book", href: "#/words", on: on.words, keywords: "words library search filter tags organise كلمات مكتبة" },
           { id: "add", label: "Add words", detail: "Type a word, or bring a list", icon: "plus", href: "#/add", on: on.add, keywords: "add import paste upload file csv tsv excel إضافة كلمات" },
           { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words saved from examples", icon: "wallet", href: "#/wallet", on: on.wallet, count: kept, keywords: "wallet saved keep examples محفظة" },
+          { id: "pairs", label: "Words you mix up", detail: pairsKept ? `${VS.plural(pairsKept, "pair")} saved with the difference` : "The difference, kept where you can find it", icon: "swap", href: "#/pairs", on: on.pairs, count: pairsKept, keywords: "confusing pairs words you mix up difference compare affect effect فرق كلمتين تلخبط بينهم تشابه مقارنة" },
           { id: "print", label: "Print & PDF", detail: "A worksheet, test or list", icon: "print", href: "#/print/pick", on: on.print, keywords: "print pdf worksheet test list paper طباعة" },
           { id: "share", label: "Share words", detail: "Send a list to a friend", icon: "share", href: "#/share", on: on.share, keywords: "share send link qr csv message friend مشاركة" },
           { id: "shared", label: "Shared with you", detail: "Words a friend sent", icon: "folder", href: "#/shared", on: on.shared, keywords: "shared with you received friend مشاركة" },

@@ -89,6 +89,21 @@ def check_traps(errors: list[str]) -> None:
             errors.append("test_traps.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
+def check_pairs(errors: list[str]) -> None:
+    """The AI comparison parser reads labelled answers and leaves odd input alone."""
+    node = shutil.which("node")
+    if not node:
+        return
+    run = subprocess.run([node, str(ROOT / "tools" / "test_pairs.js")], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_pairs.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
+
+
 def check_mcp(errors: list[str]) -> None:
     """The AI messenger (mcp/server.js) speaks MCP, offers no delete, and refuses other websites."""
     node = shutil.which("node")
@@ -188,6 +203,7 @@ def main(argv: list[str]) -> int:
     check_pages(errors)
     check_styles(errors)
     check_traps(errors)
+    check_pairs(errors)
     check_mcp(errors)
     check_overrides(errors)
     check_starters(errors)

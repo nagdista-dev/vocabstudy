@@ -324,6 +324,12 @@
     const list = undos.slice().reverse();
     hideToast();
     list.forEach((run) => run());
+    // The Undo button that held focus has just been removed. If nothing else
+    // claimed focus, return the keyboard to the screen instead of <body>.
+    if (document.activeElement === document.body) {
+      const view = VS.$("#view");
+      if (view) view.focus({ preventScroll: true });
+    }
   }
   /**
    * A short message at the bottom. With `action` ({ label, run }) it carries one

@@ -38,6 +38,7 @@ STYLES = [
     "assets/css/views/import.css",
     "assets/css/views/data.css",
     "assets/css/views/wallet.css",
+    "assets/css/views/pairs.css",     # the two words you mix up, the difference, the trap
     "assets/css/views/share.css",
     "assets/css/views/reset.css",
     "assets/css/word-card.css",     # the word, opened over the list (a native dialog)
@@ -51,6 +52,7 @@ SCRIPTS = [
     "assets/js/core/word-forms.js",
     "assets/js/core/icons.js",
     "assets/js/core/store.js",
+    "assets/js/core/pair-parse.js",    # the AI's comparison of two words → fields (views/pairs.js)
     "assets/js/core/backup.js",      # one full backup, shared by Backup & export and Start over
     "assets/js/core/speech.js",
     "assets/js/core/listen.js",
@@ -88,6 +90,7 @@ SCRIPTS = [
     "assets/js/views/print.js",
     "assets/js/views/import.js",
     "assets/js/views/wallet.js",
+    "assets/js/views/pairs.js",        # confusing pairs: two words, the AI's difference, kept
     "assets/js/views/share.js",        # Share with: send words as a link / QR / message / file, and receive them
     "assets/js/views/data.js",
     "assets/js/views/transfer.js",

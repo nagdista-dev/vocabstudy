@@ -44,6 +44,7 @@
     communityHiddenAt: "",                         // date the learner hid the community invitation
     wallet: [],                                    // words met in an example, kept for later: [{ id, word, sentence, source, added, folder }]
     walletFolders: BUILTIN_FOLDERS.map((f) => ({ ...f })),   // General and Shared are built in; the rest are the learner's
+    pairs: [],                                     // two words the learner mixes up, with the AI's comparison (views/pairs.js)
     readArticles: {},                              // article id → the day it was finished (views/articles.js)
     savedArticles: {},                             // article id → the day it was kept (views/articles.js)
     reminder: "",                                  // "9 PM": the daily calendar reminder the learner added (views/home.js)
@@ -126,6 +127,64 @@
     return st;
   }
 
+  /* ── Confusing pairs ─────────────────────────────────────────────
+     Two words the learner keeps mixing up, kept with the AI's comparison.
+     The pair is content, like a note or a wallet slip: it is not a study
+     card, carries no schedule, and survives Reset progress. The id is
+     stable because "Ask again" updates the same pair instead of making a
+     second copy. The unordered key is what decides "same pair": entering
+     effect / affect must not save a twin. */
+  const MAX_PAIRS = 200;
+  const pairKey = (a, b) => [VS.wordKey(a), VS.wordKey(b)].sort().join(" | ");
+  const pairText = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
+  const pairDate = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : "");
+
+  function newPairId(pairs) {
+    let id;
+    do { id = "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+    while ((pairs || []).some((p) => p.id === id));
+    return id;
+  }
+
+  function normalizePairs(st) {
+    if (!Array.isArray(st.pairs)) st.pairs = [];
+    const seenKeys = new Set();
+    const seenIds = new Set();
+    st.pairs = st.pairs.slice(-MAX_PAIRS).reduce((out, p) => {
+      if (!p || typeof p !== "object") return out;
+      const a = pairText(p.a, 60), b = pairText(p.b, 60);
+      if (!a || !b || VS.wordKey(a) === VS.wordKey(b)) return out;
+      const key = pairKey(a, b);
+      if (seenKeys.has(key)) return out;
+      const id = typeof p.id === "string" && /^p[A-Za-z0-9_-]{1,48}$/.test(p.id) && !seenIds.has(p.id)
+        ? p.id : newPairId(out);
+      const pair = {
+        id, a, b,
+        difference: pairText(p.difference, 500),
+        aWhen: pairText(p.aWhen, 400),
+        aExample: pairText(p.aExample, 300),
+        bWhen: pairText(p.bWhen, 400),
+        bExample: pairText(p.bExample, 300),
+        trap: pairText(p.trap, 400),
+        wrong: pairText(p.wrong, 300),
+        right: pairText(p.right, 300),
+        memory: pairText(p.memory, 240),
+        answer: String(p.answer || "").slice(0, 16000),
+        added: pairDate(p.added) || VS.todayKey(),
+        ...(pairDate(p.updated) ? { updated: pairDate(p.updated) } : {}),
+      };
+      // A pair with no comparison is not content: it would open an empty
+      // sheet. Backups or hand-edited files cannot plant one.
+      if (!["difference", "aWhen", "aExample", "bWhen", "bExample", "trap", "wrong", "right", "memory", "answer"]
+        .some((k) => pair[k])) return out;
+      out.push(pair);
+      seenKeys.add(key);
+      seenIds.add(id);
+      return out;
+    }, []);
+    return st;
+  }
+
   function load() {
     try {
       const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
@@ -146,6 +205,7 @@
       // that made them tap. Old saves have no folder: shared words go to Shared,
       // everything else to General.
       normalizeWallet(st);
+      normalizePairs(st);
       // The old "this word has more than one meaning" question is gone. Drop
       // its stored flag so an old save never resurrects it; a spelling flag stays.
       if (!Array.isArray(st.library)) st.library = [];
@@ -178,8 +238,11 @@
 
   function save() {
     logToday();
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private window: keep in memory */ }
+    let stored = true;
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { stored = false; /* private window or full: keep in memory */ }
     listeners.forEach((fn) => fn());
+    return stored;
   }
 
   /* Each word is saved as a small array instead of an object:
@@ -590,6 +653,115 @@
       return gone;
     },
 
+    /* ── Confusing pairs ──────────────────────────────────────────
+       The two words, the comparison, and the AI's full answer. Save
+       again for the same two words (in either order) and the same pair
+       is updated: its id, its first day and its place in the list stay. */
+    pairs: () => state.pairs || [],
+    pairLimit: MAX_PAIRS,
+
+    pair(id) {
+      return (state.pairs || []).find((p) => p.id === id) || null;
+    },
+
+    pairFind(a, b) {
+      const key = pairKey(a, b);
+      return (state.pairs || []).find((p) => pairKey(p.a, p.b) === key) || null;
+    },
+
+    /** Create or update one pair. Returns { ok, pair, updated }. */
+    pairSave(fields) {
+      const f = fields || {};
+      const a = pairText(f.a, 60), b = pairText(f.b, 60);
+      if (!a || !b || VS.wordKey(a) === VS.wordKey(b)) return { ok: false, error: "words" };
+      const list = state.pairs || (state.pairs = []);
+      const found = this.pairFind(a, b);
+      const values = {
+        difference: pairText(f.difference, 500),
+        aWhen: pairText(f.aWhen, 400),
+        aExample: pairText(f.aExample, 300),
+        bWhen: pairText(f.bWhen, 400),
+        bExample: pairText(f.bExample, 300),
+        trap: pairText(f.trap, 400),
+        wrong: pairText(f.wrong, 300),
+        right: pairText(f.right, 300),
+        memory: pairText(f.memory, 240),
+        answer: String(f.answer || "").slice(0, 16000),
+      };
+      if (found) {
+        const before = Object.assign({}, found);
+        // Reversed words are the same pair: show them in the order just typed.
+        // The comparison follows the words as just typed, so the labels
+        // "first" and "second" never point at the wrong word.
+        const reversed = VS.wordKey(a) === VS.wordKey(found.b) && VS.wordKey(b) === VS.wordKey(found.a);
+        // A short "ask again" answer often covers one or two sections. The
+        // sections it does not mention keep what was already saved instead of
+        // disappearing; only a new answer with no labels at all replaces the
+        // comparison, because then the raw answer is what the learner pasted.
+        const keys = ["difference", "aWhen", "aExample", "bWhen", "bExample", "trap", "wrong", "right", "memory"];
+        const parts = ["aWhen", "aExample", "bWhen", "bExample"];
+        let kept = 0;
+        if (keys.some((k) => values[k])) {
+          keys.forEach((k) => {
+            if (values[k]) return;
+            const swap = reversed && parts.includes(k);
+            const source = swap ? k.replace(/^a/, "@").replace(/^b/, "a").replace(/^@/, "b") : k;
+            if (found[source]) {
+              values[k] = found[source];
+              kept += 1;
+            }
+          });
+        }
+        found.a = a;
+        found.b = b;
+        Object.assign(found, values);
+        found.updated = VS.todayKey();
+        if (!save()) {
+          Object.keys(found).forEach((k) => { delete found[k]; });
+          Object.assign(found, before);
+          return { ok: false, error: "storage" };
+        }
+        return { ok: true, pair: found, updated: true, kept };
+      }
+      // A full list never drops an old pair to make room: say so instead.
+      if (list.length >= MAX_PAIRS) return { ok: false, error: "full" };
+      const pair = Object.assign({ id: newPairId(list), a, b, added: VS.todayKey() }, values);
+      list.push(pair);
+      if (!save()) {
+        list.pop();
+        return { ok: false, error: "storage" };
+      }
+      return { ok: true, pair, updated: false };
+    },
+
+    /** Take one pair out; returns it so a toast can put it back. */
+    pairRemove(id) {
+      const list = state.pairs || [];
+      const i = list.findIndex((p) => p.id === id);
+      if (i < 0) return null;
+      const [gone] = list.splice(i, 1);
+      if (!save()) {
+        list.splice(i, 0, gone);
+        return null;
+      }
+      return gone;
+    },
+
+    /** Put a removed pair back, unless the same two words are already saved. */
+    pairRestore(pair) {
+      if (!pair || !pair.a || !pair.b) return false;
+      const list = state.pairs || (state.pairs = []);
+      if (this.pairFind(pair.a, pair.b) || list.length >= MAX_PAIRS) return false;
+      const before = list.slice();
+      list.push(Object.assign({}, pair));
+      normalizePairs(state);
+      if (!save()) {
+        state.pairs = before;
+        return false;
+      }
+      return true;
+    },
+
     notesAll: () => state.notes,
     /* ── Articles ─────────────────────────────────────────────────
        The reading room keeps one small fact per article: the day it was
@@ -700,6 +872,19 @@
         if (!state.readArticles[id] || day < state.readArticles[id]) state.readArticles[id] = day;
       });
       if (data.streak && data.streak.last > state.streak.last) state.streak = data.streak;
+      // Pairs join by their two words, not by id: the same comparison saved
+      // on two devices is one pair, and the local copy is never overwritten.
+      const pairIds = new Set((state.pairs || []).map((p) => p.id));
+      const pairKeys = new Set((state.pairs || []).map((p) => pairKey(p.a, p.b)));
+      (Array.isArray(data.pairs) ? data.pairs : []).forEach((p) => {
+        // The cap stops *new* pairs from joining; it never evicts a local one.
+        if (state.pairs.length >= MAX_PAIRS) return;
+        if (!p || !p.a || !p.b || pairIds.has(p.id) || pairKeys.has(pairKey(p.a, p.b))) return;
+        state.pairs.push(Object.assign({}, p));
+        pairIds.add(p.id);
+        pairKeys.add(pairKey(p.a, p.b));
+      });
+      normalizePairs(state);
       // Folders first: the same id wins; a new id with the same name joins
       // the local folder; anything else is added. Entries are remapped.
       const folderMap = {};
@@ -754,6 +939,7 @@
       });
       delete state.app; delete state.version; delete state.exported;
       normalizeWallet(state);
+      normalizePairs(state);
       save();
       return true;
     },
@@ -1078,6 +1264,7 @@
         library: state.library,
         wallet: state.wallet,
         walletFolders: state.walletFolders,
+        pairs: state.pairs,
       });
       lastUndo = null;
       save();
