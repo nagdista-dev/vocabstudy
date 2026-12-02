@@ -45,13 +45,14 @@
     wallet: [],                                    // words met in an example, kept for later: [{ id, word, sentence, source, added, folder }]
     walletFolders: BUILTIN_FOLDERS.map((f) => ({ ...f })),   // General and Shared are built in; the rest are the learner's
     readArticles: {},                              // article id → the day it was finished (views/articles.js)
+    savedArticles: {},                             // article id → the day it was kept (views/articles.js)
     reminder: "",                                  // "9 PM": the daily calendar reminder the learner added (views/home.js)
     weekSeen: "",                                  // the Saturday of the last weekly report opened (core/week.js)
     milestone: 0,                                  // the highest mastered-words milestone celebrated
     best: {},                                      // "match" → best time in ms
     settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true,
                 accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, cardFront: "ar", newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false,
-                readingSize: "md", readingFace: "sans", readingLead: "normal", readingMarks: true,
+                readingSize: "md", readingFace: "serif", readingLead: "normal", readingMarks: true,
                 quizTypes: ["meaning", "arabic", "english", "gap", "listen"] },
   };
 
@@ -601,6 +602,20 @@
       const seen = state.readArticles || (state.readArticles = {});
       if (seen[id]) return false;
       seen[id] = VS.todayKey();
+      save();
+      return true;
+    },
+    /* A bookmark is not a lesson: one id, one day kept, nothing scheduled.
+       It travels with the rest of the state in a backup, so saved articles
+       survive a restore and a device transfer like every other choice. */
+    articlesSaved: () => state.savedArticles || {},
+    articleIsSaved: (id) => !!(state.savedArticles || {})[id],
+    /** Toggle a bookmark. Returns its new state, or false for a bad id. */
+    articleToggleSave(id) {
+      if (!id) return false;
+      const kept = state.savedArticles || (state.savedArticles = {});
+      if (kept[id]) { delete kept[id]; save(); return false; }
+      kept[id] = VS.todayKey();
       save();
       return true;
     },
