@@ -13,7 +13,7 @@
      #/word/write?id=borrow  an activity over one word
                              modes: cards | quiz | spell | match | speak | write
      #/words?tag=IELTS       Your words: the whole library, its filters in the address (#/ is Today)
-     #/add                   add words: type, paste a table, upload files
+     #/add                   add words: one word, from text, or with AI
      #/data                  backup, restore (merge/replace), export words
      #/reset                 start over: backup first, then type RESET
      #/transfer              move words and progress to another device by QR code
@@ -416,7 +416,7 @@
         id: "library", title: "Library",
         links: [
           { id: "words", label: "Your words", detail: "Search, filter and organise", icon: "book", href: "#/words", on: on.words, keywords: "words library search filter tags organise كلمات مكتبة" },
-          { id: "add", label: "Add words", detail: "Type, paste or upload", icon: "plus", href: "#/add", on: on.add, keywords: "add import paste upload file csv tsv excel إضافة كلمات" },
+          { id: "add", label: "Add words", detail: "Type a word, or bring a list", icon: "plus", href: "#/add", on: on.add, keywords: "add import paste upload file csv tsv excel إضافة كلمات" },
           { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words saved from examples", icon: "wallet", href: "#/wallet", on: on.wallet, count: kept, keywords: "wallet saved keep examples محفظة" },
           { id: "print", label: "Print & PDF", detail: "A worksheet, test or list", icon: "print", href: "#/print/pick", on: on.print, keywords: "print pdf worksheet test list paper طباعة" },
           { id: "share", label: "Share words", detail: "Send a list to a friend", icon: "share", href: "#/share", on: on.share, keywords: "share send link qr csv message friend مشاركة" },
@@ -840,8 +840,11 @@
     // seconds in interrupts the one thing the screen exists for; the
     // invitation can wait for the list or any other screen.
     const reading = current && current.name === "article";
+    // Adding a word is a capture, not browsing: the invitation must never
+    // stand between the learner and the box (or over the AI steps).
+    const adding = current && current.name === "import";
     return !isStandalone() && !installedNow && phoneOnly() && !typing && !aiBusy
-      && current && current.name !== "start" && !studio && !reading
+      && current && current.name !== "start" && !studio && !reading && !adding
       && document.body.dataset.mode !== "activity"
       && !document.querySelector("#settings[open], dialog[open]:not(#installNudge), .update-bar, .toast.is-on");
   }

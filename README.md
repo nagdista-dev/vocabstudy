@@ -50,8 +50,8 @@ Read the complete machine-readable sources here:
    Met it in an article, a series or an email? **Share it to VocabStudy**
    (phone), click the **bookmarks-bar button** (computer), or paste the
    paragraph into **From text** and tap the words you don't know — each keeps
-   the sentence it came from. Or paste a list from Excel / Google Sheets /
-   Notion, or upload `.csv` / `.tsv` files. Each word lives in your library
+   the sentence it came from. Or bring a list from Excel / Google Sheets /
+   Notion — or a `.csv` / `.tsv` file — through **Backup & export**. Each word lives in your library
    once: duplicates are caught.
 2. **Follow today's plan**, right above your words:
    **Recall** what's due → **Learn new words** (10 a day by default) →

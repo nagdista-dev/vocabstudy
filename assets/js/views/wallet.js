@@ -706,7 +706,7 @@
 
       /* Nothing is added from here in one tap: both doors open the Add
          screen with the word, its Arabic and its sentence filled in, and the
-         learner checks it there. "Make with AI" opens the With AI tab (the
+         learner checks it there. "Make with AI" opens With AI (the
          prompt carries the sentence and Arabic, so the AI explains THAT
          meaning); "Add now" opens the form when Auto-fill is off. The word
          leaves the wallet once it is added. */

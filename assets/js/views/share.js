@@ -156,7 +156,7 @@
     a.download = "vocabstudy-" + (s.title || "shared").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + ".csv";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    VS.toast("File saved. Your friend opens it in Add → Upload files.");
+    VS.toast("File saved. Your friend opens it in Backup & export → Import words.");
   }
 
   function sourceBar() {

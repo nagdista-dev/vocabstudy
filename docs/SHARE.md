@@ -54,7 +54,7 @@
    level and IPA ✓ · Where I met it ☐ · or **Words only**.
 4. **Send.** Share… (the phone's own share sheet: WhatsApp, Telegram, Mail),
    Copy link, Copy as a message (a readable list + the link), QR code, and
-   Download a file (CSV, opens in Add → Upload files).
+   Download a file (CSV, opens in Backup & export → Import words).
 
 Desktop: the list on the left, the note, options and send panel on the right
 (sticky). Phone: one column, the send panel last, a bottom bar "Share 12

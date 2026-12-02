@@ -1,96 +1,33 @@
-/* views/import.css — the "Add words" screen: paste → check → save. */
+/* views/import.css — the "Add words" screen: one slip, two doors, your shelf. */
 
-.import-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
-/* Desktop "Type a word": the form and the shelf sit side by side instead of
-   stretching one input across the whole page. Other tabs keep the full width
-   their table or text preview needs. */
-@media (min-width: 1024px) {
-  .import-page.is-type { grid-template-columns: minmax(0, 1fr) 380px; align-items: start; }
-  .import-page.is-type > .page-head { grid-column: 1 / -1; }
-  .import-page.is-type > .import-main { grid-column: 1; grid-row: 2; }
-  .import-page.is-type > .import-side { grid-column: 2; grid-row: 2; }
-}
-.import-tabs { width: fit-content; max-width: 100%; }
-.import-tabs .tab-short { display: none; }
-/* Phones: all three ways stay visible — equal columns, short one-line labels. */
-@media (max-width: 599px) {
-  .import-tabs { width: 100%; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
-  .import-tabs button { white-space: nowrap; padding: 4px 6px; text-align: center; }
-  .import-tabs .tab-long { display: none; }
-  .import-tabs .tab-short { display: inline; }
+.add-page { display: grid; gap: var(--s-5); }
+.add-head { margin: 0; }.add-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); align-items: start; }
+.add-main { display: grid; gap: var(--s-4); min-width: 0; }
+.add-rail { min-width: 0; }
+
+/* The slip: the page's one job, as paper on the desk. */
+.add-slip {
+  display: grid; gap: var(--s-3); min-width: 0;
+  padding: var(--s-4);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
 }
 
-/* Type a word */
-.word-form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
-.word-form .is-wide { grid-column: 1 / -1; }
-
-/* Upload files */
-.drop {
-  display: grid; justify-items: center; gap: var(--s-2); text-align: center; cursor: pointer;
-  padding: var(--s-6) var(--s-4); border: 2px dashed var(--line-strong); border-radius: var(--r-lg);
-  color: var(--ink-2); transition: border-color var(--fast), background var(--fast);
-}
-.drop:hover { border-color: var(--brand); background: var(--brand-soft); }
-.drop .icon { color: var(--brand); transform: rotate(-90deg); }
-.drop b { color: var(--ink); font-size: var(--text-lg); }
-.drop code { font-size: .85em; padding: 1px 5px; border-radius: 4px; background: var(--surface-2); }
-.file-list { display: grid; gap: var(--s-2); }
-.file-row { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md); }
-.file-name { display: grid; flex: 1; min-width: 180px; }
-.import-step { padding: var(--s-5); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
-.import-step h2 { display: flex; align-items: center; gap: var(--s-3); font-size: var(--text-lg); }
-.import-step h2 .step-n { width: 30px; height: 30px; font-size: var(--text-sm); background: var(--brand); color: var(--on-brand); }
-
-.import-text {
-  width: 100%; min-height: 180px; max-height: 50vh; resize: none; field-sizing: content;
-  padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);
-  background: var(--surface-2); color: var(--ink);
-  font: 400 .9rem/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace;
-  tab-size: 18; white-space: pre; overflow-x: auto;
-}
-.import-text:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); background: var(--surface); }
-
-.import-summary { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
-.badge.is-bad { background: var(--bad-soft); color: var(--bad); }
-
-.import-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r-md); max-height: 520px; overflow-y: auto; }
-.import-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
-.import-table th {
-  position: sticky; top: 0; z-index: var(--z-base); background: var(--surface-2);
-  text-align: start; font-weight: 600; color: var(--ink-2); padding: var(--s-2) var(--s-3); white-space: nowrap;
-}
-.import-table td { padding: var(--s-2) var(--s-3); border-top: 1px solid var(--line); vertical-align: top; min-width: 90px; }
-.import-table td:nth-child(4), .import-table td:nth-child(5) { min-width: 220px; }
-.import-table tr.is-bad td { background: color-mix(in srgb, var(--bad-soft) 60%, transparent); }
-.row-status { display: inline-block; padding: 2px 8px; border-radius: var(--r-sm); font-size: var(--text-xs); font-weight: 700; white-space: nowrap; }
-.row-status.is-ok { background: var(--good-soft); color: var(--good); }
-.row-status.is-warn { background: var(--note-soft); color: var(--note-ink); }
-.row-status.is-bad { background: var(--bad-soft); color: var(--bad); }
-.row-status.is-dup { background: var(--surface-2); color: var(--ink-2); }
-.row-status.is-needar { background: var(--note-soft); color: var(--note-ink); }
-.row-status.is-repeat { background: var(--surface-2); color: var(--ink-3); }
-.row-status.is-another { background: var(--brand-soft); color: var(--brand); }
-.import-table tr.is-dup td { color: var(--ink-3); }
-.import-table tr.is-needar td { background: color-mix(in srgb, var(--note-soft) 55%, transparent); }
-.import-table tr.is-another td { background: color-mix(in srgb, var(--brand-soft) 32%, transparent); }
-.row-issues { display: block; margin-top: 2px; font-size: var(--text-xs); color: var(--ink-3); }
-
-.import-done { display: flex; align-items: center; gap: var(--s-2); color: var(--good); font-weight: 600; }
-.import-step code { font-size: .85em; padding: 1px 5px; border-radius: 4px; background: var(--surface-2); }
-
-.btn.danger { color: var(--bad); }
-
-/* Type a word: one line, Enter adds it. Details are optional. */
+/* ── Type a word: one line, Enter adds it; the details stay folded ── */
 .add-form { display: grid; gap: var(--s-3); }
-.add-form .field-xl input { text-align: start; letter-spacing: 0; }
-@media (max-width: 599px) {
-  .add-form .field-xl input { font-size: 1rem; }
-  .add-form .add-line .btn { padding: 0 var(--s-3); }
+.add-form .add-line { grid-template-columns: minmax(0, 1fr) auto; }
+.add-form .field-xl { min-height: 60px; padding-inline: var(--s-3); }
+/* The highlighter grows under exactly the typed word, as on Today. */
+.add-form .field-xl input {
+  height: 58px; text-align: start; letter-spacing: 0;
+  font-size: var(--text-xl); font-weight: 500;
+  background: linear-gradient(transparent 62%, var(--mark) 62%, var(--mark) 88%, transparent 88%) no-repeat;
+  background-size: var(--mark-w, 0px) 100%;
+  transition: background-size 260ms var(--ease);
 }
-@media (max-width: 374px) {
-  .add-form .add-line .btn { width: 46px; padding: 0; }
-  .add-form .add-label { display: none; }
-}
+.add-form .field-xl input:dir(rtl) { font-family: var(--font-arabic); }
+.add-form .add-line .btn { flex: none; min-height: 60px; }
+.add-form .hint { margin: 0; font-size: var(--text-xs); }
 .add-more { border-top: 1px solid var(--line); padding-top: var(--s-3); }
 .add-more > summary {
   display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--tap);
@@ -100,9 +37,118 @@
 .add-more > summary .icon { transition: transform var(--fast); }
 .add-more[open] > summary .icon { transform: rotate(90deg); }
 .add-more .word-form { margin-top: var(--s-3); }
+.add-form .is-filled { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
 
-/* Latest words: the shelf under the form, so the screen is never empty. */
-.recent-list { list-style: none; padding: 0; display: grid; }
+.word-form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4); }
+.word-form .is-wide { grid-column: 1 / -1; }
+
+/* ── The two other ways in: quiet rows, not a tab bar ────────────── */
+.add-divide {
+  display: flex; align-items: center; gap: var(--s-3);
+  margin-top: var(--s-1);
+  color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
+}
+.add-divide::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.way-list { display: grid; border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; }
+.way-row {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 60px;
+  padding: 8px var(--s-3);
+  border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none;
+  color: inherit; font: inherit; text-align: start; cursor: pointer;
+  transition: background-color var(--fast);
+}
+.way-list .way-row:first-child { border-top: 0; }
+.way-row:hover { background: var(--surface-2); }
+.way-row:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.way-ico {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: var(--r-md); background: var(--brand-soft); color: var(--brand);
+}
+.way-ico .icon { width: 18px; height: 18px; }
+.way-copy { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.way-copy b { font-size: var(--text-md); color: var(--ink); }
+.way-copy small { font-size: var(--text-xs); line-height: 1.4; color: var(--ink-3); }
+.way-row:hover .way-copy b { color: var(--brand); }
+.way-chev { flex: none; color: var(--ink-3); }
+
+.add-file-link {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: var(--tap); font-size: var(--text-sm); font-weight: 500;
+  color: var(--ink-2); text-decoration: none;
+}
+.add-file-link .icon { color: var(--ink-3); }
+.add-file-link:hover { color: var(--brand); text-decoration: underline; }
+.add-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--s-1) var(--s-4);
+}
+.add-foot .add-privacy { border: 0; padding: 0; }
+.add-privacy {
+  display: flex; align-items: flex-start; gap: 6px; margin: 0;
+  font-size: var(--text-xs); line-height: 1.5; color: var(--ink-3);
+}
+.add-privacy .icon { flex: none; width: 13px; height: 13px; margin-top: 2px; }
+
+/* ── A secondary way in takes the desk, with one clear way back ──── */
+.add-mode { display: grid; gap: var(--s-2); min-width: 0; }
+.add-back {
+  justify-self: start; display: inline-flex; align-items: center; gap: 6px;
+  min-height: var(--tap); padding: 0 var(--s-2) 0 0;
+  border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--brand);
+}
+.add-back:hover { text-decoration: underline; }
+.add-mode-body {
+  display: grid; gap: var(--s-4); min-width: 0;
+  padding: var(--s-4);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
+.add-mode-head { display: grid; gap: var(--s-1); }
+.add-mode-head h2 { font-size: var(--text-xl); scroll-margin-top: calc(var(--bar-h) + var(--s-3)); }
+.add-mode-head h2:focus { outline: none; }
+.add-mode-head h2:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
+.add-mode-head .hint { margin: 0; }
+
+/* ── From text: the learner marks words in a paragraph ──────────── */
+.collect-text {
+  margin-top: var(--s-3); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
+  font-family: var(--font-word); font-size: var(--text-lg); line-height: 2.1; overflow-wrap: anywhere;
+}
+.tok {
+  font: inherit; color: inherit; line-height: inherit; padding: 1px 2px; margin: 0 -2px; border: 0; border-radius: 4px;
+  background: transparent; cursor: pointer; transition: background-color var(--fast) var(--ease);
+}
+.tok:hover { background: var(--surface-2); }
+.tok[aria-pressed="true"] { background: var(--mark); color: var(--on-mark); }
+.tok.is-known { color: var(--ink-3); text-decoration: underline dotted; text-underline-offset: 4px; }
+.tok:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+/* A word and the punctuation after it stay on one line ("sick." never breaks before the dot). */
+.tok-wrap { white-space: nowrap; }
+.collect-picked { display: grid; gap: var(--s-3); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+.collect-chips { gap: var(--s-2); }
+.collect-chip { display: inline-flex; align-items: baseline; gap: var(--s-2); padding: 4px 10px; border-radius: var(--r-sm); background: var(--mark-soft); color: var(--on-mark-soft); font-weight: 600; }
+.collect-chip.is-known { background: var(--surface-2); color: var(--ink-3); text-decoration: line-through; }
+.collect-chip bdi { font-family: var(--font-arabic); font-weight: 500; color: var(--ink-2); }
+.collect-join { margin-top: var(--s-2); }
+.collect-input { font-family: var(--font-word); font-size: var(--text-md); line-height: 1.5; }
+.capture-help { margin-top: var(--s-5); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface-2); }
+.capture-help summary { display: flex; align-items: center; gap: var(--s-2); min-height: var(--tap); cursor: pointer; font-weight: 600; }
+.capture-help[open] { display: grid; gap: var(--s-2); }
+.capture-help p { font-size: var(--text-sm); color: var(--ink-2); }
+.bookmarklet { cursor: grab; }
+.import-done { display: flex; align-items: center; gap: var(--s-2); color: var(--good); font-weight: 600; }
+.btn.danger { color: var(--bad); }
+
+/* ── Your shelf: newest words, so the screen is never empty ─────── */
+.recent-card { padding: var(--s-4); }
+.recent-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
+  padding-bottom: var(--s-2);
+}
+.recent-head h2 { font-size: var(--text-lg); }
+.recent-count { font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
+.recent-list { list-style: none; margin: 0; padding: 0; display: grid; }
 .recent-list li { border-top: 1px solid var(--line); }
 .recent-list li:first-child { border-top: 0; }
 /* Two scannable lines per word — headword, then its state — so every row
@@ -126,10 +172,25 @@
   font-size: var(--text-2xs); color: var(--ink-3);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.recent-state { font-weight: 600; }
+.recent-state[data-s="learning"] { color: var(--on-mark-soft); }
+.recent-state[data-s="mastered"] { color: var(--good); }
+.recent-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-3); }
+.recent-learn { justify-self: start; margin: 0; }
+.recent-all { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap); font-size: var(--text-sm); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.recent-all:hover { text-decoration: underline; }
+.recent-chev { flex: none; color: var(--ink-3); transition: transform var(--fast); }
 
-/* Empty library: one quiet explanation of the method instead of dead paper. */
-.import-next { padding: var(--s-4) var(--s-5) var(--s-3); }
-.import-next h2 { font-size: var(--text-md); }
+/* Empty library: one folded explanation of the method instead of dead paper. */
+.import-next { padding: var(--s-3) var(--s-4); }
+.next-summary {
+  display: flex; align-items: center; gap: var(--s-2);
+  min-height: var(--tap); cursor: pointer; list-style: none;
+  font-size: var(--text-sm); color: var(--ink);
+}
+.next-summary::-webkit-details-marker { display: none; }
+.next-summary b { font-weight: 600; }
+.next-fold[open] .recent-chev { transform: rotate(90deg); }
 .import-next-list { list-style: none; padding: 0; display: grid; margin-top: var(--s-2); }
 .import-next-list li {
   display: grid; grid-template-columns: 76px minmax(0, 1fr);
@@ -138,76 +199,13 @@
 .import-next-when { color: var(--ink-3); font-size: var(--text-xs); font-weight: 700; padding-top: 1px; }
 .import-next-list p { color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45; }
 
-#importCheck { scroll-margin-top: calc(var(--bar-h) + var(--s-3)); }
-
-/* Phones: each row becomes a small labelled card instead of a wide table */
-@media (max-width: 599px) {
-  .import-table-wrap { border: 0; max-height: none; overflow: visible; }
-  .import-table thead { display: none; }
-  .import-table, .import-table tbody, .import-table tr, .import-table td { display: block; width: 100%; }
-  .import-table tr { border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-3); margin-bottom: var(--s-2); background: var(--surface); }
-  .import-table tr.is-bad { background: color-mix(in srgb, var(--bad-soft) 60%, var(--surface)); }
-  .import-table tr.is-needar { border-color: color-mix(in srgb, var(--note) 45%, var(--line)); }
-  .import-table tr.is-another { border-inline-start: 3px solid var(--brand); }
-  .import-table td { border: 0; padding: 2px 0; min-width: 0; }
-  .import-table tr.is-bad td { background: none; }
-  .import-table td[data-label]::before { content: attr(data-label) ": "; color: var(--ink-3); font-size: var(--text-xs); font-family: var(--font-body); }
-  .import-table td[lang="ar"] { text-align: right; }
-  .import-table td[lang="ar"]::before { float: left; }
-  .import-table .c-status { margin-bottom: var(--s-1); }
-  .import-step { padding: var(--s-4); }
-  .import-step .row .btn { flex: 1 1 auto; }
-  .word-form { grid-template-columns: 1fr; }
-}
-
-/* ── From text: the learner marks words in a paragraph, like a highlighter on paper ── */
-.collect-text {
-  margin-top: var(--s-3); padding: var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
-  font-family: var(--font-word); font-size: var(--text-lg); line-height: 2.1; overflow-wrap: anywhere;
-}
-.tok {
-  font: inherit; color: inherit; line-height: inherit; padding: 1px 2px; margin: 0 -2px; border: 0; border-radius: 4px;
-  background: transparent; cursor: pointer; transition: background-color var(--fast) var(--ease);
-}
-.tok:hover { background: var(--surface-2); }
-.tok[aria-pressed="true"] { background: var(--mark); color: var(--on-mark); }
-.tok.is-known { color: var(--ink-3); text-decoration: underline dotted; text-underline-offset: 4px; }
-.tok:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
-.collect-picked { display: grid; gap: var(--s-3); margin-top: var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
-.collect-chips { gap: var(--s-2); }
-.collect-chip { padding: 4px 10px; border-radius: var(--r-sm); background: var(--mark-soft); color: var(--on-mark-soft); font-weight: 600; }
-.collect-chip.is-known { background: var(--surface-2); color: var(--ink-3); text-decoration: line-through; }
-.capture-help { margin-top: var(--s-5); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface-2); }
-.capture-help summary { display: flex; align-items: center; gap: var(--s-2); min-height: var(--tap); cursor: pointer; font-weight: 600; }
-.capture-help[open] { display: grid; gap: var(--s-2); }
-.capture-help p { font-size: var(--text-sm); color: var(--ink-2); }
-.bookmarklet { cursor: grab; }
-.collect-input { font-family: var(--font-word); font-size: var(--text-md); line-height: 1.5; }
-
-/* From text: a word and the punctuation after it stay on one line ("sick." never breaks before the dot). */
-.tok-wrap { white-space: nowrap; }
-/* Picked words show their meaning before they're added (views/import.js glossPicked). */
-.collect-chip { display: inline-flex; align-items: baseline; gap: var(--s-2); }
-.collect-chip bdi { font-family: var(--font-arabic); font-weight: 500; color: var(--ink-2); }
-.collect-join { margin-top: var(--s-2); }
-
-/* Add → the newest words: a small link to all of them, one clear way to learn the new ones. */
-.recent-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
-.recent-all { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap); font-size: var(--text-sm); font-weight: 600; text-decoration: none; white-space: nowrap; }
-.recent-all:hover { text-decoration: underline; }
-.recent-state { font-weight: 600; }
-.recent-state[data-s="learning"] { color: var(--on-mark-soft); }
-.recent-state[data-s="mastered"] { color: var(--good); }
-.recent-learn { justify-self: start; margin-top: var(--s-3); }
-
-.add-form .is-filled { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
-
-/* ── Add → With AI: a guided four-step checklist ─────────────────────
+/* ── With AI: a guided four-step checklist ────────────────────────
    One open step at a time. A 1px rail in the number margin carries the
    progress; a completed step folds to a one-line receipt with Edit.
    The rail is drawn per step and reaches the next node, so a tall open
    panel never pulls the line past the last step. */
-.ai-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin-top: var(--s-4); }
+.ai-modes { width: fit-content; max-width: 100%; }
+.ai-add { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); margin-top: 0; }
 .ai-flow-list { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .ai-flow-step { position: relative; min-width: 0; padding-block: var(--s-2); }
 .ai-flow-step:first-child { padding-block-start: 0; }
@@ -234,6 +232,7 @@
   color: var(--ink); scroll-margin-top: calc(var(--bar-h) + var(--s-3));
 }
 .ai-flow-title:focus { outline: none; }   /* a heading is announced, not operated */
+.ai-flow-title:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
 .ai-flow-step.is-next .ai-flow-title { color: var(--ink-2); font-weight: 600; }
 .ai-flow-desc { margin: 0; font-size: var(--text-xs); line-height: 1.5; color: var(--ink-3); }
 .ai-flow-step.is-done .ai-flow-desc, .ai-flow-step.is-next .ai-flow-desc { display: none; }
@@ -244,7 +243,7 @@
 }
 .ai-flow-step.is-done .ai-flow-receipt { display: block; }
 .ai-flow-edit {
-  display: none; flex: none; align-items: center; min-height: var(--tap);
+  display: none; flex: none; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap);
   margin-block: calc(var(--s-2) * -1); padding: 0 var(--s-2);
   border: 0; border-radius: var(--r-sm); background: none;
   font: inherit; font-size: var(--text-xs); font-weight: 700; color: var(--brand); cursor: pointer;
@@ -257,7 +256,7 @@
 .ai-flow-next { min-height: var(--tap); }
 .ai-flow-next .icon { margin-inline-start: 2px; }
 .ai-flow-alt { margin: var(--s-3) 0 0; font-size: var(--text-xs); color: var(--ink-3); }
-.ai-flow-alt .link-btn { min-height: 32px; padding: 0; font-size: inherit; font-weight: 700; color: var(--brand); }
+.ai-flow-alt .link-btn { min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s-1); font-size: inherit; font-weight: 700; color: var(--brand); }
 .ai-add-words textarea {
   width: 100%; min-height: 84px; padding: var(--s-3); resize: vertical;
   border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
@@ -274,8 +273,8 @@
   border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
   transition: opacity var(--fast), border-color var(--fast), background var(--fast);
 }
-.ai-row.is-off { opacity: .55; }
-.ai-row.is-dup { opacity: .72; background: var(--surface-2); }
+.ai-row.is-off { background: var(--surface-2); }
+.ai-row.is-dup { background: var(--surface-2); }
 .ai-row.is-needar { border-color: color-mix(in srgb, var(--note) 45%, var(--line)); }
 .ai-row.is-another { border-inline-start: 3px solid var(--brand); }
 
@@ -295,7 +294,7 @@
   list-style: none; cursor: pointer; flex-wrap: wrap;
 }
 .ai-row-n { margin-top: 3px; }
-.ai-row-status { margin-top: 1px; }
+.ai-row-status { margin-top: 1px; margin-inline-start: auto; }
 .ai-row-chev { position: absolute; inset-inline-end: 0; top: 16px; margin: 0; }
 .ai-row-summary::-webkit-details-marker { display: none; }
 /* The number is a margin mark, not content: it keeps the eye on one card
@@ -305,7 +304,7 @@
   font-size: var(--text-2xs); font-variant-numeric: tabular-nums;
   color: var(--ink-3); letter-spacing: .04em;
 }
-.ai-row-title { display: flex; align-items: baseline; gap: 4px var(--s-2); flex: 1 1 6ch; min-width: 0; flex-wrap: wrap; }
+.ai-row-title { display: flex; align-items: baseline; gap: 4px var(--s-2); flex: 1 1 16ch; min-width: 0; flex-wrap: wrap; }
 .ai-row-title b { font-size: var(--text-md); color: var(--ink); overflow-wrap: anywhere; }
 .ai-row-sense { font-size: var(--text-xs); font-style: italic; color: var(--ink-2); }
 .ai-row-meta { font-size: var(--text-xs); color: var(--ink-3); min-width: 0; }
@@ -384,6 +383,11 @@
   .ai-add-bar { bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom)); }
   .ai-review:has(.ai-rows) { padding-bottom: calc(var(--tab-clear) + 76px + env(safe-area-inset-bottom)); }
 }
+@media (min-width: 1024px) {
+  /* The fixed Add bar floats over the foot of the page: leave room so the
+     spreadsheet link and the privacy line can scroll clear of it. */
+  .add-page:has(.ai-add-bar) { padding-bottom: 96px; }
+}
 
 /* Step 1 inputs (words, topic, count, Arabic). */
 .ai-in-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--s-2) var(--s-3); }
@@ -394,6 +398,12 @@
   background: var(--surface); font: inherit; font-size: var(--text-md); color: var(--ink);
 }
 .ai-in select { min-width: 84px; font-size: var(--text-sm); }
+
+/* iOS zooms the page when a field under 16px takes focus. */
+@media (pointer: coarse), (max-width: 599px) {
+  .ai-row-fields input:not([lang="ar"]), .ai-row-fields textarea,
+  .ai-in input, .ai-in select, .ai-fill-input, .ai-add-words textarea { font-size: 16px; }
+}
 
 @media (max-width: 599px) {
   /* On a phone the numbered rows are the progress; the rail would eat the
@@ -409,61 +419,26 @@
   .ai-row-fields { grid-template-columns: minmax(0, 1fr); }
   .ai-mistake-grid { grid-template-columns: minmax(0, 1fr); }
   .ai-row-status { margin-inline-start: 0; }
+
+  .add-slip, .add-mode-body { padding: var(--s-4); }
+  .add-form .field-xl input { font-size: var(--text-lg); }
+  .add-form .add-line .btn { padding: 0 var(--s-3); }
+  .way-copy small { font-size: var(--text-xs); }
+  .add-foot { flex-direction: column; align-items: flex-start; gap: var(--s-2); }
+  .recent-list li:nth-child(n + 4) { display: none; }   /* three words are enough on a phone */
+  .recent-foot { flex-direction: column; align-items: stretch; }
+  .recent-all { justify-content: center; }
 }
 
-/* Eight ways in: the tab row wraps on a computer and scrolls sideways on a phone
-   (a fade at the edge says there is more), never squeezing labels. */
-.import-tabs { display: flex; flex-wrap: wrap; width: auto; max-width: 100%; }
-.import-tabs button { flex: none; }
-@media (max-width: 599px) {
-  .import-tabs {
-    display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; grid-template-columns: none;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-            mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
-  }
-  .import-tabs::-webkit-scrollbar { display: none; }
-  .import-tabs button { padding: 4px 12px; }
+@media (max-width: 374px) {
+  .add-form .add-line .btn { width: 48px; padding: 0; }
+  .add-form .add-label { display: none; }
+  .way-ico { width: 36px; height: 36px; }
 }
 
-
-/* With AI | Yourself: two big tabs side by side; under the open one, its ways in
-   one segmented row with equal parts — one line on every screen. */
-.import-ways { display: grid; gap: var(--s-3); }
-.import-groups { display: grid; grid-template-columns: 1fr 1fr; border-bottom: 1px solid var(--line); }
-.import-groups button {
-  display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2);
-  min-height: 48px; margin-bottom: -1px; padding: 0 var(--s-3);
-  border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer;
-  font: inherit; font-size: var(--text-md); font-weight: 700; color: var(--ink-3);
-  transition: color var(--fast), border-color var(--fast);
-}
-.import-groups button .icon { width: 16px; height: 16px; }
-.import-groups button:hover { color: var(--ink); }
-.import-groups button[aria-pressed="true"] { color: var(--brand); border-bottom-color: var(--brand); }
-.import-ways .import-tabs { display: grid; width: 100%; max-width: none; margin: 0; }
-.import-ways .import-tabs.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.import-ways .import-tabs.is-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.import-ways .import-tabs button { min-width: 0; padding: 0 var(--s-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 599px) {
-  .import-ways .import-tabs { -webkit-mask-image: none; mask-image: none; overflow: visible; }
-}
-
-/* Newest words: a side column on a computer; on a phone one folded line
-   ("Newest words · 26 words ›") that opens on a tap. */
-.recent-fold > summary { display: flex; align-items: center; gap: var(--s-2); list-style: none; cursor: pointer; }
-.recent-fold > summary::-webkit-details-marker { display: none; }
-.recent-fold > summary h2 { margin: 0; }
-.recent-count { margin-inline-start: auto; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
-.recent-chev { flex: none; color: var(--ink-3); transition: transform var(--fast); }
-.recent-fold[open] .recent-chev { transform: rotate(90deg); }
-.recent-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); margin-top: var(--s-3); }
-.recent-foot .recent-learn { margin: 0; }
-@media (min-width: 600px) {
-  .recent-fold > summary { cursor: default; pointer-events: none; }   /* always open beside the form */
-  .recent-chev { display: none; }
-}
-@media (max-width: 599px) {
-  .recent-card { padding-block: var(--s-2); }
-  .recent-fold > summary { min-height: var(--tap); }
-  .recent-fold > summary h2 { font-size: var(--text-md); }
+/* A computer: the slip and the shelf side by side, as on the desk. */
+@media (min-width: 1024px) {
+  .add-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s-6); }
+  .add-slip, .add-mode-body { padding: var(--s-5); }
+  .recent-list li:nth-child(n + 7) { display: none; }
 }

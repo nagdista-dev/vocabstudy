@@ -90,7 +90,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `#/pick/<mode>?filters` | activity | a filtered list from the library |
 | `#/words?filters` | the library with filters (same screen as `#/`) | filtered and sorted |
 | `#/wallet` | words kept from examples, waiting to be learned | wallet entries |
-| `#/add[?tab=text]` | add words: type, from text, paste a list, upload | — |
+| `#/add[?tab=text\|ai\|ai-topic\|ai-ar]` | add words: one word, from text, or with AI | — |
 | `index.html?share-text=…` | a word or short phrase shared to the app → Wallet; longer text → `VS.capture` → Add words | — |
 | `#/data` | backup, restore, export | — |
 | `#/stats` | progress charts, this week, next milestone | history |

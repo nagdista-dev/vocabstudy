@@ -94,8 +94,22 @@
                 <p><b>Merge</b> keeps the stronger memory of each word from both. <b>Replace</b> erases what's on this device and puts the file's words in their place.</p>
               </div>
               <div class="row data-actions">
-                <label class="btn">Merge with this device<input type="file" accept=".json,application/json" data-restore="merge" hidden></label>
-                <label class="btn btn-danger-quiet">Replace everything<input type="file" accept=".json,application/json" data-restore="replace" hidden></label>
+                <button class="btn" type="button" data-pick="merge">Merge with this device</button>
+                <input type="file" accept=".json,application/json" data-restore="merge" hidden>
+                <button class="btn btn-danger-quiet" type="button" data-pick="replace">Replace everything</button>
+                <input type="file" accept=".json,application/json" data-restore="replace" hidden>
+              </div>
+            </div>
+
+            <div class="data-row">
+              <div class="data-row-head">
+                <h2>Import words</h2>
+                <p>A <code>.csv</code> or <code>.tsv</code> from this app, Excel, Google Sheets or Notion. Only the word is required — the Arabic, definition and example fill in.</p>
+              </div>
+              <div class="row data-actions">
+                <button class="btn" type="button" id="importWordsBtn" data-pick="import">Choose a file</button>
+                <input type="file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" data-import-words hidden>
+                <a class="btn btn-quiet" href="assets/sample-import.tsv" download>Sample table</a>
               </div>
             </div>
 
@@ -124,12 +138,54 @@
             <a class="btn btn-danger-quiet" href="#/reset">Start over…</a>
           </section>
 
-          <p class="hint data-foot">A CSV export can be added back with <a href="#/add">Add words</a> → Upload files.
+          <p class="hint data-foot">Use <b>Import words</b> above to bring a CSV export back.
             Word sheets and PDFs: <a href="#/print/all">Print &amp; PDF</a>.</p>
         </div>`;
     },
 
     mount(root) {
+      // The visible buttons open the hidden pickers: a hidden input inside a
+      // label cannot take keyboard focus, so Tab would skip the whole action.
+      VS.$$("[data-pick]", root).forEach((btn) => btn.addEventListener("click", () => {
+        const input = btn.dataset.pick === "import"
+          ? VS.$("[data-import-words]", root)
+          : VS.$(`[data-restore="${btn.dataset.pick}"]`, root);
+        if (input) input.click();
+      }));
+      const importWords = VS.$("[data-import-words]", root);
+      if (importWords) importWords.addEventListener("change", async () => {
+        const file = importWords.files[0];
+        importWords.value = "";                    // the same file can be chosen again
+        if (!file) return;
+        let text = "";
+        try { text = await file.text(); } catch (e) { VS.toast("That file could not be read."); return; }
+        const parsed = VS.importer.parse(text).rows;
+        const bad = parsed.filter((r) => !r.word || r.issues.some((i) => i.kind === "error")).length;
+        const rows = parsed
+          .filter((r) => r.word && !r.issues.some((i) => i.kind === "error"))
+          .map((r) => { const w = Object.assign({}, r); delete w.issues; delete w.line; return w; });
+        if (!rows.length) { VS.toast("No words found — the file needs a word column."); return; }
+        const result = VS.saveWords(rows);
+        const added = result.added.length;
+        const dupes = result.skipped.length;
+        const needAr = result.needsArabic.length;
+        if (!added) {
+          if (dupes) VS.toast("Those words are already in your library.");
+          else if (needAr) VS.toast("Add an Arabic meaning to tell those words apart.");
+          else VS.toast("No words could be imported from that file.");
+          return;
+        }
+        const tail = [
+          dupes ? `${dupes} already here` : "",
+          needAr ? `${needAr} need${needAr === 1 ? "s" : ""} Arabic` : "",
+          bad ? `${bad} skipped` : "",
+        ].filter(Boolean);
+        VS.sfx.play("done");
+        VS.toast(`Added ${VS.plural(added, "word")}${tail.length ? " — " + tail.join(", ") : ""}.`);
+        VS.app.render();
+        const pick = VS.$("#importWordsBtn");      // keep the keyboard where the import began
+        if (pick) pick.focus({ preventScroll: true });
+      });
       VS.$$("[data-restore]", root).forEach((input) => input.addEventListener("change", async () => {
         const file = input.files[0];
         if (!file) return;

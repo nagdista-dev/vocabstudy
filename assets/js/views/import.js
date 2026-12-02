@@ -1,69 +1,36 @@
-/* views/import.js — "Add words": every word goes into your one library.
+/* views/import.js — "Add words": one clear door, then the optional ways in.
    ------------------------------------------------------------------
-   Type a word    the fast way: type it, press Enter. The app fills in
-                  the rest (core/autofill.js). "More details" lets you
-                  type any field yourself — your typing always wins.
-   From text      paste a paragraph (an article, subtitles, an email) and
-                  tap the words you don't know; each keeps the sentence it
-                  came from. Shared text lands here too: Share → VocabStudy
-                  on a phone, or the bookmarks-bar button on a computer.
-   Paste a table  rows copied from Excel / Google Sheets / Notion
-   Upload files   .tsv / .csv / .txt tables (a CSV export reads back in)
+   Add a word     the page's one job: type it, press Enter. The app fills in
+                  the rest (core/autofill.js). "More details" lets you type
+                  any field yourself — your typing always wins.
+   From text      paste a paragraph (an article, subtitles, an email) and tap
+                  the words you don't know; each keeps the sentence it came
+                  from. Shared text lands here too: Share → VocabStudy on a
+                  phone, or the bookmarks-bar button on a computer.
+   With AI        a guided batch: your words → ask ChatGPT / Claude → paste
+                  its answer → check the cards → add. Kept folded away until
+                  asked for, because most visits add one word.
 
    The library holds each word once: words already in it are marked
    "In your library" and skipped. Everything is saved on this device.
-   core/importer.js reads tables; core/store.js keeps the words.
+   A spreadsheet is imported in Backup & export (views/data.js), not here.
+   core/importer.js parses tables; core/store.js keeps the words.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
   const { html, icon } = VS;
 
-  const TEMPLATE = ["word\tdefinition\texample\ttype\tlevel\tipa\tarabic\ttags",
-    "Habit\tSomething you do often, almost without thinking.\tI have a habit of reading before bed.\tNoun\tB1\t/ˈhæbɪt/\tعادة\tdaily life"].join("\n");
   const DETAILS = ["arabic", "type", "level", "tags", "context", "source", "definition", "example", "ipa", "sense"];
 
   const st = {
-    tab: "ai",                    // ai | type | text | paste | files
+    tab: "type",                  // type | text | ai | ai-topic | ai-ar
+    lastAi: "ai",                 // the AI way to reopen
     ai: { mode: "words", words: "", topic: "", count: 10, ar: "", answer: "", rows: [], tags: "", ctx: {}, fromFolder: "", step: 1, via: "" },   // ctx: words from the wallet → { id, context, arabic, source }; fromFolder: a wallet-folder batch, for the Study toast; step: the open wizard step; via: how the prompt left (ChatGPT / Claude / copied)   // With AI
     collect: { text: "", source: "", picked: new Set(), done: "" },   // From text
-    text: "", parsed: null, saved: "",
-    files: [],                    // [{ name, rows }]
     form: {},                     // the one-word form
     recent: [],                   // ids added on this screen, newest first
   };
 
-  /* A row can be saved when it has a word, and when the same English word is
-     not already kept with the same Arabic meaning. A different Arabic meaning
-     is another word; without Arabic the two meanings cannot be told apart. */
-  function mark(rows) {
-    const seen = new Map();
-    rows.forEach((r) => {
-      r.issues = r.issues.filter((i) => !["dup", "repeat", "another", "needar"].includes(i.kind));
-      if (!r.word) return;
-      const head = VS.wordKey(r.word);
-      const ar = VS.arKey(r.arabic);
-      const inLib = VS.words.filter((w) => VS.wordKey(w.word) === head);
-      const before = seen.get(head) || [];
-      // A likely typo (core/spelling.js, from the common-words list, nothing sent): a warning, never a block.
-      r.issues = r.issues.filter((i) => !i.spell);
-      const fix = !r.definition && VS.spelling.local(r.word);
-      if (fix) r.issues.push({ kind: "warn", spell: true, text: `spelling? did you mean “${fix}”` });
-      const sameAr = (w) => VS.arKey(w.arabic) === ar;
-      if (ar && (inLib.some(sameAr) || before.some(sameAr))) {
-        const known = inLib.some(sameAr);
-        r.issues.push({ kind: known ? "dup" : "repeat",
-          text: known ? "already in your library with this meaning" : "repeated in this list" });
-      } else if (!ar && (inLib.length || before.length)) {
-        r.issues.push({ kind: "needar", text: "add its Arabic meaning — this word is already here with another meaning" });
-      } else if (inLib.length || before.length) {
-        r.issues.push({ kind: "another", text: "another meaning — kept as a second word" });
-      }
-      before.push({ arabic: r.arabic });
-      seen.set(head, before);
-    });
-    return rows;
-  }
-  const savable = (rows) => rows.filter((r) => !r.issues.some((i) => ["error", "dup", "repeat", "needar"].includes(i.kind)));
   const clean = (r) => {
     const w = {};
     ["word", "sense", "type", "level", "ipa", "definition", "example", "arabic", "context", "source", "memory"]
@@ -76,16 +43,6 @@
     if (mistake) w.mistake = mistake;
     return w;
   };
-
-  function statusOf(r) {
-    if (r.issues.some((i) => i.kind === "error")) return ["bad", "Can't use"];
-    if (r.issues.some((i) => i.kind === "needar")) return ["needar", "Needs Arabic"];
-    if (r.issues.some((i) => i.kind === "dup")) return ["dup", "In library"];
-    if (r.issues.some((i) => i.kind === "repeat")) return ["repeat", "Repeated"];
-    if (r.issues.some((i) => i.kind === "warn")) return ["warn", "Check"];
-    if (r.issues.some((i) => i.kind === "another")) return ["another", "Another meaning"];
-    return ["ok", "Ready"];
-  }
 
   /** Save words, then let auto-fill complete them in the background. */
   function save(words) {
@@ -143,7 +100,7 @@
     return t;
   };
 
-  /* ── Tab 1: type a word ───────────────────────────────────────── */
+  /* ── The one-word form (always on screen) ─────────────────────── */
   function field(name, label, opts) {
     const o = opts || {};
     const value = st.form[name] || "";
@@ -170,16 +127,16 @@
         </div>
         <p class="hint">${auto
           ? (navigator.onLine
-            ? "Press Add (or Enter). The app fills in the Arabic meaning, definition, example and pronunciation."
-            : "You're offline — the word is saved now, and its meaning is filled in when you're back online.")
+            ? "Enter fills in the Arabic meaning and definition."
+            : "Saved now. Its meaning fills in when you're back online.")
           : html`Auto-fill is off (Settings), so nothing leaves this device. Add the details below.`}</p>
         <details class="add-more" ${!auto || filled || st.openDetails ? VS.raw("open") : ""}>
           <summary>${icon("chevron-right", "icon-sm")} More details <span class="hint">(optional)</span></summary>
           <div class="word-form">
             ${field("arabic", "Arabic meaning", { ar: true, placeholder: "مثلاً: يستغل - يستفيد من" })}
             ${field("tags", "Tags", { placeholder: "IELTS, work", list: "tagList" })}
-            ${field("context", "Where you met it", { wide: true, long: true, placeholder: "The sentence you saw it in — it's the best reminder there is" })}
-            ${field("source", "Source", { placeholder: "A series, a book, an email…" })}
+            ${field("context", "The sentence you met it in", { wide: true, long: true, placeholder: "The sentence you saw it in — it's the best reminder there is" })}
+            ${field("source", "Where you met it", { placeholder: "A series, a book, an email…" })}
             ${field("type", "Type", { options: VS.importer.TYPES, empty: auto ? "Auto" : "—" })}
             ${field("level", "Level (CEFR)", { options: VS.importer.LEVELS, empty: "—" })}
             ${field("definition", "Definition (English)", { wide: true, long: true, placeholder: "What it means, in simple English" })}
@@ -369,6 +326,7 @@
      the prompt typed, or copy it), paste its answer, check a card per word —
      so learning one teaches all three. */
   const AI_TAB_MODE = { ai: "words", "ai-topic": "topic", "ai-ar": "arabic" };
+  const AI_MODES = [["ai", "English words"], ["ai-topic", "A topic"], ["ai-ar", "Arabic words"]];
   const aiArabic = () => st.ai.ar.split(/[\n,،;]+/).map((x) => x.trim()).filter(Boolean).slice(0, 30);
   function aiReady() {
     const m = st.ai.mode;
@@ -420,9 +378,9 @@
           placeholder="resilient, deadline, take off">${st.ai.words}</textarea></label>`;
   }
   const AI_ONE = {
-    words: ["Your words", "One word, or many — one per line or separated by commas. Every common meaning comes back as its own card."],
-    topic: ["Your topic", "The AI picks the most useful words about it, at your level."],
-    arabic: ["Arabic words", "The AI finds the natural English for each one."],
+    words: ["Which words?", "One word, or many — one per line or separated by commas. Every common meaning comes back as its own card."],
+    topic: ["Which topic?", "The AI picks the most useful words about it, at your level."],
+    arabic: ["Which Arabic words?", "The AI finds the natural English for each one."],
   };
   const AI_STEP_TITLES = ["", "", "Ask the AI", "Paste its answer", "Check, then add"];
   const AI_STEP_DESCS = {
@@ -464,7 +422,7 @@
       <div class="ai-flow-head">
         <span class="ai-flow-n" aria-hidden="true">${done ? icon("check", "icon-sm") : n}</span>
         <div class="ai-flow-headtext">
-          <h2 class="ai-flow-title" id="${id}" tabindex="-1">${aiStepTitle(n)}</h2>
+          <h3 class="ai-flow-title" id="${id}" tabindex="-1">${aiStepTitle(n)}</h3>
           <p class="ai-flow-desc">${aiStepDesc(n)}</p>
           <p class="ai-flow-receipt" data-ai-receipt="${n}">${aiReceipt(n)}</p>
         </div>
@@ -561,6 +519,9 @@
     const step = st.ai.step;
     const ready = aiReady();
     return html`
+      <div class="seg ai-modes" role="group" aria-label="What the AI starts from">
+        ${AI_MODES.map(([v, label]) => html`<button type="button" data-action="add-ai-mode" data-value="${v}" aria-pressed="${st.tab === v}">${label}</button>`)}
+      </div>
       <div class="ai-add" id="aiFlow" data-ai-step="${step}">
         ${VS.levelPick()}
         <p class="sr-only" data-ai-live aria-live="polite"></p>
@@ -589,26 +550,23 @@
     st.recent.map((id) => VS.byId[id]).forEach(push);
     if (words.length < 6) VS.allWords().slice().reverse().forEach(push);
     if (!words.length) return html`
-      <section class="card import-next import-side" id="recentBox" aria-labelledby="next-title">
-        <h2 id="next-title">What happens after your first word</h2>
-        <ol class="import-next-list">
-          <li><span class="import-next-when">Today</span><p>The meaning, Arabic and example fill in for you.</p></li>
-          <li><span class="import-next-when">Tomorrow</span><p>It comes back in Recall — say how well you remembered it.</p></li>
-          <li><span class="import-next-when">Then</span><p>3 days, 1 week, 2 weeks. Each return makes it harder to forget.</p></li>
-        </ol>
+      <section class="card import-next" id="recentBox" aria-label="What happens after your first word">
+        <details class="next-fold">
+          <summary class="next-summary"><b>What happens after your first word</b>${icon("chevron-right", "icon-sm recent-chev")}</summary>
+          <ol class="import-next-list">
+            <li><span class="import-next-when">Today</span><p>The meaning, Arabic and example fill in for you.</p></li>
+            <li><span class="import-next-when">Tomorrow</span><p>It comes back in Recall — say how well you remembered it.</p></li>
+            <li><span class="import-next-when">Then</span><p>3 days, 1 week, 2 weeks. Each return makes it harder to forget.</p></li>
+          </ol>
+        </details>
       </section>`;
-    // A side column on a computer (always open); on a phone one folded line that
-    // opens on a tap — the add form keeps the screen.
-    const open = st.recentOpen || matchMedia("(min-width: 600px)").matches;
     return html`
-      <section class="card import-step import-side recent-card" id="recentBox" aria-labelledby="recent-title">
-        <details class="recent-fold" ${open ? VS.raw("open") : ""}>
-        <summary class="section-title recent-head">
+      <section class="card recent-card" id="recentBox" aria-labelledby="recent-title">
+        <div class="recent-head">
           <h2 id="recent-title">${st.recent.length ? "Just added" : "Newest words"}</h2>
           <span class="recent-count">${VS.plural(VS.allWords().length, "word")}</span>
-          ${icon("chevron-right", "icon-sm recent-chev")}
-        </summary>
-        <ul class="recent-list" aria-live="polite">
+        </div>
+        <ul class="recent-list">
           ${words.slice(0, 6).map((w) => {
             const waiting = VS.autofill.pending(w.id);
             const s = VS.store.status(w.id);
@@ -624,15 +582,10 @@
           ${VS.newLeftToday() && VS.store.newWords().length ? html`<a class="btn btn-tonal recent-learn" href="#/new/cards">${icon("cards", "icon-sm")} Learn the new ones</a>` : ""}
           <a class="recent-all" href="#/words">All words ${icon("arrow-right", "icon-sm")}</a>
         </div>
-        </details>
       </section>`;
   }
 
-  document.addEventListener("toggle", (e) => {
-    if (e.target.classList && e.target.classList.contains("recent-fold") && !matchMedia("(min-width: 600px)").matches) st.recentOpen = e.target.open;
-  }, true);
-
-  /* ── Tab 2: from text — tap the words you don't know ───────────── */
+  /* ── From text — tap the words you don't know ─────────────────── */
 
   /** "It depends on you." → [{ text: "It", word: true, at: 0 }, { text: " " }, …] */
   function tokens(text) {
@@ -723,7 +676,7 @@
   function collectPick() {
     const c = st.collect;
     const list = tokens(c.text);
-    if (!list.some((t) => t.word)) return html`<p class="hint">Paste some English above, then tap the words you want to keep.</p>`;
+    if (!list.some((t) => t.word)) return "";
     const phrases = pickedPhrases();
     return html`
       <p class="collect-text" lang="en">${list.map((t, i) => {
@@ -734,11 +687,11 @@
       })}</p>
       ${adjacentPicks() ? html`<label class="check collect-join"><input type="checkbox" data-collect-join ${st.collect.join ? VS.raw("checked") : ""}>
         <span>Join words next to each other into one phrase</span></label>` : ""}
-      <p class="hint">Tap each word you don't know.${list.some((t) => t.word && VS.findWord(t.text)) ? " Dotted words are already in your library." : ""}</p>
+      ${list.some((t) => t.word && VS.findWord(t.text)) ? html`<p class="hint">Dotted words are already in your library.</p>` : ""}
       ${phrases.length ? html`
         <div class="collect-picked">
           ${chipsMarkup(phrases)}
-          <label class="form-field"><span>Source (optional)</span>
+          <label class="form-field"><span>Where you met it (optional)</span>
             <input dir="auto" id="collectSource" value="${c.source}" placeholder="A series, an article, an email…" autocomplete="off"></label>
           <div class="row">
             <button class="btn btn-primary btn-lg" type="button" data-action="collect-save">${icon("plus", "icon-sm")}
@@ -768,13 +721,12 @@
   function textTab() {
     const c = st.collect;
     return html`
-      <p class="muted">Paste a paragraph — from an article, subtitles, an email — then <b>tap the words you don't know</b>. Each one keeps the sentence it came from: the best reminder there is.</p>
       <label class="form-field"><span class="sr-only">English text</span>
         <textarea dir="auto" id="collectText" class="collect-input" rows="${c.text ? 2 : 4}" spellcheck="false" lang="en" placeholder="Paste or type some English here">${c.text}</textarea></label>
       ${c.source ? html`<p class="hint">From ${c.source}</p>` : ""}
       <div id="collectPick">${collectPick()}</div>
       ${c.done ? html`<p class="import-done" role="status">${icon("check", "icon-sm")} ${c.done} <a href="#/new/cards">Learn them</a></p>` : ""}
-      ${bookmarklet()}`;
+      ${matchMedia("(min-width: 600px)").matches ? bookmarklet() : ""}`;
   }
 
   /* Text shared to the app (core: VS.capture, read at start-up in app.js):
@@ -806,15 +758,17 @@
       // the box. The AI answers with the natural English and a full card.
       // Once that card is added, the slip has done its job and leaves.
       st.tab = "ai-ar";
+      st.lastAi = "ai-ar";
       st.ai.ctx = {};
       st.ai.fromFolder = "";
       Object.assign(st.ai, { ar: d.ar, answer: "", rows: [], walletIds: (d.items || []).map((e) => e.id), step: 1, via: "" });
       return;
     }
     if (d.ai) {
-      // "Make with AI": the With AI tab, the words typed, each one's sentence
+      // "Make with AI": With AI, the words typed, each one's sentence
       // and Arabic kept for the prompt.
       st.tab = "ai";
+      st.lastAi = "ai";
       st.ai.ctx = {};
       st.ai.walletIds = [];
       // A batch from a wallet folder suggests the folder's name as its tag,
@@ -843,162 +797,85 @@
     return all.find((c) => c.id === key) || all.find((c) => c.context && VS.findIn({ word }, c.context)) || null;
   }
 
-  /* ── Tab 3: paste a table ──────────────────────────────────────── */
-  function pasteTab() {
-    return html`
-      <p class="muted">Copy rows from Excel, Google Sheets or Notion — with the header row — and paste them here.
-        Columns can be in any order: <b>word</b>, <b>arabic</b>, <b>definition</b>, <b>example</b>, <b>type</b>, <b>level</b>, <b>ipa</b>, <b>tags</b>.
-        Only the word is required — a list of words, one per line, works too.</p>
-      <textarea dir="auto" id="importText" class="import-text" rows="8" spellcheck="false" placeholder="${TEMPLATE}">${st.text}</textarea>
-      <div class="row">
-        <button class="btn btn-primary" type="button" data-action="import-read">Read the list</button>
-        <button class="btn btn-quiet" type="button" data-action="import-sample">Show an example</button>
-        <a class="btn btn-quiet" href="assets/sample-import.tsv" download>Download a sample table</a>
-      </div>`;
-  }
+  const isAiTab = (t) => t in AI_TAB_MODE;
 
-  /* ── Tab 3: upload files ───────────────────────────────────────── */
-  function filesTab() {
-    const rows = st.files.flatMap((f) => f.rows);
+  /** A secondary way in takes the desk for itself, with one clear way back. */
+  function modePanel(open) {
+    const text = open === "text";
     return html`
-      <label class="drop" for="importFiles">
-        ${icon("arrow-right", "icon-lg")}
-        <b>Choose files</b>
-        <span class="hint">Tables (<code>.csv</code>, <code>.tsv</code>, <code>.txt</code>) — including a VocabStudy CSV export. You can pick several at once.</span>
-        <input type="file" id="importFiles" multiple accept=".tsv,.csv,.txt,text/plain,text/csv" hidden>
-      </label>
-      ${st.files.length ? html`
-        <div class="file-list">
-          ${st.files.map((f) => {
-            const ok = savable(f.rows).length;
-            const dup = f.rows.filter((r) => statusOf(r)[0] === "dup").length;
-            return html`<div class="file-row">
-              <span class="file-name"><b>${f.name}</b><span class="hint">${VS.plural(f.rows.length, "row")}</span></span>
-              <span class="badge is-known">${ok} new</span>
-              ${dup ? html`<span class="badge">${dup} already in library</span>` : ""}
-            </div>`;
-          })}
+      <section class="add-mode" aria-labelledby="addModeTitle">
+        <button class="add-back" type="button" data-action="add-back">${icon("arrow-left", "icon-sm")} Add a word</button>
+        <div class="add-mode-body">
+          <div class="add-mode-head">
+            <h2 id="addModeTitle" tabindex="-1">${text ? "From text" : "With AI"}</h2>
+            <p class="hint">${text
+              ? "Paste a paragraph, then tap the words you don't know. Each keeps the sentence it came from."
+              : "The AI writes the cards. You check every one before anything is added."}</p>
+          </div>
+          ${text ? textTab() : aiTab()}
         </div>
-        <div class="row">
-          <button class="btn btn-primary btn-lg" type="button" data-action="files-save" ${savable(rows).length ? "" : VS.raw("disabled")}>${icon("check", "icon-sm")}
-            Add ${VS.plural(savable(rows).length, "word")} to your library</button>
-          <button class="btn btn-quiet" type="button" data-action="files-clear">Clear</button>
-        </div>` : ""}
-      ${st.saved && st.tab === "files" ? html`<p class="import-done" role="status">${icon("check", "icon-sm")} ${st.saved}</p>` : ""}`;
-  }
-
-  /* ── Check + save (paste) ──────────────────────────────────────── */
-  function preview() {
-    if (!st.parsed || st.tab !== "paste") return "";
-    const rows = mark(st.parsed.rows);
-    if (!rows.length) return html`<div class="empty"><h2>No rows found</h2><p>Paste at least one word.</p></div>`;
-    const count = (k) => rows.filter((r) => statusOf(r)[0] === k).length;
-    const n = savable(rows).length;
-    return html`
-      <section class="card import-step import-side" id="importCheck">
-        <h2><span class="step-n">2</span> Check</h2>
-        <p class="import-summary">
-          <span class="badge is-known">${count("ok")} ready</span>
-          ${count("warn") ? html`<span class="badge is-learning">${count("warn")} to check</span>` : ""}
-          ${count("another") ? html`<span class="badge is-known">${count("another")} another meaning</span>` : ""}
-          ${count("needar") ? html`<span class="badge is-learning">${count("needar")} need Arabic</span>` : ""}
-          ${count("dup") ? html`<span class="badge">${count("dup")} already in library</span>` : ""}
-          ${count("repeat") ? html`<span class="badge">${count("repeat")} repeated</span>` : ""}
-          ${count("bad") ? html`<span class="badge is-bad">${count("bad")} can't be used</span>` : ""}
-          <span class="hint">${st.parsed.hasHeader ? "Columns read from your header row." : "No header row: columns read in the standard order."}</span>
-        </p>
-        <div class="import-table-wrap">
-          <table class="import-table">
-            <thead><tr><th></th><th>Word</th><th>Type · Level</th><th>Definition</th><th>Example</th><th>IPA</th><th>Arabic</th></tr></thead>
-            <tbody>
-              ${rows.map((r) => {
-                const [cls, label] = statusOf(r);
-                const empty = html`<span class="hint">${VS.autofill.enabled() ? "auto" : "—"}</span>`;
-                return html`
-                  <tr class="is-${cls}">
-                    <td class="c-status"><span class="row-status is-${cls}" title="${r.issues.map((i) => i.text).join(" · ")}">${label}</span></td>
-                    <td class="c-word"><b>${r.word || "—"}</b>${r.sense ? html` <span class="sense">(${r.sense})</span>` : ""}
-                      ${r.issues.length ? html`<span class="row-issues">${r.issues.map((i) => i.text).join(" · ")}</span>` : ""}</td>
-                    <td data-label="Type · level">${r.type || empty}${r.level ? " · " + r.level : ""}</td>
-                    <td data-label="Definition">${r.definition || empty}</td>
-                    <td data-label="Example">${r.example || empty}</td>
-                    <td data-label="IPA" class="ipa">${r.ipa || empty}</td>
-                    <td data-label="Arabic" lang="ar">${r.arabic || empty}</td>
-                  </tr>`;
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="card import-step">
-        <h2><span class="step-n">3</span> Save</h2>
-        <label class="form-field"><span>Tags for all of them (optional)</span>
-          <input dir="auto" id="pasteTags" value="${st.pasteTags || ""}" placeholder="IELTS, work" list="tagList" autocomplete="off"></label>
-        ${VS.ui.tagList()}
-        <div class="row">
-          <button class="btn btn-primary btn-lg" type="button" data-action="import-save" ${n ? "" : VS.raw("disabled")}>
-            ${icon("check", "icon-sm")} Add ${VS.plural(n, "word")} to your library</button>
-        </div>
-        ${st.saved ? html`<p class="import-done" role="status">${icon("check", "icon-sm")} ${st.saved}</p>` : ""}
       </section>`;
   }
-
-  async function readFiles(list) {
-    const files = [];
-    for (const file of list) {
-      const text = await file.text();
-      files.push({ name: file.name, rows: mark(VS.importer.parse(text).rows) });
-    }
-    return files;
-  }
-
-  /* Seven ways in, in two labelled rows so nothing wraps or repeats:
-     with AI (your words · a topic · from Arabic) and by yourself. */
-  const TAB_GROUPS = [
-    ["With AI", "bolt", [["ai", "Your words", "Words"], ["ai-topic", "By topic", "Topic"], ["ai-ar", "From Arabic", "Arabic"]]],
-    ["Yourself", "pen", [["type", "Type a word", "Type"], ["text", "From text", "Text"], ["paste", "Paste a list", "List"], ["files", "Upload files", "File"]]],
-  ];
-  const TABS = TAB_GROUPS.flatMap((g) => g[2]);
-  const groupOf = (tab) => Math.max(0, TAB_GROUPS.findIndex((g) => g[2].some(([v]) => v === tab)));
-  const lastIn = {};            // the way last opened in each group, so switching back returns there
-  const isAiTab = (t) => t in AI_TAB_MODE;
 
   VS.views.import = {
     title: () => "Add words",
     crumbs: () => [],           // a main tab: the nav already says where you are
 
     start(p) {
-      const tab = new URLSearchParams(p.query || "").get("tab");
-      if (TABS.some(([v]) => v === tab)) st.tab = tab;
+      const query = new URLSearchParams(p.query || "");
+      const tab = query.get("tab");
+      st.tab = ["type", "text", "ai", "ai-topic", "ai-ar"].includes(tab) ? tab : "type";
+      if (isAiTab(st.tab)) st.lastAi = st.tab;
       takeWalletDraft();
       takeCapture();
+      // A deep link opens the mode once; it is not a place the page stays.
+      // Leaving the mode must not leave ?tab= behind for the next reload.
+      if (tab) {
+        query.delete("tab");
+        const rest = query.toString();
+        history.replaceState(null, "", "#/add" + (rest ? "?" + rest : ""));
+      }
     },
 
     render() {
       if (isAiTab(st.tab)) st.ai.mode = AI_TAB_MODE[st.tab];
+      const open = st.tab === "text" ? "text" : isAiTab(st.tab) ? "ai" : "";
+      const total = VS.allWords().length;
       return html`
-        <div class="page import-page ${st.tab === "type" || isAiTab(st.tab) ? "is-type" : ""} view-enter">
-          <header class="page-head"><div>
+        <div class="page add-page view-enter">
+          <header class="page-head add-head"><div>
             <h1>Add words</h1>
-            <p class="hint">${VS.plural(VS.allWords().length, "word")} so far. Only the English word is looked up online — your words stay on this device.</p>
+            <p class="hint">${VS.plural(total, "word")} · saved on this device</p>
           </div></header>
 
-          <section class="card import-step import-main">
-            <!-- Two big tabs side by side — With AI | Yourself — and, under the open one, its ways. -->
-            <div class="import-ways">
-              <div class="import-groups" role="tablist" aria-label="How to add words">
-                ${TAB_GROUPS.map(([label, ico], i) => html`<button type="button" role="tab" data-action="import-group" data-value="${i}"
-                  aria-pressed="${groupOf(st.tab) === i}" aria-selected="${groupOf(st.tab) === i}">${icon(ico, "icon-sm")}<span>${label}</span></button>`)}
-              </div>
-              <div class="seg import-tabs is-${TAB_GROUPS[groupOf(st.tab)][2].length}" role="tablist" aria-label="${TAB_GROUPS[groupOf(st.tab)][0]}">
-                ${TAB_GROUPS[groupOf(st.tab)][2].map(([v, l, short]) => html`<button type="button" role="tab" data-action="import-tab" data-value="${v}" aria-pressed="${st.tab === v}" aria-selected="${st.tab === v}"><span class="tab-long">${l}</span><span class="tab-short">${short}</span></button>`)}
-              </div>
+          <div class="add-layout">
+            <div class="add-main">
+              ${open ? modePanel(open) : html`
+              <section class="add-slip" aria-label="Add a word">
+                ${typeTab()}
+                <div class="add-divide"><span>More than one word?</span></div>
+                <div class="way-list">
+                  <button class="way-row" type="button" data-action="add-mode" data-value="text">
+                    <span class="way-ico" aria-hidden="true">${icon("text")}</span>
+                    <span class="way-copy"><b>From text</b><small>Paste text, tap unknown words.</small></span>
+                    ${icon("chevron-right", "icon-sm way-chev")}
+                  </button>
+                  <button class="way-row" type="button" data-action="add-mode" data-value="ai">
+                    <span class="way-ico" aria-hidden="true">${icon("bolt")}</span>
+                    <span class="way-copy"><b>With AI</b><small>Full cards, from any AI chat.</small></span>
+                    ${icon("chevron-right", "icon-sm way-chev")}
+                  </button>
+                </div>
+              </section>`}
             </div>
-            ${st.tab === "type" ? typeTab() : isAiTab(st.tab) ? aiTab() : st.tab === "text" ? textTab() : st.tab === "paste" ? pasteTab() : filesTab()}
-          </section>
 
-          ${st.tab === "type" || isAiTab(st.tab) ? recent() : preview()}
+            <aside class="add-rail">${recent()}</aside>
+          </div>
+
+          <div class="add-foot">
+            <a class="add-file-link" href="#/data">${icon("folder", "icon-sm")} Have a spreadsheet? Import a .csv or .tsv</a>
+            <p class="add-privacy">${icon("lock", "icon-sm")} Only the English word is looked up online.</p>
+          </div>
         </div>`;
     },
 
@@ -1019,15 +896,17 @@
         if (box) box.innerHTML = String(collectPick());
         glossPicked();
       });
-      const text = VS.$("#importText", root);
-      if (text) text.addEventListener("input", () => { st.text = text.value; });
-      const tags = VS.$("#pasteTags", root);
-      if (tags) tags.addEventListener("input", () => { st.pasteTags = tags.value; });
-      const files = VS.$("#importFiles", root);
-      if (files) files.addEventListener("change", async () => {
-        st.files = await readFiles([...files.files]);
-        st.saved = "";
+      // Esc leaves a secondary mode and puts focus back on the door that opened it.
+      // It works wherever focus is, unless a sheet or dialog owns the key.
+      root.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape" || st.tab === "type") return;
+        if (e.target.closest && e.target.closest("dialog[open], .sheet")) return;
+        e.preventDefault();
+        const was = isAiTab(st.tab) ? "ai" : "text";
+        st.tab = "type";
         VS.app.render();
+        const back = VS.$(`[data-action="add-mode"][data-value="${was}"]`);
+        if (back) back.focus();
       });
       VS.$$("[data-form-field]", root).forEach((el) => {
         el.addEventListener("input", () => {
@@ -1125,6 +1004,7 @@
           refreshAiReview();
         });
       }
+      VS.ui.watchMark(VS.$("#addWord", root));
       VS.ui.watchKeyboard(VS.$("#addWord", root), { lookup: true });
       VS.ui.watchDuplicate(VS.$("#addWord", root), VS.$("#addWord", root) && VS.$("#addWord", root).closest(".add-line"));
       const form = VS.$("[data-form='one-word']", root);
@@ -1166,16 +1046,31 @@
         if (el.dataset.via === "paste") st.ai.via = "Pasted directly";
         showStep(n, { focus: n === 1 ? "words" : n === 3 ? "paste" : "title" });
       },
-      "import-group"(el) {
-        const g = Number(el.dataset.value);
-        if (g === groupOf(st.tab)) return;
-        const tab = lastIn[g] || TAB_GROUPS[g][2][0][0];
-        Object.assign(st.ai, { answer: "", rows: [], walletIds: [], step: 1, via: "" });
-        st.tab = tab; lastIn[g] = tab; st.saved = ""; VS.app.render();
+      /* The two optional doors on the slip. */
+      "add-mode"(el) {
+        st.tab = el.dataset.value === "ai" ? st.lastAi || "ai" : "text";
+        if (isAiTab(st.tab)) st.ai.mode = AI_TAB_MODE[st.tab];
+        VS.app.render();
+        const title = VS.$("#addModeTitle");
+        if (title) title.focus({ preventScroll: true });
       },
-      "import-tab"(el) {
-        if (el.dataset.value !== st.tab) Object.assign(st.ai, { answer: "", rows: [], walletIds: [], fromFolder: "", step: 1, via: "" });
-        st.tab = el.dataset.value; lastIn[groupOf(st.tab)] = st.tab; st.saved = ""; VS.app.render();
+      "add-back"() {
+        const was = isAiTab(st.tab) ? "ai" : "text";
+        st.tab = "type";
+        VS.app.render();
+        const door = VS.$(`[data-action="add-mode"][data-value="${was}"]`);
+        if (door) door.focus();
+      },
+      /* With AI starts from your words, a topic or Arabic. One mode at a time. */
+      "add-ai-mode"(el) {
+        const v = el.dataset.value;
+        if (v === st.tab) return;
+        Object.assign(st.ai, { answer: "", rows: [], walletIds: [], fromFolder: "", step: 1, via: "" });
+        st.tab = v;
+        st.lastAi = v;
+        VS.app.render();
+        const title = VS.$("#addModeTitle");
+        if (title) title.focus({ preventScroll: true });
       },
       "ai-add"() {
         const globalTags = VS.parseTags(st.ai.tags);
@@ -1281,37 +1176,7 @@
         if (first) first.focus();
       },
 
-      "import-read"() {
-        st.parsed = VS.importer.parse(st.text);
-        st.saved = "";
-        VS.app.render();
-        const check = VS.$("#importCheck");
-        if (check) check.scrollIntoView({ behavior: "smooth", block: "start" });
-      },
-      "import-sample"() {
-        st.text = TEMPLATE;
-        st.parsed = VS.importer.parse(st.text);
-        VS.app.render();
-      },
-      "import-save"() {
-        const tags = VS.parseTags(st.pasteTags);
-        const words = savable(mark(st.parsed.rows)).map(clean).map((w) => Object.assign(w, { tags: [...new Set(w.tags.concat(tags))] }));
-        const r = save(words);
-        st.saved = `Added ${VS.plural(r.added.length, "word")} to your library.` + (VS.autofill.enabled() ? " Missing details are filling in." : "");
-        st.parsed = null;
-        st.text = "";
-        VS.sfx.play("done");
-        VS.app.render();
-      },
-
-      "files-save"() {
-        const r = save(savable(st.files.flatMap((f) => f.rows)).map(clean));
-        st.saved = `Added ${VS.plural(r.added.length, "word")} to your library.`;
-        st.files = [];
-        VS.sfx.play("done");
-        VS.app.render();
-      },
-      "files-clear"() { st.files = []; VS.app.render(); },
+      "collect-clear"() { st.collect.picked = new Set(); VS.app.render(); },
     },
   };
 

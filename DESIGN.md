@@ -519,7 +519,32 @@ close button and the backdrop close it; focus returns to the row that asked.
 - **Empty states keep the same order.** `No definition yet. Add a definition`,
   `Find a meaning`, `No example yet. Add an example`, then `More examples`.
 
-## Add words with AI (`#/add`, the With AI tab)
+## Add words (`#/add`)
+
+One job comes first: **Add a word**. The page opens on a single slip — one
+large field and `Add`, with `More details` folded under it. The highlighter
+draws under what is typed, and Enter adds the word and leaves the cursor in the
+field for the next one. Under a hairline, `More than one word?` offers two quiet
+doors: **From text** and **With AI**, 60px rows with one line of plain English
+each. They are doors, not tabs: choosing one gives it the desk, with
+`← Add a word` as the only way back, and Esc does the same.
+
+A CSV or TSV is not a way in on this screen. It is an import of a list that
+already exists, so it lives in Backup & export (`#/data`) beside the CSV export
+it mirrors; a quiet line at the foot of the page says where to find it.
+
+To the right on a wide screen (380px, from 1024px) and below the slip on a
+phone, the newest words are the receipt: three rows on a phone, six on a
+desktop, headword then state, newest first, never Arabic. Adding one word keeps
+the page where it is, clears the field, marks its row, and lets the toast say
+what happened — no jump to the library. An empty shelf is one folded line,
+`What happens after your first word`, with Today / Tomorrow / Then; it teaches
+the method without competing with the field.
+
+The install invitation never appears on this screen: adding a word is a capture,
+not browsing, and a modal has no business between the learner and the box.
+
+### With AI (`#/add?tab=ai`)
 
 Four numbered steps: your words → ask the AI → paste its answer → check and
 add. They are a checklist, not a form: only the current step is open; a finished
