@@ -761,6 +761,87 @@ sit left, primary first. "Words to look at again" uses the same tray as the
 word list. On phones the tally keeps three columns and the actions become a
 full-width primary over two secondary buttons.
 
+## Match (`#/…/match`)
+
+One cream worksheet (`.match-board`, the flash card's paper: `--mark-soft`
+38% over surface, `--surface-2` at night) at the wide activity width —
+860px, the one documented exception to the 720 activity measure, because
+two columns of meanings need the room. Its padding starts at `--s-3` on
+phones so the tiles keep theirs.
+
+- **The head teaches in place.** The status line (two reserved lines,
+  three on phones, so the board never jumps) says what to do next, names
+  the picked word or meaning, and after a tap says the outcome:
+  "Correct. Nut means …" or "Not a pair. Nut means … — you chose …".
+  A miss is a mini-lesson (the Quiz rule): both tiles keep the margin-note
+  treatment — their own border, a 4px red start edge, ✗ — until the next
+  tap, and grading still happens at the moment of the miss. The pair
+  count sits at the head's end; misses join it in neutral ink only after
+  the first, because red belongs to the moment, not the corner. There is
+  no second progress bar: the activity head's bar counts boards, the
+  count counts pairs.
+- **Tiles are index cards, start-aligned.** The word (word face, bold)
+  with its sense quiet beneath — no brackets; the Arabic in its own face
+  at the Arabic scale, reading from its own edge. Both columns step to
+  shared rows (subgrid), so a two-line meaning never breaks the row
+  rhythm. The mark slot at the end is always reserved, so nothing shifts:
+  a dot when selected (the `.choice` recipe — brand border and soft fill,
+  ink text), ✓ when matched. A matched pair wears the full
+  `.option.is-right` green for its moment, then settles to quiet ink with
+  a green check: green for the instant, never a wash that stays.
+- **The board turns gently.** The last pair is confirmed (~1s) before the
+  next board deals, and focus lands on the next tile (same column, then
+  the other), on a new board's first English tile, and on the results'
+  primary action — a matched tile going disabled must never drop a
+  keyboard learner back to the page top. Arrow keys move inside a column
+  and across to the same row; Tab order is unchanged. Outcomes are
+  announced in the sr-only live region, written after the render that
+  rebuilds it; picks are not announced, because `aria-pressed` and the
+  spoken word already say them. No combo: a board is one parallel task,
+  not a streak of answers. The hidden clock stays hidden; the time still
+  lands in the results.
+
+## Quiz (`#/…/quiz`)
+
+Five question shapes on one desk: the question card is the study card's
+cream paper (`.question`, `--card-paper` like `.flash-face`,
+`--surface-2` at night) with the options inside it — one board for
+question and answers, like Match — and the teaching after an answer is
+a margin note ruled below the board on the desk, never a floating
+panel.
+
+- **Options.** The word first, its sense quiet beneath it (no brackets —
+  the Match tile grammar); Arabic options in their own face, reading
+  from their own edge. Both rows take the taller option's height, and
+  the mark slot at the end is always reserved, so ✓/✗ never shift the
+  text when they appear. The number chip stays neutral in every state:
+  it is a keyboard hint (1–4, and the group says so for screen readers),
+  not a verdict. Right is a soft green fill with ink text and a green
+  ✓ for its moment, settling to quiet ink (the Match parity) once the
+  note is read; wrong is a neutral surface with a red-tinted full border
+  and ✗ — the verdict's colour lives in the border and the mark, never
+  as a wash over the word being read. The pop and shake play once, then
+  settle, so a re-render never replays them.
+- **The feedback is a ruled note** (`.feedback-quiz`, Quiz only — Spell
+  keeps the boxed `.feedback` inside its own card, where the box gathers
+  its letter diff): a hairline over the verdict, its icon and title
+  coloured, nothing else. The word follows with its speaker and sound,
+  the Arabic anchored under it at the start edge — never floating at the
+  far end of its own line — then the definition at reading size, then
+  the example as a margin quote with the highlighter rule, exactly as on
+  the study card. Correct and wrong get the same quiet treatment; only
+  the verdict mark differs. A wrong pick is named on its own ruled
+  lines — *You chose*, the word with its Arabic, its short definition —
+  instead of an Arabic chip stranded in the middle of an English
+  sentence.
+- **Focus.** A new question starts at its first option and is announced
+  ("Question 3 of 20. …"); answering moves focus to Next, and the
+  outcome is spoken from the sr-only live region written after the
+  render ("Correct — … means …" / "Not quite — … You chose …"). On
+  phones the note is brought into view above the fixed Next bar. The
+  listening word plays once, when its question arrives — not on every
+  re-render while it waits.
+
 ## Share with (`#/share`, `#/shared`)
 
 Send words to a friend; the friend opens them and learns them too

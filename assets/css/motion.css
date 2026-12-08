@@ -119,7 +119,8 @@
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 .option.is-right, .verdict.is-right { animation: pop var(--slow) var(--ease); }
 .option.is-right .icon, .option.is-wrong .icon { animation: badge-in var(--base) var(--ease) both; }
-.tile.just-matched { animation: pop var(--slow) var(--ease); opacity: 1; }
+.tile.just-matched { animation: pop var(--slow) var(--ease); }
+.tile.just-matched .icon { animation: badge-in var(--base) var(--ease) both; }
 .field.is-right { animation: pop var(--slow) var(--ease); }
 .field.is-wrong { animation: shake var(--slow); }
 

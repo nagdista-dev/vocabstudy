@@ -94,6 +94,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .index-link[aria-current="page"] .index-link-detail,
   .index-link[aria-current="page"] .index-link-ico,
   .index-link[aria-current="page"] .index-link-go { color: HighlightText; background: transparent; }
+  /* Match tiles: the marks (dot, ✓, ✗) carry the state when fills are repainted. */
+  .tile.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
+  .tile.is-done { border-color: CanvasText; background: Canvas; color: CanvasText; }
+  .tile.is-wrong { border-color: CanvasText; border-inline-start-width: 3px; }
+  .option.is-right, .option.is-wrong { border-color: CanvasText; }
   .index-count { forced-color-adjust: none; background: Mark; color: MarkText; }
   .index-jump button[aria-current="true"] {
     forced-color-adjust: none; border-radius: var(--r-sm);

@@ -11,6 +11,23 @@
   const { html, icon } = VS;
     // "listen" needs the browser's voices; without them it falls back to "english".
   const TYPES = ["meaning", "arabic", "english", "gap", "listen"];
+  const LABELS = {
+    meaning: "Which word matches this meaning?",
+    arabic: "Which English word means…",
+    english: "What does this word mean in Arabic?",
+    gap: "Which word completes the sentence?",
+    listen: "Listen. What does this word mean?",
+  };
+
+  /* Spoken outcomes go to the sr-only live region, written after the
+     render that rebuilds it (the Match pattern). The visible feedback
+     panel carries no live role — it would announce word-by-word chat. */
+  function announce(text) {
+    const el = VS.$("#quizLive");
+    if (!el) return;
+    el.textContent = "";
+    requestAnimationFrame(() => { el.textContent = text; });
+  }
 
   let s = null;   // { scope, questions, index, picked, right, wrong: [] }
 
@@ -54,6 +71,13 @@
     return hit ? inForm(o.word, formKind(hit.answer, q.w.word)) : o.word;
   }
 
+  /* The word being asked about, with its sense quiet underneath — the
+     same two-line entry the Match tiles use, never a bracketed tail. */
+  function promptWord(w) {
+    const sense = VS.ui.senseOf(w);
+    return html`<span class="q-word-text"><span class="q-word">${VS.cap(w.word)}</span>${sense ? html`<span class="q-sense">${sense.toLowerCase()}</span>` : ""}</span>`;
+  }
+
   function promptMarkup(q) {
     const w = q.w;
     switch (q.type) {
@@ -61,12 +85,12 @@
         return html`<p class="q-label">Which English word means…</p><p class="q-ar" lang="ar" dir="rtl">${w.arabic}</p>`;
       case "english":
         return html`<p class="q-label">What does this word mean in Arabic?</p>
-          <div class="row q-word-row"><p class="q-word">${VS.ui.headword(w)}</p>${VS.ui.speakButton(w.word)}</div>`;
+          <div class="row q-word-row">${promptWord(w)}${VS.ui.speakButton(w.word)}</div>`;
       case "listen":
         return html`<p class="q-label">Listen. What does this word mean?</p>
           <div class="row q-word-row">
-            <button class="speak-btn speak-xl" type="button" data-action="speak" data-say="${w.word}" aria-label="Play the word again">${icon("headphones", "icon-lg")}</button>
-            ${s.picked ? html`<p class="q-word">${VS.ui.headword(w)}</p>` : html`<p class="hint">Tap to hear it again</p>`}
+            <button class="speak-btn speak-xl" type="button" data-action="speak" data-say="${w.word}" aria-label="Tap to hear it again — play the word">${icon("headphones", "icon-lg")}</button>
+            ${s.picked ? promptWord(w) : html`<p class="hint">Tap to hear it again</p>`}
           </div>
           ${s.picked ? "" : html`<button class="link-btn q-no-listen" type="button" data-action="no-listen">Can't listen now? Read the questions instead</button>`}`;
       case "gap": {
@@ -81,43 +105,61 @@
 
   function optionMarkup(q, o, i) {
     const value = optionText(q, o);
-    let state = "";
+    let state = "", mark = "";
     if (s.picked) {
-      if (o.id === q.w.id) state = "is-right";
-      else if (o.id === s.picked) state = "is-wrong";
+      if (o.id === q.w.id) { state = "is-right"; mark = icon("check", "icon-sm"); }
+      else if (o.id === s.picked) { state = "is-wrong"; mark = icon("x", "icon-sm"); }
     }
     const isAr = q.field === "arabic";
+    const sense = !isAr && o.sense ? o.sense.toLowerCase() : "";
+    const stateTxt = state === "is-right" ? ", correct" : state === "is-wrong" ? ", you chose this" : "";
+    const label = isAr
+      ? `${value}, Arabic meaning, option ${"ABCD"[i]} (${i + 1})${stateTxt}`
+      : `Option ${"ABCD"[i]} (${i + 1}): ${value}${sense ? " (" + sense + ")" : ""}${stateTxt}`;
     return html`
-      <button class="option ${state}" type="button" data-action="pick" data-id="${o.id}" ${s.picked ? "disabled" : ""}
-        aria-label="Option ${"ABCD"[i]}: ${value}">
+      <button class="option ${state} ${s.settled && state ? 'is-settled' : ''}" type="button" data-action="pick" data-id="${o.id}" ${s.picked ? "disabled" : ""}
+        aria-label="${label}">
         <kbd class="opt-key"><span class="opt-letter">${"ABCD"[i]}</span><span class="opt-num">${i + 1}</span></kbd>
-        <span class="opt-label" ${isAr ? VS.raw('lang="ar"') : ""}>${value}${!isAr && o.sense ? html` <small>(${o.sense.toLowerCase()})</small>` : ""}</span>
-        ${state === "is-right" ? icon("check", "icon-sm") : state === "is-wrong" ? icon("x", "icon-sm") : ""}
+        ${isAr ? html`<span class="opt-label"><span lang="ar" dir="rtl">${value}</span></span>`
+               : html`<span class="opt-label"><span class="opt-word">${value}</span>${sense ? html`<span class="opt-sense">${sense}</span>` : ""}</span>`}
+        <span class="opt-mark" aria-hidden="true">${mark}</span>
       </button>`;
   }
 
+  /* The teaching after an answer: a margin note ruled across the desk,
+     not a floating panel — the correct word first (its Arabic anchored
+     under it), then the definition and its sentence, then what was
+     chosen. Spell keeps the boxed .feedback inside its card; Quiz is
+     out on the open desk, so it gets .feedback-quiz. */
   function feedback(q) {
     const ok = s.picked === q.w.id;
     const w = q.w;
     return html`
-      <div class="feedback ${ok ? "is-right" : "is-wrong"}" role="status">
-        <p class="feedback-title">${ok ? "Correct" : "Not quite"}</p>
-        <div class="row"><b class="feedback-word">${VS.ui.headword(w)}</b>${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
-        <p lang="ar" dir="rtl" class="feedback-ar">${w.arabic}</p>
-        <p class="hint">${w.definition}</p>
+      <div class="feedback feedback-quiz ${ok ? "is-right" : "is-wrong"} ${s.settled ? "is-settled" : ""}">
+        <div class="feedback-quiz-head">
+          <p class="feedback-title">${icon(ok ? "check" : "x", "icon-sm")}<span>${ok ? "Correct" : "Not quite"}</span></p>
+          <div class="row"><b class="feedback-word">${VS.cap(w.word)}</b>${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
+          ${w.arabic ? html`<p lang="ar" dir="rtl" class="feedback-ar">${w.arabic}</p>` : ""}
+        </div>
+        ${w.definition ? html`<p class="feedback-def">${w.definition}</p>` : ""}
         ${w.example ? html`<p class="feedback-example">${VS.ui.quote(w)}</p>` : ""}
         ${ok ? "" : picked(VS.byId[s.picked])}
         ${VS.ui.usage(w, 1, "feedback-usage")}
       </div>`;
   }
 
-  /* A wrong pick is a word too: say what it means, so the difference itself
-     is learned ("actually" ≠ "eventually"). */
+  /* A wrong pick is a word too: name it on its own ruled lines — the
+     word, its Arabic, then its short definition — so the difference
+     itself is learned ("actually" ≠ "eventually") and no Arabic chip
+     has to survive inside an English sentence. */
   function picked(o) {
     if (!o) return "";
     return html`
-      <p class="feedback-picked">${icon("x", "icon-sm")}
-        <span>You chose <b>${VS.ui.headword(o)}</b>${o.arabic ? html` <bdi class="ar-chip" lang="ar" dir="rtl">${o.arabic.split(" - ")[0]}</bdi>` : ""}${o.definition ? html`: ${short(o.definition)}` : ""}</span></p>`;
+      <div class="feedback-picked">
+        <p class="feedback-picked-label">${icon("x", "icon-sm")}<span>You chose</span></p>
+        <p class="feedback-picked-word"><bdi class="feedback-picked-name" dir="ltr">${VS.cap(o.word)}</bdi>${o.arabic ? html`<span class="feedback-picked-sep" aria-hidden="true">·</span><bdi lang="ar" dir="rtl">${o.arabic}</bdi>` : ""}</p>
+        ${o.definition ? html`<p class="feedback-picked-def">${short(o.definition)}</p>` : ""}
+      </div>`;
   }
   /** One line of a definition: up to its first ";" or about 70 characters. */
   function short(t) {
@@ -160,7 +202,8 @@
       const words = only || (scope ? VS.sessionWords(scope.words, VS.roundSize()) : []);
       const chosen = TYPES.filter((t) => (VS.store.settings().quizTypes || TYPES).includes(t));
       if (!chosen.length) chosen.push("meaning");
-      s = { scope, index: 0, picked: null, right: 0, wrong: [], combo: 0,
+      if (s) clearTimeout(s.settleTimer);
+      s = { scope, index: 0, picked: null, right: 0, wrong: [], combo: 0, fresh: true, settled: false, settleTimer: null,
             questions: words.map((w, i) => makeQuestion(w, chosen[i % chosen.length])).filter(Boolean) };
       s.questions = VS.shuffle(s.questions);
       // Never open on a listening question: the learner may be on a bus.
@@ -168,6 +211,8 @@
       const first = s.questions.findIndex((q) => q.type !== "listen");
       if (first > 0) [s.questions[0], s.questions[first]] = [s.questions[first], s.questions[0]];
     },
+
+    leave() { if (s) clearTimeout(s.settleTimer); },
 
     render() {
       if (!s.scope || !s.questions.length) {
@@ -184,8 +229,12 @@
         <div class="activity">
           ${VS.ui.activityHead({ back: s.scope.back, title: "Quiz", sub: s.scope.title, index: s.index, total: s.questions.length, combo: s.combo })}
           <div class="activity-stage ${s.picked ? "" : "q-fresh"}">
-            <section class="question card">${promptMarkup(q)}</section>
-            <div class="options ${s.picked ? "is-resolved" : ""}" role="group" aria-label="Answers">${q.options.map((o, i) => optionMarkup(q, o, i))}</div>
+            <p class="sr-only" aria-live="polite" aria-atomic="true" id="quizLive"></p>
+            <section class="question card">
+              ${promptMarkup(q)}
+              <div class="options ${s.picked ? "is-resolved" : ""}" role="group" aria-label="Answers" ${s.picked ? "" : html`aria-describedby="quizKeys"`}>${q.options.map((o, i) => optionMarkup(q, o, i))}</div>
+              ${s.picked ? "" : html`<p class="sr-only" id="quizKeys">Press 1 to 4 to answer, or Tab and Enter. After you answer, press Enter for the next question.</p>`}
+            </section>
             ${s.picked ? feedback(q) : ""}
           </div>
           ${s.picked ? html`<div class="action-bar"><button class="btn btn-lg btn-primary" type="button" data-action="next" id="nextBtn">
@@ -195,12 +244,30 @@
 
     mount() {
       const q = s && s.questions[s.index];
-      if (q && q.type === "listen" && !s.picked) VS.speech.say(q.w.word);
-      const next = VS.$("#nextBtn");
-      if (next) next.focus({ preventScroll: true });
-      // No auto-scroll: the prompt, the marked answer and the start of the
-      // explanation stay in view. Phones hide the other options once answered
-      // (see activities.css), so the feedback is never below a wall of rows.
+      if (!q || !s) return;
+      const fresh = !!s.fresh;
+      s.fresh = false;
+      // The listening word plays once, when its question arrives — not on
+      // every re-render while it waits for an answer.
+      if (q.type === "listen" && !s.picked && fresh) VS.speech.say(q.w.word);
+      if (s.picked) {
+        const next = VS.$("#nextBtn");
+        if (next) next.focus({ preventScroll: true });
+        // On a phone the fixed Next bar would cover the feedback's first
+        // lines; bring the note to the top instead. Desktop keeps the
+        // prompt, the marked answer and the explanation in view as they
+        // are — no auto-scroll there.
+        if (matchMedia("(max-width: 599px)").matches) {
+          const fb = VS.$(".feedback");
+          if (fb) fb.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+        }
+      } else if (fresh) {
+        // A new question starts at its first option, announced — focus
+        // must never fall back to the page top (and the Leave link) here.
+        const first = VS.$(".option:not(:disabled)");
+        if (first) first.focus({ preventScroll: true });
+        announce("Question " + (s.index + 1) + " of " + s.questions.length + ". " + LABELS[q.type]);
+      }
     },
 
     actions: {
@@ -209,19 +276,41 @@
         const q = s.questions[s.index];
         s.picked = el.dataset.id;
         const ok = s.picked === q.w.id;
+        s.settled = false;
+        clearTimeout(s.settleTimer);
         VS.store.grade(q.w.id, ok ? "good" : "again");
         if (ok) { s.right++; s.combo++; } else { s.wrong.push(q.w); s.combo = 0; }
         VS.sfx.play(ok ? "right" : "wrong");
         VS.app.render();
+        const o = VS.byId[s.picked];
+        const means = q.w.arabic ? " means " + q.w.arabic : "";
+        const message = ok
+          ? "Correct — " + VS.cap(q.w.word) + means + "."
+          : "Not quite — " + VS.cap(q.w.word) + means + ". You chose " + (o ? (q.field === "arabic" ? o.arabic : VS.cap(o.word)) : "") + ".";
+        announce(message);
         if (ok) VS.speech.auto(q.w.word);
+        /* The pop/shake play once, then the state settles (the Match
+           rule): the right option quiets to ink, and re-renders after
+           this beat replay nothing. Re-announce after the rebuild. */
+        s.settleTimer = setTimeout(() => {
+          s.settled = true;
+          if (VS.app.current() === "quiz") {
+            VS.app.render();
+            announce(message);
+          }
+        }, 360);
       },
-      next() { s.index++; s.picked = null; VS.app.render(); window.scrollTo({ top: 0 }); },
+      next() { s.index++; s.picked = null; s.fresh = true; s.settled = false; clearTimeout(s.settleTimer); VS.app.render(); window.scrollTo({ top: 0 }); },
       // No headphones on the metro: this round's listening questions become reading ones.
       "no-listen"() {
         for (let i = s.index; i < s.questions.length; i++) {
           if (s.questions[i].type === "listen") s.questions[i] = makeQuestion(s.questions[i].w, "english") || s.questions[i];
         }
         VS.app.render();
+        const first = VS.$(".option:not(:disabled)");
+        if (first) first.focus({ preventScroll: true });
+        const q = s.questions[s.index];
+        announce("Listening is off. Question " + (s.index + 1) + " of " + s.questions.length + ". " + LABELS[q.type]);
       },
       restart() { VS.views.quiz.start(VS.app.params()); VS.app.render(); },
       retry() { VS.views.quiz.start(VS.app.params(), VS.shuffle(s.wrong)); VS.app.render(); },
@@ -232,7 +321,13 @@
       const q = s.questions[s.index];
       const n = parseInt(e.key, 10);
       if (!s.picked && n >= 1 && n <= q.options.length) this.actions.pick({ dataset: { id: q.options[n - 1].id } });
-      else if (s.picked && e.key === "Enter" && document.activeElement.id !== "nextBtn") { e.preventDefault(); this.actions.next(); }
+      else if (s.picked && e.key === "Enter" && document.activeElement.id !== "nextBtn") {
+        /* Enter on a link or control does that control's job — it must
+           never also advance the question (Leave included). */
+        const ae = document.activeElement;
+        if (ae && ae.closest && ae.closest("a, button, input, select, textarea")) return;
+        e.preventDefault(); this.actions.next();
+      }
     },
   };
 })();

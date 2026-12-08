@@ -2203,11 +2203,11 @@
               <h1>${title}</h1>
               ${sub ? html`<p class="activity-sub">${sub}</p>` : ""}
             </div>
-            ${combo >= 2 ? html`<span class="combo ${bump ? "bump" : ""}" title="Right answers in a row">${icon("flame", "icon-sm")} <b>${combo}</b><span class="combo-word"> in a row</span></span>` : ""}
+            ${combo >= 2 ? html`<span class="combo ${bump ? "bump" : ""}" title="Right answers in a row">${icon("flame", "icon-sm")} <b>${combo}</b><span class="combo-word" aria-hidden="true"> in a row</span><span class="sr-only">${combo} right answers in a row</span></span>` : ""}
             ${undo ? html`<button class="btn btn-quiet btn-undo" type="button" data-action="undo" title="Take back the last answer (U)" aria-label="Undo the last answer">${icon("undo", "icon-sm")}<span>Undo</span></button>` : ""}
             <span class="count" aria-live="polite">${index >= total && again ? html`Once more` : html`${Math.min(index + 1, total)} of ${total}`}${again ? html`<span class="count-again"><span class="count-long"> · ${again} to try again</span><span class="count-short" aria-hidden="true"> · +${again}</span></span>` : ""}</span>
           </div>
-          <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${pos}">
+          <div class="progress" role="progressbar" aria-label="${title} progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${pos}">
             <i style="--value:${pct}%"></i>
           </div>
         </header>`;
