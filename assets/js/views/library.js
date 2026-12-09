@@ -293,7 +293,9 @@
   }
 
   /* One quiet capture bar: a word or phrase goes to the wallet, where the
-     learner decides when (and how) it becomes a library word. */
+     learner decides when (and how) it becomes a library word. The button
+     names the destination — this box looks like the Add page's, but it parks
+     the word for later instead of starting its lesson today. */
   function addBox() {
     const kept = walletWaiting();
     const walletDest = VS.store.walletFolderName("general");
@@ -301,14 +303,14 @@
       <form class="quick-add is-compact" data-form="quick-add" data-capture="wallet" autocomplete="off">
         <div class="add-line">
           <span class="field field-xl">
-            <input id="quickWord" dir="auto" placeholder="Save a word or phrase"
-              aria-label="A word or phrase — English or Arabic — saved to your wallet"
+            <input id="quickWord" dir="auto" placeholder="Save a word or phrase for later"
+              aria-label="A word or phrase — English or Arabic — saved to your wallet for later"
               spellcheck="false" autocapitalize="off" enterkeyhint="done"/>
           </span>
-          <button class="btn btn-tonal btn-lg" type="submit" aria-label="Save this word in your wallet">${icon("plus", "icon-sm")}<span class="add-label">Save</span></button>
+          <button class="btn btn-tonal btn-lg" type="submit" aria-label="Save this word in your wallet">${icon("plus", "icon-sm")}<span class="add-label">Save to wallet</span></button>
         </div>
         <p class="quick-wallet">
-          <span>English or Arabic · saves to ${walletDest}</span>
+          <span>Saved for later · English or Arabic · wallet folder: ${walletDest}</span>
           ${kept ? html`<a href="#/wallet">${VS.plural(kept, "word")} in your wallet ${icon("arrow-right", "icon-sm")}</a>` : ""}
         </p>
       </form>`;
@@ -480,6 +482,7 @@
         // Pasted a sentence? Let the learner tap the words they mean, and keep
         // the sentence. Arabic is a word (or a phrase), never that route.
         if (!fromArabic && text.split(/\s+/).length >= 5) {
+          VS.toast("That looks like a sentence — pick the words you mean on the Add page.");
           VS.capture = { text, context: "", source: "" };
           location.hash = "#/add?tab=text";
           return;
