@@ -17,8 +17,9 @@
     title: () => "Progress",
 
     start(p) {
-      const q = new URLSearchParams(p.query || "").get("start");
-      wkStart = VS.week.range(q || undefined).start;
+      const raw = new URLSearchParams(p.query || "").get("start");
+      const valid = raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) && !Number.isNaN(new Date(raw + "T12:00:00").getTime());
+      wkStart = VS.week.range(valid ? raw : undefined).start;
     },
 
     render() {

@@ -69,8 +69,6 @@
   }
 
   // The Progress screen shows the same strip and milestone (views/stats.js).
-  VS.ui.weekStrip = strip;
-  VS.ui.milestone = milestone;
 
   /* The week report (card + milestone + week nav) for the Progress screen
      (views/progress.js). The standalone week page retired into Progress in
@@ -88,6 +86,7 @@
       : w.studied ? html`You studied on <mark class="mark">${VS.plural(w.studied, "day")}</mark>.`
       : html`A quiet week.`;
     return html`
+          <p class="hint wk-range">${VS.week.label(startKey)} — weeks run Saturday to Friday.</p>
           <section class="card wk-card" aria-labelledby="wk-title">
             <h2 id="wk-title" class="wk-headline">${head}</h2>
             ${strip(w)}
@@ -106,6 +105,8 @@
           <nav class="row wk-nav" aria-label="Other weeks">
             <a class="btn btn-quiet" href="#/progress?start=${prev}">${icon("arrow-left", "icon-sm")} Previous week</a>
             ${startKey < thisWeek ? html`<a class="btn btn-quiet" href="#/progress?start=${next}">Next week ${icon("arrow-right", "icon-sm")}</a>` : ""}
+            ${startKey !== thisWeek ? html`<a class="btn btn-quiet" href="#/progress">This week</a>` : ""}
+            ${startKey !== thisWeek ? html`<a class="btn btn-quiet" href="#/progress">This week</a>` : ""}
           </nav>
 `;
   }

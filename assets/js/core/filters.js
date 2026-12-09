@@ -4,7 +4,7 @@
 
      { q, status, level, type, box, added, tag, freq, note, tricky, trap, usage, sort }
 
-   It lives in the address bar ("#/words?status=learning&tag=IELTS"), so a
+   It lives in the address bar ("#/?status=learning&tag=IELTS"), so a
    filtered list can be bookmarked, reopened, and handed to any activity:
    "#/pick/quiz?status=learning&tag=IELTS" quizzes exactly that list.
 

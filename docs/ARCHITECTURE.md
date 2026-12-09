@@ -125,13 +125,12 @@ outside `core/db.js` (the bridge is exactly two touches: read, purge) and
 | `#/all/<mode>` | activity | the whole library |
 | `#/tricky/<mode>` | activity | words missed 3+ times |
 | `#/pick/<mode>?filters` | activity | a filtered list from the library |
-| `#/words?filters` | the library with filters (same screen as `#/`) | filtered and sorted |
+| `#/?filters` (old `#/words?…` lands here) | the library: plan above the whole filtered list | filtered and sorted |
 | `#/wallet` | words kept from examples, waiting to be learned | wallet entries |
 | `#/add[?tab=text\|ai\|ai-topic\|ai-ar]` | add words: one word, from text, or with AI | — |
 | `index.html?share-text=…` | a word or short phrase shared to the app → Wallet; longer text → `VS.capture` → Add words | — |
 | `#/data` | backup, restore, export | — |
-| `#/stats` | progress charts, this week, next milestone | history |
-| `#/week[?start=YYYY-MM-DD]` | your week, Saturday to Friday | history |
+| `#/progress[?start=YYYY-MM-DD]` (old `#/stats`, `#/week` land here) | your week, Saturday to Friday, then charts and memory boxes | history |
 | `#/transfer` | move to another device by QR code | everything |
 | `#/print/<scope>[/layout][?filters]` | print / PDF | recall, tricky, all, today, new or pick |
 | `#/image?id=<word>` | Card studio: shape, paper, focus, 2× PNG | that word |
@@ -179,12 +178,11 @@ learner with no profile to `#/start` instead).
 ## Navigation and the Menu
 
 `NAV` in `app.js` is the one list of daily destinations. It is drawn twice:
-six labelled text links ending the same row in the desktop bar (`BAR_ORDER`;
-`navMarkup()` draws Add last as one more link and omits its icon there — the
-plus belongs to the phone tab), with the icon-only Menu alone in
-`.bar-actions`, and five tab stops on phones and tablets (`TAB_ORDER`, with
-Add in the thumb's centre). Activities hide both bars until their empty state
-or results.
+five labelled text links ending the same row in the desktop bar (`BAR_ORDER`;
+`navMarkup()` omits the Add icon on desktop — the plus belongs to the phone tab),
+with the icon-only Menu alone in `.bar-actions`, and the same five stops on
+phones and tablets (`TAB_ORDER`, with Add raised in the thumb's centre).
+Activities hide both bars until their empty state or results.
 
 Beside the wordmark, `#barCountry` shows the country the learner chose. The
 ISO initials and name come from `VS.countryInfo()`, built on
@@ -201,7 +199,7 @@ groups the panel and puts Progress and The app in a tinted utility band under
 them, closed by the privacy promise as one line. Practice only appears once
 there are words, practises today's words when it can, and drops Matching below
 two words or Speaking where the browser cannot listen. Routes that exist only
-here (`stats`, `week`, `share`, `shared`, `print`, `data`, `transfer`, every
+here (`share`, `shared`, `print`, `data`, `transfer`, every
 practice mode, Articles, plus Learn new words at `#/new/cards`) are listed in
 `INDEX_PLACES` or detected from the route; the trigger shows a dot while one
 of them is open.
@@ -321,10 +319,10 @@ includes both and `mergeJSON` joins folders by id then case-insensitive name,
 remaps incoming entries and unions words by id, skipping words now in the
 library.
 
-The wallet is reached from the bottom tab bar on phones and tablets (fifth
+The wallet is reached from the bottom tab bar on phones and tablets (fourth
 tab, with a count badge), from the `NAV` link on desktop, and from the Library
-group in the Menu on every screen size. Progress is not a tab either: it
-lives in the Menu's Progress group. `VS.walletCapture`
+group in the Menu on every screen size. Progress is the fifth tab on both.
+`VS.walletCapture`
 is the one capture path shared by the wallet's pocket and Today's compact box:
 it resolves typed Arabic through `VS.spelling.chooseEnglish`, keeps the typed
 Arabic as the entry's meaning, refuses words already in the library or the
@@ -489,9 +487,9 @@ is readable on a phone; `views/import.js` applies the same single-line rule to
 "Just added" rows. There is no `is-long` branch — one rule at every width.
 
 **Add N** is the fixed bar on a phone and the inline toolbar action on a wide
-screen. After a successful save the view sets `location.hash = "#/words"` and
-`VS.celebrateAdded` marks the new rows, so the library is the next thing the
-learner sees. `app.js`'s `nudgeWanted()` reads `#aiFlow`'s `data-ai-step` and
+screen. After a successful save the view sets `location.hash = "#/?added=today"`,
+the library scrolls to its list on entry, and `VS.celebrateAdded` marks the
+new rows, so the library is the next thing the learner sees. `app.js`'s `nudgeWanted()` reads `#aiFlow`'s `data-ai-step` and
 suppresses the install sheet while the wizard is past step 1; `showStep` also
 removes a sheet that is already open.
 

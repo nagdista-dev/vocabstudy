@@ -40,7 +40,7 @@ Read the complete machine-readable sources here:
 
 ## How it works
 
-1. **Add words to your library.** Save a word or phrase from Today to your
+1. **Add words to your library.** Save a word or phrase from the Library to your
    wallet; when you're ready, **Add words** turns it into a lesson, with the
    Arabic meaning, the most common definition and its example, similar words,
    the IPA (in your accent) and the type filled in. You can also type a word
@@ -124,7 +124,7 @@ Read the complete machine-readable sources here:
   mastered (then 5, 10, 25, 50, 100, 500, 1,000…). Accuracy shows from 30
   answers on — a first day's 7 answers say more about luck than about you.
 - **A reason to come back tomorrow**: once today's recall and new words are
-  done, Today says what tomorrow holds ("2 words · about 1 min") and adds a
+  done, the Library says what tomorrow holds ("2 words · about 1 min") and adds a
   daily reminder to your own calendar in one tap (an .ics file — no server,
   no notifications permission).
 

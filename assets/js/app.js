@@ -12,14 +12,13 @@
      #/pick/quiz?level=B2    an activity over a filtered list (core/filters.js)
      #/word/write?id=borrow  an activity over one word
                              modes: cards | quiz | spell | match | speak | write
-     #/words?tag=IELTS       Your words: the whole library, its filters in the address (#/ is Today)
+     #/?tag=IELTS            the library: your plan above the whole word list, filters in the address (#/words lands here too)
      #/add                   add words: one word, from text, or with AI
      #/data                  backup, restore (merge/replace), export words
      #/reset                 start over: backup first, then type RESET
      #/transfer              move words and progress to another device by QR code
-     #/stats                 progress charts
      #/wallet                words kept from examples, waiting to be learned
-     #/week                  your week, Saturday to Friday (ready on Thursday)
+     #/progress[?start=…]    your week (Saturday to Friday, ready Thursday) and your charts (#/stats and #/week land here)
      #/print/pick?level=B2   print or save as PDF (also /print/recall, /tricky, /all, /today, /new)
 
    A VIEW is an object in VS.views with:
@@ -221,7 +220,7 @@
   const ACTIVITIES = ["cards", "quiz", "spell", "match", "recall", "speak", "write"];
   // Screens that live only in the Menu: the trigger keeps a small dot for
   // them, so a learner knows the screen they are on is still inside the panel.
-  const INDEX_PLACES = ["progress", "share", "shared", "print", "data", "transfer",
+  const INDEX_PLACES = ["share", "shared", "print", "data", "transfer",
     "cards", "quiz", "spell", "match", "speak", "write", "articles", "article",
     "pairs"];
 
@@ -1254,7 +1253,7 @@
       }
       if (kept.inLibrary) {
         VS.toast(`“${text}” is already in your words.`);
-        VS.replaceAddress(VS.cleanPath() + "#/words");
+        VS.replaceAddress(VS.cleanPath() + "#/");
         return;
       }
     }
@@ -1273,7 +1272,7 @@
   };
   fill("brandLink", html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VocabStudy</span></span>`, VS.homeHref);
   const brandLink = VS.$("#brandLink");
-  if (brandLink) brandLink.setAttribute("aria-label", "VocabStudy — Today");
+  if (brandLink) brandLink.setAttribute("aria-label", "VocabStudy — Library");
   fill("indexBtn", html`${icon("menu")}<span class="bar-index-dot" aria-hidden="true"></span>`);
   bindIndexDialog(VS.$("#indexDialog"));
   const indexBtnEl = VS.$("#indexBtn");

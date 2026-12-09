@@ -22,6 +22,8 @@
   let f = F.parse("");
   let limit = PAGE;
   let panelOpen = false;
+  let scrollToList = false;   // set by start() on a filtered deep link; consumed once by mount()
+  let scrollToList = false;   // set by start() on a filtered deep link; consumed once by mount()
   const COMMUNITY_COOLDOWN_DAYS = 14;   // after the X, the invitation stays away this long
   let stepsRO = null;   // watches the one-row practice scroller for overflow
 
@@ -360,7 +362,7 @@
   VS.views.library = {
     title: () => "Library",
 
-    start(p) { f = F.parse(p.query); limit = PAGE; panelOpen = false; },
+    start(p) { f = F.parse(p.query); limit = PAGE; panelOpen = false; scrollToList = !!p.query; },
 
     render() {
       const s = VS.store.statsFor(VS.allWords());
@@ -372,7 +374,7 @@
           <div class="page home-page view-enter">
             <section class="empty empty-home" aria-labelledby="emptyHomeTitle">
               <span class="empty-home-ico" aria-hidden="true">${icon("cards")}</span>
-              <h1 id="emptyHomeTitle">Today</h1>
+              <h1 id="emptyHomeTitle">Library</h1>
               <p>Your library is empty. Add your first word, or let VocabStudy fill it with five complete cards for your level.</p>
               <div class="row empty-actions">
                 <a class="btn btn-primary" href="#/add">${icon("plus")} Add a word</a>
@@ -395,7 +397,7 @@
               <section class="lib-section" aria-labelledby="libTitle">
                 <header class="lib-head">
                   <div class="words-title">
-                    <h1 id="libTitle">Your words</h1>
+                    <h2 id="libTitle">Your words</h2>
                     <p class="lib-stats"><b>${s.total}</b> words<span aria-hidden="true">·</span><b>${s.learning}</b> learning<span aria-hidden="true">·</span><b>${s.mastered}</b> mastered</p>
                   </div>
                   <!-- Print & PDF in plain sight (it hid in the ⋯ menu): the words on screen, ready for paper. -->
@@ -405,7 +407,7 @@
                   </div>
                 </header>
 
-                ${s.total < EARLY ? "" : html`<div class="lib-tools">
+                ${s.total < EARLY && !f.q && !advanced() ? "" : html`<div class="lib-tools">
                   <div class="lib-search-row">
                     <label class="field">
                       ${icon("search", "icon-sm")}
@@ -433,7 +435,8 @@
       if (stepsRO) { stepsRO.disconnect(); stepsRO = null; }
       // Arriving from a saved or shared filter link (or a tag tap): the list
       // is the destination, not the plan above it.
-      if (VS.app.params().query) {
+      if (scrollToList) {
+        scrollToList = false;
         const sec = VS.$(".lib-section", root);
         if (sec) requestAnimationFrame(() => sec.scrollIntoView({ behavior: "auto", block: "start" }));
       }

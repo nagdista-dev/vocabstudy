@@ -34,7 +34,7 @@ instead of copying them.
    word is saved with only the fields you wrote, and auto-fill completes the
    rest.
 4. Open `core/filters.js`: all library filters are pure functions, and the
-   filter itself is stored in the URL (`#/words?tag=IELTS`).
+   filter itself is stored in the URL (`#/?tag=IELTS`).
 5. Open `core/autofill.js`: how the app completes the word on its own in the
    background, without overwriting what you wrote.
 6. Try it: in the app → **Add words** → type a word and press Enter, then open

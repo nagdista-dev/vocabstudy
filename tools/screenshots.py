@@ -31,7 +31,7 @@ SCREENS = {
     "spell": "index.html#/all/spell",
     "match": "index.html#/all/match",
     "speak": "index.html#/all/speak",
-    "stats": "index.html#/stats",
+    "stats": "index.html#/progress",
     "add": "index.html#/add",
     "data": "index.html#/data",
     "print": "index.html#/print/all",

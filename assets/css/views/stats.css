@@ -94,9 +94,7 @@
 }
 
 /* ── Your week (Saturday → Friday) ─────────────────────────────── */
-.week-page { max-width: var(--activity-max); }
-.wk-head { margin-bottom: var(--s-4); }
-.wk-head h1 { font-family: var(--font-display); font-size: var(--text-3xl); letter-spacing: -0.02em; }
+.wk-range { margin: 0 0 var(--s-3); }
 .wk-card { display: grid; gap: var(--s-5); padding: clamp(20px, 4vw, 32px); }
 .wk-headline { font-family: var(--font-display); font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
 
@@ -140,7 +138,6 @@
 .wk-track { height: 10px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
 .wk-track i { display: block; height: 100%; background: var(--mark); border-radius: inherit; }
 
-.stats-week { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); margin-bottom: var(--s-2); }
 .wk-best { margin-top: calc(var(--s-2) * -1); }
 
 /* Accuracy before 30 answers (core/week.js VS.accuracyText): a quiet "after 30", not a number. */

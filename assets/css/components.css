@@ -159,7 +159,7 @@
 .tab-bar { display: none; }
 @media (max-width: 1023px) {
   .bar-nav { display: none; }
-  /* Five even stops: Today, Words, the one Add action, Recall, Wallet.
+  /* Five even stops: Library, Recall, the one Add action, Wallet, Progress.
      Add rises above the edge so the eye reads four places and one action. */
   .tab-bar {
     position: fixed; z-index: var(--z-bar); left: 0; right: 0; bottom: 0;

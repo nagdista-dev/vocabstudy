@@ -2175,7 +2175,7 @@
             <p class="studio-deck">A note for the feed — the word, what it means, and a stamp that keeps it.</p>
           </div>
           <div class="studio-head-actions">
-            <a class="btn btn-quiet" href="#/words">${icon("arrow-left", "icon-sm")} All words</a>
+            <a class="btn btn-quiet" href="#/?added=all">${icon("arrow-left", "icon-sm")} All words</a>
           </div>
         </header>
 
@@ -2298,7 +2298,7 @@
         <div class="empty">
           <h2>That word isn't in your library</h2>
           <p>Open one of your words and choose <b>Card image</b> to start a card.</p>
-          <div class="row empty-actions"><a class="btn btn-primary" href="#/words">Go to Your words</a></div>
+          <div class="row empty-actions"><a class="btn btn-primary" href="#/">Go to your library</a></div>
         </div>
       </div>`;
   }

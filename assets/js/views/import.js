@@ -1102,7 +1102,7 @@
         // Added: every field is empty again, ready for the next words (tags kept on purpose).
         Object.assign(st.ai, { words: "", topic: "", ar: "", answer: "", rows: [], ctx: {}, walletIds: [], fromFolder: "", step: 1, via: "" });
         // The new words are the point: show them at once in the whole library.
-        location.hash = "#/";
+        location.hash = "#/?added=today";   // lands on the list (entry scroll), new rows highlighted
         // A batch from a wallet folder can be studied at once. The tag is
         // whatever is in the field (the folder's name, unless edited).
         if (!r.needsArabic.length && r.added.length && fromFolder && batchTag) {
