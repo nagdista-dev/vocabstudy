@@ -296,7 +296,7 @@ bidi arrow. Every anchor clears the sticky header (`scroll-margin-top:
 
 ## Patterns (one contract per screen family)
 
-What each feature does is catalogued in [`features.md`](features.md). This
+What each feature does is catalogued in [`features.md`](../features.md). This
 section is the design contract every screen follows; a screen that needs an
 exception says so in its own comment where it happens.
 

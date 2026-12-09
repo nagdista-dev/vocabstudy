@@ -241,11 +241,15 @@ assets/img/               the desk photographs, bundled as webp so they work off
 assets/data/frequency.js  the 30,000 most used English words (tools/frequency.py, wordfreq, CC BY-SA 4.0)
 assets/data/articles.js   real articles from The Conversation (tools/articles.py), lazy-loaded after the first screen and precached offline
 about.html                the Arabic introduction page (the app itself stays English)
+facts.md, features.md, pricing.md   published at the site root for search/AI crawlers — must stay at root
+llms.txt, robots.txt     AI-search map and crawler policy, published at the site root
+76c5101…txt             IndexNow key (must stay at the root — engines fetch /<key>.txt)
+manifest.webmanifest, CNAME, .nojekyll  PWA manifest and GitHub Pages deploy files
 content/ar, content/en    the source fragments for the twelve reading pages
 assets/js/views/          one file per screen
 assets/js/app.js          routing, navigation, settings, keyboard
 tools/                    build · check · seo_check · build_guides · indexnow · screenshots · templates
-docs/                     architecture, learning guide, sharing, SEO strategy and setup
+docs/                     internal docs (not published): architecture, PRODUCT.md, DESIGN.md, learning guide, sharing, SEO strategy and setup
 marketing/                launch kit and the monthly AI-visibility log
 ```
 
@@ -256,8 +260,8 @@ marketing/                launch kit and the monthly AI-visibility log
 | [docs/SEO-STRATEGY.md](docs/SEO-STRATEGY.md) | see the keyword map, page map, metrics and 90-day plan |
 | [docs/SEO-SETUP.md](docs/SEO-SETUP.md) | verify Search Console and Bing, submit the sitemap, run IndexNow |
 | [marketing/launch-kit.md](marketing/launch-kit.md) | launch copy for X, LinkedIn, Product Hunt, HN and communities |
-| [PRODUCT.md](PRODUCT.md) | read who the app is for, its promise and its principles |
-| [DESIGN.md](DESIGN.md) | change colours, fonts, spacing, motion or sounds safely |
+| [PRODUCT.md](docs/PRODUCT.md) | read who the app is for, its promise and its principles |
+| [DESIGN.md](docs/DESIGN.md) | change colours, fonts, spacing, motion or sounds safely |
 | [docs/LEARN.md](docs/LEARN.md) | learn web development from this codebase |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | send an improvement |
 
