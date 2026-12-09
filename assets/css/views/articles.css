@@ -204,7 +204,9 @@
 }
 .article-card-cue .icon { color: var(--brand); transition: transform var(--fast); }
 .article-card:hover .article-card-cue { color: var(--brand); }
-.article-card:hover .article-card-cue .icon { transform: translateX(3px); }
+@media (hover: hover) {
+  .article-card:hover .article-card-cue .icon { transform: translateX(3px); }
+}
 
 /* Save: the only separate control on an entry. It sits above the title's
    overlay so a thumb can keep an article without opening it. */

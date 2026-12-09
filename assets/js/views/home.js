@@ -96,7 +96,7 @@
   function goal(t) {
     const target = VS.store.settings().dailyGoal || 0;
     // No goal before the first session: "0 / 50" on day one is a debt, not a goal.
-    if (!target || !t.words || !t.started) { goalJustDone = false; return ""; }
+    if (!target || !t.words || !t.started) { goalJustDone = false; prevGoalReached = null; return ""; }
     const done = (t.today.answered || 0) + (t.today.met || 0);     // answers, plus new words met on cards
     const reached = done >= target;
     goalJustDone = prevGoalReached !== null && !prevGoalReached && reached;
@@ -291,7 +291,7 @@
     const p = plan();
     const h = headline(p);
     const streak = p.t.streak || 0;
-    streakFresh = prevStreak !== null && streak !== prevStreak && streak > 0;
+    streakFresh = prevStreak !== null && streak > prevStreak;
     prevStreak = streak;
     const cta = h.cta || p.next && (p.next.key === "recall" ? "Start recall"
       : p.next.key === "learn" ? "Learn new words"

@@ -465,7 +465,8 @@ exception says so in its own comment where it happens.
 Motion shows what just happened and is over in under a second. Four
 durations and one easing, from `tokens.css`: `--fast` 140ms (hover, press),
 `--base` 240ms (opening, leaving, answering), `--slow` 320ms (a screen
-arriving), `--draw` 560ms (the highlighter and meters), all on `--ease`.
+arriving), `--draw` 560ms (the highlighter and meters), all on `--ease`
+(the boot status slide is `linear`: constant motion, and a status loop).
 **Text you are about to read never fades in piece by piece** — the screen
 lifts in once, and only marks that carry meaning draw. Nothing
 animates layout: only opacity and transform move (the highlighter's

@@ -134,6 +134,13 @@
      go(), after the address rewrites, so the entry is the final hash. */
   const navStack = [];
   const vtTypes = !!(window.CSS && CSS.supports && CSS.supports("selector(:active-view-transition-type(forward))"));
+  /* In-place address rewrites (library/wallet/article filters call
+     VS.replaceAddress without go()) must move the stack top with them, or
+     the next Back is misread as forward. Hooked from core/vs.js. */
+  VS.onAddressReplace = (url) => {
+    const s = String(url || ""), i = s.indexOf("#");
+    if (navStack.length && i >= 0) navStack[navStack.length - 1] = s.slice(i);
+  };
   function navDir() {
     const h = location.hash;
     if (navStack.length > 1 && navStack[navStack.length - 2] === h && navStack[navStack.length - 1] !== h) {
@@ -195,38 +202,53 @@
     VS.speech.stop();
     current = { name: params.view, view, params };
     if (view.start) view.start(params);
-    window.scrollTo({ top: 0 });
-    viewRoot.focus({ preventScroll: true });     // screen readers start at the new screen…
     /* View Transition for the entering render only (never VS.app.render()):
-       render() stays synchronous inside the update callback, so it still
-       removes .splashing and runs mount/focus restore in the same turn.
+       scroll-to-top and focus run inside the update callback, so the old
+       snapshot is taken at the old scroll place (no jump-to-top flash) and
+       render() still removes .splashing and runs mount/focus restore. The
+       callback runs about a frame later: until then the old DOM is shown
+       while current already names the new view, and a render that throws
+       rejects updateCallbackDone — handled below with one fallback render.
        Skipped under reduced motion, during the splash (body.splashing is
        still on at the first go() after the exit — that exit already
-       animates), on the start/article/print screens, on a filtered
-       library, and while a dialog or pop is up. */
+       animates), on the start/article/print/not-found screens, on a
+       filtered library, and while a dialog or pop is up. */
     const dir = navDir();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const useVT = !!document.startViewTransition && !reducedMotion &&
       !document.body.classList.contains("splashing") &&
-      params.view !== "start" && params.view !== "article" && params.view !== "print" &&
+      params.view !== "start" && params.view !== "article" && params.view !== "print" && params.view !== "notfound" &&
       !(params.view === "library" && params.query) &&
       !document.querySelector("dialog[open], .word-pop, .confetti, .added-pop.is-on") &&
       token === navToken;
+    const enterRender = () => {
+      window.scrollTo({ top: 0 });
+      viewRoot.focus({ preventScroll: true });     // screen readers start at the new screen…
+      render();                                    // …unless the view focuses something itself in mount()
+    };
     if (useVT) {
       entering = false;   // .view-enter is stripped; the VT pseudos animate instead
       try {
-        const update = () => { render(); };
+        let rendered = false;
+        const update = () => { enterRender(); rendered = true; };
         const vt = vtTypes ? document.startViewTransition({ update, types: [dir] }) : document.startViewTransition(update);
         /* A skipped transition (rapid navigation starts a new one) rejects
-           ready/updateCallbackDone/finished alike — swallow all three. */
-        if (vt) [vt.ready, vt.updateCallbackDone, vt.finished].forEach((p) => { if (p) p.catch(() => {}); });
+           ready/updateCallbackDone/finished alike — swallow all three, but
+           a callback that never rendered (it threw) gets one fallback. */
+        if (vt) {
+          if (vt.ready) vt.ready.catch(() => {});
+          if (vt.finished) vt.finished.catch(() => {});
+          if (vt.updateCallbackDone) vt.updateCallbackDone.catch(() => {
+            if (!rendered && token === navToken) { entering = true; enterRender(); }
+          });
+        }
       } catch (e) {
         entering = true;
-        render();
+        enterRender();
       }
     } else {
       entering = true;
-      render();                                    // …unless the view focuses something itself in mount()
+      enterRender();
     }
   }
 
@@ -1087,10 +1109,9 @@
        first go() skips View Transitions and takes the view-enter path. */
     const boot = VS.$(".boot");
     if (boot && !splashReduced) {
-      boot.setAttribute("aria-hidden", "true");
       boot.classList.add("is-leaving");
       let wake;
-      const exitWait = new Promise((r) => { wake = r; setTimeout(r, 140); });
+      const exitWait = new Promise((r) => { wake = r; setTimeout(r, 140); });   // 140ms = --fast, the .boot.is-leaving duration
       const cut = () => wake();
       document.addEventListener("pointerdown", cut, { once: true });
       document.addEventListener("keydown", cut, { once: true });

@@ -37,6 +37,8 @@
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes badge-in { from { opacity: 0; transform: scale(.84); } }
+/* Reading text pops from the .4 floor, never from invisible (goal, milestone). */
+@keyframes badge-soft { from { opacity: .4; transform: scale(.92); } }
 
 /* Home: the streak and the goal track. Text never fades in piece by piece:
    the screen lifts in once and everything you read is already still (V3.14
@@ -45,10 +47,10 @@
 .view-enter .today-streak { animation: badge-in var(--base) var(--ease) both; }
 .view-enter .today-goal-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) backwards; }
 .view-enter .wk-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) backwards; }
-.today-streak.is-fresh { animation: badge-in var(--fast) var(--ease) backwards; }
-.today-goal.is-just-done { animation: badge-in var(--base) var(--ease) backwards; }
+.today-streak.is-fresh { animation: badge-soft var(--fast) var(--ease) backwards; }
+.today-goal.is-just-done { animation: badge-soft var(--base) var(--ease) backwards; }
 .bar-country.is-fresh .bar-country-stamp { animation: badge-in var(--fast) var(--ease) backwards; }
-.milestone-hit { animation: badge-in var(--base) var(--ease) backwards; }
+.milestone-hit { animation: badge-soft var(--base) var(--ease) backwards; }
 
 /* A fresh question settles in once, as one piece; the options come with it.
    Answering re-renders without the fresh class, so feedback animates alone. */
@@ -117,9 +119,11 @@
 @keyframes fly-right { to { transform: translateX(42%) rotate(6deg); opacity: 0; } }
 @keyframes fly-left  { to { transform: translateX(-42%) rotate(-6deg); opacity: 0; } }
 @keyframes card-in   { from { transform: translateY(10px) scale(.985); } }
+/* .enter before .leave-*: the leave shorthand must win when both classes are
+   present (grade() removes .enter, this order is the second line of defence). */
+.flash.enter       { animation: card-in var(--base) var(--ease) both; }
 .flash.leave-good  { animation: fly-right var(--base) var(--ease) forwards; }
 .flash.leave-again { animation: fly-left var(--base) var(--ease) forwards; }
-.flash.enter       { animation: card-in var(--base) var(--ease) both; }
 .flash.is-dragging .flash-face { transition: none; }
 .flash.is-dragging { transition: none; }
 .flash { touch-action: pan-y; transition: transform var(--fast) var(--ease); }
@@ -235,10 +239,11 @@
    Typed transitions (forward/backward) name the keyframes; the untyped
    default keeps the UA crossfade at the group duration. No blur. */
 ::view-transition-group(root) { animation-duration: var(--slow); animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--slow); animation-timing-function: var(--ease); }
 @keyframes vt-out-fwd { to { opacity: 0; transform: translateX(-16px); } }
-@keyframes vt-in-fwd { from { opacity: .35; transform: translateX(16px); } }
+@keyframes vt-in-fwd { from { opacity: .4; transform: translateX(16px); } }
 @keyframes vt-out-back { to { opacity: 0; transform: translateX(16px); } }
-@keyframes vt-in-back { from { opacity: .35; transform: translateX(-16px); } }
+@keyframes vt-in-back { from { opacity: .4; transform: translateX(-16px); } }
 html:active-view-transition-type(forward)::view-transition-old(root) { animation-name: vt-out-fwd; animation-duration: var(--slow); animation-timing-function: var(--ease); }
 html:active-view-transition-type(forward)::view-transition-new(root) { animation-name: vt-in-fwd; animation-duration: var(--slow); animation-timing-function: var(--ease); }
 html:active-view-transition-type(backward)::view-transition-old(root) { animation-name: vt-out-back; animation-duration: var(--slow); animation-timing-function: var(--ease); }

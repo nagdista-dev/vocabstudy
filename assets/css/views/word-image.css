@@ -319,11 +319,11 @@ html.studio-busy { overflow: hidden; }
   border-radius: 2px; background: rgb(255 255 255 / .10);
 }
 .studio-veil-bar i {
-  display: block; height: 100%;
-  width: calc(var(--p, .16) * 100%);
+  display: block; height: 100%; width: 100%;
   border-radius: inherit;
   background: linear-gradient(90deg, #f3cf54, #ffe9a3);
-  transition: width var(--draw) var(--ease);
+  transform: scaleX(var(--p, .16)); transform-origin: left;   /* --p is a unitless 0-1 fraction (word-image.js) */
+  transition: transform var(--draw) var(--ease);
 }
 .studio-veil-note {
   margin: 0; color: #7f899b;

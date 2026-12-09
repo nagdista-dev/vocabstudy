@@ -257,7 +257,7 @@
       opaque and Chrome refuses the call outright — and at boot that
       refusal used to stop app.js before it ever drew a screen. The
       address is a nicety (clean URLs, filter state), never worth dying for. */
-  VS.replaceAddress = (url) => { try { history.replaceState(null, "", url); } catch (e) { /* file:// */ } };
+  VS.replaceAddress = (url) => { try { history.replaceState(null, "", url); } catch (e) { /* file:// */ } if (VS.onAddressReplace) VS.onAddressReplace(url); };
 
   /**
    * The splash gate (app.js): hold the boot splash for at least minMs
@@ -398,6 +398,7 @@
     const el = VS.$("#toast");
     if (!el) return;
     const wasOn = el.classList.contains("is-on");   // a repeat while visible restarts the rise below
+    const hadUndoFocus = el.contains(document.activeElement);   // textContent below destroys the button: refocus its replacement
     if (!action) hideToast();
     if (action) undos.push(action.run);
     el.textContent = action && undos.length > 1 ? message + " · " + undos.length + " changes" : message;
@@ -410,6 +411,7 @@
       b.textContent = action.label || "Undo";
       b.addEventListener("click", undoAll, { once: true });
       el.append(" ", b);
+      if (hadUndoFocus) b.focus({ preventScroll: true });
     }
     if (wasOn) { el.classList.remove("is-on"); void el.offsetWidth; }   // forced reflow: the rise replays
     el.classList.add("is-on");

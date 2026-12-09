@@ -150,18 +150,18 @@
   /* Swipe on touch screens: right = "I know it", left = "Still learning".
      A short drag that is not far enough springs back; a tap still flips. */
   function swipe(card) {
-    let x0 = null, dx = 0, samples = [];
+    let x0 = null, dx = 0, samples = [], pid = null;
     // Recent drag samples (last ~120ms) for a flick velocity; keep at least the first.
     const recent = (now) => {
       const win = samples.filter((sm) => now - sm.t <= 120);
       return win.length ? win : samples.slice(0, 1);
     };
     card.addEventListener("pointerdown", (e) => {
-      if (e.pointerType === "mouse" || e.target.closest("[data-action='speak']")) return;
-      x0 = e.clientX; dx = 0; samples = [];
+      if (pid !== null || e.pointerType === "mouse" || e.target.closest("[data-action='speak']")) return;
+      pid = e.pointerId; x0 = e.clientX; dx = 0; samples = [];
     });
     card.addEventListener("pointermove", (e) => {
-      if (x0 === null) return;
+      if (x0 === null || e.pointerId !== pid) return;
       dx = e.clientX - x0;
       const now = performance.now();
       samples.push({ t: now, dx });
@@ -174,9 +174,9 @@
       card.style.transform = `translateX(${eff}px) rotate(${eff / 30}deg)`;
       card.dataset.lean = dx > 60 ? "good" : dx < -60 ? "again" : "";
     });
-    const end = () => {
-      if (x0 === null) return;
-      x0 = null;
+    const end = (e, cancelled) => {
+      if (x0 === null || (e && e.pointerId !== pid)) return;
+      x0 = null; pid = null;
       card.classList.remove("is-dragging");
       card.dataset.lean = "";
       const win = recent(performance.now());
@@ -185,16 +185,19 @@
         const first = win[0], last = win[win.length - 1], dt = last.t - first.t;
         if (dt > 0) v = (last.dx - first.dx) / dt;
       }
-      if (Math.abs(dx) > 90 || (Math.abs(v) > 0.5 && Math.abs(dx) > 24)) {
+      /* A flick grades by its direction of travel, a drag by where it ended.
+         A cancelled pointer (system takeover) never grades: it springs back. */
+      const flick = Math.abs(v) > 0.5 && Math.abs(dx) > 24;
+      if (!cancelled && (Math.abs(dx) > 90 || flick)) {
         s.suppressFlip = true;
-        VS.views.cards.actions.grade({ dataset: { grade: dx > 0 ? "good" : "again" } });
+        VS.views.cards.actions.grade({ dataset: { grade: (flick ? v : dx) > 0 ? "good" : "again" } });
       } else {
         card.style.transform = "";
       }
       samples = [];
     };
-    card.addEventListener("pointerup", end);
-    card.addEventListener("pointercancel", end);
+    card.addEventListener("pointerup", (e) => end(e, false));
+    card.addEventListener("pointercancel", (e) => end(e, true));
   }
 
   function finish() {
@@ -363,7 +366,7 @@
         // Let the card fly out toward the answer, then show the next one.
         s.busy = true;
         const card = VS.$(".flash");
-        if (card) { card.removeAttribute("style"); card.classList.add(grade === "again" ? "leave-again" : "leave-good"); }
+        if (card) { card.removeAttribute("style"); card.classList.remove("enter"); card.classList.add(grade === "again" ? "leave-again" : "leave-good"); }
         setTimeout(() => { s.index++; s.flipped = false; s.busy = false; VS.app.render(); }, !card || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220);
       },
       restart() { VS.views.cards.start(VS.app.params()); VS.app.render(); },
