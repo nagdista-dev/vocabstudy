@@ -145,6 +145,9 @@
       delete VS.store._state().app; delete VS.store._state().version; delete VS.store._state().exported;
       VS.store._normalizeWallet(VS.store._state());
       VS.store._normalizePairs(VS.store._state());
+      // Same accent guard as normalizeSaved (core/store.js): a restored backup
+      // carrying a removed accent falls back to Ink blue at once, not on reload.
+      if (!VS.store._ACCENTS.includes(VS.store._state().settings.accent)) VS.store._state().settings.accent = "blue";
       VS.store._allowDestructiveFlush();   // replacing the state may legitimately empty the library
       VS.store._save();
       return true;

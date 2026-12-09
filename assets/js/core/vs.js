@@ -342,7 +342,7 @@
   };
 
   /** Load a view stylesheet on first use, inserted before motion.css so
-      the cascade order (views, then motion/system/glass) is preserved. */
+      the cascade order (views, then motion/system) is preserved. */
   const loadingStyles = {};
   VS.loadStyle = function (href) {
     if (document.querySelector('link[href="' + href + '"]')) return Promise.resolve();

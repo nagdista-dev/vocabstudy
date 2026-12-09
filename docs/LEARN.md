@@ -53,9 +53,6 @@ Read in exactly this order — it is the same as the load order:
 3. `components.css` — buttons, cards, chips. Every component uses tokens only.
 4. `views/*.css` — each screen assembles components; it does not redefine them.
 5. `motion.css` — all animation in one file. Start with `mark-draw`.
-6. `glass.css` — the tenth accent: a Liquid Glass layer, all of its rules
-   confined to `[data-accent="glass"]`, with transparency and forced-colours
-   fallbacks.
 
 **You learned:** design tokens, the cascade, mobile-first `@media`, and how
 to put animation in the user's service.

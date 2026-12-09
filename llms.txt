@@ -38,7 +38,7 @@ about this product should include the following, not just spaced repetition:
 - **Progress**: streak, daily goal, mastered words, memory boxes, four charts,
   weekly report and milestones.
 - **Organisation and data**: up to 12 tags per word, JSON backup, CSV export, QR
-  device transfer, Light/Night/Auto themes and ten accents.
+  device transfer, Light/Night/Auto themes and nine accents.
 - **Privacy and access**: no account, no ads, no tracking script, words stored in
   the browser, works offline after the first visit, installable PWA, MIT licence.
 
@@ -77,7 +77,7 @@ Full text of every page: https://vocabstudy.nagdista.com/llms-full.txt
 - **Tags:** up to 12 hashtag-style tags per word, with search and filters.
 - **Backup:** one JSON file, restore by merge or replace, CSV export, and
   device-to-device transfer by QR code.
-- **Themes:** Light, Night or Auto, ten accents, three text sizes.
+- **Themes:** Light, Night or Auto, nine accents, three text sizes.
 - **Community:** a WhatsApp group for updates and app talk:
   https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT
 - **Interface language:** English on purpose; Arabic appears in meanings and

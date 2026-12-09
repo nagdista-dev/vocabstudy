@@ -40,7 +40,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Progress | Streak, daily goal, accuracy after 30 answers, mastered words, memory boxes, four charts, 7-day forecast, weekly report and milestones. |
 | Tags | Up to 12 hashtag-style tags per word, with search and filters. |
 | Backup | One JSON file; restore by merge or replace; CSV export; QR device transfer. |
-| Themes | Light, Night or Auto; ten accents; three text sizes. |
+| Themes | Light, Night or Auto; nine accents; three text sizes. |
 | Community | A WhatsApp group for updates and app talk: https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT |
 | Arabic support | Arabic meanings and 112 hand-written usage traps for Arabic speakers. |
 | Word frequency | Every word is graded from Top 1,000 to Rare using a 30,000-word frequency list (wordfreq, CC BY-SA 4.0). |

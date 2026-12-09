@@ -132,8 +132,8 @@ and which fields appear.
 ## Themes and settings
 
 - Theme: Light, Night or Auto. Printing and PDFs are always light.
-- Ten accent choices: Ink blue, Teal, Sky, Violet, Plum, Rose, Cocoa, Amber,
-  Graphite and Glass (Liquid Glass).
+- Nine accent choices: Ink blue, Teal, Sky, Violet, Plum, Rose, Cocoa, Amber
+  and Graphite.
 - Text size: Normal, Large, Larger.
 - Voice: American or British; slow, normal or fast; recorded voice on or off;
   say new words automatically; sound effects.

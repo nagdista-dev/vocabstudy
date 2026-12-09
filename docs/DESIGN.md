@@ -16,11 +16,11 @@ Everything serves long, focused sessions:
   The action blue is split by job: `--brand-fill` keeps the deep ink blue
   of the light theme (`#3653de`, white label) for buttons and fills,
   while `--brand` is a muted slate-blue tint of the same blue for links, icons and
-  focus rings; each of the ten accents carries its own tint/fill pair,
+  focus rings; each of the nine accents carries its own tint/fill pair,
   mixes its soft from the saturated fill at 20% — a deep tinted panel, never a pale lavender wash — (hint ink stays ≥ 5:1 on it), and green / red
   stay right and wrong at ≥ 4.5:1. The study card keeps its warm paper
   at night (`--paper-card`: lamplit, its own surface — never the
-  quiet-fill grey). Glass turns to a dark smoked material at night.
+  quiet-fill grey).
   Paper and PDFs are always light. The theme choice is mirrored to
   `localStorage` (`volish-theme` / `volish-accent`, written by
   `applySettings`) so a tiny script in `<head>` (`tools/templates/page.html`,
@@ -28,12 +28,11 @@ Everything serves long, focused sessions:
   `offline.html`) applies it before the first paint — no white flash,
   and the static pages follow the learner's own choice, not just the
   device.
-- **One action accent at a time** — ink blue by default, plus nine alternates in
-  Settings → Look (teal, sky, violet, plum, rose, cocoa, amber, graphite, glass) —
-  and **one for memory** (highlighter yellow). The nine flat colours and the
-  Liquid Glass material all pass AA on their surfaces. The picker is a 3×3 grid
-  at ≥520px, with the tenth (Glass) centred beneath; on a phone it is two
-  columns — five full rows.
+- **One action accent at a time** — ink blue by default, plus eight alternates in
+  Settings → Look (teal, sky, violet, plum, rose, cocoa, amber, graphite) —
+  and **one for memory** (highlighter yellow). All nine flat colours pass AA on
+  their surfaces. The picker is a 3×3 grid at ≥600px; on a phone it is two
+  columns.
 - **Green / red only for right / wrong.** Never decoration.
 - **Motion answers the learner** and finishes in under a second. Nothing loops —
   except the mic while it is listening (Speak), which is a live status.
@@ -52,7 +51,6 @@ Everything serves long, focused sessions:
 | `--brand-fill` / `-hover` | `var(--brand)` / `var(--brand-hover)` | the saturated button/fill form of the action blue (night: `#3653de` / `#526be3`, white label); every accent defines its own pair at night |
 | `--on-bad` | `#ffffff` | label on a solid `--bad` fill (night: dark maroon on the salmon) |
 | accent sets | teal `#0a6f6a`, sky `#0e6688`, violet `#6a3fc4`, plum `#8a2f6b`, rose `#b8325f`, cocoa `#7a4a2b`, amber `#8a5600`, graphite `#3d4452` | optional action colours; each brings its own hover and soft tint |
-| `--brand` (glass) | `#26384a` · hover `#17283a` · soft `#eef4f8` | the tenth accent; swaps the action surfaces for the Liquid Glass material (`glass.css`) |
 | `--mark` | `#ffe066` | the highlighter: **memory only** — the word being learned and the count that is due |
 | `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
@@ -143,34 +141,6 @@ right-answer streak (combo) is green.
 | Where you met it | the learner's own sentence | Context, Source |
 | Checked by hand | a meaning from `overrides.js` | Verified, Official |
 | Backup file | the exported `.json` | Export, Dump |
-## Liquid Glass (`assets/css/glass.css`)
-
-The tenth choice in Settings → Look is a material, not another hue. It is
-scoped under `:root[data-accent="glass"]`, so the other nine accents are
-untouched.
-
-- **What turns to glass:** the app bar, the phone tab bar and its current-tab
-  block, the Menu trigger, today's plan and its practice chips, the
-  primary actions (`.btn-primary`, `.today-cta`, `.mic`), tonal
-  buttons, speaker buttons and the swatch itself.
-- **What never does:** cards, text surfaces, the Menu panel, the word being
-  learned, the highlighter, and green / red. Meaning never becomes transparent.
-- **At night** the same family turns to dark glass: a translucent
-  smoked-blue bar with a pale rim and a blur where content passes
-  beneath, and the primary action as a steel-blue bead
-  (`glass.css`, `[data-accent="glass"][data-theme="night"]`).
-- **How it is made:** a cool blue-grey tint, a top specular highlight, a white
-  rim with a cool inner hairline, and a short soft shadow. Blur is used only
-  where content can pass underneath — the two bars and the primary actions.
-- **Contrast:** labels on clear glass are `--lg-ink` `#12263a`, never white.
-  The deepest primary tint is `#a9cde9` (hover `#9ec6e2`); ink on it is 9.2:1,
-  or 8.5:1 on hover. White appears only on the dark state fills: the listening
-  mic and the "speaking" button use the dark `--brand` fill at 12:1.
-- **Focus** stays the global 3px `--brand` ring; a field also gets a dark border
-  and a cool ring, so pale glass can never swallow focus.
-- **Fallbacks:** without `backdrop-filter` the bars become opaque paper and
-  surface. `prefers-reduced-transparency: reduce` drops blur and uses opaque
-  tints. `forced-colors: active` replaces the material with Canvas / CanvasText.
 ## Type
 
 | Role | Font | Why |
@@ -242,9 +212,7 @@ Home opens with one index card, never a dark block. Its tint follows the
 chosen action accent (`--brand-soft`), so the hero belongs to the same ink as
 every button: the next action in a sentence, the count in a solid highlighter
 chip ("**9 words** to recall."), one primary CTA — solid brand with a white
-label, or under Glass a blue-tinted glass surface with an ink label — and the
-practice chips as white cards. Under Glass the card itself is clear glass
-instead of a tint. Under it, a slim capture bar:
+label — and the practice chips as white cards. Under it, a slim capture bar:
 type a word and a highlighter band draws under exactly what you typed (its
 width is measured in `views/library.js`) — you are marking the word to keep.
 
@@ -260,8 +228,8 @@ width is measured in `views/library.js`) — you are marking the word to keep.
   `--print-max`, `--form-narrow`, `--state-max`); a literal width in a view
   stylesheet is a bug.
 - 4px spacing grid (`--s-1` … `--s-8`).
-- App bar: 56px on phones, 64px from 600px; opaque paper with a 1px line
-  (under Glass: blurred glass). On a computer the bar carries the same five
+- App bar: 56px on phones, 64px from 600px; opaque paper with a 1px line.
+  On a computer the bar carries the same five
   destinations as the phone tab bar — Library, Recall, Add, Wallet, Progress —
   as plain text links; the Menu — an icon-only ghost trigger — stands alone on
   the right. Beside the wordmark sits the country stamp: the ISO initials, then
@@ -537,6 +505,4 @@ is already visible.
 ## Files
 
 `tokens.css` → `base.css` → `shell.css` → `components.css` → `overlays.css` → `menu.css` → `forms.css` → `word-bits.css` → `ai-bits.css` → `desktop.css` → `views/*.css` → `motion.css`
-→ `system.css` → `glass.css`. Screens combine components; they never restyle them.
-`glass.css` is the one material layer: every rule is scoped to
-`[data-accent="glass"]`, so no other accent matches it.
+→ `system.css`. Screens combine components; they never restyle them.

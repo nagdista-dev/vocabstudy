@@ -305,7 +305,7 @@ THEME_HEAD = """<meta name="color-scheme" content="light dark">
 var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent");
 var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
 if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
-if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite|glass)$/.test(a||""))document.documentElement.dataset.accent=a;
+if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite)$/.test(a||""))document.documentElement.dataset.accent=a;
 document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#0a0c11":"#f3f5f9";});
 }catch(e){}})();
 </script>"""
@@ -441,7 +441,7 @@ def schema_graph(page: dict) -> dict:
                 "Streak, daily goal, accuracy, memory boxes and weekly report",
                 "Up to 12 hashtag-style tags per word, with search and filters",
                 "JSON backup, CSV export and QR device transfer",
-                "Light, Night and Auto themes with ten accent colours",
+                "Light, Night and Auto themes with nine accent colours",
             ],
             "inLanguage": "en",
             "availableLanguage": ["ar", "en"],

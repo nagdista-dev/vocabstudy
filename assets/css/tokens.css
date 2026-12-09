@@ -173,7 +173,6 @@
 :root[data-accent="cocoa"]    { --brand: #7a4a2b; --brand-hover: #643b21; --brand-soft: #f6ebe2; }
 :root[data-accent="amber"]    { --brand: #8a5600; --brand-hover: #6f4600; --brand-soft: #fcecd4; }
 :root[data-accent="graphite"] { --brand: #3d4452; --brand-hover: #2f3541; --brand-soft: #e9ebef; }
-:root[data-accent="glass"]    { --brand: #26384a; --brand-hover: #17283a; --brand-soft: #eef4f8; }
 
 /* ── Night (V6) ──────────────────────────────────────────────────────
    Settings → Look → Theme: Light, Night or Auto (follows the device).
@@ -251,7 +250,7 @@
   /* Every accent, at night: --brand is its light tint (text on surface
      and on its own soft both pass AA), --brand-fill its saturated
      button blue with a label that passes on fill and hover alike.
-     --brand-soft and the text-hover mix from the tint, so all ten stay
+     --brand-soft and the text-hover mix from the tint, so all nine stay
      in step. */
   :root[data-theme="night"],
   :root[data-theme="night"][data-accent] {
@@ -266,7 +265,6 @@
   :root[data-theme="night"][data-accent="cocoa"]    { --brand: #bca99a; --brand-fill: #a87848; --brand-fill-hover: #b48b62; --on-brand: #0d1017; }
   :root[data-theme="night"][data-accent="amber"]    { --brand: #c4ab82; --brand-fill: #b97d16; --brand-fill-hover: #c38f37; --on-brand: #0d1017; }
   :root[data-theme="night"][data-accent="graphite"] { --brand: #9ea9b8; --brand-fill: #7d8aa0; --brand-fill-hover: #8f9aad; --on-brand: #0d1017; }
-  :root[data-theme="night"][data-accent="glass"]    { --brand: #a8b8c6; --brand-fill: #578abb; --brand-fill-hover: #6f9ac5; --on-brand: #0d1017; }   /* Glass: flat steel-blue at night (glass.css) */
 
   /* Messages and the update bar are a raised dark panel at night, not a
      bright block in a dark room. */

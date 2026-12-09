@@ -351,32 +351,21 @@ kbd {
 .sheet-group { font-size: var(--text-xs); color: var(--ink-3); font-weight: 600; letter-spacing: .02em;
   padding-top: var(--s-3); border-top: 1px solid var(--line); margin-bottom: calc(var(--s-2) * -1); }
 .sheet-body > .sheet-group:first-child { border-top: 0; padding-top: 0; }
-/* Ten accents, all visible: a grid, not a scroller that hides the last
-   options. Two columns on a phone (five full rows), three once the sheet
-   is wide enough; the tenth is centred beneath the 3×3 grid. */
+/* Nine accents, all visible: a grid, not a scroller that hides the last
+   options. Two columns on a phone, three once the sheet is wide enough
+   (a 3×3 grid). */
 .seg.swatches {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-1); overflow: visible;
 }
 @media (min-width: 600px) {
   .seg.swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .seg.swatches > button:last-child:nth-child(3n+1) { grid-column: 1 / -1; justify-self: center; }
 }
 .swatches button { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding-inline: var(--s-2); }
 .swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
 .sw-blue { background: var(--sw-blue); } .sw-teal { background: var(--sw-teal); } .sw-sky { background: var(--sw-sky); } .sw-violet { background: var(--sw-violet); }
 .sw-plum { background: var(--sw-plum); } .sw-rose { background: var(--sw-rose); } .sw-cocoa { background: var(--sw-cocoa); } .sw-amber { background: var(--sw-amber); }
 .sw-graphite { background: var(--sw-graphite); }
-/* The glass swatch is a bead, not a flat dot: a cool rim, a highlight and
-   a shaded underside keep it visible on both the grey track and the white
-   selected pill. */
-.sw-glass {
-  background:
-    radial-gradient(circle at 32% 26%, #fff 0 15%, rgb(255 255 255 / 0) 46%),
-    linear-gradient(150deg, #eef8ff, #d7e9f6 55%, #a9c6dc);
-  border: 1px solid rgb(83 122 155 / .55);
-  box-shadow: 0 1px 2px rgb(var(--shadow-rgb) / .28), inset 0 1px 1px #fff, inset 0 -1px 2px rgb(var(--shadow-rgb) / .22);
-}
 .danger-link { color: var(--bad); font-weight: 600; font-size: var(--text-sm); justify-self: start; padding: var(--s-2) 0; }
 
 /* ── Entrance: one quiet fade when a screen changes ──────────────

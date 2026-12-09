@@ -17,7 +17,7 @@
 var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent");
 var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
 if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
-if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite|glass)$/.test(a||""))document.documentElement.dataset.accent=a;
+if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite)$/.test(a||""))document.documentElement.dataset.accent=a;
 document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#0a0c11":"#f3f5f9";});
 }catch(e){}})();
 </script>
@@ -111,7 +111,7 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
         "Streak, daily goal, accuracy, memory boxes and weekly report",
         "Up to 12 hashtag-style tags per word, with search and filters",
         "JSON backup, CSV export and QR device transfer",
-        "Light, Night and Auto themes with ten accent colours"
+        "Light, Night and Auto themes with nine accent colours"
       ],
       "inLanguage": "en",
       "availableLanguage": ["ar", "en"],
@@ -316,7 +316,7 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
       <div><dt>بطاقات بالذكاء الاصطناعي</dt><dd>التطبيق يكتب الطلب، ويفتح ChatGPT أو Claude بيه جاهز، وإنت تلصق الإجابة وتراجع كل حقل قبل الإضافة. مفيش اشتراك AI جوه التطبيق ومفيش مفتاح API.</dd></div>
       <div><dt>تقدمك قدام عينك</dt><dd>استريك الأيام، وهدف يومي، ودقة بعد 30 إجابة، وكلمات اتقنتها، وصناديق الذاكرة، وأربعة رسوم، وتوقع الكلمات للأيام السبعة الجاية، وتقرير أسبوعي من السبت للجمعة جاهز الخميس.</dd></div>
       <div><dt>وسوم وفلاتر</dt><dd>حط لحد 12 وسم على شكل هاشتاج للكلمة: <span lang="en" dir="ltr">#IELTS</span>، <span lang="en" dir="ltr">#Work</span>، <span lang="en" dir="ltr">#Travel</span>. دوستين وتفلتر المكتبة، والبحث بيمر على العربي والإنجليزي والملاحظات.</dd></div>
-      <div><dt>نسخ احتياطي وثيمات</dt><dd>ملف JSON واحد فيه كل حاجة، واستعادة بالدمج أو الاستبدال، وتصدير CSV، ونقل لجهاز تاني برمز QR. وفيه ثيم فاتح وليلي وتلقائي، وعشرة ألوان، وحجم خط أكبر، واختصارات كيبورد.</dd></div>
+      <div><dt>نسخ احتياطي وثيمات</dt><dd>ملف JSON واحد فيه كل حاجة، واستعادة بالدمج أو الاستبدال، وتصدير CSV، ونقل لجهاز تاني برمز QR. وفيه ثيم فاتح وليلي وتلقائي، وتسعة ألوان، وحجم خط أكبر، واختصارات كيبورد.</dd></div>
     </dl>
     <p class="backup-line"><span>عايز القايمة كلها بتفاصيلها؟</span><a href="/ar/features/">اقرأ دليل المميزات الكامل</a></p>
   </section>

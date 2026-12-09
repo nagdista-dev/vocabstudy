@@ -28,6 +28,9 @@
   "use strict";
 
   const WAIT_DAYS = [0, 1, 3, 7, 14, 30, 60];
+  /* The accent colours Settings → Look offers (blue is the default);
+     a saved accent outside this list falls back to blue on load/restore. */
+  const ACCENTS = ["blue", "teal", "sky", "violet", "plum", "rose", "cocoa", "amber", "graphite"];
   const MASTERED_BOX = 4;
   const MAX_FOLDERS = 50;
   const BUILTIN_FOLDERS = Object.freeze([
@@ -103,6 +106,9 @@
       st.library.forEach((w) => { if (w && w.check && w.check.kind === "meaning") delete w.check; });
       const g = st.settings.dailyGoal;
       if (g && ![20, 50, 100, 200].includes(g)) st.settings.dailyGoal = g < 75 ? 50 : g < 150 ? 100 : g <= 150 ? 100 : 200;
+      // The accent list is ACCENTS (Settings → Look): an old save carrying a
+      // removed (or unknown) accent falls back to Ink blue, the default.
+      if (!ACCENTS.includes(st.settings.accent)) st.settings.accent = "blue";
       return st;
     } catch (e) {
       return null;
@@ -553,6 +559,7 @@
   VS.store._unpack = unpack;
   VS.store._BUILTIN_FOLDERS = BUILTIN_FOLDERS;
   VS.store._MAX_FOLDERS = MAX_FOLDERS;
+  VS.store._ACCENTS = ACCENTS;
 
   /* ── Boot: the state loads (async) before any screen draws ────
      Priority: the IndexedDB database, then the old localStorage
