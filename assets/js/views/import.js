@@ -153,396 +153,15 @@
      Any AI chat (ChatGPT, Claude, Gemini) fills the details; the learner
      checks them in plain fields and adds the word. Nothing is added before Add. */
   /** The words typed in step 1: one per line or separated by commas, no repeats. */
-  function aiWords() {
-    const seen = new Set();
-    return st.ai.words.split(/[\n,،;]+/).map((x) => x.trim()).filter((x) => {
-      const k = x.toLowerCase();
-      if (!x || seen.has(k)) return false;
-      seen.add(k); return true;
-    }).slice(0, 30);
-  }
+  /* Internal surface for the split import files (views/import-ai.js and
+     views/import-text.js): the one session object and the field helper.
+     The view and its mount wiring stay here and call VS.importAi.* /
+     VS.importText.* at render and action time. */
+  VS._importState = () => st;
+  VS._importField = field;
+  VS.importAi = {};
+  VS.importText = {};
 
-  /* ── The words from the AI's answer: what can be added, and why not ──
-     One English word lives once per Arabic meaning. A second meaning is
-     welcome; the same meaning twice, or a second meaning with no Arabic to
-     tell it apart, waits for a fix. */
-  const aiSameWord = (word) => VS.words.filter((w) => VS.wordKey(w.word) === VS.wordKey(word));
-  function aiRowInfo(r, rows, i) {
-    if (!r.word) return { kind: "bad", text: "No word" };
-    const ar = VS.arKey(r.arabic);
-    const inLib = aiSameWord(r.word);
-    const before = rows.slice(0, i).filter((x) => VS.wordKey(x.word) === VS.wordKey(r.word));
-    const sameAr = (x) => VS.arKey(x.arabic) === ar;
-    if (!ar) return inLib.length || before.length
-      ? { kind: "needar", text: "Needs Arabic" }
-      : { kind: "ok", text: "Ready" };
-    if (inLib.some(sameAr)) return { kind: "dup", text: "In your library" };
-    if (before.some(sameAr)) return { kind: "repeat", text: "Repeated" };
-    if (inLib.length || before.length) return { kind: "another", text: "Another meaning" };
-    return { kind: "ok", text: "Ready" };
-  }
-  const aiRowBlocked = (info) => info.kind !== "ok" && info.kind !== "another";
-  /** How many checked rows can really be added — duplicates and rows without
-      the Arabic that tells meanings apart don't count. */
-  function aiAddable() {
-    const rows = st.ai.rows;
-    const infos = rows.map((r, i) => aiRowInfo(r, rows, i));
-    return rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i])).length;
-  }
-  /** What to announce on the way into step 4: ready words, or words to fix. */
-  function aiStepNote() {
-    const n = aiAddable();
-    return n ? VS.plural(n, "word") + " ready" : VS.plural(st.ai.rows.length, "word") + " to check";
-  }
-  const AI_STATUS_ICON = { ok: "check", another: "plus", needar: "translate", dup: "book", repeat: "copy", bad: "x" };
-  /** Type · level · IPA, with the pronunciation kept as one unit so a long
-      transcription moves to its own line instead of splitting mid-symbol. */
-  function aiRowMeta(r) {
-    const head = [r.type, r.level].filter(Boolean).join(" · ");
-    if (!r.ipa) return head;
-    return html`${head}${head ? " · " : ""}<span class="ai-row-ipa">${r.ipa}</span>`;
-  }
-
-  /** Step 4: one closed row per word from the AI's answer — open, edit,
-      untick, then add them all. Tags sit above the rows and are the
-      learner's alone; the Add button never leaves the screen. */
-  function aiReview() {
-    const rows = st.ai.rows;
-    if (!rows.length) return html`<p class="hint ai-review-empty">The words appear here, ready to check, once you paste the answer.</p>`;
-    const infos = rows.map((r, i) => aiRowInfo(r, rows, i));
-    const n = rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i])).length;
-    return html`
-      <div class="ai-review-bar">
-        <label class="form-field ai-tags"><span>Tags for this batch <span class="hint">— optional, set only by you</span></span>
-          <input dir="auto" data-ai-tags value="${st.ai.tags}" placeholder="IELTS, work" list="tagList" autocomplete="off"></label>
-        ${VS.ui.tagList()}
-        <button class="btn btn-primary ai-add-compact" type="button" data-action="ai-add" ${n ? "" : VS.raw("disabled")}
-          aria-label="Add the checked words">${icon("plus", "icon-sm")}<span data-add-label>Add ${n}</span></button>
-      </div>
-      <ul class="ai-rows">
-        ${rows.map((r, i) => {
-          const info = infos[i];
-          const blocked = aiRowBlocked(info);
-          const on = r.keep && !blocked;
-          return html`
-          <li class="ai-row is-${info.kind} ${on ? "" : "is-off"}" data-ai-item="${i}" style="--i:${i}">
-            <div class="ai-row-head">
-              <label class="ai-row-check" title="Keep “${r.word}”">
-                <input type="checkbox" data-ai-keep="${i}" ${on ? VS.raw("checked") : ""} ${blocked ? VS.raw("disabled") : ""}>
-                <span class="sr-only">Keep “${r.word}”</span>
-              </label>
-              <details class="ai-row-details">
-                <summary class="ai-row-summary">
-                  <span class="ai-row-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
-                  <span class="ai-row-title"><b>${VS.cap(r.word)}</b>
-                    ${r.sense ? html`<i class="ai-row-sense">${r.sense}</i>` : ""}
-                    <span class="ai-row-meta">${aiRowMeta(r)}</span></span>
-                  <span class="ai-row-status is-${info.kind}" data-ai-status>${icon(AI_STATUS_ICON[info.kind] || "info", "icon-sm")}${info.text}</span>
-                  <span class="ai-row-chev" aria-hidden="true">${icon("chevron-right", "icon-sm")}</span>
-                </summary>
-                <div class="ai-row-body">
-                  ${r.context ? html`<p class="ai-row-context">${icon("book", "icon-sm")}<span dir="auto">${r.context}</span></p>` : ""}
-                  <div class="ai-row-fields">
-                    <label class="ai-field"><span>Arabic</span>
-                      <input dir="rtl" lang="ar" data-ai-row="${i}" data-ai-k="arabic" value="${r.arabic || ""}" placeholder="المعنى بالعربية" aria-label="Arabic meaning of ${r.word}"></label>
-                    <label class="ai-field"><span>Sense</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="sense" value="${r.sense || ""}" placeholder="music" aria-label="Sense label for ${r.word}"></label>
-                    <label class="ai-field is-wide"><span>Definition</span>
-                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="definition" placeholder="What it means, in simple English" aria-label="Definition of ${r.word}">${r.definition || ""}</textarea></label>
-                    <label class="ai-field is-wide"><span>Example</span>
-                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="example" placeholder="A sentence that uses it" aria-label="Example for ${r.word}">${r.example || ""}</textarea></label>
-                    <label class="ai-field"><span>Type</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="type" value="${r.type || ""}" placeholder="Verb" aria-label="Type of ${r.word}"></label>
-                    <label class="ai-field"><span>Level</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="level" value="${r.level || ""}" placeholder="B1" aria-label="CEFR level of ${r.word}"></label>
-                    <label class="ai-field"><span>IPA</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="ipa" value="${r.ipa || ""}" placeholder="/pleɪ/" aria-label="Pronunciation of ${r.word}"></label>
-                    <p class="ai-row-divide is-wide">More of the card</p>
-                    <label class="ai-field"><span>Similar</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="synonyms" value="${r.synonyms || ""}" placeholder="perform, compete" aria-label="Similar words to ${r.word}"></label>
-                    <label class="ai-field"><span>Opposite</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="antonyms" value="${r.antonyms || ""}" placeholder="stop, finish" aria-label="Opposites of ${r.word}"></label>
-                    <label class="ai-field is-wide"><span>Goes with</span>
-                      <input dir="auto" data-ai-row="${i}" data-ai-k="goes" value="${r.goes || ""}" placeholder="play the piano, play football" aria-label="Word partners of ${r.word}"></label>
-                    <label class="ai-field is-wide"><span>Memory hook</span>
-                      <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="memory" placeholder="A short memory hook in English" aria-label="Memory hook for ${r.word}">${r.memory || ""}</textarea></label>
-                    <fieldset class="ai-mistake is-wide">
-                      <legend>Mistake to avoid <span class="hint">— leave it blank if none</span></legend>
-                      <div class="ai-mistake-grid">
-                        <label class="ai-field"><span>Wrong</span>
-                          <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="mistakeWrong" placeholder="What a learner may say" aria-label="A mistake with ${r.word}">${r.mistakeWrong || ""}</textarea></label>
-                        <label class="ai-field"><span>Right</span>
-                          <textarea rows="2" dir="auto" data-ai-row="${i}" data-ai-k="mistakeRight" placeholder="The correct sentence" aria-label="The fix for that mistake">${r.mistakeRight || ""}</textarea></label>
-                        <label class="ai-field is-wide"><span>Why</span>
-                          <input dir="auto" data-ai-row="${i}" data-ai-k="mistakeWhy" value="${r.mistakeWhy || ""}" placeholder="One short line — the rule" aria-label="Why that is the rule"></label>
-                      </div>
-                    </fieldset>
-                  </div>
-                </div>
-              </details>
-            </div>
-          </li>`;
-        })}
-      </ul>
-      <div class="ai-add-bar">
-        <span class="ai-add-ready"><b data-add-count>${n}</b> ${n === 1 ? "word" : "words"} ready</span>
-        <button class="btn btn-primary btn-lg ai-add-btn" type="button" data-action="ai-add" aria-label="Add the checked words" ${n ? "" : VS.raw("disabled")}>
-          ${icon("plus", "icon-sm")}<span data-add-label>Add ${n}</span></button>
-      </div>`;
-  }
-
-  /** Redraw the rows' statuses, checkboxes and every Add button in place,
-      so typing keeps focus and an open row stays open. */
-  function refreshAiReview() {
-    const review = VS.$("#aiReview");
-    if (!review || !st.ai.rows.length) return;
-    const rows = st.ai.rows;
-    const infos = rows.map((r, i) => aiRowInfo(r, rows, i));
-    VS.$$("[data-ai-item]", review).forEach((li) => {
-      const i = Number(li.dataset.aiItem);
-      const info = infos[i];
-      const blocked = aiRowBlocked(info);
-      const on = rows[i].keep && !blocked;
-      li.className = "ai-row is-" + info.kind + (on ? "" : " is-off");
-      const box = li.querySelector("[data-ai-keep]");
-      if (box) { box.checked = on; box.disabled = blocked; }
-      const chip = li.querySelector("[data-ai-status]");
-      if (chip) chip.innerHTML = String(html`${icon(AI_STATUS_ICON[info.kind] || "info", "icon-sm")}${info.text}`);
-    });
-    const n = rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i])).length;
-    const count = review.querySelector("[data-add-count]");
-    if (count) count.textContent = String(n);
-    VS.$$('[data-action="ai-add"]', review).forEach((btn) => {
-      btn.disabled = !n;
-      const label = btn.querySelector("[data-add-label]");
-      if (label) label.textContent = "Add " + n;
-    });
-    const receipt = VS.$('[data-ai-receipt="3"]');
-    if (receipt) receipt.textContent = aiReceipt(3);
-  }
-
-  /* ── The three AI tabs: With AI (your words) · By topic · From Arabic ──
-     Same four steps on each — what to start from, ask the AI (open a chat with
-     the prompt typed, or copy it), paste its answer, check a card per word —
-     so learning one teaches all three. */
-  const AI_TAB_MODE = { ai: "words", "ai-topic": "topic", "ai-ar": "arabic" };
-  const AI_MODES = [["ai", "English words"], ["ai-topic", "A topic"], ["ai-ar", "Arabic words"]];
-  const aiArabic = () => st.ai.ar.split(/[\n,،;]+/).map((x) => x.trim()).filter(Boolean).slice(0, 30);
-  function aiReady() {
-    const m = st.ai.mode;
-    if (!VS.profileSet()) return false;        // level and Arabic come first: the AI writes for them
-    return m === "topic" ? !!st.ai.topic.trim() : m === "arabic" ? aiArabic().length > 0 : aiWords().length > 0;
-  }
-  /** The one thing missing from step 1: say it and put the cursor there. */
-  function aiWhy() {
-    if (!VS.profileSet()) {
-      VS.toast("Choose your level and Arabic first.");
-      const chip = VS.$(".me-chip");
-      if (chip) chip.focus();
-      return;
-    }
-    const m = st.ai.mode;
-    VS.toast(m === "topic" ? "Type a topic first." : m === "arabic" ? "Type the Arabic words first." : "Type your words first.");
-    const field = m === "topic" ? VS.$('[data-ai-in="topic"]')
-      : m === "arabic" ? VS.$('[data-ai-in="ar"]')
-      : VS.$("[data-ai-words]");
-    if (field) field.focus();
-  }
-  function aiPromptNow() {
-    const m = st.ai.mode;
-    if (m === "topic") return VS.aiPromptTopic(st.ai.topic.trim(), st.ai.count);
-    if (m === "arabic") return VS.aiPromptArabic(aiArabic());
-    const words = aiWords();
-    // Words from the wallet bring the sentence they were met in and the
-    // Arabic the learner already knows: the AI must use THAT meaning.
-    const met = (w) => st.ai.ctx[w.toLowerCase()];
-    const at = (w, k) => (met(w) && met(w)[k]) || "";
-    if (words.length === 1) return VS.aiPrompt({ word: words[0], context: at(words[0], "context"), arabic: at(words[0], "arabic") });
-    return VS.aiPromptMany(words, words.map((w) => at(w, "context")), words.map((w) => at(w, "arabic")));
-  }
-  const aiSelect = (name, values, current) => html`<select data-ai-in="${name}">${values.map((v) => html`<option value="${v}" ${String(v) === String(current) ? VS.raw("selected") : ""}>${v}</option>`)}</select>`;
-  function aiStepOne() {
-    const m = st.ai.mode;
-    if (m === "topic") return html`
-      <div class="ai-in-row">
-        <label class="ai-in ai-in-wide"><span class="sr-only">Topic</span>
-          <input dir="auto" data-ai-in="topic" value="${st.ai.topic}" placeholder="a job interview, travel, football, السفر…" autocomplete="off"></label>
-        <label class="ai-in"><span>How many</span>${aiSelect("count", [5, 10, 15, 20], st.ai.count)}</label>
-      </div>`;
-    if (m === "arabic") return html`
-      <label class="ai-add-words"><span class="sr-only">Arabic words</span>
-        <textarea rows="3" dir="rtl" lang="ar" data-ai-in="ar" placeholder="أجّل، فرصة، يستلف">${st.ai.ar}</textarea></label>`;
-    return html`
-      <label class="ai-add-words"><span class="sr-only">English words</span>
-        <textarea id="aiWords" rows="3" dir="auto" data-ai-words spellcheck="false" autocapitalize="off"
-          placeholder="resilient, deadline, take off">${st.ai.words}</textarea></label>`;
-  }
-  const AI_ONE = {
-    words: ["Which words?", "One word, or many — one per line or separated by commas. Every common meaning comes back as its own card."],
-    topic: ["Which topic?", "The AI picks the most useful words about it, at your level."],
-    arabic: ["Which Arabic words?", "The AI finds the natural English for each one."],
-  };
-  const AI_STEP_TITLES = ["", "", "Ask the AI", "Paste its answer", "Check, then add"];
-  const AI_STEP_DESCS = {
-    2: "Open a chat with the prompt already typed — one complete card per meaning.",
-    3: "Copy the AI's reply and paste it here — no tags needed.",
-    4: "Change anything, or untick one to skip it. Tags are yours alone — the batch field is above.",
-  };
-  const aiStepTitle = (n) => (n === 1 ? AI_ONE[st.ai.mode][0] : AI_STEP_TITLES[n]);
-  const aiStepDesc = (n) => (n === 1 ? AI_ONE[st.ai.mode][1] : AI_STEP_DESCS[n]);
-  const aiList = (list, sep, max) => {
-    const shown = list.slice(0, max).join(sep);
-    return shown + (list.length > max ? ` +${list.length - max}` : "");
-  };
-  /** A one-line receipt under a completed step: what was entered or done. */
-  function aiReceipt(n) {
-    if (n === 1) {
-      if (st.ai.mode === "topic") {
-        const t = st.ai.topic.trim();
-        return t ? `${t} · ${st.ai.count} words` : "No topic yet";
-      }
-      if (st.ai.mode === "arabic") {
-        const a = aiArabic();
-        return a.length ? aiList(a, "، ", 3) : "No Arabic yet";
-      }
-      const w = aiWords();
-      return w.length ? aiList(w, ", ", 3) : "No words yet";
-    }
-    if (n === 2) return st.ai.via || "Prompt ready";
-    if (n === 3) {
-      if (st.ai.rows.length) return VS.plural(st.ai.rows.length, "word") + " pasted";
-      return st.ai.answer.trim() ? "Answer pasted" : "No answer yet";
-    }
-    return "";
-  }
-  function aiStepHead(n, step) {
-    const done = n < step;
-    const id = "aiStepTitle" + n;
-    return html`
-      <div class="ai-flow-head">
-        <span class="ai-flow-n" aria-hidden="true">${done ? icon("check", "icon-sm") : n}</span>
-        <div class="ai-flow-headtext">
-          <h3 class="ai-flow-title" id="${id}" tabindex="-1">${aiStepTitle(n)}</h3>
-          <p class="ai-flow-desc">${aiStepDesc(n)}</p>
-          <p class="ai-flow-receipt" data-ai-receipt="${n}">${aiReceipt(n)}</p>
-        </div>
-        ${n < 4 ? html`<button class="ai-flow-edit" type="button" data-action="ai-step" data-step="${n}"
-          aria-label="Edit step ${n}: ${aiStepTitle(n)}">Edit</button>` : ""}
-      </div>`;
-  }
-  function aiStepBody(n, ready) {
-    if (n === 1) return html`
-      ${aiStepOne()}
-      <div class="ai-flow-actions">
-        <button class="btn btn-primary ai-flow-next" type="button" data-action="ai-next" data-next="2">
-          <span>Next: ask the AI</span>${icon("arrow-right", "icon-sm")}
-        </button>
-      </div>`;
-    if (n === 2) {
-      const title = ready ? "" : VS.profileSet() ? "Fill in step 1 first" : "Choose your level and Arabic first";
-      return html`
-        ${VS.aiAsk({ openAction: "ai-open", copyAction: "add-ai-copy", disabled: !ready, title })}
-        <p class="ai-flow-alt">Already have the answer?
-          <button class="link-btn" type="button" data-action="ai-step" data-step="3" data-via="paste">Paste it</button></p>`;
-    }
-    if (n === 3) return html`
-      <div class="ai-fill">
-        <textarea class="ai-fill-input" rows="4" dir="auto" data-ai-add aria-label="The AI's answer"
-          placeholder="word: …&#10;arabic: …&#10;definition: …">${st.ai.answer}</textarea>
-        <p class="ai-fill-status" aria-live="polite" hidden></p>
-      </div>
-      <div class="ai-flow-actions">
-        <button class="btn btn-primary ai-flow-next" type="button" data-action="ai-next" data-next="4">
-          <span>Check the words</span>${icon("arrow-right", "icon-sm")}
-        </button>
-      </div>`;
-    return html`<div class="ai-review" id="aiReview">${aiReview()}</div>`;
-  }
-  /** Move the wizard to step n in place: no re-render, so every typed value
-      survives, the open panel is the only one in the tab order, and focus
-      lands on the new step's heading (or the paste box). */
-  function showStep(n, opts) {
-    opts = opts || {};
-    const root = VS.$("#aiFlow");
-    n = Math.min(4, Math.max(1, Number(n) || 1));
-    const prev = st.ai.step;
-    st.ai.step = n;
-    // The install invitation must not sit over a step the learner is working
-    // through; it can wait for a browse screen.
-    if (n > 1) {
-      const nudge = document.getElementById("installNudge");
-      if (nudge) { if (nudge.open) nudge.close(); nudge.remove(); }
-    }
-    if (!root) return;
-    root.dataset.aiStep = String(n);
-    VS.$$(".ai-flow-step", root).forEach((li) => {
-      const i = Number(li.dataset.aiStep);
-      const current = i === n;
-      li.classList.toggle("is-current", current);
-      li.classList.toggle("is-done", i < n);
-      li.classList.toggle("is-next", i > n);
-      if (current) li.setAttribute("aria-current", "step");
-      else li.removeAttribute("aria-current");
-      const panel = li.querySelector(".ai-flow-panel");
-      if (panel) panel.hidden = !current;
-      const receipt = li.querySelector("[data-ai-receipt]");
-      if (receipt && i < n) receipt.textContent = aiReceipt(i);
-    });
-    const live = VS.$("[data-ai-live]", root);
-    if (live && n !== prev) {
-      live.textContent = (opts.note ? opts.note + ". " : "") +
-        "Step " + n + " of 4 — " + aiStepTitle(n);
-    }
-    if (n !== prev) {
-      const target = opts.focus === "paste" ? VS.$("[data-ai-add]", root)
-        : opts.focus === "words" ? (VS.$("[data-ai-words]", root) || VS.$('[data-ai-in="topic"]', root) || VS.$('[data-ai-in="ar"]', root))
-        : opts.focus === "review" ? (VS.$("[data-ai-tags]", root) || VS.$("#aiStepTitle" + n, root))
-        : VS.$("#aiStepTitle" + n, root);
-      if (target) {
-        if (opts.focus === "review") {
-          // The tags field is visible in the viewport but under the fixed Add
-          // bar; bring the whole review bar to the top, not just the input.
-          target.focus({ preventScroll: true });
-          const bar = VS.$(".ai-review-bar", root);
-          if (bar) bar.scrollIntoView({ block: "start" });
-        } else if (opts.focus === "paste") {
-          // The box is the task now: center it rather than leaving its bottom
-          // under the tab bar (and the phone keyboard about to open).
-          target.focus({ preventScroll: true });
-          target.scrollIntoView({ block: "center" });
-        } else target.focus();
-      }
-    }
-  }
-  function aiTab() {
-    st.ai.step = Math.min(4, Math.max(1, Number(st.ai.step) || 1));
-    const step = st.ai.step;
-    const ready = aiReady();
-    return html`
-      <div class="seg ai-modes" role="group" aria-label="What the AI starts from">
-        ${AI_MODES.map(([v, label]) => html`<button type="button" data-action="add-ai-mode" data-value="${v}" aria-pressed="${st.tab === v}">${label}</button>`)}
-      </div>
-      <div class="ai-add" id="aiFlow" data-ai-step="${step}">
-        ${VS.levelPick()}
-        <p class="sr-only" data-ai-live aria-live="polite"></p>
-        <ol class="ai-flow-list" aria-label="Adding words with AI">
-          ${[1, 2, 3, 4].map((n) => {
-            const state = n < step ? "is-done" : n === step ? "is-current" : "is-next";
-            return html`
-            <li class="ai-flow-step ${state}"
-                data-ai-step="${n}" ${n === step ? VS.raw('aria-current="step"') : ""}>
-              ${aiStepHead(n, step)}
-              <div class="ai-flow-panel" id="aiStepPanel${n}" role="group" aria-labelledby="aiStepTitle${n}" ${n === step ? "" : VS.raw("hidden")}>
-                ${aiStepBody(n, ready)}
-              </div>
-            </li>`;
-          })}
-        </ol>
-      </div>`;
-  }
-
-  /* The newest words, so this screen shows your shelf even in a fresh
-     session — not only the words added since the last reload. */
   function recent() {
     const seen = new Set();
     const words = [];
@@ -588,149 +207,6 @@
   /* ── From text — tap the words you don't know ─────────────────── */
 
   /** "It depends on you." → [{ text: "It", word: true, at: 0 }, { text: " " }, …] */
-  function tokens(text) {
-    const out = [];
-    const re = /[A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z]/g;
-    let last = 0, m;
-    while ((m = re.exec(text))) {
-      if (m.index > last) out.push({ text: text.slice(last, m.index) });
-      out.push({ text: m[0], word: true, at: m.index });
-      last = m.index + m[0].length;
-    }
-    if (last < text.length) out.push({ text: text.slice(last) });
-    return out;
-  }
-
-  /** The sentence around a position in a text: the context a word is kept with. */
-  function sentenceAt(text, at) {
-    const start = Math.max(text.lastIndexOf(". ", at), text.lastIndexOf("? ", at), text.lastIndexOf("! ", at), text.lastIndexOf("\n", at));
-    const ends = [". ", "? ", "! ", "\n"].map((e) => text.indexOf(e, at)).filter((i) => i >= 0);
-    const end = ends.length ? Math.min(...ends) + 1 : text.length;
-    return text.slice(start < 0 ? 0 : start + 1, end).replace(/\s+/g, " ").trim().slice(0, 300);
-  }
-
-  /* "ran out of" → "run out of": a phrase is learned in its base form. (Single
-     words are turned into their base by auto-fill, which can ask a dictionary.) */
-  let pastToBase = null;
-  function baseOfPhrase(text) {
-    const parts = text.split(" ");
-    if (parts.length < 2) return text;
-    if (!pastToBase) {
-      pastToBase = {};
-      Object.entries(VS.IRREGULAR).forEach(([base, forms]) => forms.forEach((f) => { if (f !== base) pastToBase[f] = base; }));
-    }
-    const first = parts[0].toLowerCase();
-    const base = pastToBase[first] || (/[^aeiou]ied$/.test(first) ? first.slice(0, -3) + "y" : "");
-    return base ? [base].concat(parts.slice(1)).join(" ") : text;
-  }
-
-  /** Picked words; neighbours become one phrase ("run" + "out" + "of" → "run out of"). */
-  /** Are two picked words next to each other (only a space or hyphen between)? */
-  function adjacentPicks() {
-    const list = tokens(st.collect.text);
-    return [...st.collect.picked].some((i) => st.collect.picked.has(i + 2) && list[i + 1] && /^[\s-]{1,2}$/.test(list[i + 1].text));
-  }
-
-  function pickedPhrases() {
-    const c = st.collect;
-    const list = tokens(c.text);
-    const out = [];
-    let cur = null;
-    list.forEach((t, i) => {
-      if (t.word && c.picked.has(i)) {
-        // Neighbours become one phrase only when the learner asks ("Join…"): two unknown words side by side stay two.
-        if (cur && !c.join) { out.push(cur); cur = null; }
-        if (cur) cur.text += cur.gap + t.text; else cur = { text: t.text, at: t.at };
-        cur.gap = "";
-      } else if (!t.word && cur && /^[\s-]+$/.test(t.text) && t.text.length <= 2) {
-        cur.gap = t.text.includes("-") ? "-" : " ";
-      } else if (cur) { out.push(cur); cur = null; }
-    });
-    if (cur) out.push(cur);
-    return out.map((p) => ({ word: baseOfPhrase(p.text), context: sentenceAt(c.text, p.at) }));
-  }
-
-  /* The meaning of each picked word, before it is added: one request for all
-     of them (only those words are sent), cached for the visit. Words already
-     in the library show the Arabic they have. */
-  const gloss = {};
-  async function glossPicked() {
-    if (!VS.autofill.enabled() || !navigator.onLine) return;
-    const todo = pickedPhrases().map((p) => p.word).filter((w) => !(w in gloss) && !VS.findWord(w));
-    if (!todo.length) return;
-    todo.forEach((w) => { gloss[w] = ""; });
-    try {
-      const data = await VS.google.json({ sl: "en", tl: "ar", dt: ["t"], q: todo.join("\n") });
-      const lines = (data.sentences || []).map((x) => x.trans || "").join("").split("\n");
-      todo.forEach((w, i) => { gloss[w] = String(lines[i] || "").replace(/[.。]+$/, "").trim(); });
-    } catch (e) { todo.forEach((w) => delete gloss[w]); return; }
-    const chips = VS.$(".collect-chips");
-    if (chips) chips.outerHTML = String(chipsMarkup(pickedPhrases()));
-  }
-  const chipsMarkup = (phrases) => html`<p class="row collect-chips">${phrases.map((p) => {
-    const known = VS.findWord(p.word);
-    const ar = known ? known.arabic : gloss[p.word];
-    return html`<span class="${known ? "collect-chip is-known" : "collect-chip"}"><b>${p.word}</b>${ar ? html`<bdi lang="ar" dir="rtl">${ar}</bdi>` : ""}</span>`;
-  })}</p>`;
-
-  function collectPick() {
-    const c = st.collect;
-    const list = tokens(c.text);
-    if (!list.some((t) => t.word)) return "";
-    const phrases = pickedPhrases();
-    return html`
-      <p class="collect-text" lang="en">${list.map((t, i) => {
-        if (!t.word) return i > 0 && list[i - 1].word ? t.text.replace(/^[^\s]+/, "") : t.text;   // its leading punctuation went with the word before
-        // A word keeps the punctuation right after it ("sick.") on its line.
-        const tail = ((list[i + 1] && !list[i + 1].word && list[i + 1].text.match(/^[^\s]+/)) || [""])[0];
-        return html`<span class="tok-wrap"><button type="button" class="${VS.findWord(t.text) ? "tok is-known" : "tok"}" data-action="collect-tok" data-i="${i}" aria-pressed="${c.picked.has(i)}">${t.text}</button>${tail}</span>`;
-      })}</p>
-      ${adjacentPicks() ? html`<label class="check collect-join"><input type="checkbox" data-collect-join ${st.collect.join ? VS.raw("checked") : ""}>
-        <span>Join words next to each other into one phrase</span></label>` : ""}
-      ${list.some((t) => t.word && VS.findWord(t.text)) ? html`<p class="hint">Dotted words are already in your library.</p>` : ""}
-      ${phrases.length ? html`
-        <div class="collect-picked">
-          ${chipsMarkup(phrases)}
-          <label class="form-field"><span>Where you met it (optional)</span>
-            <input dir="auto" id="collectSource" value="${c.source}" placeholder="A series, an article, an email…" autocomplete="off"></label>
-          <div class="row">
-            <button class="btn btn-primary btn-lg" type="button" data-action="collect-save">${icon("plus", "icon-sm")}
-              Add ${VS.plural(phrases.filter((p) => !VS.findWord(p.word)).length, "word")}</button>
-            <button class="btn btn-quiet" type="button" data-action="collect-clear">Clear picks</button>
-          </div>
-        </div>` : ""}`;
-  }
-
-  /* On a computer: a bookmark that sends the selected words of any page here. */
-  function bookmarklet() {
-    const app = location.origin + VS.cleanPath();
-    if (!/^https?:/.test(app)) return "";
-    const code = "javascript:(function(){var g=getSelection(),s=String(g).trim(),n=g.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement),"
-      + "b=e&&e.closest('p,li,td,blockquote,h1,h2,h3,span,div'),c=b?b.innerText.trim().slice(0,600):'';"
-      + "window.open('" + app + "?share-text='+encodeURIComponent(s)+'&share-context='+encodeURIComponent(c)"
-      + "+'&share-title='+encodeURIComponent(document.title)+'&share-url='+encodeURIComponent(location.href),'vocabstudy');})()";
-    return html`
-      <details class="capture-help">
-        <summary>${icon("bulb", "icon-sm")} Add words from any website, in one tap</summary>
-        <p><b>On a phone:</b> install VocabStudy (Settings → Install), then select a word in Chrome or any app and tap <b>Share → VocabStudy</b>.</p>
-        <p><b>On a computer:</b> drag this button to your bookmarks bar. Select a word on any page — an article, YouTube subtitles, an email — and click it.</p>
-        <p><a class="btn btn-tonal bookmarklet" href="${VS.raw(VS.escape(code))}" draggable="true" data-action="bookmarklet-tip">${icon("plus", "icon-sm")} Add to VocabStudy</a></p>
-      </details>`;
-  }
-
-  function textTab() {
-    const c = st.collect;
-    return html`
-      <label class="form-field"><span class="sr-only">English text</span>
-        <textarea dir="auto" id="collectText" class="collect-input" rows="${c.text ? 2 : 4}" spellcheck="false" lang="en" placeholder="Paste or type some English here">${c.text}</textarea></label>
-      ${c.source ? html`<p class="hint">From ${c.source}</p>` : ""}
-      <div id="collectPick">${collectPick()}</div>
-      ${c.done ? html`<p class="import-done" role="status">${icon("check", "icon-sm")} ${c.done} <a href="#/new/cards">Learn them</a></p>` : ""}
-      ${matchMedia("(min-width: 600px)").matches ? bookmarklet() : ""}`;
-  }
-
-  /* Text shared to the app (core: VS.capture, read at start-up in app.js):
-     a word or two goes to "Type" with its sentence; more goes to "From text". */
   function takeCapture() {
     const cap = VS.capture;
     if (!cap) return;
@@ -739,7 +215,7 @@
     if (cap.text && words.length <= 4 && !/[.!?]\s/.test(cap.text)) {
       st.tab = "type";
       const at = cap.context ? cap.context.toLowerCase().indexOf(cap.text.toLowerCase()) : -1;
-      st.form = { word: cap.text.replace(/^[^A-Za-z]+|[^A-Za-z'’]+$/g, ""), context: at >= 0 ? sentenceAt(cap.context, at) : "", source: cap.source };
+      st.form = { word: cap.text.replace(/^[^A-Za-z]+|[^A-Za-z'’]+$/g, ""), context: at >= 0 ? VS.importText.sentenceAt(cap.context, at) : "", source: cap.source };
       st.openDetails = true;
     } else {
       st.tab = "text";
@@ -797,7 +273,7 @@
     return all.find((c) => c.id === key) || all.find((c) => c.context && VS.findIn({ word }, c.context)) || null;
   }
 
-  const isAiTab = (t) => t in AI_TAB_MODE;
+  const isAiTab = (t) => t in VS.importAi.AI_TAB_MODE;
 
   /** A secondary way in takes the desk for itself, with one clear way back. */
   function modePanel(open) {
@@ -812,7 +288,7 @@
               ? "Paste a paragraph, then tap the words you don't know. Each keeps the sentence it came from."
               : "The AI writes the cards. You check every one before anything is added."}</p>
           </div>
-          ${text ? textTab() : aiTab()}
+          ${text ? VS.importText.textTab() : VS.importAi.aiTab()}
         </div>
       </section>`;
   }
@@ -837,7 +313,7 @@
     },
 
     render() {
-      if (isAiTab(st.tab)) st.ai.mode = AI_TAB_MODE[st.tab];
+      if (isAiTab(st.tab)) st.ai.mode = VS.importAi.AI_TAB_MODE[st.tab];
       const open = st.tab === "text" ? "text" : isAiTab(st.tab) ? "ai" : "";
       const total = VS.allWords().length;
       return html`
@@ -885,15 +361,15 @@
         st.collect.picked = new Set();
         st.collect.done = "";
         const box = VS.$("#collectPick");
-        if (box) box.innerHTML = String(collectPick());
+        if (box) box.innerHTML = String(VS.importText.collectPick());
       });
       // "Join words next to each other into one phrase": the learner's choice, never a guess.
       root.addEventListener("change", (e) => {
         if (!e.target.matches || !e.target.matches("[data-collect-join]")) return;
         st.collect.join = e.target.checked;
         const box = VS.$("#collectPick");
-        if (box) box.innerHTML = String(collectPick());
-        glossPicked();
+        if (box) box.innerHTML = String(VS.importText.collectPick());
+        VS.importText.glossPicked();
       });
       // Esc leaves a secondary mode and puts focus back on the door that opened it.
       // It works wherever focus is, unless a sheet or dialog owns the key.
@@ -917,7 +393,7 @@
       // Step 1 → the step-2 buttons wake up together (once, with a pulse).
       const askBtns = VS.$$(".ai-ask .ai-provider", root);
       const wake = () => {
-        const ready = aiReady();
+        const ready = VS.importAi.aiReady();
         const why = !VS.profileSet() ? "Choose your level and Arabic first" : st.ai.mode === "words" ? "Type a word first" : "Fill in step 1 first";
         askBtns.forEach((btn) => {
           if (!btn.dataset.tip) btn.dataset.tip = btn.title;
@@ -955,8 +431,8 @@
           }
           return row;
         });
-        if (review) review.innerHTML = String(aiReview());
-        const infos = st.ai.rows.map((r, i) => aiRowInfo(r, st.ai.rows, i));
+        if (review) review.innerHTML = String(VS.importAi.aiReview());
+        const infos = st.ai.rows.map((r, i) => VS.importAi.aiRowInfo(r, st.ai.rows, i));
         const fine = st.ai.rows.filter((r, i) => !aiRowBlocked(infos[i]));
         const skipped = st.ai.rows.length - fine.length;
         VS.aiFillStatus(aiBox.closest(".ai-fill"), fine.map((r) => r.word), !!aiBox.value.trim());
@@ -985,7 +461,7 @@
           setTimeout(() => {
             readAnswer();
             if (st.ai.rows.length && st.ai.step === 3) {
-              showStep(4, { note: aiStepNote(), focus: "review" });
+              VS.importAi.showStep(4, { note: aiStepNote(), focus: "review" });
             }
           }, 0);
         });
@@ -993,14 +469,14 @@
       if (review) {
         review.addEventListener("input", (e) => {
           const i = e.target.dataset.aiRow;
-          if (i != null) { st.ai.rows[Number(i)][e.target.dataset.aiK] = e.target.value; refreshAiReview(); }
+          if (i != null) { st.ai.rows[Number(i)][e.target.dataset.aiK] = e.target.value; VS.importAi.refreshAiReview(); }
           if (e.target.matches("[data-ai-tags]")) st.ai.tags = e.target.value;
         });
         review.addEventListener("change", (e) => {
           const i = e.target.dataset.aiKeep;
           if (i == null) return;
           st.ai.rows[Number(i)].keep = e.target.checked;
-          refreshAiReview();
+          VS.importAi.refreshAiReview();
         });
       }
       VS.ui.watchMark(VS.$("#addWord", root));
@@ -1014,41 +490,41 @@
 
     actions: {
       async "add-ai-copy"(el) {
-        if (!aiReady()) { aiWhy(); return; }
+        if (!VS.importAi.aiReady()) { VS.importAi.aiWhy(); return; }
         if (st.ai.mode === "words" && aiWords().some((w) => VS.isArabicTyping(w))) { VS.toast("Type the English words — the AI adds the Arabic."); return; }
         st.ai.via = "Copy prompt";
-        const ok = await VS.copyWithFeedback(aiPromptNow(), el, "Your prompt");
-        if (ok) { st.ai.via = "Prompt copied"; showStep(3, { note: "Prompt copied", focus: "paste" }); }
+        const ok = await VS.copyWithFeedback(VS.importAi.aiPromptNow(), el, "Your prompt");
+        if (ok) { st.ai.via = "Prompt copied"; VS.importAi.showStep(3, { note: "Prompt copied", focus: "paste" }); }
       },
       /* A new chat with the prompt already typed (both read ?q=). The prompt is
          copied too, so a long one — or Gemini — still works with one paste. */
       "ai-open"(el) {
-        if (!aiReady()) { aiWhy(); return; }
+        if (!VS.importAi.aiReady()) { VS.importAi.aiWhy(); return; }
         if (st.ai.mode === "words" && aiWords().some((w) => VS.isArabicTyping(w))) { VS.toast("Arabic? Use “From Arabic”."); return; }
         st.ai.via = el.dataset.to === "claude" ? "Claude" : "ChatGPT";
-        VS.aiOpen(el.dataset.to, aiPromptNow());
-        showStep(3, { note: st.ai.via + " opened", focus: "paste" });
+        VS.aiOpen(el.dataset.to, VS.importAi.aiPromptNow());
+        VS.importAi.showStep(3, { note: st.ai.via + " opened", focus: "paste" });
       },
       "ai-next"(el) {
         const to = Number(el.dataset.next) || 1;
-        if (to === 2 && !aiReady()) { aiWhy(); return; }
+        if (to === 2 && !VS.importAi.aiReady()) { VS.importAi.aiWhy(); return; }
         if (to === 4 && !st.ai.rows.length) {
           VS.toast("Paste the AI's answer first.");
           const box = VS.$("[data-ai-add]");
           if (box) box.focus();
           return;
         }
-        showStep(to, { note: to === 4 ? aiStepNote() : "", focus: to === 4 ? "review" : "title" });
+        VS.importAi.showStep(to, { note: to === 4 ? aiStepNote() : "", focus: to === 4 ? "review" : "title" });
       },
       "ai-step"(el) {
         const n = Number(el.dataset.step) || 1;
         if (el.dataset.via === "paste") st.ai.via = "Pasted directly";
-        showStep(n, { focus: n === 1 ? "words" : n === 3 ? "paste" : "title" });
+        VS.importAi.showStep(n, { focus: n === 1 ? "words" : n === 3 ? "paste" : "title" });
       },
       /* The two optional doors on the slip. */
       "add-mode"(el) {
         st.tab = el.dataset.value === "ai" ? st.lastAi || "ai" : "text";
-        if (isAiTab(st.tab)) st.ai.mode = AI_TAB_MODE[st.tab];
+        if (isAiTab(st.tab)) st.ai.mode = VS.importAi.AI_TAB_MODE[st.tab];
         VS.app.render();
         const title = VS.$("#addModeTitle");
         if (title) title.focus({ preventScroll: true });
@@ -1076,7 +552,7 @@
         const fromFolder = st.ai.fromFolder;
         const batchTag = globalTags[0] || "";
         const rows = st.ai.rows;
-        const infos = rows.map((r, i) => aiRowInfo(r, rows, i));
+        const infos = rows.map((r, i) => VS.importAi.aiRowInfo(r, rows, i));
         const words = rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i])).map((r) => {
           const w = { word: r.word, tags: [...new Set(globalTags)] };
           ["arabic", "sense", "definition", "example", "type", "level", "ipa", "context", "source", "memory"]
@@ -1121,8 +597,8 @@
         const src = VS.$("#collectSource");
         if (src) c.source = src.value;
         const box = VS.$("#collectPick");
-        if (box) box.innerHTML = String(collectPick());
-        glossPicked();
+        if (box) box.innerHTML = String(VS.importText.collectPick());
+        VS.importText.glossPicked();
         const again = VS.$(`[data-action="collect-tok"][data-i="${i}"]`);
         if (again) again.focus({ preventScroll: true });
       },
@@ -1133,7 +609,7 @@
         if (src) c.source = src.value.trim();
         // The gloss fetched for the appointment is the meaning: it keeps a word
         // already in the library apart from a genuinely different meaning.
-        const fresh = pickedPhrases().filter((p) => {
+        const fresh = VS.importText.pickedPhrases().filter((p) => {
           const twins = VS.words.filter((w) => VS.wordKey(w.word) === VS.wordKey(p.word));
           if (!twins.length) return true;
           const ar = VS.arKey(gloss[p.word] || "");

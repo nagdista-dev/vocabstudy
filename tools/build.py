@@ -103,6 +103,8 @@ SCRIPTS = [
     "assets/js/views/progress.js",     # Progress: week report + charts (stats/week land here)
     "assets/js/views/print.js",
     "assets/js/views/import.js",
+    "assets/js/views/import-ai.js",    # With AI wizard (split from import.js; loads after it)
+    "assets/js/views/import-text.js",  # From text (split from import.js; loads after it)
     "assets/js/views/wallet.js",
     "assets/js/views/pairs.js",        # confusing pairs: two words, the AI's difference, kept
     "assets/js/views/share.js",        # Share with: send words as a link / QR / message / file, and receive them
