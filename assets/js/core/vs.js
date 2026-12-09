@@ -301,7 +301,7 @@
       loading[src] = new Promise((resolve, reject) => {
         const s = document.createElement("script");
         s.src = src;
-        s.onload = () => (window[name] ? resolve(window[name]) : reject(new Error("missing " + name)));
+        s.onload = () => { if (window[name]) resolve(window[name]); else { delete loading[src]; s.remove(); reject(new Error("missing " + name)); } };
         s.onerror = () => { delete loading[src]; s.remove(); reject(new Error("missing " + src)); };
         document.head.appendChild(s);
       });

@@ -68,8 +68,10 @@
         .catch(() => { dataPromise = null; dataFailed = true; return false; })
         .then((ok) => {
           const here = VS.app && VS.app.current && VS.app.current();
+          const onReading = here === "articles" || here === "article";
           const busy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-          if (ok && !busy && (here === "articles" || here === "article" || here === "library")) VS.app.render();
+          if (!busy && (onReading || (ok && here === "library"))) VS.app.render();
+          else if (onReading || here === "library") document.addEventListener("focusout", () => VS.app.render(), { once: true });
           return ok;
         });
     }
@@ -390,6 +392,7 @@
 
     render() {
       if (!articlesReady()) return dataFailed ? dataFailedPage() : dataLoading();
+      if (topic !== "saved" && topic !== "all" && !all().some((a) => a.category === topic)) topic = "all";
       const list = all();
       if (!list.length) return html`<div class="page articles-page view-enter">${empty()}</div>`;
 
@@ -454,7 +457,7 @@
     mount() {
       const chips = VS.$(".articles-chips");
       if (!chips) return;
-      // The strip inherits .chip-row's edge fade from library.css. That fade
+      // The strip inherits .chip-row's edge fade from components.css. That fade
       // is only honest while something is actually off-screen, so follow the
       // scroll and the width instead of setting it once and forgetting it.
       const update = () => {

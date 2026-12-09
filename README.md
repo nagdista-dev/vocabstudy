@@ -239,6 +239,7 @@ assets/js/core/           database (IndexedDB), library, progress (spaced repeti
 assets/fonts, assets/vendor  self-hosted fonts, PDF maker and QR libraries (tools/vendor.py)
 assets/img/               the desk photographs, bundled as webp so they work offline
 assets/data/frequency.js  the 30,000 most used English words (tools/frequency.py, wordfreq, CC BY-SA 4.0)
+assets/data/articles.js   real articles from The Conversation (tools/articles.py), lazy-loaded after the first screen and precached offline
 about.html                the Arabic introduction page (the app itself stays English)
 content/ar, content/en    the source fragments for the twelve reading pages
 assets/js/views/          one file per screen

@@ -244,7 +244,6 @@ VS.views.quiz = {
   leave()        { /* stop timers */ },
   actions: { pick(el) { … } },                  // <button data-action="pick">
   keys(event)    { /* shortcuts */ },
-  crumbs(params) { return [{ label: "Quiz" }]; },
 };
 ```
 

@@ -47,7 +47,7 @@
 .lib-panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr)); gap: var(--s-3); }
 .filter-sheet .lib-panel-grid { gap: 10px var(--s-3); }
 .lib-toggles { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: 0 var(--s-4); padding-top: var(--s-4); border-top: 1px solid var(--line); }
-.lib-toggles .check { min-height: 42px; }
+.lib-toggles .check { min-height: var(--tap); }
 .filter-foot { justify-content: space-between; gap: var(--s-2); }
 .filter-foot .btn-primary { white-space: nowrap; }
 

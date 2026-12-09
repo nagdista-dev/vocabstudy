@@ -83,7 +83,7 @@
 .share-card .form-field input, .share-card .form-field textarea { width: 100%; }
 .share-checks { display: grid; gap: var(--s-1); transition: opacity var(--fast) var(--ease); }
 .share-checks.is-off { opacity: .45; }
-.share-card .check { display: flex; align-items: flex-start; gap: var(--s-2); min-height: 32px; color: var(--ink); font-size: var(--text-sm); line-height: 1.45; cursor: pointer; }
+.share-card .check { display: flex; align-items: flex-start; gap: var(--s-2); min-height: var(--tap); color: var(--ink); font-size: var(--text-sm); line-height: 1.45; cursor: pointer; }
 .share-card .check input { flex: none; margin-top: 1px; }
 .share-card .check small { color: var(--ink-3); }
 .share-only { padding-top: var(--s-2); border-top: 1px solid var(--line); }

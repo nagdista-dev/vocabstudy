@@ -19,11 +19,6 @@
   .page { padding-top: var(--s-4); padding-bottom: var(--s-6); }
   .page-head h1 { font-size: var(--text-2xl); }
   .page-head { gap: var(--s-3); }
-  .chip { scroll-snap-align: start; }
-  .chip-row {
-    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
-    scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter);
-  }
 }
 .activity {
   width: 100%;
@@ -429,6 +424,13 @@
 .chip[aria-pressed="true"] { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-weight: 700; }
 .chip[aria-pressed="true"] .chip-n { color: var(--brand); }
 .chip:disabled { opacity: .4; pointer-events: none; }
+@media (max-width: 599px) {
+  .chip { scroll-snap-align: start; }
+  .chip-row {
+    margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
+    scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter);
+  }
+}
 
 
 .field {

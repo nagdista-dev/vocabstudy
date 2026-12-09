@@ -73,7 +73,7 @@ rings. Nothing that carries text is a pill; the Add action is a 16px rounded
 square. The desk is paper and index cards, not bubbles.
 
 **Touch:** every control is ≥ 44×44 (`--tap`) on every screen, phone or
-desktop. Small inline links (#tags, rail links, crumbs) keep their look and
+desktop. Small inline links (#tags, rail links) keep their look and
 get an invisible `::after` hit ring.
 
 **Focus:** `outline: 2px solid var(--brand)` with offset — ≥ 3:1 on paper
