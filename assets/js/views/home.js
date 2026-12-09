@@ -85,23 +85,33 @@
     };
   }
 
+  /* Crossing moments worth one replay: the goal flipping to reached, and
+     the streak moving. Compared against the previous strip() call; the
+     first call (prev null) never fires. */
+  let prevGoalReached = null, prevStreak = null;
+  let goalJustDone = false, streakFresh = false;
+
   /* Daily goal: answers across every activity, against Settings → Daily goal.
      On the dark hero it is one quiet line with a short track. */
   function goal(t) {
     const target = VS.store.settings().dailyGoal || 0;
     // No goal before the first session: "0 / 50" on day one is a debt, not a goal.
-    if (!target || !t.words || !t.started) return "";
+    if (!target || !t.words || !t.started) { goalJustDone = false; return ""; }
     const done = (t.today.answered || 0) + (t.today.met || 0);     // answers, plus new words met on cards
     const reached = done >= target;
+    goalJustDone = prevGoalReached !== null && !prevGoalReached && reached;
+    prevGoalReached = reached;
     const pct = Math.min(100, Math.round((done / target) * 100));
-    return html`
-      <div class="today-goal ${reached ? "is-done" : ""}">
+    const markup = html`
+      <div class="today-goal ${reached ? "is-done" : ""}${goalJustDone ? " is-just-done" : ""}">
         <span class="today-goal-label">${icon(reached ? "check" : "target", "icon-sm")} <span class="today-goal-word"><span class="today-goal-extra">Daily </span>goal</span> <b>${done}</b><span class="today-goal-sep">/</span>${target}<span class="today-goal-unit"> answers</span></span>
         <span class="today-goal-track" role="progressbar" aria-label="Daily goal: ${done} of ${target} answers"
              aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${Math.min(done, target)}">
-          <i style="width:${pct}%"></i>
+          <i style="--fill:${pct / 100}"></i>
         </span>
       </div>`;
+    goalJustDone = false;   // consumed by the markup above
+    return markup;
   }
 
   /* Shortcuts to the other things that help today's words stick. The
@@ -281,6 +291,8 @@
     const p = plan();
     const h = headline(p);
     const streak = p.t.streak || 0;
+    streakFresh = prevStreak !== null && streak !== prevStreak && streak > 0;
+    prevStreak = streak;
     const cta = h.cta || p.next && (p.next.key === "recall" ? "Start recall"
       : p.next.key === "learn" ? "Learn new words"
       : "Start " + p.next.name.toLowerCase());
@@ -289,7 +301,7 @@
       <section class="today-hero ${p.next ? "" : "is-done"}" aria-labelledby="today-title">
         ${streak || goalMarkup ? html`
           <div class="today-top">
-            ${streak ? html`<span class="today-streak" title="${streak} days in a row">${icon("flame", "icon-sm")} ${streak}-day streak</span>` : html`<span></span>`}
+            ${streak ? html`<span class="today-streak${streakFresh ? " is-fresh" : ""}" title="${streak} days in a row">${icon("flame", "icon-sm")} ${streak}-day streak</span>` : html`<span></span>`}
             ${goalMarkup}
           </div>` : ""}
         <div class="today-copy">

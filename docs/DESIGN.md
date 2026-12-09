@@ -469,27 +469,30 @@ arriving), `--draw` 560ms (the highlighter and meters), all on `--ease`.
 **Text you are about to read never fades in piece by piece** — the screen
 lifts in once, and only marks that carry meaning draw. Nothing
 animates layout: only opacity and transform move (the highlighter's
-`background-size` and the mic's shadow are paint-only). No blur, no filters.
+`background-size` and the mic's shadow are paint-only). No *animated* blur:
+the only blurs are static backdrop tints (the Meet bar, the Menu backdrop
+with its `prefers-reduced-transparency` fallback, the studio veil).
 
 | Moment | Animation |
 | --- | --- |
-| A new screen | one 320ms lift and fade (`.view-enter`). Re-rendering the same screen drops the class first, so typing, filtering and answering never replay it |
-| Home on arrival | streak chip pops, goal track fills; the chips are already still |
-| First run | the headline and example word draw their highlighters; the six recall ticks arrive 50ms apart |
-| A new quiz question | question and options fade in together (`q-fresh`) |
-| A new spelling or recall card | card settles in (`spell-fresh`, `recall-fresh`); hints and the reveal animate on their own |
+| A new screen | one 320ms lift (`.view-enter`, opacity floored at .4) — or, where the View Transitions API is available, a root crossfade with a 16px directional drift (`forward`/`backward` types from the hash history; never wrapped around lazy loads, dialogs or re-renders, and suppressed under reduced motion). Re-rendering the same screen drops the class first, so typing, filtering and answering never replay it |
+| Home on arrival | streak chip pops, goal track fills; the chips are already still. Crossing the daily goal or moving the streak pops once (`.is-just-done` / `.is-fresh`, compared against the previous strip) |
+| First run | the learner card settles and its "five words" highlighter draws; changing an answer presses the stamp and settles the changed row; steps slide directionally. Finishing seeds the five words through the same `celebrateAdded` payoff as every other add |
+| A new quiz question | question and options settle in together (`q-fresh`, the `.view-enter` lift) |
+| A new spelling or recall card | card settles in (`spell-fresh`, `recall-fresh`); in Recall the next card enters from the side just answered (good/easy from the right, again from the left). Match's next board and Speak's next word enter the same way, once |
+| Learn card flip | 320ms (`--slow`) on the one easing |
 | A new word | highlighter draws in (560ms) |
 | Study card answered | card flies right (know) / left (learning); swipe on phones |
 | Right / wrong | pop / shake; the option's icon pops |
 | Streak of right answers | combo pill pulses |
-| Results | arrive with their screen; a perfect round gets highlighter confetti |
+| Results | arrive with their screen; the title's highlighter draws and a milestone block pops; a perfect round gets highlighter confetti |
 | Sheets, menus, opened rows | sheet lifts from the bottom edge, a menu scales from its trigger, a row body fades down |
 | Practise / Manage opens | the page and the app bar dim behind one scrim; the menu is the only paper in the light |
 | An AI answer arrives | its closed rows cascade 24ms apart; opening one fades its fields down |
 | A word is deleted | the row fades out for 170ms before the list closes the gap |
 | The share sheet | the same bottom-edge arrival as every other sheet |
-| Charts and the progress ring | bars rise and the ring draws once from its base |
-| Boot splash | the brand mark pops and its letters settle; the motto rises once, the six-day ruler (1·3·7·14·30·60) fills tick by tick, and the skip hint fades in late |
+| Charts and meters | bars rise from their base with a capped 40ms stagger (first eight); the week milestone track and every progress/goal bar grow by `scaleX` — never by `width` |
+| Boot splash | the brand mark pops and its letters settle; the motto rises once, the six-day ruler (1·3·7·14·30·60) fills tick by tick, and the skip hint fades in late. On release the splash itself leaves (140ms rise-and-fade, tap cuts it short) before the first screen lands |
 | A tab switch | the new current-tab block settles once (140ms, 0.84 → 1); a due or wallet count that changed pops once; no sliding indicator |
 | Presses | options and tiles sink 1.5% while held, nav icons 6%, the raised Add 8%; the hero arrow leans on hover |
 | Speak | the mic pulses only while it is listening — the app's one loop |
@@ -497,7 +500,9 @@ animates layout: only opacity and transform move (the highlighter's
 The screen entrance (`.view-enter`) runs `view-in` with no fill mode. `both`
 would leave the final transform on `.page`, create a stacking context and trap
 the fixed Practise / Manage scrim below the app bar and tab bar. A future
-entrance that needs a fill uses `backwards`, never `both`.
+entrance that needs a fill uses `backwards`, never `both`. Where a View
+Transition runs instead, `.view-enter` is stripped for that render (the
+snapshots would otherwise freeze it) and the fallback path is unchanged.
 
 `prefers-reduced-motion` sets every animation and transition to 1ms and every
 delay to 0 (`base.css`), so nothing is still waiting to start after the screen

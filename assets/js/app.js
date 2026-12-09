@@ -129,6 +129,23 @@
     transfer: ["assets/js/views/transfer.js", null],
   };
   let navToken = 0;
+  /* Hash history for View Transition direction: returning to the previous
+     entry is "backward", anything else is "forward". Only pushed to in
+     go(), after the address rewrites, so the entry is the final hash. */
+  const navStack = [];
+  const vtTypes = !!(window.CSS && CSS.supports && CSS.supports("selector(:active-view-transition-type(forward))"));
+  function navDir() {
+    const h = location.hash;
+    if (navStack.length > 1 && navStack[navStack.length - 2] === h && navStack[navStack.length - 1] !== h) {
+      navStack.pop();
+      return "backward";
+    }
+    if (navStack[navStack.length - 1] !== h) {
+      navStack.push(h);
+      if (navStack.length > 50) navStack.shift();
+    }
+    return "forward";
+  }
   function loadLazyView(name) {
     const [src, css] = LAZY[name];
     const chain = (Array.isArray(src) ? src : [src]).reduce((p, s) => p.then(() => VS.loadView(s)), Promise.resolve());
@@ -180,8 +197,37 @@
     if (view.start) view.start(params);
     window.scrollTo({ top: 0 });
     viewRoot.focus({ preventScroll: true });     // screen readers start at the new screen…
-    entering = true;
-    render();                                    // …unless the view focuses something itself in mount()
+    /* View Transition for the entering render only (never VS.app.render()):
+       render() stays synchronous inside the update callback, so it still
+       removes .splashing and runs mount/focus restore in the same turn.
+       Skipped under reduced motion, during the splash (body.splashing is
+       still on at the first go() after the exit — that exit already
+       animates), on the start/article/print screens, on a filtered
+       library, and while a dialog or pop is up. */
+    const dir = navDir();
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const useVT = !!document.startViewTransition && !reducedMotion &&
+      !document.body.classList.contains("splashing") &&
+      params.view !== "start" && params.view !== "article" && params.view !== "print" &&
+      !(params.view === "library" && params.query) &&
+      !document.querySelector("dialog[open], .word-pop, .confetti, .added-pop.is-on") &&
+      token === navToken;
+    if (useVT) {
+      entering = false;   // .view-enter is stripped; the VT pseudos animate instead
+      try {
+        const update = () => { render(); };
+        const vt = vtTypes ? document.startViewTransition({ update, types: [dir] }) : document.startViewTransition(update);
+        /* A skipped transition (rapid navigation starts a new one) rejects
+           ready/updateCallbackDone/finished alike — swallow all three. */
+        if (vt) [vt.ready, vt.updateCallbackDone, vt.finished].forEach((p) => { if (p) p.catch(() => {}); });
+      } catch (e) {
+        entering = true;
+        render();
+      }
+    } else {
+      entering = true;
+      render();                                    // …unless the view focuses something itself in mount()
+    }
   }
 
   /* ── Keep keyboard focus across re-renders ─────────────────────
@@ -391,6 +437,9 @@
           countryBtn.dataset.value = d[0];
           const iso = info ? info.iso : d[0].slice(0, 2).toUpperCase();
           countryBtn.innerHTML = String(html`<span class="bar-country-stamp" aria-hidden="true">${iso}</span><span class="bar-country-name">${name}</span>${icon("chevron-down")}`);
+          countryBtn.classList.remove("is-fresh");
+          void countryBtn.offsetWidth;   // restart the stamp pop when the country changes
+          countryBtn.classList.add("is-fresh");
           // The stamp is aria-hidden, so the code is repeated in the name:
           // a phone shows only `EG`, and voice control must find that word.
           const label = d[0] === "msa" ? `Arabic: ${iso} ${name} — ${dialect}` : `Country: ${iso} ${name} — ${dialect}`;
@@ -1026,8 +1075,30 @@
       document.body.appendChild(bar);
     }
     const released = await splashGate.promise;
-    endSplash();
     if (released === "cancelled") return;
+    /* Splash exit: let the boot block leave (140ms) before the first
+       screen. Reduced motion skips class and wait entirely. A tap or key
+       during the exit cuts it short — the gate is already released, so
+       its skip is a no-op by then and needs its own wake. endSplash()
+       runs after the exit, keeping the gate's skip listeners alive
+       through it; the boot-error catch never reaches here (it cancels
+       the gate, which returns "cancelled" above), so these listeners
+       cannot strand. body.splashing is still on during the exit, so the
+       first go() skips View Transitions and takes the view-enter path. */
+    const boot = VS.$(".boot");
+    if (boot && !splashReduced) {
+      boot.setAttribute("aria-hidden", "true");
+      boot.classList.add("is-leaving");
+      let wake;
+      const exitWait = new Promise((r) => { wake = r; setTimeout(r, 140); });
+      const cut = () => wake();
+      document.addEventListener("pointerdown", cut, { once: true });
+      document.addEventListener("keydown", cut, { once: true });
+      await exitWait;
+      document.removeEventListener("pointerdown", cut);
+      document.removeEventListener("keydown", cut);
+    }
+    endSplash();
     if (indexBtnEl) indexBtnEl.disabled = false;
     window.addEventListener("hashchange", go);
     go();

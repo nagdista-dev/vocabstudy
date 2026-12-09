@@ -45,7 +45,7 @@
     start(p) {
       const scope = VS.scope(p);
       s = { scope, words: scope ? VS.sessionWords(scope.words, VS.roundSize()) : [], index: 0,
-            tries: 0, state: "ready", heard: "", error: "", right: 0, missed: [], combo: 0 };
+            tries: 0, state: "ready", heard: "", error: "", right: 0, missed: [], combo: 0, fresh: true };
     },
 
     leave() { VS.listen.stop(); },
@@ -54,7 +54,7 @@
       if (!VS.listen.supported) {
         // Off is one tap from here — not a trip to More settings → Study.
         if (VS.listen.available) return html`
-          <div class="activity"><div class="empty">
+          <div class="activity view-enter"><div class="empty">
             <h1>Speak practice is off</h1>
             <p>Say each word out loud and the app checks it. Your browser does the listening.</p>
             <div class="row empty-actions">
@@ -68,11 +68,12 @@
       const w = s.words[s.index];
       const said = s.state === "right";
       const missed = s.state === "wrong";
-      return html`
+      const speakFresh = !!s.fresh;
+      const markup = html`
         <div class="activity">
           ${VS.ui.activityHead({ back: s.scope.back, title: "Speak", sub: s.scope.title, index: s.index, total: s.words.length, combo: s.combo })}
           <div class="activity-stage stage-center">
-          <section class="speak study-surface">
+          <section class="speak study-surface${speakFresh ? " speak-fresh" : ""}">
             <p class="speak-ar" lang="ar" dir="rtl">${w.arabic}</p>
             <p class="speak-word"><span class="mark">${w.word}</span></p>
             <div class="row speak-sound">${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}
@@ -97,6 +98,8 @@
                      <button class="btn btn-lg btn-primary" type="button" data-action="listen">${icon("mic", "icon-sm")} Say it <kbd>Space</kbd></button>`}
           </div>
         </div>`;
+      s.fresh = false;   // consumed once, after building the markup
+      return markup;
     },
 
     mount() {
@@ -140,7 +143,7 @@
         if (!s.missed.includes(w)) s.missed.push(w);
         this.next();
       },
-      next() { s.index++; s.tries = 0; s.state = "ready"; s.heard = ""; s.error = ""; VS.app.render(); },
+      next() { s.index++; s.tries = 0; s.state = "ready"; s.heard = ""; s.error = ""; s.fresh = true; VS.app.render(); },
       restart() { VS.views.speak.start(VS.app.params()); VS.app.render(); },
     },
 

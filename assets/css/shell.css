@@ -82,11 +82,11 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 .boot-progress::-webkit-progress-bar { background: transparent; }
 .boot-progress::-webkit-progress-value {
   background: var(--brand-fill); border-radius: var(--r-pill);
-  inline-size: 38%; animation: boot-slide 1400ms var(--ease) infinite;
+  inline-size: 38%; animation: boot-slide 1400ms linear infinite;
 }
 .boot-progress::-moz-progress-bar {
   background: var(--brand-fill); border-radius: var(--r-pill);
-  animation: boot-slide 1400ms var(--ease) infinite;
+  animation: boot-slide 1400ms linear infinite;
 }
 .activity {
   width: 100%;

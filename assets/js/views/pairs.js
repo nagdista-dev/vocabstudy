@@ -657,7 +657,7 @@
         error("save", "Couldn't save that pair. Your other pairs are safe — try again.");
       }
       const alertEl = rootEl && rootEl.querySelector('[data-pair-error="save"]');
-      if (alertEl && !alertEl.hidden) alertEl.scrollIntoView({ block: "center", behavior: "smooth" });
+      if (alertEl && !alertEl.hidden) alertEl.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       return;
     }
     VS.sfx.play("pop");
@@ -832,7 +832,7 @@
         // Coming back from the chat tab, the paste box should be the thing
         // under the thumb, not the provider buttons above it.
         if (box) setTimeout(() => {
-          box.scrollIntoView({ block: "center", behavior: "smooth" });
+          box.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
           box.focus({ preventScroll: true });
         }, 80);
       },

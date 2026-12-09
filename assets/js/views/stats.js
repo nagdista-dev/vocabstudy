@@ -57,10 +57,10 @@
           <span class="hint">${sub}</span>
         </figcaption>
         <div class="bars" style="--n:${items.length}" role="img" aria-label="${title}: ${items.map((d) => d.tip).join("; ")}">
-          ${items.map((d) => html`
+          ${items.map((d, i) => html`
             <div class="bar-col" tabindex="0" data-tip="${d.tip}">
               ${d === peak && d.value ? html`<b class="bar-peak">${d.value}${unit || ""}</b>` : ""}
-              <span class="bar ${d.tone || ""}" style="height:${d.value ? Math.max(2, (d.value / max) * 100) : 0}%"></span>
+              <span class="bar ${d.tone || ""}" style="--i:${i};height:${d.value ? Math.max(2, (d.value / max) * 100) : 0}%"></span>
               <small>${d.label}</small>
             </div>`)}
         </div>
@@ -86,7 +86,7 @@
             return html`
               <li class="${i === 0 ? "is-today" : ""}" title="${d.count} on ${day.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short" })}">
                 <b>${d.count || ""}</b>
-                <span class="fc-bar"><i style="height:${Math.round((d.count / max) * 100)}%"></i></span>
+                <span class="fc-bar"><i style="--i:${i};height:${Math.round((d.count / max) * 100)}%"></i></span>
                 <small>${i === 0 ? html`<span class="today-long">Today</span><span class="today-short">Now</span>` : day.toLocaleDateString("en-GB", { weekday: "short" })}</small>
               </li>`;
           })}

@@ -90,8 +90,10 @@
   function prompt(w) {
     const cue = s.cues[s.index];
     const gap = cue.style === "gap";
-    return html`
-      <article class="recall study-surface ${!s.revealed && !s.hints ? "recall-fresh" : ""}">
+    const enterDir = s.enterDir || "";
+    const fresh = (!s.revealed && !s.hints) || enterDir ? `recall-fresh${enterDir ? " " + enterDir : ""}` : "";
+    const markup = html`
+      <article class="recall study-surface ${fresh}">
         <div class="row recall-badges">${VS.ui.levelBadge(w)}<span class="badge">${w.type}</span>
           ${w.tags.length ? html`<span class="hint recall-from">#${w.tags.join(" #")}</span>` : ""}</div>
         ${gap
@@ -131,6 +133,8 @@
               </label>
             </form>`}
       </article>`;
+    s.enterDir = "";   // consumed once, after building the markup
+    return markup;
   }
 
   /** The honest grade for what was typed: the button that Enter presses. */
@@ -218,14 +222,14 @@
       const queue = quick ? words.slice() : VS.shuffle(words).slice(0, RECALL_BATCH);
       s = { scope, queue, cues: queue.map(pickCue),
             more: quick ? 0 : Math.max(0, words.length - RECALL_BATCH),
-            index: 0, revealed: false, typed: "", draft: "", verdict: "", hints: 0, results: new Map(), combo: 0, undo: null };
+            index: 0, revealed: false, typed: "", draft: "", verdict: "", hints: 0, enterDir: "", results: new Map(), combo: 0, undo: null };
       s.base = s.queue.length;           // the round's words; forgotten ones come back as "to try again"
     },
 
     render() {
       if (!s.scope) return VS.ui.emptyActivity("#/", "This list was not found.");
       if (!s.queue.length && s.scope.kind === "quick") {
-        return html`<div class="activity"><div class="empty">
+        return html`<div class="activity view-enter"><div class="empty">
           <h1>Nothing for a 5-minute review yet</h1>
           <p>The 5-minute review brings back words you've started learning. Meet a few new words first — it takes about five minutes too.</p>
           <div class="row empty-actions">
@@ -237,7 +241,7 @@
         const next = VS.store.nextReview();
         // Nothing studied yet: the useful next step is learning, not practising.
         if (!next && VS.store.newWords().length) {
-          return html`<div class="activity"><div class="empty">
+          return html`<div class="activity view-enter"><div class="empty">
             <h1>Nothing to recall yet</h1>
             <p>Words come back here after you learn them. Start with today's new words.</p>
             <div class="row empty-actions">
@@ -247,14 +251,14 @@
         }
         // An empty library: Quiz and Spell would only say "needs two words".
         if (!VS.allWords().length) {
-          return html`<div class="activity"><div class="empty">
+          return html`<div class="activity view-enter"><div class="empty">
             <h1>Nothing to recall yet</h1>
             <p>Words you add and learn come back here on the days you're about to forget them.</p>
             <div class="row empty-actions">
               <a class="btn btn-primary" href="#/">${icon("plus", "icon-sm")} Add your first word</a>
             </div></div></div>`;
         }
-        return html`<div class="activity"><div class="empty">
+        return html`<div class="activity view-enter"><div class="empty">
           <h1>Nothing to recall right now</h1>
           <p>${next
             ? html`Your next recall is <b>${VS.ui.whenText(next.date)}</b>: ${VS.plural(next.count, "word")}.`
@@ -352,6 +356,9 @@
         VS.sfx.play(grade === "again" ? "wrong" : "right");
         // A forgotten word comes back once at the end, so the session ends on success.
         if (grade === "again" && s.queue.indexOf(w, s.index + 1) === -1) { s.queue.push(w); s.cues.push({ style: "meaning", text: "", own: "" }); }
+        // The next card enters from the side answered toward — only when
+        // there is a next card (a re-queued forgotten word counts), never on the summary.
+        if (s.index + 1 < s.queue.length) s.enterDir = grade !== "again" ? "recall-from-good" : "recall-from-again";
         nextCard();
         VS.app.render();
       },

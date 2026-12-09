@@ -22,7 +22,9 @@
 .flash:not(.is-flipped) .flash-front .flash-word .mark,
 .flash.is-flipped .flash-back .flash-word .mark,
 .recall-word .mark,
-.feedback .mark {
+.feedback .mark,
+.summary-title .mark,
+.system-code .mark {
   animation: mark-draw var(--draw) var(--ease) var(--fast) both;
   background-repeat: no-repeat; background-size: 100% 100%;
 }
@@ -41,13 +43,27 @@
    — the review caught screenshots "mid-fade"). Only marks that carry
    meaning draw: the highlighter and the goal. */
 .view-enter .today-streak { animation: badge-in var(--base) var(--ease) both; }
-.view-enter .today-goal-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) both; }
+.view-enter .today-goal-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) backwards; }
+.view-enter .wk-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) backwards; }
+.today-streak.is-fresh { animation: badge-in var(--fast) var(--ease) backwards; }
+.today-goal.is-just-done { animation: badge-in var(--base) var(--ease) backwards; }
+.bar-country.is-fresh .bar-country-stamp { animation: badge-in var(--fast) var(--ease) backwards; }
+.milestone-hit { animation: badge-in var(--base) var(--ease) backwards; }
 
 /* A fresh question settles in once, as one piece; the options come with it.
    Answering re-renders without the fresh class, so feedback animates alone. */
 .q-fresh .question, .q-fresh .options,
 .spell-fresh,
-.recall-fresh { animation: fade-in var(--base) var(--ease) both; }
+.recall-fresh { animation: view-in var(--base) var(--ease); }
+/* Recall: the next card enters from the side just answered toward (good/easy
+   from the right, again from the left) - after .recall-fresh, whose shorthand
+   it must win. Match re-deals and Speak's next word enter as one piece. */
+@keyframes recall-from-good { from { opacity: .4; transform: translateX(12px); } }
+.recall-from-good { animation: recall-from-good var(--base) var(--ease); }
+@keyframes recall-from-again { from { opacity: .4; transform: translateX(-12px); } }
+.recall-from-again { animation: recall-from-again var(--base) var(--ease); }
+.board-fresh { animation: view-in var(--base) var(--ease); }
+.speak-fresh { animation: view-in var(--base) var(--ease); }
 
 /* 3. Sheets, menus and opened rows: they come from where the thumb is. */
 @keyframes sheet-in { from { opacity: 0; transform: translateY(18px) scale(.995); } }
@@ -90,7 +106,7 @@
 /* The AI review: the answer arrives as a short cascade of closed rows, and
    opening one reveals its fields without moving the page. */
 @keyframes ai-row-in { from { opacity: 0; transform: translateY(6px); } }
-.ai-row { animation: ai-row-in var(--base) var(--ease) both; animation-delay: calc(var(--i, 0) * 24ms); }
+.ai-row { animation: ai-row-in var(--base) var(--ease) both; animation-delay: calc(min(var(--i, 0), 8) * 24ms); }
 @keyframes ai-fields-in { from { opacity: 0; transform: translateY(-4px); } }
 .ai-row-details[open] .ai-row-body { animation: ai-fields-in var(--fast) var(--ease) both; }
 /* The Add bar rises once and then stays: it is a promise, not decoration. */
@@ -100,7 +116,7 @@
 /* 4. Study cards leave in the direction of your answer. */
 @keyframes fly-right { to { transform: translateX(42%) rotate(6deg); opacity: 0; } }
 @keyframes fly-left  { to { transform: translateX(-42%) rotate(-6deg); opacity: 0; } }
-@keyframes card-in   { from { transform: translateY(14px) scale(.98); opacity: 0; } }
+@keyframes card-in   { from { transform: translateY(10px) scale(.985); } }
 .flash.leave-good  { animation: fly-right var(--base) var(--ease) forwards; }
 .flash.leave-again { animation: fly-left var(--base) var(--ease) forwards; }
 .flash.enter       { animation: card-in var(--base) var(--ease) both; }
@@ -175,13 +191,17 @@
 @keyframes boot-tick { from { opacity: 0; transform: scale(.4); } }
 .boot-tick { animation: boot-tick var(--base) var(--ease) both; animation-delay: calc(700ms + var(--i, 0) * 380ms); }
 .boot-skip { animation: fade-in var(--base) var(--ease) 2600ms both; }
+@keyframes boot-leave { to { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .boot.is-leaving { animation: boot-leave var(--fast) var(--ease) forwards; pointer-events: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   /* base.css would crush these to 1ms: the infinite ones would strobe, so
      they stop outright (the status text still says "loading"); the bar is
      only slowed, so it keeps saying "working" to a motion-sensitive eye. */
   .boot-dots i { animation: none !important; }
   .boot-progress::-webkit-progress-value,
-  .boot-progress::-moz-progress-bar { animation-duration: 6s !important; }
+  .boot-progress::-moz-progress-bar { animation-duration: 6s !important; animation-iteration-count: infinite !important; }
 }
 
 /* 9. The one loop: the live mic. It is a listening status, not decoration. */
@@ -193,7 +213,9 @@
 /* 10. Small, direct presses: the page answers the thumb without moving
    layout, and the one arrow on the hero leans forward on hover. */
 .today-cta .today-cta-ico { transition: transform var(--fast) var(--ease); }
-.today-cta:hover .today-cta-ico { transform: translateX(2px); }
+@media (hover: hover) {
+  .today-cta:hover .today-cta-ico { transform: translateX(2px); }
+}
 .option:active:not(:disabled), .tile:active:not(:disabled) { transform: scale(.985); }
 .tab-ico, .tab-link .icon, .bar-link .icon {
   transition: transform var(--fast) var(--ease), background var(--fast) var(--ease);
@@ -208,6 +230,24 @@
 @keyframes count-pop { from { opacity: .35; transform: scale(.7); } }
 .tab-link.is-arriving .tab-ico { animation: tab-settle var(--fast) var(--ease); }
 .tab-ico .count.is-fresh { animation: count-pop var(--fast) var(--ease); }
+
+/* 10c. View Transitions: a root crossfade with a short directional drift.
+   Typed transitions (forward/backward) name the keyframes; the untyped
+   default keeps the UA crossfade at the group duration. No blur. */
+::view-transition-group(root) { animation-duration: var(--slow); animation-timing-function: var(--ease); }
+@keyframes vt-out-fwd { to { opacity: 0; transform: translateX(-16px); } }
+@keyframes vt-in-fwd { from { opacity: .35; transform: translateX(16px); } }
+@keyframes vt-out-back { to { opacity: 0; transform: translateX(16px); } }
+@keyframes vt-in-back { from { opacity: .35; transform: translateX(-16px); } }
+html:active-view-transition-type(forward)::view-transition-old(root) { animation-name: vt-out-fwd; animation-duration: var(--slow); animation-timing-function: var(--ease); }
+html:active-view-transition-type(forward)::view-transition-new(root) { animation-name: vt-in-fwd; animation-duration: var(--slow); animation-timing-function: var(--ease); }
+html:active-view-transition-type(backward)::view-transition-old(root) { animation-name: vt-out-back; animation-duration: var(--slow); animation-timing-function: var(--ease); }
+html:active-view-transition-type(backward)::view-transition-new(root) { animation-name: vt-in-back; animation-duration: var(--slow); animation-timing-function: var(--ease); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none !important; }
+}
 
 /* 11. Paper never animates. */
 @media print {

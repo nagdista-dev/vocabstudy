@@ -182,11 +182,12 @@
       if (!s.scope || !s.boards.length) return VS.ui.emptyActivity("#/", "Match needs at least two words with their Arabic meaning.");
       if (s.board >= s.boards.length) return html`<div class="activity">${finish()}</div>`;
       const total = s.en.length;
-      return html`
+      const boardFresh = !!s.boardFresh;
+      const markup = html`
         <div class="activity activity-wide">
           ${VS.ui.activityHead({ back: s.scope.back, title: "Match", sub: s.scope.title, index: s.board, total: s.boards.length })}
           <div class="activity-stage">
-            <section class="match-board study-surface" aria-label="Matching board">
+            <section class="match-board study-surface${boardFresh ? " board-fresh" : ""}" aria-label="Matching board">
               <p class="sr-only" aria-live="polite" aria-atomic="true" id="matchLive"></p>
               <div class="match-bar">
                 <p class="match-status">${statusLine()}</p>
@@ -206,6 +207,8 @@
             </section>
           </div>
         </div>`;
+      s.boardFresh = false;   // consumed once, after building the markup
+      return markup;
     },
 
     actions: {
@@ -246,6 +249,7 @@
                   VS.app.render();
                 } else {
                   deal();
+                  s.boardFresh = true;   // a new board only; the first board enters with the route
                   s.focusSide = "en";
                   VS.app.render();
                   announce("Board " + (s.board + 1) + " of " + s.boards.length + ". Tap a word, then its meaning.");

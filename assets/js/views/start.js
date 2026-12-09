@@ -340,7 +340,11 @@
         if (!hasWords()) {
           const result = VS.seedStarters(level);
           if (result && result.added.length) {
-            VS.toast(`${result.added.length} words are ready. Start with the first one.`);
+            // seedStarters → saveUserWords → VS.addWords returns normalized
+            // word objects (id/word/arabic) — the same shape import.js
+            // save() passes to celebrateAdded (views/shared.js).
+            if (VS.celebrateAdded) VS.celebrateAdded(result.added);
+            else VS.toast(`${result.added.length} words are ready. Start with the first one.`);
           }
         }
         location.hash = "#/";

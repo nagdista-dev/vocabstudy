@@ -29,7 +29,7 @@
   box-shadow: 0 26px 64px -44px rgb(var(--shadow-rgb) / .55), 0 6px 18px -14px rgb(var(--shadow-rgb) / .25);
   overflow: hidden;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  transition: transform 520ms var(--ease);
+  transition: transform var(--slow) var(--ease);
 }
 .flash-back { transform: rotateY(180deg); }
 .flash.is-flipped .flash-front { transform: rotateY(-180deg); }
@@ -198,7 +198,10 @@
   font-size: var(--text-md); font-weight: 500;
   transition: border-color var(--fast), background var(--fast), transform var(--fast);
 }
-.option:hover:not(:disabled) { border-color: var(--brand); transform: translateY(-1px); }
+.option:hover:not(:disabled) { border-color: var(--brand); }
+@media (hover: hover) {
+  .option:hover:not(:disabled) { transform: translateY(-1px); }
+}
 /* Word first, sense quiet beneath it — the Match tile grammar. The mark
    slot is always reserved, so ✓/✗ never shift the text when they appear. */
 .option .opt-label { display: grid; gap: 1px; min-width: 0; }
@@ -365,7 +368,10 @@
   text-align: start; overflow-wrap: anywhere;
   transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
-.tile:hover:not(:disabled):not(.is-wrong) { border-color: var(--brand); background: var(--surface-hover); transform: translateY(-1px); }
+.tile:hover:not(:disabled):not(.is-wrong) { border-color: var(--brand); background: var(--surface-hover); }
+@media (hover: hover) {
+  .tile:hover:not(:disabled):not(.is-wrong) { transform: translateY(-1px); }
+}
 /* Selected — the .choice recipe: brand border and soft fill, ink text.
    The dot in the mark slot is the non-colour cue (selected ≠ correct). */
 .tile.is-on { border-color: var(--brand); background: var(--brand-soft); }
@@ -483,7 +489,7 @@
 .speak { display: grid; justify-items: center; gap: var(--s-3); padding: var(--card-pad); text-align: center; }
 .speak-ar { font-size: calc(var(--text-md) * var(--arabic-scale)); font-weight: 600; color: var(--ink-2); }
 .speak-word { font-family: var(--font-word); font-weight: 700; font-size: var(--text-word); line-height: 1.15; overflow-wrap: anywhere; }
-.speak-word .mark { animation: mark-draw var(--draw) var(--ease) var(--fast) both; background-repeat: no-repeat; }
+.speak-fresh .speak-word .mark { animation: mark-draw var(--draw) var(--ease) var(--fast) both; background-repeat: no-repeat; }
 .speak-sound { justify-content: center; }
 .speak-sound .ipa { font-size: var(--text-md); }
 .speak .traps { padding: var(--s-2) var(--s-3); border-radius: var(--r-md); background: var(--surface-2); }
@@ -542,7 +548,7 @@
 .write-example[open] { display: grid; gap: var(--s-2); }
 .write-form textarea { font-size: var(--text-lg); line-height: 1.5; min-height: 96px; }
 .write-form .form-field > span { font-size: var(--text-md); color: var(--ink); }
-.write-check { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--bad); }
+.write-check { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--bad); animation: view-in var(--slow) var(--ease); }
 .write-check-title { font-weight: 700; color: var(--bad); margin-bottom: var(--s-2); }
 .write-check ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-3); }
 .write-check li { display: grid; gap: 2px; color: var(--ink); }

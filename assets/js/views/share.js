@@ -487,7 +487,7 @@
       "share-source"(el) { s.source = el.dataset.value; s.tag = "all"; s.search = ""; s.picked = new Set(pool().map((w) => w.id)); VS.app.render(); },
       "share-all"() { shown().forEach((w) => s.picked.add(w.id)); VS.$$("[data-share-pick]").forEach((b) => { b.checked = true; b.closest(".share-row").classList.add("is-on"); }); relink(); paintSend(); },
       "share-none"() { shown().forEach((w) => s.picked.delete(w.id)); VS.$$("[data-share-pick]").forEach((b) => { b.checked = false; b.closest(".share-row").classList.remove("is-on"); }); relink(); paintSend(); },
-      "share-go"() { const t = VS.$(".share-send"); if (t) t.scrollIntoView({ block: "start", behavior: "smooth" }); },
+      "share-go"() { const t = VS.$(".share-send"); if (t) t.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); },
       async "share-native"() {
         try { await navigator.share({ title: s.title || "Words for you", text: (s.title || "Words for you") + (s.from ? " — from " + s.from : "") + (s.note ? "\n" + s.note : ""), url: s.link }); }
         catch (e) { if (!e || e.name !== "AbortError") VS.views.share.actions["share-copy"](); }   // no share sheet here: copy instead

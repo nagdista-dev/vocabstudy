@@ -30,6 +30,7 @@
   display: block; width: 100%; max-width: 26px; min-height: 0;
   background: var(--brand-fill); border-radius: var(--r-sm) var(--r-sm) 0 0;
   transform-origin: bottom; animation: rise var(--draw) var(--ease) both;
+  animation-delay: calc(min(var(--i, 0), 7) * 40ms);
 }
 .bar-col small {
   position: absolute; top: 100%; margin-top: 6px;
@@ -72,7 +73,7 @@
 .fc-bars b { font-size: var(--text-sm); min-height: 1.2em; }
 .fc-bars small { color: var(--ink-3); font-size: var(--text-2xs); white-space: nowrap; }
 .fc-bar { display: flex; align-items: end; width: 100%; max-width: 44px; height: 72px; border-radius: var(--r-sm); background: var(--surface-2); overflow: hidden; }
-.fc-bar i { display: block; width: 100%; background: var(--brand-fill); border-radius: var(--r-sm) var(--r-sm) 0 0; transform-origin: bottom; animation: rise var(--draw) var(--ease) both; }
+.fc-bar i { display: block; width: 100%; background: var(--brand-fill); border-radius: var(--r-sm) var(--r-sm) 0 0; transform-origin: bottom; animation: rise var(--draw) var(--ease) both; animation-delay: calc(min(var(--i, 0), 7) * 40ms); }
 .fc-bars .is-today .fc-bar i { background: var(--mark); }
 .fc-bars .is-today small { color: var(--ink); font-weight: 600; }
 
@@ -136,7 +137,7 @@
 .wk-milestone .icon { flex: none; color: var(--on-mark-soft); transform: translateY(2px); }
 .wk-milestone b { color: var(--ink); }
 .wk-track { height: 10px; border-radius: var(--r-sm); background: var(--surface-2); overflow: hidden; }
-.wk-track i { display: block; height: 100%; background: var(--mark); border-radius: inherit; }
+.wk-track i { display: block; width: 100%; height: 100%; background: var(--mark); border-radius: inherit; transform: scaleX(var(--fill, 0)); transform-origin: left; }
 
 .wk-best { margin-top: calc(var(--s-2) * -1); }
 

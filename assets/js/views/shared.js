@@ -1885,7 +1885,7 @@
             <span class="count" aria-live="polite">${index >= total && again ? html`Once more` : html`${Math.min(index + 1, total)} of ${total}`}${again ? html`<span class="count-again"><span class="count-long"> · ${again} to try again</span><span class="count-short" aria-hidden="true"> · +${again}</span></span>` : ""}</span>
           </div>
           <div class="progress" role="progressbar" aria-label="${title} progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${pos}">
-            <i style="--value:${pct}%"></i>
+            <i style="--value:${pct / 100}"></i>
           </div>
         </header>`;
     },
@@ -1964,7 +1964,7 @@
     /** Shown when an activity has no words to work with. */
     emptyActivity(back, text, label) {
       return html`
-        <div class="activity">
+        <div class="activity view-enter">
           <div class="empty">
             <h1>Nothing to practise here yet</h1>
             <p>${text}</p>

@@ -56,7 +56,7 @@
 .today-goal-extra { color: var(--ink-3); }
 .today-goal-unit { color: var(--ink-3); }   /* "150" alone said nothing: answers, not minutes or words */
 .today-goal-track { width: 52px; height: 4px; border-radius: var(--r-xs); background: var(--hairline); overflow: hidden; flex: none; }
-.today-goal-track i { display: block; height: 100%; border-radius: inherit; background: var(--brand-fill); box-shadow: inset 0 0 0 1px rgb(var(--shadow-rgb) / .12); transition: width 420ms var(--ease); }
+.today-goal-track i { display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--brand-fill); box-shadow: inset 0 0 0 1px rgb(var(--shadow-rgb) / .12); transform: scaleX(var(--fill, 0)); transform-origin: left; transition: transform 420ms var(--ease); }
 .today-goal.is-done .today-goal-label,
 .today-goal.is-done .today-goal-label b,
 .today-goal.is-done .today-goal-label .icon { color: var(--good); }
@@ -70,7 +70,10 @@
   font-weight: 700; font-size: var(--text-md);
   transition: transform var(--fast) var(--ease), background var(--fast);
 }
-.today-cta:hover { background: var(--brand-fill-hover); transform: translateY(-1px); }
+.today-cta:hover { background: var(--brand-fill-hover); }
+@media (hover: hover) {
+  .today-cta:hover { transform: translateY(-1px); }
+}
 .today-cta-ico {
   display: grid; place-items: center; width: 30px; height: 30px; flex: none;
   border-radius: var(--r-sm); background: color-mix(in srgb, var(--on-brand) 18%, transparent); color: var(--on-brand);

@@ -350,14 +350,16 @@ body[data-mode="start"] main {
 @keyframes start-step-next { from { opacity: 0; transform: translateX(16px); } }
 @keyframes start-step-back { from { opacity: 0; transform: translateX(-16px); } }
 
-.view-enter .start-card { animation: start-card-in 560ms var(--ease) both; }
+.view-enter .start-card { animation: start-card-in 560ms var(--ease) backwards; }
 .view-enter .start-card-mark {
   background-repeat: no-repeat;
-  animation: start-mark-draw 620ms var(--ease) 320ms both;
+  animation: start-mark-draw 620ms var(--ease) 320ms backwards;
 }
 .start-card-row.is-changed .start-card-stamp { animation: start-stamp-press 420ms var(--ease); }
-.start-step.is-next { animation: start-step-next var(--slow) var(--ease) both; }
-.start-step.is-back { animation: start-step-back var(--slow) var(--ease) both; }
+.start-step.is-next { animation: start-step-next var(--slow) var(--ease) backwards; }
+.start-step.is-back { animation: start-step-back var(--slow) var(--ease) backwards; }
+@keyframes start-row-in { from { opacity: .4; transform: translateY(3px); } }
+.start-card-row.is-changed { animation: start-row-in var(--base) var(--ease) backwards; }
 
 /* ── The colophon ──────────────────────────────────────────────── */
 .start-foot {

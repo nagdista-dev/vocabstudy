@@ -74,7 +74,9 @@
   background: var(--brand-soft); color: var(--brand);
   transition: transform var(--fast), background var(--fast);
 }
-.speak-btn:hover { transform: scale(1.06); }
+@media (hover: hover) {
+  .speak-btn:hover { transform: scale(1.06); }
+}
 .speak-btn.is-speaking { background: var(--brand-fill); color: var(--on-brand); }
 
 /* ── Surfaces ──────────────────────────────────────────────────── */
@@ -110,9 +112,10 @@
   height: 8px; border-radius: var(--r-sm); background: var(--surface-2); overflow: hidden;
 }
 .progress > i {
-  display: block; height: 100%; width: var(--value, 0%);
+  display: block; height: 100%; width: 100%;
   border-radius: inherit; background: var(--brand-fill);
-  transition: width var(--slow) var(--ease);
+  transform: scaleX(var(--value, 0)); transform-origin: left;   /* --value is a unitless 0-1 fraction (shared.js) */
+  transition: transform var(--slow) var(--ease);
 }
 .progress.is-good > i { background: var(--good); }
 

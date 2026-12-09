@@ -194,7 +194,7 @@
       const next = VS.$("#writeNext");
       if (next) next.focus({ preventScroll: true });
       const fb = VS.$(".write-check, .write-ok");
-      if (fb && innerWidth <= 599) fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (fb && innerWidth <= 599) fb.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
     },
 
     actions: {

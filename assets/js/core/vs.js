@@ -397,6 +397,7 @@
   VS.toast = function (message, action) {
     const el = VS.$("#toast");
     if (!el) return;
+    const wasOn = el.classList.contains("is-on");   // a repeat while visible restarts the rise below
     if (!action) hideToast();
     if (action) undos.push(action.run);
     el.textContent = action && undos.length > 1 ? message + " · " + undos.length + " changes" : message;
@@ -410,6 +411,7 @@
       b.addEventListener("click", undoAll, { once: true });
       el.append(" ", b);
     }
+    if (wasOn) { el.classList.remove("is-on"); void el.offsetWidth; }   // forced reflow: the rise replays
     el.classList.add("is-on");
     clearTimeout(toastTimer);
     clearTimeout(toastCap);
