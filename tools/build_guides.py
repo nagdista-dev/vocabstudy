@@ -322,7 +322,7 @@ def head_html(page: dict) -> str:
     og_type = "website" if page["kind"] == "hub" else "article"
     css = "\n".join(
         f'<link rel="stylesheet" href="{{{{ROOT}}}}{p}?v={version(p)}">'
-        for p in ("assets/css/fonts.css", "assets/css/tokens.css", "assets/css/photos.css",
+        for p in ("assets/css/fonts.css", "assets/css/tokens.css",
                   "assets/css/about.css", "assets/css/guide.css", "assets/css/footer.css")
     )
     schema = json.dumps(schema_graph(page), ensure_ascii=False, indent=2)

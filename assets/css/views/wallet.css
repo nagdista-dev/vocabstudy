@@ -253,11 +253,11 @@
 .wallet-none { margin: 0; padding: var(--s-4) 0; text-align: center; }
 .wallet-none b { color: var(--ink); }
 
-/* The empty wallet: the app's empty state, with a page waiting on the desk. */
+/* The empty wallet: the app's empty state. */
 .wallet-empty { padding-top: var(--s-4); }
 .wallet-empty h2 { margin-bottom: var(--s-2); }
 .wallet-empty p { max-width: 52ch; margin-inline: auto; }
-/* An empty folder keeps the app's mark, not the photograph: the wallet is
+/* An empty folder keeps the app's mark: the wallet is
    not empty, this shelf is. */
 .wallet-empty-mark {
   display: inline-grid; place-items: center;

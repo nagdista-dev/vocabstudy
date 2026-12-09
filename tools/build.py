@@ -34,7 +34,6 @@ STYLES = [
     "assets/css/word-bits.css",         # traps, memory, stress, frequency labels
     "assets/css/ai-bits.css",           # Fill-it-in-with-AI pieces
     "assets/css/desktop.css",           # the wordmark + desktop bar line
-    "assets/css/photos.css",        # the desk, photographed: shared picture frames
     "assets/css/views/home.css",
     "assets/css/views/start.css",   # the first run: country, level, learner card
     "assets/css/views/library.css",
@@ -177,8 +176,6 @@ def write_service_worker() -> None:
               "assets/js/views/share.js", "assets/js/views/transfer.js",
               "assets/css/views/word-image.css", "assets/css/views/print.css",
               "assets/css/views/pairs.css", "assets/css/views/share.css"]
-    # The photographs are part of the offline promise, not a remote asset.
-    files += ["assets/img/wallet-page.webp", "assets/img/library-aisle.webp"]
     stamp_src = "|".join(files)
     for rel in files:  # unversioned entries: their bytes must move the stamp too
         if "?" not in rel:

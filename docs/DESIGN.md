@@ -57,7 +57,6 @@ Everything serves long, focused sessions:
 | `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
-| `--photo-frame` / `-line` / `--photo-ink` / `--photo-ink-2` | `#ffffff` / `#e1e5ec` / `#141b2d` / `#465066` | a photograph's paper frame and caption; fixed in both themes, like a real print |
 | `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards, the word dialog and the reading room — defined once in tokens.css |
 | `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding |
@@ -310,27 +309,14 @@ a place to go back to), and all chrome hides (`body[data-mode="start"]`).
   "Get 5 starter words" — not a marketing lesson.
 - Reduced motion removes every entrance; the highlighter draws once.
 
-## The desk, photographed (`assets/css/photos.css`)
-
-Two prints carry the identity: `wallet-page.webp` (the empty wallet — a page
-waiting for its first kept word) and `library-aisle.webp` (about.html, full
-width — where the words come from). The frame is paper: 8px white mat, one
-hairline, `--r-lg` corner, a short shadow, white in Night with fixed
-`--photo-ink*` tokens. One caption voice (a bold phrase, one quiet sentence;
-the highlighter may mark one word, never the whole caption). Bundled webp in
-`assets/img`, service-worker precached, intrinsic dimensions so frames never
-shift; photographers are credited once (about footer + README), never on
-working screens.
-
 ## The About page (`about.html`)
 
 The only Arabic-first, static surface (`assets/css/about.css`, no app JS):
 sticky paper header (centred brand row, centred section nav), a two-column
 hero whose preview is a CSS-drawn mini home screen (decorative, `aria-hidden`,
-so it can never drift from the real UI), the aisle photograph between the
-teacher and privacy sections, numbered step cards, a six-tick ruler, teacher
-specimens, a hairline feature list, a split privacy card, install cards, a
-native FAQ and a tinted final CTA. Arabic headings use IBM Plex Sans Arabic;
+so it can never drift from the real UI), numbered step cards, a six-tick
+ruler, teacher specimens, a hairline feature list, a split privacy card, install
+cards, a native FAQ and a tinted final CTA. Arabic headings use IBM Plex Sans Arabic;
 English labels are isolated LTR islands and tap sequences use "ثم", never a
 bidi arrow. Every anchor clears the sticky header (`scroll-margin-top:
 120px`); no horizontal scroll at 320px or 1.25× text.

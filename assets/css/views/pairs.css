@@ -107,8 +107,8 @@
 .pairs-go { display: inline-flex; color: var(--ink-3); transition: color var(--fast), transform var(--fast); }
 
 /* ── Empty state ──────────────────────────────────────────────────
-   Two index slips, one highlighter mark. No photograph: the wallet owns
-   the desk print. The art is decorative, the words below carry the job. */
+   Two index slips, one highlighter mark. The art is decorative, the
+   words below carry the job. */
 .pairs-empty { display: grid; justify-items: center; gap: var(--s-2); }
 .pairs-empty h2 { margin-top: var(--s-3); }
 .pairs-empty p { max-width: 46ch; }
