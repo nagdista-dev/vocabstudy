@@ -228,6 +228,17 @@ def check_storage(errors: list[str]) -> None:
             errors.append(f"assets/js/core/db.js: legacy bridge has {bridge} localStorage touch(es), expected 2 (read + purge)")
 
 
+def check_store(errors: list[str]) -> None:
+    """Store logic (grading, totals, wallet, merge) behaves as pinned."""
+    node = shutil.which("node")
+    if not node:
+        return
+    run = subprocess.run([node, str(ROOT / "tools" / "test_store.js")], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line or "CRASHED" in line]
+        errors.extend(fails or ["test_store.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
+
+
 def check_db(errors: list[str]) -> None:
     """The IndexedDB record mapping round-trips and the flush diff is exact."""
     node = shutil.which("node")
@@ -291,6 +302,7 @@ def main(argv: list[str]) -> int:
     check_pages(errors)
     check_storage(errors)
     check_db(errors)
+    check_store(errors)
     check_styles(errors)
     check_custom_properties(errors)
     check_traps(errors)
