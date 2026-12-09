@@ -26,7 +26,14 @@ STYLES = [
     "assets/css/fonts.css",          # self-hosted fonts (tools/vendor.py): no font server
     "assets/css/tokens.css",
     "assets/css/base.css",
-    "assets/css/components.css",
+    "assets/css/shell.css",            # layout containers, app bar, icons (was components.css)
+    "assets/css/components.css",        # buttons, surfaces, small parts
+    "assets/css/overlays.css",          # sheets, toasts, scrims
+    "assets/css/menu.css",              # the Menu panel, confirm, swatches, entrance
+    "assets/css/forms.css",             # form fields, checkboxes, touch sizing
+    "assets/css/word-bits.css",         # traps, memory, stress, frequency labels
+    "assets/css/ai-bits.css",           # Fill-it-in-with-AI pieces
+    "assets/css/desktop.css",           # the wordmark + desktop bar line
     "assets/css/photos.css",        # the desk, photographed: shared picture frames
     "assets/css/views/home.css",
     "assets/css/views/start.css",   # the first run: country, level, learner card

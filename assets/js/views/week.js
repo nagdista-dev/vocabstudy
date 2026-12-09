@@ -106,7 +106,6 @@
             <a class="btn btn-quiet" href="#/progress?start=${prev}">${icon("arrow-left", "icon-sm")} Previous week</a>
             ${startKey < thisWeek ? html`<a class="btn btn-quiet" href="#/progress?start=${next}">Next week ${icon("arrow-right", "icon-sm")}</a>` : ""}
             ${startKey !== thisWeek ? html`<a class="btn btn-quiet" href="#/progress">This week</a>` : ""}
-            ${startKey !== thisWeek ? html`<a class="btn btn-quiet" href="#/progress">This week</a>` : ""}
           </nav>
 `;
   }

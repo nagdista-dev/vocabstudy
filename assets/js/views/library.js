@@ -23,7 +23,6 @@
   let limit = PAGE;
   let panelOpen = false;
   let scrollToList = false;   // set by start() on a filtered deep link; consumed once by mount()
-  let scrollToList = false;   // set by start() on a filtered deep link; consumed once by mount()
   const COMMUNITY_COOLDOWN_DAYS = 14;   // after the X, the invitation stays away this long
   let stepsRO = null;   // watches the one-row practice scroller for overflow
 
