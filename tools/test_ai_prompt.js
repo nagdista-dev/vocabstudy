@@ -30,7 +30,8 @@ global.VS = global.window.VS;
 global.document = { addEventListener() {} };
 global.window.VS.html = (parts, ...vals) => parts.reduce((a, p, i) => a + p + (i > 0 ? String(vals[i - 1] ?? "") : ""), "");
 global.window.VS.icon = () => "";
-require(path.join(__dirname, "..", "assets", "js", "views", "shared.js"));
+require(path.join(__dirname, "..", "assets", "js", "core", "learner-profile.js"));
+require(path.join(__dirname, "..", "assets", "js", "core", "ai-prompt.js"));
 const VS = global.window.VS;
 
 let failed = 0;

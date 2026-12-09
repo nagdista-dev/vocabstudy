@@ -72,6 +72,8 @@ SCRIPTS = [
     "assets/js/core/spelling.js",      # "Did you mean receive?" before a typo becomes a lesson
     "assets/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
     "assets/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
+    "assets/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
+    "assets/js/core/ai-prompt.js",        # AI prompt builders + answer parsers (split from views/shared.js)
     "assets/js/views/shared.js",
     "assets/js/views/word-image.js",   # a word as a shareable card image (Canvas + QR)
     "assets/js/views/home.js",
