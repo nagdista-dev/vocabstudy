@@ -129,13 +129,13 @@
     const code = "javascript:(function(){var g=getSelection(),s=String(g).trim(),n=g.anchorNode,e=n&&(n.nodeType===1?n:n.parentElement),"
       + "b=e&&e.closest('p,li,td,blockquote,h1,h2,h3,span,div'),c=b?b.innerText.trim().slice(0,600):'';"
       + "window.open('" + app + "?share-text='+encodeURIComponent(s)+'&share-context='+encodeURIComponent(c)"
-      + "+'&share-title='+encodeURIComponent(document.title)+'&share-url='+encodeURIComponent(location.href),'vocabstudy');})()";
+      + "+'&share-title='+encodeURIComponent(document.title)+'&share-url='+encodeURIComponent(location.href),'volish');})()";
     return html`
       <details class="capture-help">
         <summary>${icon("bulb", "icon-sm")} Add words from any website, in one tap</summary>
-        <p><b>On a phone:</b> install VocabStudy (Settings → Install), then select a word in Chrome or any app and tap <b>Share → VocabStudy</b>.</p>
+        <p><b>On a phone:</b> install VOLISH (Settings → Install), then select a word in Chrome or any app and tap <b>Share → VOLISH</b>.</p>
         <p><b>On a computer:</b> drag this button to your bookmarks bar. Select a word on any page — an article, YouTube subtitles, an email — and click it.</p>
-        <p><a class="btn btn-tonal bookmarklet" href="${VS.raw(VS.escape(code))}" draggable="true" data-action="bookmarklet-tip">${icon("plus", "icon-sm")} Add to VocabStudy</a></p>
+        <p><a class="btn btn-tonal bookmarklet" href="${VS.raw(VS.escape(code))}" draggable="true" data-action="bookmarklet-tip">${icon("plus", "icon-sm")} Add to VOLISH</a></p>
       </details>`;
   }
 

@@ -182,7 +182,7 @@
     try {
       const text = await unpack(s.flag, s.parts.join(""));
       const data = JSON.parse(text);
-      if (!data || data.app !== "vocabstudy") throw new Error("not-ours");
+      if (!data || (data.app !== "volish" && data.app !== "vocabstudy")) throw new Error("not-ours");
       s.ready = { text, words: (data.library || []).length, notes: Object.keys(data.notes || {}).length };
     } catch (e) {
       s.error = e.message === "old-browser"
@@ -208,7 +208,7 @@
         </button>
       </div>
       <ol class="transfer-steps">
-        <li>Open VocabStudy on both devices.</li>
+        <li>Open VOLISH on both devices.</li>
         <li>On the one with the words: <b>Send</b>. On the other: <b>Receive</b>.</li>
         <li>Hold the camera over the code until every part is in — seconds for a few hundred words, a minute or two for thousands.</li>
       </ol>

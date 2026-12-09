@@ -57,7 +57,7 @@ FEEDS = [
 PER_TOPIC = 6          # newest six per topic: enough to choose from, small enough to cache
 TIMEOUT = 30
 USER_AGENT = (
-    "VocabStudy/1.0 (+https://vocabstudy.nagdista.com; "
+    "VOLISH/1.0 (+https://vocabstudy.nagdista.com; "
     "an offline reading app for Arabic speakers learning English)"
 )
 

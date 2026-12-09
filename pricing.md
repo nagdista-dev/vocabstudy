@@ -1,11 +1,11 @@
-# VocabStudy — pricing
+# VOLISH — pricing
 
 **Last updated:** 2026-11-30
 **Canonical URL:** https://vocabstudy.nagdista.com/
 
 ## The short answer
 
-VocabStudy is free. There is no paid plan, no subscription, no trial, no
+VOLISH is free. There is no paid plan, no subscription, no trial, no
 advertising and no account.
 
 ## What is included for free
@@ -18,7 +18,7 @@ advertising and no account.
 - Word-list sharing by link, QR code, message or CSV, up to 200 words.
 - AI-assisted card creation: the app writes a prompt for ChatGPT, Claude or
   Gemini, and the learner pastes the answer back; no AI subscription is sold
-  by VocabStudy.
+  by VOLISH.
 - Tags, search, filters, notes and the weekly report.
 - Unlimited words in the learner's library.
 - Offline use after the first visit.
@@ -38,7 +38,7 @@ advertising and no account.
 
 ## Why is it free?
 
-VocabStudy is a personal open-source project. It runs as a static site on
+VOLISH is a personal open-source project. It runs as a static site on
 GitHub Pages, and the optional online services it uses (dictionary lookups,
 LanguageTool grammar checking, Tatoeba examples and pronunciation recordings)
 have free tiers. There is no infrastructure that requires a subscription from
@@ -53,5 +53,5 @@ licence.
 
 ## Contact
 
-- Issues: https://github.com/nagdista-dev/vocabstudy/issues
+- Issues: https://github.com/nagdista-dev/volish/issues
 - Author: https://nagdista.com/

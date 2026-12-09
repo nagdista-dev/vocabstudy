@@ -1,7 +1,7 @@
 # Product
 
 ## What it is
-VocabStudy is a free, open-source, local-first app for **Arabic speakers
+VOLISH is a free, open-source, local-first app for **Arabic speakers
 learning English vocabulary**. The learner tells it a word they want to
 remember; the app fills in the rest, teaches it, and brings it back on spaced
 days (1, 3, 7, 14, 30, 60) until it stays. It ships with no words. No account,
@@ -39,7 +39,7 @@ face for English words and a well-sized Arabic face for meanings.
 One home: **the library**. Add a word at the top, today's plan under it, then
 every word with filters. Activities (learn, recall, quiz, spell, match, use it,
 speak, Quick 5) open from there and come back to it. Words also arrive from
-outside: Share → VocabStudy, the bookmarks-bar button, From text.
+outside: Share → VOLISH, the bookmarks-bar button, From text.
 
 ## What makes it a teacher, not a word list
 1. **Use it**: the learner writes their own sentence and the app marks it.

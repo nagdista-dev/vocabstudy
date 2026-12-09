@@ -1,6 +1,6 @@
-# VocabStudy launch kit
+# VOLISH launch kit
 
-**Goal:** put VocabStudy in front of Arabic speakers who are already looking
+**Goal:** put VOLISH in front of Arabic speakers who are already looking
 for a way to remember English words, without spam, fake reviews or paid links.
 
 **Canonical link:** https://vocabstudy.nagdista.com/
@@ -19,11 +19,11 @@ only distribution advantage a new, free product has.
 
 **One line:** دفتر كلماتك الإنجليزي، بالعربي.
 
-**Short:** VocabStudy تطبيق مجاني للعرب لحفظ كلمات الإنجليزية التي تقابلها
+**Short:** فوليش تطبيق مجاني للعرب لحفظ كلمات الإنجليزية التي تقابلها
 فعلًا. تضيف الكلمة، تكتب جملة عنها، وتراجعها في أيام متباعدة حتى تثبت. بدون
 حساب، بدون إعلانات، ويعمل بدون إنترنت.
 
-**Long:** أغلب تطبيقات المفردات تبدأ بقائمة جاهزة. ليس في VocabStudy قائمة من
+**Long:** أغلب تطبيقات المفردات تبدأ بقائمة جاهزة. ليس في فوليش قائمة من
 ألف كلمة: في أول استخدام يعرض خمس كلمات بداية لمستواك لتجرّب الطريقة، ويمكنك
 حذفها، وبعدها تختار كل كلمة بنفسك. تضيف الكلمة التي قابلتها في مسلسل أو مقال أو إيميل، فيجلب معناها بالعربي
 وتعريفها ومثالًا عليها ونطقها، ثم تكتب جملة من حياتك. بعد ذلك يعيدها عليك في
@@ -34,11 +34,11 @@ only distribution advantage a new, free product has.
 
 **One line:** The English words you meet, made to stay.
 
-**Short:** VocabStudy is a free, open-source vocabulary app for Arabic
+**Short:** VOLISH is a free, open-source vocabulary app for Arabic
 speakers. Add the words you actually meet, learn the traps Arabic speakers
 make, and recall them on spaced days. No account, no ads, offline.
 
-**Long:** Most vocabulary apps start with a ready-made list. VocabStudy has no
+**Long:** Most vocabulary apps start with a ready-made list. VOLISH has no
 1,000-word list: first open offers five starter words for your level, which you
 can remove. You add a word you met in a series, an article or a work email, and it
 brings the Arabic meaning, an English definition, a real example and
@@ -114,7 +114,7 @@ for other directories to list the app.
 
 **Listing**
 
-- **Name:** VocabStudy
+- **Name:** VOLISH
 - **Tagline (59 chars):** Keep the English words you meet. Free, offline, no account.
 - **Topics:** Education, Productivity, Open Source, Web App, Android
 - **Description (under 260 chars):** Free, open-source vocabulary app for
@@ -145,8 +145,7 @@ constraint: static PWA, no backend, IndexedDB, service worker, MIT.
   weekends.
 - **After posting:** stay in the thread. Answer questions about storage,
   offline behaviour, the dictionary sources and the limits. Do not ask for
-  upvotes. Do not argue about the name collision with `vocabstudy.com`; explain
-  that this one is qualified as "for Arabic speakers".
+  upvotes. Do not argue about names; if asked, say VOLISH is the new name (formerly VocabStudy until 2026-12-09), for Arabic speakers.
 
 ### 5.3 Reddit
 
@@ -189,7 +188,7 @@ Search for groups about:
 Join 5 groups. Spend a week answering questions without links. Then message an
 admin:
 
-> مساء الخير، أنا ناجد، بنيت تطبيق مجاني اسمه VocabStudy للعرب لحفظ كلمات
+> مساء الخير، أنا ناجد، بنيت تطبيق مجاني اسمه فوليش للعرب لحفظ كلمات
 > الإنجليزية. مش عايز أعمل سبام، وعندي دليل مجاني عن طريقة الحفظ. ينفع أشاركه
 > مع المجموعة لو المجموعة بتسمح؟ ولو مش مسموح، تمام، شكرًا لوقتك.
 
@@ -200,7 +199,7 @@ Do not create a fake account to ask "what app is this?".
 
 Find Arabic English-learning channels. Message the admin, not the members:
 
-> أنا بنيت VocabStudy، تطبيق مجاني للعرب لحفظ كلمات الإنجليزية، بدون حساب
+> أنا بنيت فوليش، تطبيق مجاني للعرب لحفظ كلمات الإنجليزية، بدون حساب
 > وبدون نت. عندي دليل حفظ مجاني ممكن يفيد متابعينك. لو حابب، أبعته لك وتشوف
 > إذا يناسب المحتوى. مفيش أي مقابل.
 
@@ -302,7 +301,7 @@ Do not stuff keywords.
 أسبوع، وبعد أسبوعين. الفاصل الزمني هو اللي بيفرق.
 
 **3/**
-بنيت VocabStudy عشان الجزء ده: تضيف الكلمة اللي قابلتها، تكتب جملة عنها،
+بنيت فوليش عشان الجزء ده: تضيف الكلمة اللي قابلتها، تكتب جملة عنها،
 والتطبيق يرجّعهالك في الأيام المتباعدة. استدعاء نشط، مش قراءة.
 
 **4/**
@@ -319,7 +318,7 @@ actually مش «حاليًا»، advice مبتجمعش. الشرح بالعرب�
 أغلب تطبيقات المفردات تبدأ بقائمة جاهزة. المشكلة أن الكلمة التي قابلتها في
 اجتماع أو إيميل لها سياق في ذاكرتك، وهذا السياق أقوى ما يساعدك على تذكرها.
 
-بنيت VocabStudy لهذا السبب: تطبيق مجاني للعرب، تضيف الكلمة، تكتب جملة عنها،
+بنيت فوليش لهذا السبب: تطبيق مجاني للعرب، تضيف الكلمة، تكتب جملة عنها،
 وتراجعها في أيام متباعدة. مع شرح عربي لـ112 خطأ شائعًا عند العرب، وبدون حساب
 أو إعلانات.
 
@@ -343,13 +342,13 @@ actually مش «حاليًا»، advice مبتجمعش. الشرح بالعرب�
 
 Hi PH 👋
 
-I'm Nagdista, a web developer and an English learner. I built VocabStudy
+I'm Nagdista, a web developer and an English learner. I built VOLISH
 because most vocabulary apps assume the learner is English-first. For Arabic
 speakers, the hard part is often not the meaning; it's the usage: `depend on`
 vs `depend of`, `borrow` vs `lend`, `actually` vs "currently", `advice` as an
 uncountable noun.
 
-VocabStudy has no 1,000-word list; first open offers five removable starter words. You add a word you actually met, get the Arabic
+VOLISH has no 1,000-word list; first open offers five removable starter words. You add a word you actually met, get the Arabic
 meaning, a definition, an example and pronunciation, write a sentence from
 your life, then recall it on days 1, 3, 7, 14, 30 and 60. It has 112
 hand-written usage traps, works offline, needs no account, and the code is MIT.
@@ -364,7 +363,7 @@ your feedback on the Arabic explanations and the review flow.
 
 **Body:**
 
-I built VocabStudy for Arabic speakers learning English. The problem I kept
+I built VOLISH for Arabic speakers learning English. The problem I kept
 running into: vocabulary apps assume the learner is English-first, so they
 teach a word and a translation, but not the usage that actually trips Arabic
 speakers up (`depend on`, `borrow/lend`, `actually`, uncountable `advice`).
@@ -379,7 +378,7 @@ MIT licensed.
 Limits, stated up front: no ready-made 1,000-word list, no automatic sync between
 devices, and the UI is English by design. It is not a course.
 
-Code: https://github.com/nagdista-dev/vocabstudy
+Code: https://github.com/nagdista-dev/volish
 App: https://vocabstudy.nagdista.com/
 
 I'd appreciate feedback on the spaced-review flow and the Arabic explanations,
@@ -388,18 +387,18 @@ especially from teachers.
 ### 6.6 Directory blurb
 
 **English (short):**
-VocabStudy is a free, open-source English vocabulary app for Arabic speakers.
+VOLISH is a free, open-source English vocabulary app for Arabic speakers.
 It combines active recall, spaced review (1–60 days), Arabic meanings, 112
 usage traps, offline support and no account. MIT licensed.
 
 **Arabic (short):**
-VocabStudy تطبيق مجاني ومفتوح المصدر لحفظ كلمات الإنجليزية للعرب. يجمع بين
+فوليش تطبيق مجاني ومفتوح المصدر لحفظ كلمات الإنجليزية للعرب. يجمع بين
 الاستدعاء النشط والمراجعة المتباعدة (1–60 يومًا)، مع معاني عربية و112 مصيدة
 استخدام، ويعمل بدون إنترنت وبدون حساب.
 
 ### 6.7 WhatsApp / Telegram (short, personal)
 
-> جربت تطبيق اسمه VocabStudy؟ مجاني للعرب لحفظ كلمات الإنجليزية، بدون حساب
+> جربت تطبيق اسمه فوليش؟ مجاني للعرب لحفظ كلمات الإنجليزية، بدون حساب
 > وبيشتغل بدون نت. بتحط الكلمة اللي قابلتها وهو بيرجّعهالك بعد يوم و3 و7...
 > لو حابب: https://vocabstudy.nagdista.com/ar/
 
@@ -416,7 +415,7 @@ groups.
 
 مساء الخير [الاسم]،
 
-أنا ناجد، بنيت VocabStudy، تطبيق مجاني للعرب لحفظ كلمات الإنجليزية. لاحظت
+أنا ناجد، بنيت فوليش، تطبيق مجاني للعرب لحفظ كلمات الإنجليزية. لاحظت
 [سبب محدد: حلقة عن IELTS، مقال عن أخطاء المتعلمين العرب، قناة تعليمية]،
 وفكرت أنه قد يفيد طلابك.
 
@@ -442,7 +441,7 @@ https://vocabstudy.nagdista.com/ar/
 
 Hi [Name],
 
-I'm Nagdista. I built VocabStudy, a free, open-source vocabulary app for
+I'm Nagdista. I built VOLISH, a free, open-source vocabulary app for
 Arabic speakers learning English. I saw [specific episode/article/course] and
 thought your students might find it useful.
 

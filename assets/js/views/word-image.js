@@ -116,9 +116,9 @@
       ["italic 400 100px 'Charis SIL'", "as in"],
       ["500 100px 'Caveat'", "a word for you"],
       ["600 100px 'Caveat'", "Keep this word."],
-      ["700 100px 'Bricolage Grotesque'", "VocabStudy"],
-      ["400 100px 'Atkinson Hyperlegible Next'", "VocabStudy"],
-      ["600 100px 'Atkinson Hyperlegible Next'", "VocabStudy"],
+      ["700 100px 'Bricolage Grotesque'", "VOLISH"],
+      ["400 100px 'Atkinson Hyperlegible Next'", "VOLISH"],
+      ["600 100px 'Atkinson Hyperlegible Next'", "VOLISH"],
       ["400 100px 'Aref Ruqaa'", arabic],
       ["500 100px 'IBM Plex Sans Arabic'", arabic],
       ["400 100px 'IBM Plex Sans Arabic'", arabic],
@@ -428,7 +428,7 @@
   }
 
   function filename(chosen) {
-    const bits = ["vocabstudy", slug(chosen.data.word), chosen.format];
+    const bits = ["volish", slug(chosen.data.word), chosen.format];
     if (chosen.theme === "night") bits.push("night");
     if (chosen.accent === "ink") bits.push("ink");
     return bits.join("-") + ".png";
@@ -497,7 +497,7 @@
     const name = filename(out.chosen);
     const file = new File([out.blob], name, { type: "image/png" });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: "VocabStudy" }); return; }
+      try { await navigator.share({ files: [file], title: "VOLISH" }); return; }
       catch (e) { if (e && e.name === "AbortError") return; }
     }
     save(out.blob, name);

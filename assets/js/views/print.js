@@ -321,7 +321,7 @@
   function fileName(words) {
     const layout = LAYOUTS.find((l) => l[0] === opts.layout)[1].toLowerCase().replace(/\W+/g, "-");
     const src = opts.source;
-    return `vocabstudy-${layout}-${src}-${words.length}w.pdf`;
+    return `volish-${layout}-${src}-${words.length}w.pdf`;
   }
 
   /**
@@ -376,7 +376,7 @@
           width / 2, height - 5.5, { align: "center" });
       } else {
         // The maker's credit, small and grey; only "nagdista.com" is a link.
-        const made = "Made with VocabStudy · vocabstudy.nagdista.com · by ";
+        const made = "Made with VOLISH · vocabstudy.nagdista.com · by ";
         pdf.text(made, 12, height - 5.5);
         pdf.textWithLink("nagdista.com", 12 + pdf.getTextWidth(made), height - 5.5, { url: VS.credit.url });
       }
@@ -457,8 +457,8 @@
       pdf.setProperties({
         title: name + " — " + label,
         subject: VS.plural(words.length, "word") + " for vocabulary practice",
-        author: "VocabStudy",
-        creator: "VocabStudy",
+        author: "VOLISH",
+        creator: "VOLISH",
       });
       if (handle) {
         const writable = await handle.createWritable();
@@ -524,14 +524,14 @@
           <div class="print-preview">
             <article class="print-doc size-${opts.size} layout-${opts.layout}">
               <header class="p-head">
-                <span class="p-brand">${VS.brandMark} VocabStudy</span>
+                <span class="p-brand">${VS.brandMark} VOLISH</span>
                 <span><b>${name}</b> · ${sourceLabel()} · ${VS.plural(words.length, "word")}</span>
               </header>
               ${opts.nameLine ? html`<div class="p-name"><span>Name</span><span>Date</span><span>Score</span></div>` : ""}
               ${words.length
                 ? LAYOUT[opts.layout](words)
                 : html`<p class="p-empty-note">No words match these options. Choose other words or loosen a filter.</p>`}
-              <footer class="p-foot">Made with VocabStudy · vocabstudy.nagdista.com · by nagdista.com</footer>
+              <footer class="p-foot">Made with VOLISH · vocabstudy.nagdista.com · by nagdista.com</footer>
             </article>
           </div>
         </div>`;

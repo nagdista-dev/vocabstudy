@@ -33,18 +33,18 @@ SITE = "https://vocabstudy.nagdista.com"
 UPDATED = "2026-12-01"
 OG_IMAGE = SITE + "/assets/icons/og.png"
 AUTHOR_URL = "https://nagdista.com/"
-GITHUB_URL = "https://github.com/nagdista-dev/vocabstudy"
+GITHUB_URL = "https://github.com/nagdista-dev/volish"
 
 PAGES = [
     {
         "lang": "ar",
         "slug": "",
         "body": "content/ar/index.html",
-        "title": "VocabStudy — تطبيق حفظ كلمات الإنجليزية للعرب | مجاني",
+        "title": "فوليش — تطبيق حفظ كلمات الإنجليزية للعرب | مجاني",
         "desc": "تطبيق مجاني لحفظ كلمات الإنجليزية للعرب: محفظة كلمات، سبعة قوالب طباعة وPDF، صور بطاقات، بناء بالذكاء الاصطناعي، مراجعة متباعدة، استريك، وسوم، ونسخ احتياطي.",
-        "kicker": "دليل VocabStudy · عربي أولًا",
+        "kicker": "دليل فوليش · عربي أولًا",
         "h1": "تطبيق لحفظ كلمات الإنجليزية، مبني للعرب من الأساس.",
-        "dek": "VocabStudy تطبيق مجاني ومفتوح المصدر. تضيف الكلمة التي قابلتها في مسلسل أو مقال أو إيميل، وتكتب جملة عنها، وتراجعها في أيام متباعدة. لا حساب، ولا إعلانات، ويعمل بدون إنترنت.",
+        "dek": "فوليش تطبيق مجاني ومفتوح المصدر. تضيف الكلمة التي قابلتها في مسلسل أو مقال أو إيميل، وتكتب جملة عنها، وتراجعها في أيام متباعدة. لا حساب، ولا إعلانات، ويعمل بدون إنترنت.",
         "reading": "6 دقائق",
         "pair": "en/index.html",
         "kind": "hub",
@@ -56,7 +56,7 @@ PAGES = [
         "slug": "best-vocabulary-apps",
         "body": "content/ar/best-vocabulary-apps.html",
         "title": "أفضل تطبيقات حفظ كلمات الإنجليزية للعرب (مقارنة 2026)",
-        "desc": "مقارنة صريحة بين VocabStudy وAnki وMemrise وQuizlet وDuolingo وLanGeek: المعنى بالعربي، السياق، المراجعة المتباعدة، العمل بدون إنترنت، والسعر.",
+        "desc": "مقارنة صريحة بين فوليش وAnki وMemrise وQuizlet وDuolingo وLanGeek: المعنى بالعربي، السياق، المراجعة المتباعدة، العمل بدون إنترنت، والسعر.",
         "kicker": "مقارنة · 6 تطبيقات · 5 معايير",
         "h1": "أفضل تطبيقات حفظ الكلمات الإنجليزية للعرب: مقارنة 2026",
         "dek": "ستة تطبيقات مشهورة، وخمسة معايير تهم المتعلم العربي تحديدًا. لا نرشّح تطبيقًا واحدًا للجميع، لأن الهدف يختلف: كلماتك أنت، أم كورس جاهز، أم نظام مراجعة قوي؟",
@@ -66,7 +66,7 @@ PAGES = [
         "crumb": "أفضل التطبيقات",
         "nav": "compare",
         "itemlist": [
-            ("VocabStudy", SITE + "/ar/"),
+            ("VOLISH", SITE + "/ar/"),
             ("Anki", "https://apps.ankiweb.net/"),
             ("Memrise", "https://www.memrise.com/"),
             ("Quizlet", "https://quizlet.com/"),
@@ -91,28 +91,28 @@ PAGES = [
     },
     {
         "lang": "ar",
-        "slug": "vocabstudy-vs-anki",
-        "body": "content/ar/vocabstudy-vs-anki.html",
-        "title": "VocabStudy ولا Anki؟ مقارنة صريحة للمتعلم العربي",
-        "desc": "أيهما أفضل لك: VocabStudy أم Anki؟ مقارنة في السعر، المحتوى العربي، المراجعة المتباعدة، العمل بدون إنترنت، والتخصيص، مع توصية واضحة لكل نوع متعلم.",
+        "slug": "volish-vs-anki",
+        "body": "content/ar/volish-vs-anki.html",
+        "title": "فوليش ولا Anki؟ مقارنة صريحة للمتعلم العربي",
+        "desc": "أيهما أفضل لك: فوليش أم Anki؟ مقارنة في السعر، المحتوى العربي، المراجعة المتباعدة، العمل بدون إنترنت، والتخصيص، مع توصية واضحة لكل نوع متعلم.",
         "kicker": "مقارنة · قرار في 5 دقائق",
-        "h1": "VocabStudy ولا Anki؟ أيهما يناسبك؟",
+        "h1": "فوليش ولا Anki؟ أيهما يناسبك؟",
         "dek": "كلاهما مجاني على أغلب المنصات، وكلاهما يعتمد على التكرار المتباعد. الفرق في وقت الإعداد، وفي مقدار الدعم العربي، وفي حرية التخصيص. هذه مقارنة صريحة، نذكر فيها حدود تطبيقنا.",
         "reading": "7 دقائق",
-        "pair": "en/vocabstudy-vs-anki/index.html",
+        "pair": "en/volish-vs-anki/index.html",
         "kind": "comparison",
-        "crumb": "VocabStudy مقابل Anki",
+        "crumb": "فوليش مقابل Anki",
         "nav": "compare",
     },
     {
         "lang": "ar",
         "slug": "features",
         "body": "content/ar/features.html",
-        "title": "كل مميزات VocabStudy: المحفظة والطباعة والبطاقات",
+        "title": "كل مميزات فوليش: المحفظة والطباعة والبطاقات",
         "desc": "ليست فلاش كاردز فقط: محفظة كلمات بمجلدات، سبعة قوالب طباعة وPDF، صور بطاقات، بناء بالذكاء الاصطناعي، استريك ودقة، وسوم، نسخ احتياطي، وثيمات.",
         "kicker": "دليل المميزات · كل شيء في صفحة",
-        "h1": "كل مميزات VocabStudy في مكان واحد",
-        "dek": "VocabStudy مساحة عمل للمفردات، وليس تطبيق فلاش كاردز فقط. احفظ الكلمة الآن وادرسها لاحقًا، اطبعها في سبعة قوالب أو PDF، حوّلها إلى صورة، ابنِ بطاقات بالذكاء الاصطناعي، وتابع تقدمك.",
+        "h1": "كل مميزات فوليش في مكان واحد",
+        "dek": "فوليش مساحة عمل للمفردات، وليس تطبيق فلاش كاردز فقط. احفظ الكلمة الآن وادرسها لاحقًا، اطبعها في سبعة قوالب أو PDF، حوّلها إلى صورة، ابنِ بطاقات بالذكاء الاصطناعي، وتابع تقدمك.",
         "reading": "10 دقائق",
         "pair": "en/features/index.html",
         "kind": "guide",
@@ -127,7 +127,7 @@ PAGES = [
         "desc": "دليل عملي لحفظ كلمات الإنجليزية بدون إنترنت للعرب: تطبيق يعمل بعد الزيارة الأولى، بلا حساب ولا إعلانات، مع مراجعة متباعدة وشرح عربي. محدّث 1 ديسمبر 2026.",
         "kicker": "دليل عملي · بدون نت · للعرب",
         "h1": "تطبيق مفردات إنجليزية يعمل بدون إنترنت للعرب",
-        "dek": "يمكنك حفظ كلماتك الإنجليزية ومراجعتها دون اتصال بالإنترنت. VocabStudy تطبيق مجاني للعرب يعمل بدون إنترنت بعد الزيارة الأولى، بدون حساب وبدون إعلانات.",
+        "dek": "يمكنك حفظ كلماتك الإنجليزية ومراجعتها دون اتصال بالإنترنت. فوليش تطبيق مجاني للعرب يعمل بدون إنترنت بعد الزيارة الأولى، بدون حساب وبدون إعلانات.",
         "reading": "8 دقائق",
         "pair": "en/vocabulary-app-without-internet/index.html",
         "kind": "guide",
@@ -138,11 +138,11 @@ PAGES = [
         "lang": "en",
         "slug": "",
         "body": "content/en/index.html",
-        "title": "VocabStudy — English Vocabulary App for Arabic Speakers",
+        "title": "VOLISH — English Vocabulary App for Arabic Speakers",
         "desc": "Free English vocabulary workspace for Arabic speakers: a wallet, seven print layouts, card images, spaced recall, progress and backup. No account, offline.",
-        "kicker": "VocabStudy guide · Arabic-first",
+        "kicker": "VOLISH guide · Arabic-first",
         "h1": "The English words you meet, made to stay.",
-        "dek": "VocabStudy is a free, open-source app for Arabic speakers. Add the word you met in a series, an article or an email, write a sentence with it, and recall it on spaced days. No account, no ads, and it works offline.",
+        "dek": "VOLISH is a free, open-source app for Arabic speakers. Add the word you met in a series, an article or an email, write a sentence with it, and recall it on spaced days. No account, no ads, and it works offline.",
         "reading": "6 min read",
         "pair": "ar/index.html",
         "kind": "hub",
@@ -154,7 +154,7 @@ PAGES = [
         "slug": "best-vocabulary-apps",
         "body": "content/en/best-vocabulary-apps.html",
         "title": "Best Vocabulary Apps for Arabic Speakers (2026 Comparison)",
-        "desc": "An honest comparison of VocabStudy, Anki, Memrise, Quizlet, Duolingo and LanGeek for Arabic speakers: Arabic support, context, review, offline use and price.",
+        "desc": "An honest comparison of VOLISH, Anki, Memrise, Quizlet, Duolingo and LanGeek for Arabic speakers: Arabic support, context, review, offline use and price.",
         "kicker": "Comparison · 6 apps · 5 criteria",
         "h1": "Best vocabulary apps for Arabic speakers: a 2026 comparison",
         "dek": "Six well-known apps, judged on five things that matter to an Arabic speaker. There is no single winner: the right choice depends on whether you want your own words, a ready-made course, or a powerful review system.",
@@ -164,7 +164,7 @@ PAGES = [
         "crumb": "Best apps",
         "nav": "compare",
         "itemlist": [
-            ("VocabStudy", SITE + "/en/"),
+            ("VOLISH", SITE + "/en/"),
             ("Anki", "https://apps.ankiweb.net/"),
             ("Memrise", "https://www.memrise.com/"),
             ("Quizlet", "https://quizlet.com/"),
@@ -189,28 +189,28 @@ PAGES = [
     },
     {
         "lang": "en",
-        "slug": "vocabstudy-vs-anki",
-        "body": "content/en/vocabstudy-vs-anki.html",
-        "title": "VocabStudy vs Anki: Which Fits Arabic Speakers?",
-        "desc": "VocabStudy or Anki? A fair comparison of price, Arabic support, spaced repetition, offline use and customization, with a clear recommendation for each learner.",
+        "slug": "volish-vs-anki",
+        "body": "content/en/volish-vs-anki.html",
+        "title": "VOLISH vs Anki: Which Fits Arabic Speakers?",
+        "desc": "VOLISH or Anki? A fair comparison of price, Arabic support, spaced repetition, offline use and customization, with a clear recommendation for each learner.",
         "kicker": "Comparison · a decision in 5 minutes",
-        "h1": "VocabStudy or Anki? Which one fits you?",
+        "h1": "VOLISH or Anki? Which one fits you?",
         "dek": "Both are free on most platforms, and both use spaced repetition. The difference is setup time, Arabic support, and how much control you want. Here is the honest comparison, including our own limits.",
         "reading": "7 min read",
-        "pair": "ar/vocabstudy-vs-anki/index.html",
+        "pair": "ar/volish-vs-anki/index.html",
         "kind": "comparison",
-        "crumb": "VocabStudy vs Anki",
+        "crumb": "VOLISH vs Anki",
         "nav": "compare",
     },
     {
         "lang": "en",
         "slug": "features",
         "body": "content/en/features.html",
-        "title": "VocabStudy Features: Wallet, PDF, Card Images and AI",
-        "desc": "Not just flashcards: a wallet with folders, seven print and PDF layouts, card images, AI-assisted cards, streaks, tags, backup and themes in VocabStudy.",
+        "title": "VOLISH Features: Wallet, PDF, Card Images and AI",
+        "desc": "Not just flashcards: a wallet with folders, seven print and PDF layouts, card images, AI-assisted cards, streaks, tags, backup and themes in VOLISH.",
         "kicker": "Feature catalogue · everything in one page",
-        "h1": "Every VocabStudy feature, in one place",
-        "dek": "VocabStudy is a vocabulary workspace, not a flashcard app. Save a word now and study it later, print seven kinds of sheet or PDF, turn a word into an image, build cards with AI, and watch your progress.",
+        "h1": "Every VOLISH feature, in one place",
+        "dek": "VOLISH is a vocabulary workspace, not a flashcard app. Save a word now and study it later, print seven kinds of sheet or PDF, turn a word into an image, build cards with AI, and watch your progress.",
         "reading": "10 min read",
         "pair": "ar/features/index.html",
         "kind": "guide",
@@ -225,7 +225,7 @@ PAGES = [
         "desc": "A practical guide to offline English vocabulary study for Arabic speakers: works after the first visit, no account or ads, with spaced review and Arabic meanings.",
         "kicker": "Practical guide · offline · Arabic-first",
         "h1": "An offline vocabulary app for Arabic speakers",
-        "dek": "You can save and review English words without an internet connection. VocabStudy is a free vocabulary app for Arabic speakers that works offline after the first visit, with no account and no ads.",
+        "dek": "You can save and review English words without an internet connection. VOLISH is a free vocabulary app for Arabic speakers that works offline after the first visit, with no account and no ads.",
         "reading": "8 min read",
         "pair": "ar/vocabulary-app-without-internet/index.html",
         "kind": "guide",
@@ -322,14 +322,14 @@ def head_html(page: dict) -> str:
 <link rel="alternate" hreflang="en" href="{en_url}">
 <link rel="alternate" hreflang="x-default" href="{en_url}">
 <meta property="og:type" content="{og_type}">
-<meta property="og:site_name" content="VocabStudy">
+<meta property="og:site_name" content="VOLISH">
 <meta property="og:title" content="{esc(page["title"])}">
 <meta property="og:description" content="{esc(page["desc"])}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{OG_IMAGE}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="VocabStudy — English vocabulary for Arabic speakers.">
+<meta property="og:image:alt" content="VOLISH — English vocabulary for Arabic speakers.">
 <meta property="og:locale" content="{og_locale}">
 <meta property="og:locale:alternate" content="{alt_locale}">
 <meta name="twitter:card" content="summary_large_image">
@@ -352,13 +352,11 @@ def schema_graph(page: dict) -> dict:
     org_id = SITE + "/#organization"
     person_id = SITE + "/#person"
     app_id = SITE + "/#app"
-    qualified_name = "VocabStudy للعرب" if is_ar else "VocabStudy for Arabic speakers"
+    qualified_name = "VOLISH"
     disambiguation = (
-        "تطبيق مجاني ومفتوح المصدر لحفظ كلمات الإنجليزية للعرب، من ناجد. "
-        "ليس تطبيق App Store لشركة Fiision Studio ولا موقع vocabstudy.com."
+        "فوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، تطبيق مجاني ومفتوح المصدر لحفظ كلمات الإنجليزية للعرب، من ناجد."
         if is_ar else
-        "A free, open-source English vocabulary app for Arabic speakers, by Nagdista. "
-        "Not the App Store app by Fiision Studio and not vocabstudy.com."
+        "VOLISH (formerly VocabStudy) is a free, open-source English vocabulary app for Arabic speakers, by Nagdista."
     )
     graph = [
         {
@@ -366,7 +364,7 @@ def schema_graph(page: dict) -> dict:
             "@id": website_id,
             "url": SITE + "/",
             "name": qualified_name,
-            "alternateName": "VocabStudy",
+            "alternateName": ["فوليش", "VocabStudy"],
             "disambiguatingDescription": disambiguation,
             "inLanguage": ["ar", "en"],
             "publisher": {"@id": org_id},
@@ -382,7 +380,7 @@ def schema_graph(page: dict) -> dict:
             "@type": "Organization",
             "@id": org_id,
             "name": qualified_name,
-            "alternateName": "VocabStudy",
+            "alternateName": ["فوليش", "VocabStudy"],
             "disambiguatingDescription": disambiguation,
             "url": SITE + "/",
             "founder": {"@id": person_id},
@@ -407,7 +405,7 @@ def schema_graph(page: dict) -> dict:
             "@type": "SoftwareApplication",
             "@id": app_id,
             "name": qualified_name,
-            "alternateName": "VocabStudy",
+            "alternateName": ["فوليش", "VocabStudy"],
             "disambiguatingDescription": disambiguation,
             "applicationCategory": "EducationalApplication",
             "applicationSubCategory": "English vocabulary learning",
@@ -452,7 +450,7 @@ def schema_graph(page: dict) -> dict:
             "about": {"@type": "Thing", "name": "Learning English vocabulary" if not is_ar else "حفظ مفردات اللغة الإنجليزية"},
         })
 
-    crumbs = [{"@type": "ListItem", "position": 1, "name": "VocabStudy", "item": SITE + "/"}]
+    crumbs = [{"@type": "ListItem", "position": 1, "name": "VOLISH", "item": SITE + "/"}]
     if page["kind"] == "hub":
         crumbs.append({"@type": "ListItem", "position": 2, "name": page["crumb"], "item": url})
     else:
@@ -559,11 +557,11 @@ def footer_html(page: dict) -> str:
     if ar:
         return f"""<div class="foot-inner">
   <div class="foot-brand">
-    <a class="foot-brand-link" href="/" lang="en" dir="ltr" aria-label="VocabStudy — افتح التطبيق">{brand_mark}<span>VocabStudy</span></a>
+    <a class="foot-brand-link" href="/" lang="en" dir="ltr" aria-label="VOLISH — افتح التطبيق">{brand_mark}<span>VOLISH</span></a>
     <p class="foot-tagline">تطبيق مجاني ومفتوح المصدر للعرب الذين يتعلمون الإنجليزية.</p>
     <p class="foot-note">{lock}<span>من غير حساب ولا سيرفر. كلماتك على جهازك.</span></p>
   </div>
-  <nav class="foot-nav" aria-label="موقع VocabStudy">
+  <nav class="foot-nav" aria-label="موقع فوليش">
     <div class="foot-col">
       <h2 class="foot-head">استكشف</h2>
       <div class="foot-links">
@@ -578,7 +576,7 @@ def footer_html(page: dict) -> str:
       <div class="foot-links">
         <a href="/ar/best-vocabulary-apps/">أفضل التطبيقات</a>
         <a href="/ar/how-to-memorize-english-words/">طريقة الحفظ</a>
-        <a href="/ar/vocabstudy-vs-anki/">مقارنة Anki</a>
+        <a href="/ar/volish-vs-anki/">مقارنة Anki</a>
         <a href="/ar/vocabulary-app-without-internet/">تطبيق بدون نت</a>
       </div>
     </div>
@@ -596,7 +594,7 @@ def footer_html(page: dict) -> str:
   </nav>
 </div>
 <div class="foot-meta">
-  <p>عمله <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Nagdista</a>&nbsp;· مفتوح المصدر برخصة MIT&nbsp;· <a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></p>
+  <p>عمله <a href="https://nagdista.com/?utm_source=volish&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Nagdista</a>&nbsp;· مفتوح المصدر برخصة MIT&nbsp;· <a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></p>
   <p class="foot-lang"><span lang="ar">العربية</span> <span aria-hidden="true">·</span> <a href="/en/" hreflang="en" lang="en" dir="ltr">English</a></p>
 </div>
 <div class="foot-fine">
@@ -604,11 +602,11 @@ def footer_html(page: dict) -> str:
 </div>"""
     return f"""<div class="foot-inner">
   <div class="foot-brand">
-    <a class="foot-brand-link" href="/" aria-label="VocabStudy — open the app">{brand_mark}<span>VocabStudy</span></a>
+    <a class="foot-brand-link" href="/" aria-label="VOLISH — open the app">{brand_mark}<span>VOLISH</span></a>
     <p class="foot-tagline">A free, open-source English vocabulary workspace for Arabic speakers.</p>
     <p class="foot-note">{lock}<span>No account, no server. Your words stay on this device.</span></p>
   </div>
-  <nav class="foot-nav" aria-label="VocabStudy site">
+  <nav class="foot-nav" aria-label="VOLISH site">
     <div class="foot-col">
       <h2 class="foot-head">Explore</h2>
       <div class="foot-links">
@@ -623,7 +621,7 @@ def footer_html(page: dict) -> str:
       <div class="foot-links">
         <a href="/en/best-vocabulary-apps/">Best vocabulary apps</a>
         <a href="/en/how-to-memorize-english-words/">How to memorize words</a>
-        <a href="/en/vocabstudy-vs-anki/">VocabStudy vs Anki</a>
+        <a href="/en/volish-vs-anki/">VOLISH vs Anki</a>
         <a href="/en/vocabulary-app-without-internet/">Works offline</a>
       </div>
     </div>
@@ -641,7 +639,7 @@ def footer_html(page: dict) -> str:
   </nav>
 </div>
 <div class="foot-meta">
-  <p>Built by <a href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=guide&amp;utm_campaign=credit">Nagdista</a>&nbsp;· open source under the MIT licence&nbsp;· <a href="{GITHUB_URL}">GitHub</a></p>
+  <p>Built by <a href="https://nagdista.com/?utm_source=volish&amp;utm_medium=guide&amp;utm_campaign=credit">Nagdista</a>&nbsp;· open source under the MIT licence&nbsp;· <a href="{GITHUB_URL}">GitHub</a></p>
   <p class="foot-lang"><span lang="en">English</span> <span aria-hidden="true">·</span> <a href="/ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
 </div>
 <div class="foot-fine">
@@ -742,9 +740,9 @@ def plain_text(fragment: str) -> str:
 
 def build_llms_full() -> None:
     parts = [
-        "# VocabStudy — full text",
+        "# VOLISH — full text",
         "",
-        "> The complete text of the VocabStudy reading pages, for AI search engines and agents.",
+        "> The complete text of the VOLISH reading pages, for AI search engines and agents.",
         "> Canonical domain: https://vocabstudy.nagdista.com/",
         "> Product: free, open-source English vocabulary app for Arabic speakers. MIT licence.",
         "",
@@ -766,7 +764,7 @@ def build_llms_full() -> None:
         match = re.search(r"<main\b[^>]*>(.*?)</main>", text, re.S | re.I)
         if match:
             parts += [
-                "## عن VocabStudy، بالعربي",
+                "## عن فوليش، بالعربي",
                 f"URL: {SITE}/about.html",
                 "Language: ar",
                 "",
@@ -777,11 +775,40 @@ def build_llms_full() -> None:
     (ROOT / "llms-full.txt").write_text("\n".join(parts), encoding="utf-8")
 
 
+def build_redirect_stubs() -> None:
+    # Former slug (pre-2026-12-09 rename): GitHub Pages has no true 301, so
+    # each old path gets a meta-refresh stub to the new page. Stubs are not
+    # in PAGES or the sitemap.
+    for lang in ("ar", "en"):
+        is_ar = lang == "ar"
+        label = "فوليش مقابل Anki" if is_ar else "VOLISH vs Anki"
+        moved = "انتقلت هذه الصفحة إلى" if is_ar else "This page has moved to"
+        direction = ' dir="rtl"' if is_ar else ""
+        target = f"/{lang}/volish-vs-anki/"
+        html = f"""<!doctype html>
+<html lang="{lang}"{direction}>
+<head>
+<meta charset="utf-8">
+<title>{label}</title>
+<link rel="canonical" href="{SITE}{target}">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url={target}">
+<script>location.replace("{target}");</script>
+</head>
+<body><p>{moved} <a href="{target}">{label}</a>.</p></body>
+</html>
+"""
+        out = ROOT / lang / "vocabstudy-vs-anki" / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(html, encoding="utf-8")
+
+
 def build() -> None:
     for page in PAGES:
         out = ROOT / output_path(page)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(render(page), encoding="utf-8")
+    build_redirect_stubs()
     build_sitemap()
     build_llms_full()
     print(f"built {len(PAGES)} reading pages · sitemap.xml · llms-full.txt")

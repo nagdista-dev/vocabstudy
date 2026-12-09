@@ -16,7 +16,7 @@
     mergeJSON(text) {
       let data;
       try { data = JSON.parse(text); } catch (e) { return false; }
-      if (!data || data.app !== "vocabstudy" || typeof data.words !== "object") return false;
+      if (!data || (data.app !== "volish" && data.app !== "vocabstudy") || typeof data.words !== "object") return false;
       // A word with the same meaning may have another id here (an old backup,
       // or its first meaning was deleted). A word whose meaning is new gets the
       // id it will have in this library — possibly a variant — and its progress
@@ -130,14 +130,15 @@
       return true;
     },
 
+    /* Backup marker: current exports use "volish"; the former brand marker is still accepted on merge/import. */
     /** Everything, as a JSON string — for Backup & export. */
-    exportJSON: () => JSON.stringify(Object.assign({ app: "vocabstudy", version: 1, exported: VS.todayKey() }, VS.store._state())),
+    exportJSON: () => JSON.stringify(Object.assign({ app: "volish", version: 1, exported: VS.todayKey() }, VS.store._state())),
 
     /** Replace progress with a backup. Returns false if the file isn't one. */
     importJSON(text) {
       let data;
       try { data = JSON.parse(text); } catch (e) { return false; }
-      if (!data || data.app !== "vocabstudy" || typeof data.words !== "object") return false;
+      if (!data || (data.app !== "volish" && data.app !== "vocabstudy") || typeof data.words !== "object") return false;
       VS.store._setState(Object.assign(JSON.parse(JSON.stringify(VS.store._DEFAULTS)), data, {
         settings: Object.assign({}, VS.store._DEFAULTS.settings, data.settings),
       }));

@@ -255,17 +255,17 @@
     const now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
     const url = location.origin + location.pathname;
     const byday = DAYS.map(([x]) => x).filter((x) => rem.days.includes(x)).join(",");
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VocabStudy//Study reminder//EN", "BEGIN:VEVENT",
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//VOLISH//Study reminder//EN", "BEGIN:VEVENT",
       "UID:vocabstudy-reminder-" + now + "@vocabstudy", "DTSTAMP:" + now,
       "DTSTART:" + day + "T" + pad(h) + pad(m) + "00", "DURATION:PT10M", "RRULE:FREQ=WEEKLY;WKST=SA;BYDAY=" + byday,
-      "SUMMARY:VocabStudy — recall your words",
-      "DESCRIPTION:A few minutes today keeps them for good. Open VocabStudy: " + url,
+      "SUMMARY:VOLISH — recall your words",
+      "DESCRIPTION:A few minutes today keeps them for good. Open VOLISH: " + url,
       "URL:" + url,
-      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Time for VocabStudy", "TRIGGER:PT0M", "END:VALARM",
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Time for VOLISH", "TRIGGER:PT0M", "END:VALARM",
       "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
-    a.download = "vocabstudy-reminder.ics";
+    a.download = "volish-reminder.ics";
     document.body.appendChild(a);
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);

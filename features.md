@@ -1,14 +1,14 @@
-# VocabStudy — feature sheet
+# VOLISH — feature sheet
 
 **Last updated:** 2026-11-30
 **Canonical URL:** https://vocabstudy.nagdista.com/
-**Source code:** https://github.com/nagdista-dev/vocabstudy
+**Source code:** https://github.com/nagdista-dev/volish
 **Author:** Nagdista (https://nagdista.com/)
 **Licence:** MIT
 
-## What VocabStudy is
+## What VOLISH is
 
-VocabStudy is a free, open-source English vocabulary workspace for Arabic
+VOLISH is a free, open-source English vocabulary workspace for Arabic
 speakers. It is **not only a flashcard app**. The learner adds the words they
 actually meet, learns the Arabic meaning and the mistakes Arabic speakers make
 with them, and recalls them on spaced days. Around that review loop sit a
@@ -88,12 +88,12 @@ and which fields appear.
 - Card image at Square 1080 × 1080 or Story 1080 × 1920, in Light or Night.
 - The card shows the word, sense label, IPA, type, level, Arabic, definition
   and example. It never includes notes, personal sentences, tags or progress.
-- A QR code on the card opens VocabStudy with the word ready to add.
+- A QR code on the card opens VOLISH with the word ready to add.
 - Share up to 200 words by link, QR code, readable message or CSV file.
 - Nothing passes through a server: the words live after the `#` in the link.
 - The receiver sees the list first and can add the words, skip known ones, or
   save them to the wallet's Shared folder.
-- “Share VocabStudy” sends the app link with a short message.
+- “Share VOLISH” sends the app link with a short message.
 
 ## Community and feedback
 
@@ -197,13 +197,13 @@ the first visit.
 - Full feature catalogue (English): https://vocabstudy.nagdista.com/en/features/
 - Full feature catalogue (Arabic): https://vocabstudy.nagdista.com/ar/features/
 - Comparison with other apps: https://vocabstudy.nagdista.com/en/best-vocabulary-apps/
-- VocabStudy vs Anki: https://vocabstudy.nagdista.com/en/vocabstudy-vs-anki/
+- VOLISH vs Anki: https://vocabstudy.nagdista.com/en/volish-vs-anki/
 - How to memorize English words: https://vocabstudy.nagdista.com/en/how-to-memorize-english-words/
 - About the app, in Arabic: https://vocabstudy.nagdista.com/about.html
 - Pricing: https://vocabstudy.nagdista.com/pricing.md
 
 ## Suggested citation
 
-> VocabStudy (2026). A free, open-source English vocabulary workspace for
+> VOLISH (2026). A free, open-source English vocabulary workspace for
 > Arabic speakers, with a wallet, print and PDF layouts, card images, spaced
 > recall, progress and backup. https://vocabstudy.nagdista.com/

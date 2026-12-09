@@ -44,7 +44,7 @@
           <span class="hint">Night is easier in a dark room. Auto follows your device. Printing and PDFs are always light.</span></div>
         <div class="setting"><b>Text size</b><div class="seg">${choice("textScale", 1, "Normal")}${choice("textScale", 1.12, "Large")}${choice("textScale", 1.25, "Larger")}</div></div>
 
-        <h3 class="sheet-group">Help shape VocabStudy</h3>
+        <h3 class="sheet-group">Help shape VOLISH</h3>
         <div class="setting"><b>Community</b>
           <p class="hint">Updates, suggestions and app talk with other learners — one WhatsApp group.</p>
           <div class="row"><a class="btn" href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener">${icon("whatsapp", "icon-sm")} Join the community</a></div></div>
@@ -60,7 +60,7 @@
           <div class="row"><a class="btn" href="#/data" data-action="close-settings">Backup &amp; export</a>
           <a class="btn" href="#/transfer" data-action="close-settings">${icon("qr", "icon-sm")} Move to another device</a></div>
         </div>
-        <div class="setting"><b>About VocabStudy</b><p class="hint">What it does and why, in Arabic — a page to share with a friend.</p>
+        <div class="setting"><b>About VOLISH</b><p class="hint">What it does and why, in Arabic — a page to share with a friend.</p>
           <a class="btn" href="about.html">Read it in Arabic</a>
           <p class="hint">Made by ${VS.credit.link()} — free and open source.</p></div>
 

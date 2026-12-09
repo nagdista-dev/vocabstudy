@@ -240,10 +240,10 @@
       <aside class="community-row" aria-labelledby="community-title">
         <span class="community-ico">${icon("whatsapp", "icon-sm")}</span>
         <span class="community-copy">
-          <b id="community-title">The VocabStudy community</b>
+          <b id="community-title">The VOLISH community</b>
           <span class="hint">Updates and app talk on WhatsApp.</span>
         </span>
-        <a class="btn btn-tonal community-join" href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener">Join<span class="sr-only"> the VocabStudy community on WhatsApp (opens in a new tab)</span>${icon("external", "icon-sm")}</a>
+        <a class="btn btn-tonal community-join" href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener">Join<span class="sr-only"> the VOLISH community on WhatsApp (opens in a new tab)</span>${icon("external", "icon-sm")}</a>
         <button class="icon-btn community-dismiss" type="button" data-action="community-hide" aria-label="Hide community invitation for two weeks">${icon("x", "icon-sm")}</button>
       </aside>`;
   }
@@ -374,7 +374,7 @@
             <section class="empty empty-home" aria-labelledby="emptyHomeTitle">
               <span class="empty-home-ico" aria-hidden="true">${icon("cards")}</span>
               <h1 id="emptyHomeTitle">Library</h1>
-              <p>Your library is empty. Add your first word, or let VocabStudy fill it with five complete cards for your level.</p>
+              <p>Your library is empty. Add your first word, or let VOLISH fill it with five complete cards for your level.</p>
               <div class="row empty-actions">
                 <a class="btn btn-primary" href="#/add">${icon("plus")} Add a word</a>
                 <button class="btn" type="button" data-action="seed-starters">${icon("sparkles")} Get 5 starter words</button>

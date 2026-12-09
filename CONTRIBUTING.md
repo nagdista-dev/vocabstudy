@@ -1,6 +1,6 @@
-# Contributing to VocabStudy
+# Contributing to VOLISH
 
-Thanks for helping! VocabStudy is plain HTML, CSS and JavaScript — no
+Thanks for helping! VOLISH is plain HTML, CSS and JavaScript — no
 framework, no npm. If you can edit a text file and run Python 3, you can
 contribute.
 

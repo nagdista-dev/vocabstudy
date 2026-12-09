@@ -140,7 +140,7 @@
     const words = chosen().slice(0, VS.share.LIMITS.words);
     const head = [s.title || "Words for you", s.from ? "from " + s.from : ""].filter(Boolean).join(" — ");
     const lines = words.map((w, i) => `${i + 1}. ${w.word}${w.arabic && !s.wordsOnly && s.inc.a ? " — " + w.arabic : ""}`);
-    return [head, s.note, "", ...lines, "", "Open them in VocabStudy and learn them:", s.link].filter((l, i, a) => l !== "" || (a[i - 1] !== "" && i > 0)).join("\n");
+    return [head, s.note, "", ...lines, "", "Open them in VOLISH and learn them:", s.link].filter((l, i, a) => l !== "" || (a[i - 1] !== "" && i > 0)).join("\n");
   }
 
   /** A file for anyone who prefers one: only the fields chosen, never progress or notes. */
@@ -153,7 +153,7 @@
     const blob = new Blob(["﻿" + [cols.join(",")].concat(rows).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "vocabstudy-" + (s.title || "shared").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + ".csv";
+    a.download = "volish-" + (s.title || "shared").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + ".csv";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
     VS.toast("File saved. Your friend opens it in Backup & export → Import words.");
@@ -330,7 +330,7 @@
       <div class="page share-page view-enter">
         ${head("This link didn't open", "")}
         <div class="empty">
-          <h2>${r.err === "old-browser" ? "This browser is too old to open shared words" : r.err === "version" ? "This link is from a newer VocabStudy" : "The link is incomplete"}</h2>
+          <h2>${r.err === "old-browser" ? "This browser is too old to open shared words" : r.err === "version" ? "This link is from a newer VOLISH" : "The link is incomplete"}</h2>
           <p>${r.err === "old-browser" ? "Open the link in an up-to-date Chrome, Safari, Edge or Firefox."
             : r.err === "version" ? "Reload the app to get the newest version, then open the link again."
             : "Some chat apps cut long links. Ask your friend to send it again with “Words only”, or as a file."}</p>

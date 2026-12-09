@@ -519,7 +519,7 @@
     ctx.font = `700 ${F.headerName}px ${VS.wordImageLayout.FACE.display}`;
     ctx.letterSpacing = `${VS.wordImageLayout.px(-0.015 * F.headerName)}px`;
     const brandLh = F.headerName * 1.2;
-    ctx.fillText("VocabStudy", box.x + F.headerMark + F.headerGap,
+    ctx.fillText("VOLISH", box.x + F.headerMark + F.headerGap,
       h.brandY + (h.brandH - brandLh) / 2 + VS.wordImageLayout.baseline(ctx, F.headerName, brandLh));
     ctx.letterSpacing = "0px";
 
@@ -752,7 +752,7 @@
 
     ctx.font = `600 ${Math.round(r * 0.16)}px ${VS.wordImageLayout.FACE.mark}`;
     ctx.letterSpacing = `${VS.wordImageLayout.px(r * 0.01)}px`;
-    arcText(ctx, "VOCABSTUDY", r * 0.90, -Math.PI / 2, r * 0.16);
+    arcText(ctx, "VOLISH", r * 0.90, -Math.PI / 2, r * 0.16);
 
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";

@@ -1,4 +1,4 @@
-# VocabStudy — https://vocabstudy.nagdista.com/
+# VOLISH — https://vocabstudy.nagdista.com/
 # The app and its guides are meant to be read, indexed and cited.
 
 User-agent: *

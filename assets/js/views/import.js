@@ -5,7 +5,7 @@
                   any field yourself — your typing always wins.
    From text      paste a paragraph (an article, subtitles, an email) and tap
                   the words you don't know; each keeps the sentence it came
-                  from. Shared text lands here too: Share → VocabStudy on a
+                  from. Shared text lands here too: Share → VOLISH on a
                   phone, or the bookmarks-bar button on a computer.
    With AI        a guided batch: your words → ask ChatGPT / Claude → paste
                   its answer → check the cards → add. Kept folded away until

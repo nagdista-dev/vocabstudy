@@ -55,7 +55,7 @@ h1 {{ margin: 0; font: 600 68px/1.45 Plex; text-align: right; white-space: nowra
 mark {{ background: linear-gradient(transparent 52%, #ffe066 52%, #ffe066 92%, transparent 92%); color: inherit; padding: 0 .08em; }}
 p {{ margin: 0; font: 500 34px/1.4 Atk; color: #465066; direction: ltr; text-align: right; }}
 </style></head><body>
-<div class="brand"><b>VocabStudy</b><i>{mark}</i></div>
+<div class="brand"><b>VOLISH</b><i>{mark}</i></div>
 <h1>الكلمة اللي بتقابلها، <mark>متضيعش منك.</mark></h1>
 <p>Free · no account · works offline · made for Arab learners</p>
 </body></html>"""

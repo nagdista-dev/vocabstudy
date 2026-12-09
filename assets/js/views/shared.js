@@ -177,13 +177,13 @@
      public app; nothing about the learner travels with it. */
   const APP_SHARE_URL = "https://vocabstudy.nagdista.com/";
   const APP_SHARE_AR = {
-    msa: "إذا كنت تتعلم الإنجليزية، جرّب VocabStudy. تطبيق مجاني يحفظ الكلمات التي تصادفك، ويعيدها إليك في الأيام التي تحتاجها. بلا حساب، ويعمل بلا إنترنت. جرّبه من هنا:",
-    eg: "لو بتتعلم إنجليزي، جرّب VocabStudy. مجاني، من غير حساب، وبيشتغل من غير نت. بيحفظ الكلمات اللي بتقابلك، ويرجّعهالك في الأيام اللي بتنساها. جرّبه من هنا:",
-    gulf: "إذا تتعلم إنجليزي، جرّب VocabStudy. مجاني، بدون حساب، ويشتغل بدون إنترنت. يحفظ الكلمات اللي تقابلك، ويرجّعها لك في الأيام اللي تحتاجها. جرّبه من هنا:",
-    lev: "إذا عم تتعلم إنجليزي، جرّب VocabStudy. مجاني، بلا حساب، وبيشتغل بلا إنترنت. بيحفظ الكلمات اللي بتقابلك، وبيارجعلك ياها بالأيام اللي بتنساها. جرّبه من هنا:",
-    iq: "إذا تتعلم إنجليزي، جرّب VocabStudy. مجاني، بلا حساب، ويشتغل بلا إنترنت. يحفظ الكلمات اللي تصادفك، ويرجّعها لك بالأيام اللي تحتاجها. جرّبه من هنا:",
-    sd: "إذا بتتعلم إنجليزي، جرّب VocabStudy. مجاني، بدون حساب، وبيشتغل بدون إنترنت. بيحفظ الكلمات اللي بتقابلك، ويرجّعها ليك في الأيام اللي بتنساها. جرّبه من هنا:",
-    mag: "إذا راك تتعلم إنجليزي، جرّب VocabStudy. مجاني، بلا حساب، ويخدم بلا إنترنت. يحفظ الكلمات اللي تلاقيها، ويرجّعها لك في الأيام اللي تحتاجها. جرّبه من هنا:",
+    msa: "إذا كنت تتعلم الإنجليزية، جرّب فوليش. تطبيق مجاني يحفظ الكلمات التي تصادفك، ويعيدها إليك في الأيام التي تحتاجها. بلا حساب، ويعمل بلا إنترنت. جرّبه من هنا:",
+    eg: "لو بتتعلم إنجليزي، جرّب فوليش. مجاني، من غير حساب، وبيشتغل من غير نت. بيحفظ الكلمات اللي بتقابلك، ويرجّعهالك في الأيام اللي بتنساها. جرّبه من هنا:",
+    gulf: "إذا تتعلم إنجليزي، جرّب فوليش. مجاني، بدون حساب، ويشتغل بدون إنترنت. يحفظ الكلمات اللي تقابلك، ويرجّعها لك في الأيام اللي تحتاجها. جرّبه من هنا:",
+    lev: "إذا عم تتعلم إنجليزي، جرّب فوليش. مجاني، بلا حساب، وبيشتغل بلا إنترنت. بيحفظ الكلمات اللي بتقابلك، وبيارجعلك ياها بالأيام اللي بتنساها. جرّبه من هنا:",
+    iq: "إذا تتعلم إنجليزي، جرّب فوليش. مجاني، بلا حساب، ويشتغل بلا إنترنت. يحفظ الكلمات اللي تصادفك، ويرجّعها لك بالأيام اللي تحتاجها. جرّبه من هنا:",
+    sd: "إذا بتتعلم إنجليزي، جرّب فوليش. مجاني، بدون حساب، وبيشتغل بدون إنترنت. بيحفظ الكلمات اللي بتقابلك، ويرجّعها ليك في الأيام اللي بتنساها. جرّبه من هنا:",
+    mag: "إذا راك تتعلم إنجليزي، جرّب فوليش. مجاني، بلا حساب، ويخدم بلا إنترنت. يحفظ الكلمات اللي تلاقيها، ويرجّعها لك في الأيام اللي تحتاجها. جرّبه من هنا:",
   };
   const APP_SHARE_REGION = {
     eg: "eg",
@@ -210,7 +210,7 @@
     if (channel === "x") return "https://twitter.com/intent/tweet?text=" + enc(s.body) + "&url=" + enc(s.url);
     if (channel === "facebook") return "https://www.facebook.com/sharer/sharer.php?u=" + enc(s.url) + "&quote=" + enc(s.body);
     if (channel === "linkedin") return "https://www.linkedin.com/sharing/share-offsite/?url=" + enc(s.url);
-    if (channel === "email") return "mailto:?subject=" + enc("VocabStudy — تعلّم الإنجليزية كلمة كلمة") + "&body=" + enc(s.text);
+    if (channel === "email") return "mailto:?subject=" + enc("فوليش — تعلّم الإنجليزية كلمة كلمة") + "&body=" + enc(s.text);
     if (channel === "sms") return "sms:?&body=" + enc(s.text);
     return s.url;
   };
@@ -240,7 +240,7 @@
       ["sms", "SMS", "chat"],
     ];
     dlg.innerHTML = String(html`
-      <div class="sheet-head"><h2 id="appShareTitle">Share VocabStudy</h2>
+      <div class="sheet-head"><h2 id="appShareTitle">Share VOLISH</h2>
         <button class="icon-btn" type="button" data-action="app-share-close" aria-label="Close">${icon("x")}</button></div>
       <div class="sheet-body app-share-body">
         <p class="hint">Send it to a friend in your own Arabic — the message is written the way you speak.</p>
@@ -256,7 +256,7 @@
           <button class="btn btn-tonal" type="button" data-action="app-share-copy">${icon("copy", "icon-sm")} Copy the message</button>
           <button class="btn btn-quiet" type="button" data-action="app-share-link">${icon("link", "icon-sm")} Copy the link</button>
         </div>
-        <p class="hint app-share-community"><a href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener">${icon("whatsapp", "icon-sm")} Join the VocabStudy community</a></p>
+        <p class="hint app-share-community"><a href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener">${icon("whatsapp", "icon-sm")} Join the VOLISH community</a></p>
         <p class="hint app-share-free">Free, no account, and it works offline. The link is only the app — nothing about you.</p>
       </div>`);
     if (!dlg.open) dlg.showModal();
@@ -265,17 +265,17 @@
   VS.actions["app-share-native"] = async () => {
     const s = VS.appShare();
     try {
-      await navigator.share({ title: "VocabStudy", text: s.text, url: s.url });
+      await navigator.share({ title: "VOLISH", text: s.text, url: s.url });
       VS.actions["app-share-close"]();
     } catch (e) {
       if (e && e.name === "AbortError") return;
-      VS.copySheet(s.text, "Share VocabStudy");
+      VS.copySheet(s.text, "Share VOLISH");
     }
   };
   VS.actions["app-share-copy"] = async () => {
     const s = VS.appShare();
     if (await VS.copyText(s.text)) VS.toast("Message copied — paste it in any app.");
-    else VS.copySheet(s.text, "Share VocabStudy");
+    else VS.copySheet(s.text, "Share VOLISH");
   };
   VS.actions["app-share-link"] = async () => {
     const s = VS.appShare();

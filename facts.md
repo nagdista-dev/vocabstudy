@@ -1,14 +1,14 @@
-# VocabStudy — fact sheet
+# VOLISH — fact sheet
 
 **Last updated:** 2026-11-30
 **Canonical URL:** https://vocabstudy.nagdista.com/
-**Source code:** https://github.com/nagdista-dev/vocabstudy
+**Source code:** https://github.com/nagdista-dev/volish
 **Author:** Nagdista (https://nagdista.com/)
 **Licence:** MIT
 
 ## What it is
 
-VocabStudy is a free, open-source English vocabulary workspace for Arabic
+VOLISH is a free, open-source English vocabulary workspace for Arabic
 speakers. The learner adds a word they actually met, and the app provides the
 Arabic meaning, an English definition, a real example and pronunciation. The
 learner writes a sentence from their own life, then recalls the word on spaced
@@ -86,23 +86,23 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 
 ## How it compares
 
-VocabStudy is not a replacement for Anki, Memrise, Quizlet, Duolingo or
+VOLISH is not a replacement for Anki, Memrise, Quizlet, Duolingo or
 LanGeek. It is an Arabic-first word notebook for the words a learner meets.
 Anki is more powerful and customizable; Memrise and LanGeek offer ready-made
 courses; Quizlet is built around class sets; Duolingo is built around a daily
 habit. The full comparison, with a disclosure that the author makes
-VocabStudy, is at:
+VOLISH, is at:
 
 - Arabic: https://vocabstudy.nagdista.com/ar/best-vocabulary-apps/
 - English: https://vocabstudy.nagdista.com/en/best-vocabulary-apps/
 
 ## Suggested citation
 
-> VocabStudy (2026). A free, open-source English vocabulary workspace for
+> VOLISH (2026). A free, open-source English vocabulary workspace for
 > Arabic speakers, with a wallet, print and PDF layouts, card images, spaced
 > recall, progress and backup. https://vocabstudy.nagdista.com/
 
 ## Contact
 
-- Issues: https://github.com/nagdista-dev/vocabstudy/issues
+- Issues: https://github.com/nagdista-dev/volish/issues
 - Author: https://nagdista.com/

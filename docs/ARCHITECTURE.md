@@ -47,7 +47,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 
 ## The database (`core/db.js`, `core/store.js`)
 
-The learner's data lives in one IndexedDB database (`vocabstudy`, v1) with
+The learner's data lives in one IndexedDB database (`vocabstudy`, v1; internal name retained from the former brand) with
 an object store per kind: `library` (the word fields plus a derived `_id`
 and the learner's own `seq` order), `progress` (box, due, right, wrong per
 word), `notes`, `wallet`, `walletFolders`, `pairs` (with its `pairKey`

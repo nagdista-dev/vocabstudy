@@ -39,7 +39,7 @@
     installPrompt = null;
     installedNow = true;
     hideNudge();
-    VS.toast("VocabStudy is installed.");
+    VS.toast("VOLISH is installed.");
   });
 
   /* ── A quiet invitation to install ─────────────────────────────
@@ -104,7 +104,7 @@
       <div class="install-nudge-top">
         <span class="install-nudge-ico" aria-hidden="true">${VS.brandMark}</span>
         <div class="install-nudge-copy">
-          <p class="install-nudge-kicker">VocabStudy · free</p>
+          <p class="install-nudge-kicker">VOLISH · free</p>
           <p class="install-nudge-title" id="installNudgeTitle">${title}</p>
         </div>
       </div>
@@ -167,7 +167,7 @@
 
   function installMarkup() {
     if (isStandalone()) return html`<p class="hint">${icon("check", "icon-sm")} Installed — you're using the app.</p>`;
-    if (installPrompt) return html`<button class="btn btn-primary" type="button" data-action="install">Install VocabStudy</button>
+    if (installPrompt) return html`<button class="btn btn-primary" type="button" data-action="install">Install VOLISH</button>
       <p class="hint">Opens like an app from your home screen and works offline.</p>`;
     if (isIOS) return html`<p class="hint">On iPhone/iPad: tap <b>Share</b>, then <b>Add to Home Screen</b>.</p>`;
     if (location.protocol === "file:") return html`<p class="hint">Open the online version (GitHub Pages) to install it as an app.</p>`;

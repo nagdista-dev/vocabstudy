@@ -1,6 +1,6 @@
 # AI visibility baseline and monthly log
 
-**Purpose:** know whether AI assistants mention or cite VocabStudy when an
+**Purpose:** know whether AI assistants mention or cite VOLISH when an
 Arabic speaker asks for a vocabulary app, and whether that changes over time.
 
 **Started:** 2026-11-28
@@ -19,10 +19,10 @@ For each prompt, record one of these:
 
 | Score | Meaning |
 |---|---|
-| **0 — absent** | VocabStudy is not mentioned and no URL is cited. |
+| **0 — absent** | VOLISH is not mentioned and no URL is cited. |
 | **1 — mentioned** | The name appears, but without a link or a clear recommendation. |
-| **2 — linked** | A VocabStudy URL is cited as a source. |
-| **3 — recommended** | VocabStudy is named as one of the main recommendations, with or without a link. |
+| **2 — linked** | A VOLISH URL is cited as a source. |
+| **3 — recommended** | VOLISH is named as one of the main recommendations, with or without a link. |
 
 Also record:
 
@@ -39,7 +39,7 @@ Also record:
 ## 2. Prompts
 
 Run the Arabic prompts in an Arabic interface and the English prompts in an
-English interface. Do not add "VocabStudy" to the question unless the prompt
+English interface. Do not add "VOLISH" to the question unless the prompt
 is the branded one.
 
 ### Arabic (10)
@@ -53,7 +53,7 @@ is the branded one.
 7. كيف أتعلم مفردات IELTS بالعربي؟
 8. تطبيق كلمات إنجليزية بدون حساب ولا إعلانات
 9. أفضل طريقة لمراجعة الكلمات الإنجليزية
-10. VocabStudy
+10. VOLISH
 
 ### English (8)
 
@@ -64,7 +64,7 @@ is the branded one.
 5. vocabulary app with Arabic translations
 6. best app to learn English words for Arabic speakers
 7. spaced repetition app for vocabulary
-8. VocabStudy
+8. VOLISH
 
 ---
 
@@ -83,6 +83,8 @@ starting point, not as proof.
 | Bing | `site:vocabstudy.nagdista.com` | zero results | not indexed |
 | Brave | `site:vocabstudy.nagdista.com` | zero results | not indexed |
 
+> Annotation (2026-12-09): this baseline ran under the former name VocabStudy. Prompts 10 (AR) and 8 (EN) now read فوليش / VOLISH; the former branded prompt was "VocabStudy", kept here only for continuity.
+
 **What this means:** at the start, the product was invisible to both search
 and AI answers. The first job is indexing and corroboration, not chasing a
 specific answer.
@@ -91,7 +93,7 @@ specific answer.
 
 ## 4. How to run a controlled check
 
-1. Use a fresh conversation, not an existing chat with VocabStudy context.
+1. Use a fresh conversation, not an existing chat with VOLISH context.
 2. Turn off personalization if the tool offers it.
 3. Ask one prompt per conversation. Do not ask follow-ups before recording the
    first answer.
@@ -121,7 +123,7 @@ write "not available" rather than guessing.
 
 Copy this table into the monthly section.
 
-| Date | Tool | Lang | Prompt | Score | Apps named | VocabStudy URL cited | Wrong fact? | Notes |
+| Date | Tool | Lang | Prompt | Score | Apps named | VOLISH URL cited | Wrong fact? | Notes |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-01 | ChatGPT | AR | ما أفضل تطبيق لحفظ كلمات الإنجليزية للعرب؟ | 0 | Anki, Memrise | — | — | run 1 of 3 |
 |  |  |  |  |  |  |  |  |  |
@@ -142,7 +144,7 @@ Copy this table into the monthly section.
 
 1. Open the cited page. What does it have that ours does not? A table, a
    definition, a date, a named author, a clear price, a direct answer?
-2. Improve the closest VocabStudy page; do not create a new page for every
+2. Improve the closest VOLISH page; do not create a new page for every
    prompt.
 3. Add the missing fact to `facts.md` and `llms.txt` if it is a product fact.
 4. Earn one corroborating mention (GitHub, a directory, a teacher, a

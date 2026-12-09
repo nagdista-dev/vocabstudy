@@ -78,7 +78,7 @@ words" that brings you to it.
 
 The manifest's `share_target` (`?share-text=…&share-title=…&share-url=…`) is
 the other direction: a word selected in a book, a browser or another app is
-sent to VocabStudy.
+sent to VOLISH.
 
 - **One word or a short phrase** (≤4 words, no sentence punctuation) is
   already a decision: `readShare()` puts it in the Wallet with

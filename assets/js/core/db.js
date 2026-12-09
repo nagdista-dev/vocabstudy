@@ -37,6 +37,7 @@
 (function () {
   "use strict";
 
+  /* Internal storage name retained from former brand; renaming orphans learner data. */
   const DB_NAME = "vocabstudy";
   const DB_VERSION = 1;
 

@@ -185,7 +185,7 @@
       <aside class="start-aside" aria-label="Your learner card">
         <div class="start-card">
           <header class="start-card-head">
-            <span class="start-card-brand">${VS.brandMark}<span>VocabStudy</span></span>
+            <span class="start-card-brand">${VS.brandMark}<span>VOLISH</span></span>
             <span class="start-card-kind">Learner card</span>
             <span class="start-card-head-no" aria-hidden="true">No. 001</span>
           </header>
@@ -246,7 +246,7 @@
       return html`
         <div class="page start-page view-enter">
           <header class="start-top">
-            <a class="start-brand" href="#/" aria-label="VocabStudy">${VS.brandMark}<span class="start-brand-name">VocabStudy</span></a>
+            <a class="start-brand" href="#/" aria-label="VOLISH">${VS.brandMark}<span class="start-brand-name">VOLISH</span></a>
             ${known
               ? html`<a class="start-exit" href="#/">${icon("arrow-left", "icon-sm")} Back to Library</a>`
               : html`<p class="start-top-note">${icon("lock", "icon-sm")} On this device only</p>`}

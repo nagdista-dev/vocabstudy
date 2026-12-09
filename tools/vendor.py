@@ -4,7 +4,7 @@
     python3 tools/vendor.py            # everything
     python3 tools/vendor.py qr         # only the QR libraries (pdf, fonts work the same way)
 
-VocabStudy works fully on your device: no server, no CDN. This script is
+VOLISH works fully on your device: no server, no CDN. This script is
 the only thing that downloads, and you run it by hand when a font or the
 PDF library should change. It writes:
 

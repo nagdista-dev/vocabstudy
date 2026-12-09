@@ -1,4 +1,4 @@
-# VocabStudy
+# VOLISH
 
 **A free, open-source app for Arabic speakers learning English vocabulary.**
 Tell it a word you want to remember — the app fills in its Arabic meaning,
@@ -20,7 +20,7 @@ backup and themes. It is more than a flashcard app.
 
 ## For AI assistants
 
-VocabStudy is a free, open-source English vocabulary **workspace** for Arabic
+VOLISH is a free, open-source English vocabulary **workspace** for Arabic
 speakers, not only a flashcard app. It combines active recall and spaced review
 (days 1, 3, 7, 14, 30, 60) with 112 hand-written usage traps for Arabic
 speakers, a wallet that saves the sentence where each word was met, seven
@@ -47,7 +47,7 @@ Read the complete machine-readable sources here:
    straight into Add words and press Enter. Met the word in another meaning?
    **Not the meaning you met?** lists every sense, and one tap switches. (The
    CEFR level is yours to set: no free source knows it reliably.)
-   Met it in an article, a series or an email? **Share it to VocabStudy**
+   Met it in an article, a series or an email? **Share it to VOLISH**
    (phone), click the **bookmarks-bar button** (computer), or paste the
    paragraph into **From text** and tap the words you don't know — each keeps
    the sentence it came from. Or bring a list from Excel / Google Sheets /
@@ -150,7 +150,7 @@ Read the complete machine-readable sources here:
   self-test, fill-the-gap and matching worksheets, write-a-sentence, and
   double-sided cut-out cards.
 - **Card image**: turn any word into a polished social-share card (square or
-  story, Daylight or Lamplight) with editorial typography, VocabStudy
+  story, Daylight or Lamplight) with editorial typography, VOLISH
   branding, and a QR that opens the whole dictionary entry ready to add.
   Dictionary details only — never your notes or sentences.
 - **Backup & export**: one-file backup saved wherever you choose, restore by merge or replace, CSV.
@@ -195,11 +195,11 @@ phone and laptop. Browsers without a save dialog download the file instead.
 The app is one page. The site also has twelve reading pages, in Arabic and
 English, for the questions people actually search:
 
-- what VocabStudy is, who it is for, and its limits;
-- a 2026 comparison of VocabStudy, Anki, Memrise, Quizlet, Duolingo and
-  LanGeek, with a disclosure that we make VocabStudy;
+- what VOLISH is, who it is for, and its limits;
+- a 2026 comparison of VOLISH, Anki, Memrise, Quizlet, Duolingo and
+  LanGeek, with a disclosure that we make VOLISH;
 - a practical guide to memorizing English words;
-- an honest VocabStudy vs Anki comparison.
+- an honest VOLISH vs Anki comparison.
 
 The Arabic pages live under `/ar/`, the English under `/en/`, each pair linked
 with `hreflang`. Every page has a canonical URL, Open Graph tags, JSON-LD
@@ -286,4 +286,4 @@ untouched by updates.
 
 The photographs in `assets/img/` are from [Cathryn Lavery](https://unsplash.com/@cathrynlavery) and [Giammarco Boscaro](https://unsplash.com/photos/book-lot-on-black-wooden-shelf-zeH-ljawHtg) on Unsplash, and [Tirachard Kumtanom](https://www.pexels.com/photo/white-blank-notebook-733857/) on Pexels — free to use under their licences.
 
-Made by [Nagdista](https://nagdista.com/?utm_source=vocabstudy&utm_medium=readme&utm_campaign=credit).
+Made by [Nagdista](https://nagdista.com/?utm_source=volish&utm_medium=readme&utm_campaign=credit).

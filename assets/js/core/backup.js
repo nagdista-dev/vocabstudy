@@ -26,7 +26,7 @@
   }
 
   function fileName() {
-    return "vocabstudy-backup-" + VS.todayKey() + ".json";
+    return "volish-backup-" + VS.todayKey() + ".json";
   }
 
   /**
@@ -47,7 +47,7 @@
       // needs the click's activation, and a learner who cancels pays nothing.
       handle = await window.showSaveFilePicker({
         suggestedName: name,
-        types: [{ description: "VocabStudy backup", accept: { "application/json": [".json"] } }],
+        types: [{ description: "VOLISH backup", accept: { "application/json": [".json"] } }],
       });
     } catch (err) {
       // A page that cannot show the picker (a framed or restricted context)

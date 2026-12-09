@@ -40,7 +40,7 @@
   const SCOPES = ["new", "today", "all", "tricky", "pick", "word"];
   const PRINT_SCOPES = ["recall", "tricky", "all", "today", "new", "pick"];
 
-  /* Clean addresses: the app lives at its folder ("/" or "/vocabstudy/"), never
+  /* Clean addresses: the app lives at its folder ("/" or "/volish/"), never
      at ".../index.html". Arriving on index.html quietly rewrites the address,
      keeping the screen (#/…) and any shared text (?share-…). */
   VS.cleanPath = () => location.pathname.replace(/index\.html$/, "");
@@ -187,7 +187,7 @@
     // "(12) …" in the tab title: due words stay visible even in a background tab.
     const due = VS.store.totals().due;
     document.title = (due ? "(" + due + ") " : "") +
-      (title && title !== "VocabStudy" ? title + " · VocabStudy" : "VocabStudy — vocabulary with spaced recall");
+      (title && title !== "VOLISH" ? title + " · VOLISH" : "VOLISH — vocabulary with spaced recall");
     if (view.mount) view.mount(viewRoot, params);
     restoreFocus(focused, viewRoot);
     VS.installNudgeSync();
@@ -236,8 +236,8 @@
      WhatsApp or Gmail — the learner picks. The links only open their own
      app with a greeting typed; nothing is sent until they send it. */
   VS.feedback = {
-    whatsapp: "https://wa.me/201143044699?text=" + encodeURIComponent("Hi! About VocabStudy: "),
-    email: "mailto:nagdista@gmail.com?subject=" + encodeURIComponent("VocabStudy feedback") + "&body=" + encodeURIComponent("Hi!\n\n"),
+    whatsapp: "https://wa.me/201143044699?text=" + encodeURIComponent("Hi! About VOLISH: "),
+    email: "mailto:nagdista@gmail.com?subject=" + encodeURIComponent("VOLISH feedback") + "&body=" + encodeURIComponent("Hi!\n\n"),
     buttons: (cls) => html`
       <a class="btn ${cls || ""}" href="${VS.feedback.whatsapp}" target="_blank" rel="noopener">${icon("chat", "icon-sm")}<span>WhatsApp</span></a>
       <a class="btn ${cls || ""}" href="${VS.feedback.email}">${icon("mail", "icon-sm")}<span>Email</span></a>`,
@@ -852,7 +852,7 @@
   });
 
   /* ── Shared to the app ──────────────────────────────────────────
-     Share → VocabStudy on a phone (manifest share_target), or the
+     Share → VOLISH on a phone (manifest share_target), or the
      bookmarks-bar button on a computer, opens the app with ?share-text=…
      A word or a short phrase is already the learner's choice: it goes
      straight into the Wallet, with a toast and no second question. A
@@ -896,9 +896,9 @@
     if (markup) el.innerHTML = String(markup);
     if (href) el.href = href;
   };
-  fill("brandLink", html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VocabStudy</span></span>`, VS.homeHref);
+  fill("brandLink", html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span>`, VS.homeHref);
   const brandLink = VS.$("#brandLink");
-  if (brandLink) brandLink.setAttribute("aria-label", "VocabStudy — Library");
+  if (brandLink) brandLink.setAttribute("aria-label", "VOLISH — Library");
   fill("indexBtn", html`${icon("menu")}<span class="bar-index-dot" aria-hidden="true"></span>`);
   bindIndexDialog(VS.$("#indexDialog"));
   const indexBtnEl = VS.$("#indexBtn");

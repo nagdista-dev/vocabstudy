@@ -33,12 +33,12 @@ PAGES = [
     "ar/index.html",
     "ar/best-vocabulary-apps/index.html",
     "ar/how-to-memorize-english-words/index.html",
-    "ar/vocabstudy-vs-anki/index.html",
+    "ar/volish-vs-anki/index.html",
     "ar/features/index.html",
     "en/index.html",
     "en/best-vocabulary-apps/index.html",
     "en/how-to-memorize-english-words/index.html",
-    "en/vocabstudy-vs-anki/index.html",
+    "en/volish-vs-anki/index.html",
     "en/features/index.html",
     "ar/vocabulary-app-without-internet/index.html",
     "en/vocabulary-app-without-internet/index.html",
@@ -48,7 +48,7 @@ PAIRS = [
     ("ar/index.html", "en/index.html"),
     ("ar/best-vocabulary-apps/index.html", "en/best-vocabulary-apps/index.html"),
     ("ar/how-to-memorize-english-words/index.html", "en/how-to-memorize-english-words/index.html"),
-    ("ar/vocabstudy-vs-anki/index.html", "en/vocabstudy-vs-anki/index.html"),
+    ("ar/volish-vs-anki/index.html", "en/volish-vs-anki/index.html"),
     ("ar/features/index.html", "en/features/index.html"),
     ("ar/vocabulary-app-without-internet/index.html", "en/vocabulary-app-without-internet/index.html"),
 ]
@@ -314,7 +314,7 @@ def check_discovery(errors: list[str]) -> None:
         errors.append("robots.txt: blocks the whole site")
 
     llms = read("llms.txt") if (ROOT / "llms.txt").exists() else ""
-    for url in re.findall(r"https://vocabstudy\.nagdista\.com[^\s)\]>\"']*", llms):
+    for url in re.findall(re.escape(SITE) + r"[^\s)\]>\"']*", llms):
         target = file_for(url)
         if target is None or not target.exists():
             errors.append(f"llms.txt: link has no file on disk: {url}")

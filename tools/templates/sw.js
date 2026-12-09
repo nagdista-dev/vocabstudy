@@ -11,7 +11,7 @@
      precached like everything else. The app talks to no other server.
    A new build changes CACHE, and the old cache is deleted on activate.
    ------------------------------------------------------------------ */
-const CACHE = "vocabstudy-{{VERSION}}";
+const CACHE = "volish-{{VERSION}}";
 const PRECACHE = {{PRECACHE}};
 
 self.addEventListener("install", (event) => {

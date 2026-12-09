@@ -200,6 +200,15 @@ const E = (id) => store.word(id);
   eq("round-trip progress", E("achieve"), { box: 3, due: dueIn(7), right: 5, wrong: 2 });
   eq("round-trip note", store.note("achieve"), "achieve → achievement");
 
+  /* legacy backup marker (pre-VOLISH rebrand): old exports still accepted */
+  const legacy = JSON.parse(store.exportJSON());
+  eq("exportJSON marker is volish", legacy.app, "volish");
+  legacy.app = "vocabstudy";
+  store.startOver();
+  ok("mergeJSON accepts legacy vocabstudy backup", store.mergeJSON(JSON.stringify(legacy)) === true);
+  store.startOver();
+  ok("importJSON accepts legacy vocabstudy backup", store.importJSON(JSON.stringify(legacy)) === true);
+
   console.log(failed ? `store FAILED: ${failed}/${cases}` : `store OK (${cases} checks)`);
   process.exit(failed ? 1 : 0);
 })().catch((e) => { console.log("store CRASHED:", e && e.stack || e); process.exit(1); });

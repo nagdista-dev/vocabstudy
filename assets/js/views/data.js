@@ -43,7 +43,7 @@
   /** Download any list of words as CSV — the library uses it for "Export these". */
   VS.exportCSV = function (words, name) {
     const lines = [COLUMNS.join(",")].concat(rows(words).map((r) => r.map(csvCell).join(",")));
-    download("vocabstudy-" + (name || "words") + "-" + VS.todayKey() + ".csv", lines.join("\r\n"), "text/csv");
+    download("volish-" + (name || "words") + "-" + VS.todayKey() + ".csv", lines.join("\r\n"), "text/csv");
   };
 
   function lastBackupText() {
@@ -199,7 +199,7 @@
         }
         file.text().then((text) => {
           const ok = mode === "merge" ? VS.store.mergeJSON(text) : VS.store.importJSON(text);
-          if (!ok) { VS.toast("That file is not a VocabStudy backup."); return; }
+          if (!ok) { VS.toast("That file is not a VOLISH backup."); return; }
           VS.toast(mode === "merge" ? "Backup merged." : "Backup restored.");
           // Reload so added words and settings apply everywhere — but only
           // once the database holds them (writes are async now, core/db.js).

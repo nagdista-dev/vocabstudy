@@ -21,16 +21,16 @@ return `200`:
 - https://vocabstudy.nagdista.com/ar/
 - https://vocabstudy.nagdista.com/ar/best-vocabulary-apps/
 - https://vocabstudy.nagdista.com/ar/how-to-memorize-english-words/
-- https://vocabstudy.nagdista.com/ar/vocabstudy-vs-anki/
+- https://vocabstudy.nagdista.com/ar/volish-vs-anki/
 - https://vocabstudy.nagdista.com/en/
 - https://vocabstudy.nagdista.com/en/best-vocabulary-apps/
 - https://vocabstudy.nagdista.com/en/how-to-memorize-english-words/
-- https://vocabstudy.nagdista.com/en/vocabstudy-vs-anki/
+- https://vocabstudy.nagdista.com/en/volish-vs-anki/
 
 Quick check from a terminal:
 
 ```bash
-for path in / /about.html /ar/ /ar/best-vocabulary-apps/ /ar/how-to-memorize-english-words/ /ar/vocabstudy-vs-anki/ /en/ /en/best-vocabulary-apps/ /en/how-to-memorize-english-words/ /en/vocabstudy-vs-anki/; do
+for path in / /about.html /ar/ /ar/best-vocabulary-apps/ /ar/how-to-memorize-english-words/ /ar/volish-vs-anki/ /en/ /en/best-vocabulary-apps/ /en/how-to-memorize-english-words/ /en/volish-vs-anki/; do
   printf '%s ' "$path"
   curl -s -o /dev/null -w '%{http_code}\n' "https://vocabstudy.nagdista.com$path"
 done
@@ -248,6 +248,7 @@ mentions and citations; do not chase a single answer.
 | 2026-11-28 | IndexNow submission accepted: `api.indexnow.org` returned `202`, Bing returned `200` | Nagdista |
 | 2026-12-01 | Deployed commit `25f9793`; 14 URLs verified `200`; two offline-app guides added; IndexNow accepted (`api.indexnow.org` 200, Bing 200) | Nagdista |
 | 2026-12-01 | GitHub Pages was interrupted when the repository was made private; repository returned to public, Pages re-enabled and the custom domain re-saved. Site restored and verified `200` | Nagdista |
+| 2026-12-09 | Rebrand: display name VocabStudy → VOLISH in this rebrand; domain unchanged; slug `vocabstudy-vs-anki` → `volish-vs-anki` with redirect stubs at the old paths | Nagdista |
 
 Add a row whenever verification, sitemap submission, or a significant content
 change happens.

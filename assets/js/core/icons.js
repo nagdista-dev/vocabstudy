@@ -101,7 +101,7 @@
      Never in an activity, never a popup, never in the brand colour. The link
      carries where it came from and nothing about the learner. */
   VS.credit = {
-    url: "https://nagdista.com/?utm_source=vocabstudy&utm_medium=app&utm_campaign=credit",
-    link: () => VS.raw('<a class="credit-link" href="https://nagdista.com/?utm_source=vocabstudy&amp;utm_medium=app&amp;utm_campaign=credit" target="_blank" rel="noopener">Nagdista</a>'),
+    url: "https://nagdista.com/?utm_source=volish&utm_medium=app&utm_campaign=credit",
+    link: () => VS.raw('<a class="credit-link" href="https://nagdista.com/?utm_source=volish&amp;utm_medium=app&amp;utm_campaign=credit" target="_blank" rel="noopener">Nagdista</a>'),
   };
 })();

@@ -95,9 +95,9 @@
           { id: "settings", label: "Settings", detail: "Level, Arabic, sound, look", icon: "gear", action: "open-settings", keywords: "settings preferences options theme night accent level arabic sound look إعدادات" },
           { id: "data", label: "Backup & export", detail: "Keep a copy of everything", icon: "download", href: "#/data", on: on.data, keywords: "backup export restore json csv data نسخ احتياطي تصدير" },
           { id: "transfer", label: "Move to a device", detail: "By QR code, phone to phone", icon: "qr", href: "#/transfer", on: on.transfer, keywords: "transfer move another device qr phone new device نقل جهاز" },
-          { id: "share-app", label: "Share the app", detail: "Send VocabStudy to a friend", icon: "link", action: "share-app", keywords: "share app invite friend link شارك التطبيق" },
+          { id: "share-app", label: "Share the app", detail: "Send VOLISH to a friend", icon: "link", action: "share-app", keywords: "share app invite friend link شارك التطبيق" },
           { id: "community", label: "Community", detail: "Updates and app talk", icon: "whatsapp", href: VS.COMMUNITY_URL, external: true, keywords: "community whatsapp group updates مجتمع واتساب" },
-          { id: "about", label: "About", detail: "What it does and why", icon: "info", href: "about.html", external: true, keywords: "about vocabstudy why open source nagdista حول عن" },
+          { id: "about", label: "About", detail: "What it does and why", icon: "info", href: "about.html", external: true, keywords: "about volish vocabstudy why open source nagdista حول عن" },
         ],
       },
     ];
