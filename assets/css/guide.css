@@ -404,13 +404,11 @@ html[lang="en"] .prose li {
 }
 
 /* ── Hub cards and related links ──────────────────────────────────────── */
-.hub-grid,
 .related {
   display: grid;
   gap: 12px;
   margin-block: 10px;
 }
-.hub-card,
 .related a {
   display: grid;
   align-content: start;
@@ -423,24 +421,20 @@ html[lang="en"] .prose li {
   text-decoration: none;
   transition: border-color var(--fast), background var(--fast);
 }
-.hub-card:hover,
 .related a:hover {
   border-color: var(--line-strong);
   background: var(--surface-hover);
 }
-.hub-card h3,
 .related h3 {
   margin: 0;
   font-size: 1.08rem;
   line-height: 1.5;
 }
-.hub-card p,
 .related p {
   color: var(--ink-2);
   font-size: 0.95rem;
   line-height: 1.75;
 }
-.hub-card .more,
 .related .more {
   margin-top: 2px;
   color: var(--brand);
@@ -448,11 +442,7 @@ html[lang="en"] .prose li {
   font-weight: 700;
 }
 @media (min-width: 760px) {
-  .hub-grid,
   .related { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-}
-@media (min-width: 1000px) {
-  .hub-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* ── Screenshots ──────────────────────────────────────────────────────── */

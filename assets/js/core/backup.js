@@ -78,5 +78,5 @@
     return "Couldn't save the backup. Try again.";
   }
 
-  VS.backup = { text, save, errorText, fileName };
+  VS.backup = { save, errorText, fileName };
 })();

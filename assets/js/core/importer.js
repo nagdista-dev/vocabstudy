@@ -145,5 +145,5 @@
       return Object.assign(w, { line, issues });
   }
 
-  VS.importer = { parse, checkWord, FIELDS, LEVELS, TYPES };
+  VS.importer = { parse, checkWord, LEVELS, TYPES };
 })();

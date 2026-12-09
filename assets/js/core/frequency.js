@@ -78,7 +78,5 @@
       const r = this.rank(word);
       return Object.assign({ rank: r }, BANDS.find((b) => r < b.below) || BANDS[BANDS.length - 1]);
     },
-
-    BANDS,
   };
 })();

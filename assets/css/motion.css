@@ -81,7 +81,6 @@
 @media (max-width: 599px) {
   .word-card[open] .word-card-shell { animation-name: card-up; }
 }
-.word-traps[open] .traps,
 .add-more[open] .word-form { animation: open-in var(--base) var(--ease) both; }
 
 /* A deleted row leaves before the list closes the gap: one short fade,

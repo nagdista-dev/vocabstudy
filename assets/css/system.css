@@ -11,7 +11,7 @@
 
 /* ── Touch floor: 44 px ─────────────────────────────────────────── */
 .today-steps a, .chip, .bar-link, .bar-index, .seg button, .word-other, .word-hear,
-.speak-btn, .icon-btn, .backup-dismiss, .tab-btn, .import-tabs button, .import-tabs a,
+.speak-btn, .icon-btn, .backup-dismiss,
 .lib-actions > summary, .lib-bar summary, .lib-filter-btn, .meaning-list .btn, .mine-del,
 .summary-actions .btn, .empty-actions .btn, .row-actions .btn,
 .index-link, .index-jump button {
@@ -33,7 +33,7 @@
 /* ── Focus you can always see ───────────────────────────────────── */
 /* Fields used a pale --brand-soft glow (about 1.2:1 on white): now a solid ring in the action colour. */
 .form-field input:focus-visible, .form-field select:focus-visible, .form-field textarea:focus-visible,
-.note textarea:focus-visible, .import-text:focus-visible, .reset-word:focus-visible,
+.note textarea:focus-visible, .reset-word:focus-visible,
 input:focus-visible, textarea:focus-visible, select:focus-visible {
   outline: 2px solid var(--brand); outline-offset: 2px;
 }

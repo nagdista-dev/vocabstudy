@@ -336,31 +336,6 @@
     return lines.slice(0, -2).concat([prev.join(" "), moved]);
   }
 
-  /* The app mark, without its blue tile: an ivory V over the yellow
-     highlighter. It reads on the navy field and in print. */
-  function drawMark(ctx, x, y, size, color, underline, lw) {
-    const s = size / 24;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(s, s);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lw || 3.2;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.beginPath();
-    ctx.moveTo(3, 3);
-    ctx.lineTo(12, 19);
-    ctx.lineTo(21, 3);
-    ctx.stroke();
-    ctx.strokeStyle = underline;
-    ctx.lineWidth = 3.4;
-    ctx.beginPath();
-    ctx.moveTo(1.5, 23);
-    ctx.lineTo(22.5, 23);
-    ctx.stroke();
-    ctx.restore();
-  }
-
   /* ── Measurement ───────────────────────────────────────────────── */
 
   function wordOptions(ctx, text, F, maxW, maxH) {

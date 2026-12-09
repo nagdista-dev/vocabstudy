@@ -350,7 +350,6 @@
 .badge.lvl-b { background: var(--lvl-b-soft); color: var(--lvl-b); }
 .badge.lvl-c { background: var(--lvl-c-soft); color: var(--lvl-c); }
 .badge.is-known { background: var(--good-soft); color: var(--good); }
-.badge.is-learning { background: var(--mark-soft); color: var(--on-mark-soft); }
 
 .progress {
   height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden;
@@ -372,14 +371,6 @@
   color: inherit;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
-
-/* Progress ring (VS.ui.ring) */
-.ring { position: relative; display: inline-grid; place-items: center; flex: none; width: var(--size); height: var(--size); }
-.ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
-.ring circle { fill: none; stroke-width: 4.5; }
-.ring-bg { stroke: var(--surface-2); }
-.ring-fill { stroke: var(--good); stroke-linecap: round; transition: stroke-dashoffset var(--slow) var(--ease); animation: ring-in var(--draw) var(--ease) both; }
-.ring b { font-size: calc(var(--size) * .24); font-variant-numeric: tabular-nums; color: var(--ink-2); }
 
 /* Your note on a word (VS.ui.noteBox) */
 .note { display: grid; gap: var(--s-2); }
@@ -631,7 +622,7 @@ body:has(.index-dialog[open]) .break-card { display: none; }
   border: 1px solid var(--line); border-radius: var(--r-lg);
   background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-2);
-  isolation: isolate; z-index: var(--z-modal);
+  isolation: isolate; z-index: var(--z-dialog);
   transform-origin: top right;
 }
 [dir="rtl"] .index-dialog { transform-origin: top left; }
@@ -1031,7 +1022,6 @@ kbd {
 .traps li { display: flex; gap: var(--s-2); align-items: baseline; font-size: var(--text-sm); color: var(--ink-2); line-height: 1.45; text-align: start; }
 .traps li .icon { flex: none; color: var(--ink-3); transform: translateY(2px); }
 .traps b { color: var(--ink); font-weight: 600; }
-.flash-traps { justify-self: center; padding: var(--s-2) var(--s-3); border-radius: var(--r-md); background: var(--surface-2); }
 
 /* The Arabic-keyboard note (VS.ui.watchKeyboard): advice, not an error. */
 .kb-warn {
@@ -1082,7 +1072,6 @@ kbd {
   background: var(--surface-2); color: var(--ink);
   font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere;
 }
-.flash-similar { justify-self: center; max-width: 100%; }
 
 /* A word inside an example: tap it to keep it in the wallet. The faint
    dotted underline is the standing invitation (touch has no hover); the
@@ -1099,12 +1088,6 @@ kbd {
   background: var(--brand-soft); text-decoration-color: var(--brand); border-radius: 3px;
 }
 .tap-word.is-kept { color: var(--brand); text-decoration-color: var(--brand-soft); }
-.tap-hint {
-  display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0;
-  color: var(--ink-3); font-size: var(--text-xs); line-height: 1.5; text-align: center;
-}
-.tap-hint .icon { flex: none; width: 14px; height: 14px; }
-
 /* A tapped word's card: the word, its Arabic, and one choice (Keep in
    wallet). It floats (fixed) next to the word with a pointer, never moves
    the text, and follows the word while the page scrolls. One elevation:
@@ -1429,13 +1412,6 @@ kbd {
 }
 .mine-fix { margin-inline-start: var(--s-2); font-weight: 600; }
 
-/* Word page: the extras (similar words, goes with) wait behind one row (V2.6). */
-.word-more > summary { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap); cursor: pointer;
-  list-style: none; color: var(--ink-2); font-weight: 600; font-size: var(--text-sm); }
-.word-more > summary::-webkit-details-marker { display: none; }
-.word-more[open] .word-more-chev { transform: rotate(90deg); }
-.word-more-chev { transition: transform var(--fast); }
-
 /* The ruler (VS.ui.ruler, V4.2): six spaced days as six cells of a school
    ruler. Reached days wear the highlighter; today's day is solid. */
 .ruler-mini {
@@ -1613,8 +1589,6 @@ kbd {
   background: var(--brand-soft); color: var(--ink); font-size: var(--text-sm); }
 .remind-sum .icon { color: var(--brand); flex: none; }
 
-.btn-small { min-height: 38px; padding: 0 var(--s-3); gap: 6px; font-size: var(--text-sm); }
-@media (pointer: coarse) { .btn-small { min-height: var(--tap); } }
 /* Settings: the same two buttons, for good. */
 .feedback-setting .row .btn { gap: var(--s-2); }
 

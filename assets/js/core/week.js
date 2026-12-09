@@ -106,7 +106,6 @@
   /* Accuracy after 7 answers on day 1 ("29%") says more about luck than about
      the learner. It shows from 30 answers on; before that, how many are left. */
   const ACCURACY_FROM = 30;
-  VS.ACCURACY_FROM = ACCURACY_FROM;
   VS.accuracyText = (right, answered) => answered >= ACCURACY_FROM
     ? Math.round((right / answered) * 100) + "%"
     : VS.html`<span class="muted-num rail-later">after ${ACCURACY_FROM - answered} more ${ACCURACY_FROM - answered === 1 ? "answer" : "answers"}</span>`;
@@ -117,8 +116,6 @@
   let startMastered = null;
 
   VS.milestones = {
-    LIST: MILESTONES,
-
     /** The next milestone and how far along you are. */
     next() {
       const m = VS.store.totals().mastered;

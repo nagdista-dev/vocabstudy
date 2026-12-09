@@ -7,8 +7,7 @@
      2. Learn new words  the next words you added (Settings → New words per day)
      3. Practise today's words — Quiz, Spell, Match (and Speak when it's on)
 
-     VS.today.plan()   → { steps, next, learned, newLeft } — data only
-     VS.today.strip()  → the card's markup
+     VS.today.strip()  → the card's markup (plan data stays module-private)
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -264,7 +263,6 @@
       "URL:" + url,
       "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:Time for VocabStudy", "TRIGGER:PT0M", "END:VALARM",
       "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-    VS.lastIcs = ics;                                // for checking in the browser console
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
     a.download = "vocabstudy-reminder.ics";
@@ -306,5 +304,5 @@
       </section>`;
   }
 
-  VS.today = { plan, strip };
+  VS.today = { strip };
 })();

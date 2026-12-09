@@ -131,5 +131,5 @@
     return parts.join(" · ");
   }
 
-  VS.filters = { DEFAULTS, STATUS, ADDED, SORTS, BOXES, FREQ, parse, query, apply, describe, active };
+  VS.filters = { DEFAULTS, STATUS, ADDED, SORTS, BOXES, parse, query, apply, describe, active };
 })();

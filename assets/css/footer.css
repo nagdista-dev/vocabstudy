@@ -52,66 +52,12 @@
 }
 .foot-brand-link:hover { color: var(--brand); }
 .foot-mark { width: 32px; height: 32px; flex: none; }
-.foot-title {
-  margin: 0;
-  max-width: 38ch;
-  color: var(--ink-2);
-  font-family: var(--font-body);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-html[lang="ar"] .foot-title {
-  font-family: var(--font-arabic);
-  line-height: 1.7;
-}
 .foot-tagline {
   margin: 0;
   max-width: 36ch;
   color: var(--ink-2);
   font-size: var(--text-sm);
   line-height: 1.6;
-}
-.foot-about {
-  max-width: 44ch;
-  color: var(--ink-3);
-  font-size: var(--text-xs);
-  line-height: 1.6;
-}
-.foot-about summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  width: fit-content;
-  min-height: var(--tap);
-  color: var(--ink-2);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  line-height: 1.4;
-  cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  list-style: none;
-}
-.foot-about summary::-webkit-details-marker { display: none; }
-.foot-about summary:hover { color: var(--brand); }
-.foot-about summary .icon {
-  width: 15px;
-  height: 15px;
-  transition: transform var(--fast);
-}
-.foot-about[open] summary .icon { transform: rotate(180deg); }
-.foot-about p {
-  margin: 0;
-  max-width: 44ch;
-  color: var(--ink-3);
-  font-size: var(--text-xs);
-  line-height: 1.6;
-}
-@media (min-width: 600px) {
-  .foot-about summary { min-height: 32px; }
 }
 .foot-note {
   display: flex;

@@ -618,14 +618,9 @@
   }
 
   VS.autofill = {
-    lookup,
     enabled,
     /** Every meaning of a word, most common first (Edit → Other meanings). */
     async senses(word, context) { return (await lookup(word, context)).senses; },
-    /** The checked meanings of a word (assets/data/overrides.js), or null. */
-    checked: (word) => overrideSenses(word),
-    /** Which meaning a sentence points to (index, or -1): exposed for tests and the review harness. */
-    senseFor: (senses, context, word) => senseFor(senses, context, word),
     /** Arabic for one meaning that has none yet (picked in Other meanings): "" if it can't be found. */
     async arabicOf(sense) {
       const m = Object.assign({ synonyms: [] }, sense, { arabic: "" });

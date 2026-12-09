@@ -11,7 +11,6 @@
    `k` names the fields after word and sense, one letter each:
        a arabic · d definition · e example · p type · l level · i ipa · c context
 
-     VS.share.FIELDS                    the letters and the word keys they stand for
      VS.share.encode(list)  → Promise<payload>    list: { title, from, note, keys, words }
      VS.share.decode(payload) → Promise<list>     throws "broken" | "old-browser" | "version"
      VS.share.link(payload) → the full address to send
@@ -86,5 +85,5 @@
   /** The address to send: the app's own folder (never index.html), the list after "#". */
   const link = (payload) => location.origin + (VS.cleanPath ? VS.cleanPath() : location.pathname) + "#/shared?d=" + payload;
 
-  VS.share = { FIELDS, LIMITS, encode, decode, link };
+  VS.share = { LIMITS, encode, decode, link };
 })();

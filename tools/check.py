@@ -243,8 +243,23 @@ def check_db(errors: list[str]) -> None:
             errors.append("test_db.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
+def check_js_syntax(errors: list[str]) -> None:
+    """Every shipped script parses. Node is required: a missing Node is an
+    error here (once), not a silent skip of every Node-gated check below."""
+    node = shutil.which("node")
+    if not node:
+        errors.append("Node.js is required to check JavaScript syntax and run the Node tests")
+        return
+    for js in sorted((ROOT / "assets").glob("js/**/*.js")) + sorted((ROOT / "assets").glob("data/*.js")):
+        run = subprocess.run([node, "--check", str(js)], capture_output=True, text=True)
+        if run.returncode:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append(f"{js.relative_to(ROOT)}: syntax error — {detail[0] if detail else run.returncode}")
+
+
 def main(argv: list[str]) -> int:
     errors: list[str] = []
+    check_js_syntax(errors)
     check_pages(errors)
     check_storage(errors)
     check_db(errors)

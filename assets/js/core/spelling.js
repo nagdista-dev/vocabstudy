@@ -19,7 +19,6 @@
    words, names and slang are real words too.
 
      VS.spelling.known(word)       → in the common-words list?
-     VS.spelling.local(text)       → nearest common spelling, or "" (sync)
      VS.spelling.suggest(text)     → Promise of a better spelling, or ""
      VS.spelling.confirm(text, el) → Promise of the word to add, or null
                                      (shows "Did you mean …?" under el)
@@ -293,6 +292,6 @@
   // Leaving the screen (or typing something else) closes the question.
   window.addEventListener("hashchange", () => close(null));
 
-  VS.spelling = { known, local, suggest, confirm, chooseEnglish, english, isOpen: () => !!open, cancel: () => close(null),
+  VS.spelling = { known, suggest, confirm, chooseEnglish, cancel: () => close(null),
                   kept: (word) => keptWords.has(String(word || "").trim().toLowerCase()) };
 })();

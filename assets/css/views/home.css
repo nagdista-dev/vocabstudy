@@ -131,10 +131,6 @@
    The highlighter still draws under what you type; the bar stays a
    utility, not the first screen. */
 .quick-add { display: grid; gap: 6px; margin: var(--s-4) 0 0; max-width: none; }
-.quick-label {
-  font-family: var(--font-display); font-size: var(--text-lg); line-height: 1.2;
-  font-weight: 700; color: var(--ink);
-}
 .quick-add .hint { font-size: max(.82rem, 13px); line-height: 1.5; }
 .quick-add .hint a { font-weight: 600; white-space: nowrap; }
 .add-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); align-items: stretch; }

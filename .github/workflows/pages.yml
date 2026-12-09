@@ -28,6 +28,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      # tools/check.py runs its JavaScript syntax pass and Node tests here;
+      # without a Node step they would skip silently (check_js_syntax errors).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       # Real articles from The Conversation, refreshed for the day. If the
       # feed is unreachable the script keeps the last file, so the deploy
       # still has a reading room.

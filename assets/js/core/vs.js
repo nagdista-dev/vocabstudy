@@ -268,8 +268,6 @@
     }
     return a;
   };
-  VS.sample = (list, n) => VS.shuffle(list).slice(0, n);
-
   VS.escapeRegExp = (s) => String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
   VS.levelGroup = (level) => "lvl-" + String(level || "B").charAt(0).toLowerCase();

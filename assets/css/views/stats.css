@@ -49,7 +49,6 @@
 }
 
 /* Memory strength: one hue, light → dark as memory gets stronger. */
-.bar.seq-0 { background: var(--line-strong); }
 .bar.seq-1 { background: color-mix(in srgb, var(--brand) 30%, var(--surface)); }
 .bar.seq-2 { background: color-mix(in srgb, var(--brand) 45%, var(--surface)); }
 .bar.seq-3 { background: color-mix(in srgb, var(--brand) 60%, var(--surface)); }

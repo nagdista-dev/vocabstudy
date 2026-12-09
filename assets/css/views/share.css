@@ -161,8 +161,6 @@
    the invitation slip on Today. The sheet is the learner's own Arabic,
    then one row of channels — no account, no tracking, nothing about them
    in the link. */
-.share-app-btn { color: var(--brand); }
-.share-app-btn:hover { background: var(--brand-soft); color: var(--brand); }
 
 .app-share-body { display: grid; gap: var(--s-3); min-width: 0; padding: var(--s-4) var(--s-5) var(--s-5); }
 .app-share-body > .hint { margin: 0; }

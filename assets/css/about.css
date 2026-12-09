@@ -112,7 +112,6 @@ main, .top-inner {
 .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
 .btn-quiet { background: transparent; border-color: transparent; color: var(--ink-2); }
 .btn-quiet:hover { background: var(--surface-2); color: var(--ink); }
-.btn-small { min-height: 44px; padding: 0 16px; font-size: .95rem; }
 
 /* ── Hero: the claim, then the actual first screen ────────────── */
 .hero {
