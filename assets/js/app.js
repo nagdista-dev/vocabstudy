@@ -86,6 +86,22 @@
     return { view: "library", query: "" };
   }
 
+  /* Lazy screens: heavy views that most visits never open. Their script
+     (and stylesheet) loads on first entry — from the offline precache, so
+     it is instant there — and the old screen stays up meanwhile. */
+  const LAZY = {
+    image: ["assets/js/views/word-image.js", "assets/css/views/word-image.css"],
+    print: ["assets/js/views/print.js", "assets/css/views/print.css"],
+    pairs: ["assets/js/views/pairs.js", "assets/css/views/pairs.css"],
+    share: ["assets/js/views/share.js", "assets/css/views/share.css"],
+    transfer: ["assets/js/views/transfer.js", null],
+  };
+  let navToken = 0;
+  function loadLazyView(name) {
+    const [src, css] = LAZY[name];
+    return VS.loadView(src).then(() => (css ? VS.loadStyle(css) : null));
+  }
+
   let current = null;     // { name, view, params }
   let entering = false;   // true for the first render of a screen: only then does it fade in
   const viewRoot = VS.$("#view");
@@ -99,6 +115,7 @@
   }
 
   function go() {
+    const token = ++navToken;
     let params = parse(location.hash);
     if (params.view === "library" && firstRun()) {
       // replace, not push: the empty Today is not a place to go back to.
@@ -110,6 +127,15 @@
     if (params.view === "library" && /^#\/words(?:[/?]|$)/.test(location.hash)) {
       VS.replaceAddress("#/" + (params.query ? "?" + params.query : ""));
       params = parse(location.hash);
+    }
+    if (LAZY[params.view] && !VS.views[params.view]) {
+      loadLazyView(params.view).then(() => {
+        if (token === navToken && parse(location.hash).view === params.view) go();
+      }).catch(() => {
+        if (token !== navToken) return;
+        viewRoot.innerHTML = String(html`<div class="page view-enter"><div class="empty"><h1>Couldn't load this screen</h1><p>Check your connection and try again.</p><button class="btn btn-primary" type="button" data-action="reload">Reload</button></div></div>`);
+      });
+      return;
     }
     const view = VS.views[params.view] || VS.views.library;
     closeIndex();
@@ -175,6 +201,14 @@
     dlg.scrollTop = dlgTop;
     restoreFocus(focused, dlg);
   }
+
+  /* The card studio's door, eager so the word card can offer it before
+     the studio script has ever loaded; the studio file replaces this
+     with its own identical handler once loaded. */
+  VS.openWordImage = (id) => {
+    if (VS.closeWordCard) VS.closeWordCard();
+    loadLazyView("image").then(() => { location.hash = "#/image?id=" + encodeURIComponent(id); }).catch(() => {});
+  };
 
   VS.app = {
     render,
@@ -879,6 +913,7 @@
   const GLOBAL = (VS.actions = VS.actions || {});
   Object.assign(GLOBAL, {
     speak(el) { VS.speech.say(el.dataset.say, el); },
+    "word-image"(el) { VS.openWordImage(el.dataset.id); },
     "share-app"() { closeIndex(); VS.openAppShare(); },
     "toggle-index"() { indexOpen() ? closeIndex() : openIndex(); },
     "close-index"() { closeIndex(); },

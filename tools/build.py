@@ -41,15 +41,11 @@ STYLES = [
     "assets/css/views/articles.css",  # the reading room and the reader
     "assets/css/views/activities.css",
     "assets/css/views/stats.css",
-    "assets/css/views/print.css",
     "assets/css/views/import.css",
     "assets/css/views/data.css",
     "assets/css/views/wallet.css",
-    "assets/css/views/pairs.css",     # the two words you mix up, the difference, the trap
-    "assets/css/views/share.css",
     "assets/css/views/reset.css",
     "assets/css/word-card.css",     # the word, opened over the list (a native dialog)
-    "assets/css/views/word-image.css",  # the word as a shareable card image
     "assets/css/motion.css",
     "assets/css/system.css",        # the floors: 44px targets, visible focus, one stacking order (v10)
     "assets/css/glass.css",         # the tenth accent: Liquid Glass material
@@ -86,7 +82,6 @@ SCRIPTS = [
     "assets/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
     "assets/js/core/ai-prompt.js",        # AI prompt builders + answer parsers (split from views/shared.js)
     "assets/js/views/shared.js",
-    "assets/js/views/word-image.js",   # a word as a shareable card image (Canvas + QR)
     "assets/js/views/home.js",
     "assets/js/views/start.js",        # first run: country + level → five starter cards
     "assets/js/views/cards.js",
@@ -101,15 +96,11 @@ SCRIPTS = [
     "assets/js/views/stats.js",
     "assets/js/views/week.js",
     "assets/js/views/progress.js",     # Progress: week report + charts (stats/week land here)
-    "assets/js/views/print.js",
     "assets/js/views/import.js",
     "assets/js/views/import-ai.js",    # With AI wizard (split from import.js; loads after it)
     "assets/js/views/import-text.js",  # From text (split from import.js; loads after it)
     "assets/js/views/wallet.js",
-    "assets/js/views/pairs.js",        # confusing pairs: two words, the AI's difference, kept
-    "assets/js/views/share.js",        # Share with: send words as a link / QR / message / file, and receive them
     "assets/js/views/data.js",
-    "assets/js/views/transfer.js",
     "assets/js/views/reset.js",
     "assets/js/shell-menu.js",     # Menu panel data (extracted from app.js)
     "assets/js/shell-settings.js", # Settings sheet markup (extracted from app.js)
@@ -175,6 +166,11 @@ def write_service_worker() -> None:
     files += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "assets" / "fonts").glob("*.woff2"))
     files += ["assets/vendor/html2pdf.bundle.min.js", "assets/vendor/qrcode.js", "assets/vendor/jsQR.js",
               "assets/data/frequency.js", "assets/data/articles.js"]
+    # Lazy screens (app.js LAZY): precached plain so first entry works offline.
+    files += ["assets/js/views/word-image.js", "assets/js/views/print.js", "assets/js/views/pairs.js",
+              "assets/js/views/share.js", "assets/js/views/transfer.js",
+              "assets/css/views/word-image.css", "assets/css/views/print.css",
+              "assets/css/views/pairs.css", "assets/css/views/share.css"]
     # The photographs are part of the offline promise, not a remote asset.
     files += ["assets/img/wallet-page.webp", "assets/img/library-aisle.webp"]
     stamp_src = "|".join(files)

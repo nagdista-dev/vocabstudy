@@ -309,6 +309,42 @@
     return loading[src];
   };
 
+  /** Load one of the app's own view scripts on first use (lazy screens:
+      word-image, print, pairs, share, transfer). Resolves on load
+      regardless of globals; the promise is cached, a failure can retry. */
+  const loadingViews = {};
+  VS.loadView = function (src) {
+    if (!loadingViews[src]) {
+      loadingViews[src] = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = () => resolve();
+        s.onerror = () => { delete loadingViews[src]; s.remove(); reject(new Error("missing " + src)); };
+        document.head.appendChild(s);
+      });
+    }
+    return loadingViews[src];
+  };
+
+  /** Load a view stylesheet on first use, inserted before motion.css so
+      the cascade order (views, then motion/system/glass) is preserved. */
+  const loadingStyles = {};
+  VS.loadStyle = function (href) {
+    if (document.querySelector('link[href="' + href + '"]')) return Promise.resolve();
+    if (!loadingStyles[href]) {
+      loadingStyles[href] = new Promise((resolve, reject) => {
+        const l = document.createElement("link");
+        l.rel = "stylesheet";
+        l.href = href;
+        l.onload = () => resolve();
+        l.onerror = () => { delete loadingStyles[href]; l.remove(); reject(new Error("missing " + href)); };
+        const motion = document.querySelector('link[href*="css/motion.css"]');
+        if (motion) motion.before(l); else document.head.appendChild(l);
+      });
+    }
+    return loadingStyles[href];
+  };
+
   let toastTimer;
   let toastCap;            // the hard limit: a hovered or focused toast still goes away
   let undos = [];          // what "Undo" will take back, newest last (several changes in a row add up)
