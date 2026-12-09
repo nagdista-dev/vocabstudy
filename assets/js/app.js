@@ -53,14 +53,15 @@
     const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
     const parts = path.split("/").filter(Boolean);
     if (parts[0] === "start") return { view: "start" };
-    // Today (#/) and the whole library (#/words) are one view with two pages:
-    // the reviews kept finding the plan and the library crowded on one phone screen.
-    if (!parts.length || parts[0] === "words") return { view: "library", query, words: parts[0] === "words" };
+    // One home: the library (#/). The plan sits on top of the whole word
+    // list; #/words (the old second page) lands here too, its address
+    // rewritten in go() so bookmarks and shared filter links keep working.
+    if (!parts.length || parts[0] === "words") return { view: "library", query };
     if (parts[0] === "add") return { view: "import", query };
     if (parts[0] === "data") return { view: "data" };
     if (parts[0] === "reset") return { view: "reset" };
     if (parts[0] === "transfer") return { view: "transfer" };
-    if (parts[0] === "stats") return { view: "stats" };
+    if (parts[0] === "progress" || parts[0] === "stats" || parts[0] === "week") return { view: "progress", query };
     if (parts[0] === "wallet") return { view: "wallet", query };
     // Confusing pairs: the list, a new comparison, or one saved pair.
     if (parts[0] === "pairs") {
@@ -78,7 +79,6 @@
     if (parts[0] === "share") return { view: "share", query };          // Share with: send words (docs/SHARE.md)
     if (parts[0] === "shared") return { view: "shared", query };        // …and open words a friend sent
     if (parts[0] === "image") return { view: "image", query };          // the card studio for one word
-    if (parts[0] === "week") return { view: "week", query };
     // An optional last part picks the layout: #/print/pick/test?level=B2
     if (parts[0] === "print" && PRINT_SCOPES.includes(parts[1])) return { view: "print", scope: parts[1], layout: parts[2], query };
     if (parts[0] === "recall") return { view: "recall", scope: "recall" };
@@ -105,6 +105,12 @@
       // replace, not push: the empty Today is not a place to go back to.
       VS.replaceAddress("#/start");
       params = parse("#/start");
+    }
+    // The old #/words page merged into the library: land on #/ with the
+    // same filters in the address, so saved links keep their list.
+    if (params.view === "library" && /^#\/words(?:[/?]|$)/.test(location.hash)) {
+      VS.replaceAddress("#/" + (params.query ? "?" + params.query : ""));
+      params = parse(location.hash);
     }
     const view = VS.views[params.view] || VS.views.library;
     closeIndex();
@@ -197,35 +203,30 @@
   };
 
   /* ── Navigation ──────────────────────────────────────────────────
-     One list of destinations, drawn three ways: five labelled links in
-     the top bar on wide screens, a bottom tab bar on phones and tablets
-     (where the thumb is), and the Menu — every place in the app,
-     including the ones that would crowd a bar. Add is the bar's one
-     action, not a sixth destination. Activities hide the bars so
-     nothing distracts. */
+  /* One list of destinations, drawn the same way everywhere: five labelled
+     links in the top bar on wide screens and a bottom tab bar on phones
+     (where the thumb is) — the same five in the same order, so the mental
+     model does not change at 1024px. Add is the raised centre tab on
+     phones. The Menu holds every other place. Activities hide the bars
+     so nothing distracts. */
   const NAV = [
-    { id: "home", label: "Today", icon: "home", href: () => "#/", match: ["library"] },
-    { id: "words", label: "Words", icon: "book", href: () => "#/words", match: ["library"] },
-    { id: "read", label: "Read", icon: "read", href: () => "#/articles", match: ["articles", "article"] },
+    { id: "library", label: "Library", icon: "book", href: () => "#/", match: ["library"] },
     { id: "recall", label: "Recall", icon: "review", href: () => "#/recall", match: ["recall"] },
-    { id: "wallet", label: "Wallet", icon: "wallet", href: () => "#/wallet", match: ["wallet"] },
     { id: "add", label: "Add", icon: "plus", href: () => "#/add", match: ["import"] },
+    { id: "wallet", label: "Wallet", icon: "wallet", href: () => "#/wallet", match: ["wallet"] },
+    { id: "progress", label: "Progress", icon: "chart", href: () => "#/progress", match: ["progress"] },
   ];
-  // The phone bar has its own order: the one action sits in the centre,
-  // between the two library doors and the two study/collection doors.
-  // Desktop keeps the labelled order, with Add last after Wallet.
-  const BAR_ORDER = ["home", "words", "read", "recall", "wallet", "add"];
-  const TAB_ORDER = ["home", "words", "add", "recall", "wallet"];
+  const BAR_ORDER = ["library", "recall", "add", "wallet", "progress"];
+  const TAB_ORDER = ["library", "recall", "add", "wallet", "progress"];
   const ACTIVITIES = ["cards", "quiz", "spell", "match", "recall", "speak", "write"];
   // Screens that live only in the Menu: the trigger keeps a small dot for
   // them, so a learner knows the screen they are on is still inside the panel.
-  const INDEX_PLACES = ["stats", "week", "share", "shared", "print", "data", "transfer",
+  const INDEX_PLACES = ["progress", "share", "shared", "print", "data", "transfer",
     "cards", "quiz", "spell", "match", "speak", "write", "articles", "article",
     "pairs"];
 
   function navOn(n) {
-    if (n.id === "home") return current.name === "library" && !current.params.words;
-    if (n.id === "words") return current.name === "library" && !!current.params.words;
+    if (n.id === "library") return current.name === "library";
     // A quick review is still Recall: the bar keeps its place even though
     // the Menu names the narrower door.
     if (n.id === "recall") return current.name === "recall";
@@ -275,7 +276,7 @@
     if (tabBar) {
       // The bar changes only when the place or a count does. Anything else
       // (typing, a setting, a re-render) leaves the links — and focus — alone.
-      const sig = [current.name, current.params.scope || "", current.params.words ? 1 : 0, due, kept].join("|");
+      const sig = [current.name, current.params.scope || "", due, kept].join("|");
       if (sig !== lastTabSig) {
         tabBar.innerHTML = String(html`${navMarkup(due, kept, "tab")}`);
         // A tab switch is the one moment the bar moves. Re-renders that keep
@@ -350,8 +351,7 @@
   function indexOn() {
     const p = current.params;
     return {
-      home: current.name === "library" && !p.words,
-      words: current.name === "library" && !!p.words,
+      library: current.name === "library",
       recall: current.name === "recall" && p.scope !== "quick",
       quick: current.name === "recall" && p.scope === "quick",
       learn: current.name === "cards" && p.scope === "new",
@@ -366,8 +366,7 @@
       pairs: current.name === "pairs",
       articles: current.name === "articles" || current.name === "article",
       print: current.name === "print",
-      stats: current.name === "stats",
-      week: current.name === "week",
+      progress: current.name === "progress",
       share: current.name === "share",
       shared: current.name === "shared",
       data: current.name === "data",
@@ -404,7 +403,7 @@
       {
         id: "study", title: "Study",
         links: [
-          { id: "home", label: "Today", detail: "Your plan, and where you left off", icon: "home", href: "#/", on: on.home, keywords: "home today plan start dashboard اليوم" },
+          { id: "library", label: "Library", detail: "Your plan, and every word", icon: "book", href: "#/", on: on.library, keywords: "library words home today plan start dashboard مكتبة اليوم" },
           { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due now` : "Nothing due — come back tomorrow", icon: "review", href: "#/recall", on: on.recall, count: t.due, keywords: "recall review due spaced repetition revision مراجعة تذكر" },
           { id: "quick", label: "5-minute review", detail: "The ten words that matter most", icon: "bolt", href: "#/quick", on: on.quick, keywords: "quick 5 five minute short review bolt مراجعة سريعة" },
           { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready for today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards", href: "#/new/cards", on: on.learn, keywords: "learn new words cards study flashcard تعلم كلمات جديدة" },
@@ -418,7 +417,6 @@
       {
         id: "library", title: "Library",
         links: [
-          { id: "words", label: "Your words", detail: "Search, filter and organise", icon: "book", href: "#/words", on: on.words, keywords: "words library search filter tags organise كلمات مكتبة" },
           { id: "add", label: "Add words", detail: "Type a word, or bring a list", icon: "plus", href: "#/add", on: on.add, keywords: "add import paste upload file csv tsv excel إضافة كلمات" },
           { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words saved from examples", icon: "wallet", href: "#/wallet", on: on.wallet, count: kept, keywords: "wallet saved keep examples محفظة" },
           { id: "pairs", label: "Words you mix up", detail: pairsKept ? `${VS.plural(pairsKept, "pair")} saved with the difference` : "The difference, kept where you can find it", icon: "swap", href: "#/pairs", on: on.pairs, count: pairsKept, keywords: "confusing pairs words you mix up difference compare affect effect فرق كلمتين تلخبط بينهم تشابه مقارنة" },
@@ -430,8 +428,7 @@
       {
         id: "progress", title: "Progress",
         links: [
-          { id: "stats", label: "Progress", detail: "Charts and memory boxes", icon: "chart", href: "#/stats", on: on.stats, keywords: "progress charts memory boxes streak statistics تقدم إحصائيات" },
-          { id: "week", label: "Your week", detail: "Saturday to Friday", icon: "clock", href: "#/week", on: on.week, keywords: "week weekly report saturday friday أسبوع تقرير" },
+          { id: "progress", label: "Progress", detail: "Your week, charts and memory boxes", icon: "chart", href: "#/progress", on: on.progress, keywords: "progress charts memory boxes streak statistics week weekly report saturday friday تقدم إحصائيات أسبوع تقرير" },
         ],
       },
       {

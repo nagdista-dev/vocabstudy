@@ -570,7 +570,7 @@
                   </figure>
                   <h2>Your wallet is empty</h2>
                   <p>Keep a word here when you meet it — type it in the pocket, or tap a word you don't know while reading and save it with its sentence. New words land in <b>${dest}</b>.</p>
-                  <div class="row empty-actions"><a class="btn" href="#/words">Open your words</a></div>
+                  <div class="row empty-actions"><a class="btn" href="#/">Open your library</a></div>
                 </div>`
               : html`
                 <div class="empty wallet-empty wallet-folder-empty">

@@ -5,8 +5,8 @@
    answers and time — each next to last week's — plus one short note from
    the teacher about what to do next week, and the next milestone.
 
-     #/week                 this week
-     #/week?start=2026-11-07  the week that starts on that Saturday
+     #/progress                 the week report, first on the page
+     #/progress?start=2026-11-07  the week that starts on that Saturday
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -72,33 +72,22 @@
   VS.ui.weekStrip = strip;
   VS.ui.milestone = milestone;
 
-  VS.views.week = {
-    title: () => "Your week",
-
-    start(p) {
-      const q = new URLSearchParams(p.query || "").get("start");
-      start = VS.week.range(q || undefined).start;
-    },
-
-    render() {
-      const w = VS.week.summary(start);
-      sofar = !!w.partial;
-      noLast = !w.last.answers && !w.last.met && !w.last.mastered;
-      const thisWeek = VS.week.range().start;
-      const prev = VS.dateKey(new Date(new Date(start + "T12:00:00").getTime() - 7 * 864e5));
-      const next = VS.dateKey(new Date(new Date(start + "T12:00:00").getTime() + 7 * 864e5));
-      const acc = w.answers ? Math.round((w.right / w.answers) * 100) : 0;
-      const head = w.mastered
-        ? html`You made <mark class="mark">${VS.plural(w.mastered, "word")}</mark> stick.`
-        : w.studied ? html`You studied on <mark class="mark">${VS.plural(w.studied, "day")}</mark>.`
-        : html`A quiet week.`;
-      return html`
-        <div class="page week-page view-enter">
-          <header class="wk-head">
-            <h1>${start === thisWeek ? "Your week" : "That week"}</h1>
-            <p class="hint">${VS.week.label(start)}</p>
-          </header>
-
+  /* The week report (card + milestone + week nav) for the Progress screen
+     (views/progress.js). The standalone week page retired into Progress in
+     the 2026-12-09 IA merge; #/week and #/stats now land there. */
+  function report(startKey) {
+    const w = VS.week.summary(startKey);
+    sofar = !!w.partial;
+    noLast = !w.last.answers && !w.last.met && !w.last.mastered;
+    const thisWeek = VS.week.range().start;
+    const prev = VS.dateKey(new Date(new Date(startKey + "T12:00:00").getTime() - 7 * 864e5));
+    const next = VS.dateKey(new Date(new Date(startKey + "T12:00:00").getTime() + 7 * 864e5));
+    const acc = w.answers ? Math.round((w.right / w.answers) * 100) : 0;
+    const head = w.mastered
+      ? html`You made <mark class="mark">${VS.plural(w.mastered, "word")}</mark> stick.`
+      : w.studied ? html`You studied on <mark class="mark">${VS.plural(w.studied, "day")}</mark>.`
+      : html`A quiet week.`;
+    return html`
           <section class="card wk-card" aria-labelledby="wk-title">
             <h2 id="wk-title" class="wk-headline">${head}</h2>
             ${strip(w)}
@@ -112,19 +101,18 @@
             <p class="wk-note">${icon("bulb", "icon-sm")}<span>${note(w)}</span></p>
           </section>
 
-          ${milestone()}
+      ${milestone()}
 
           <nav class="row wk-nav" aria-label="Other weeks">
-            <a class="btn btn-quiet" href="#/week?start=${prev}">${icon("arrow-left", "icon-sm")} Previous week</a>
-            ${start < thisWeek ? html`<a class="btn btn-quiet" href="#/week?start=${next}">Next week ${icon("arrow-right", "icon-sm")}</a>` : ""}
-            <a class="btn btn-primary" href="#/">Back to today</a>
+            <a class="btn btn-quiet" href="#/progress?start=${prev}">${icon("arrow-left", "icon-sm")} Previous week</a>
+            ${startKey < thisWeek ? html`<a class="btn btn-quiet" href="#/progress?start=${next}">Next week ${icon("arrow-right", "icon-sm")}</a>` : ""}
           </nav>
-        </div>`;
-    },
+`;
+  }
+  VS.ui.weekReport = report;
 
-    mount() {
-      // Opening the report marks it read: the home screen stops offering it.
-      if (start === VS.week.range().start || start === VS.week.reportDue()) VS.store.setWeekSeen(start);
-    },
+  /* Opening the report marks it read: the home screen stops offering it. */
+  VS.ui.weekSeenCheck = (startKey) => {
+    if (startKey === VS.week.range().start || startKey === VS.week.reportDue()) VS.store.setWeekSeen(startKey);
   };
 })();

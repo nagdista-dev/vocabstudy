@@ -29,6 +29,7 @@
    Search + an icon-only filter button on one row, status as a single
    scrollable row of counted chips. The list starts one short step below. */
 .lib-tools { display: grid; gap: var(--s-2); margin: 10px 0 var(--s-3); scroll-margin-top: calc(var(--bar-h) + 10px); }
+.lib-section { scroll-margin-top: calc(var(--bar-h) + var(--s-3)); }
 .lib-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); align-items: stretch; }
 .lib-search-row .field { min-height: 46px; }
 .lib-search-row input { font-size: 1rem; }

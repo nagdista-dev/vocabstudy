@@ -94,38 +94,23 @@
       </section>`;
   }
 
-  VS.views.stats = {
-    title: () => "Progress",
+  /* Sections for the Progress screen (views/progress.js): the standalone
+     stats page retired into Progress in the 2026-12-09 IA merge. The week
+     strip and milestone that used to top this page now come from the week
+     report (views/week.js), so they are not duplicated here. */
+  VS.ui.statsHead = () => html`
+    <header class="page-head"><div><h1>Progress</h1><p class="hint">Since ${longDate(VS.store.history()[0].date)}</p></div></header>`;
 
-    render() {
-      const t = VS.store.totals();
-      const history = VS.store.history();
-      const totalSec = history.reduce((n, r) => n + r.seconds, 0);
-      const answered = history.reduce((n, r) => n + r.answered, 0);
-      const right = history.reduce((n, r) => n + r.right, 0);
-      const d14 = lastDays(14);
-      const d30 = lastDays(30);
-      const boxes = VS.store.boxes();
-
-      if (!history.length) {
-        return html`<div class="page view-enter"><div class="empty">
-          <h1>Your progress shows up here</h1>
-          <p>Study a set or answer a quiz, and your days start filling in.</p>
-          <a class="btn btn-primary" href="#/">Start studying</a></div></div>`;
-      }
-
-      return html`
-        <div class="page view-enter">
-          <header class="page-head"><div><h1>Your progress</h1><p class="hint">Since ${longDate(history[0].date)}</p></div></header>
-
-          <section class="card stats-week" aria-labelledby="sw-title">
-            <div class="section-title"><h2 id="sw-title">This week</h2>
-              <a class="btn btn-quiet" href="#/week">Open your week ${icon("arrow-right", "icon-sm")}</a></div>
-            ${VS.ui.weekStrip(VS.week.summary())}
-            <p class="hint">Weeks run Saturday to Friday. The full report opens on Thursday.</p>
-          </section>
-          ${VS.ui.milestone()}
-
+  VS.ui.statsSections = () => {
+    const t = VS.store.totals();
+    const history = VS.store.history();
+    const totalSec = history.reduce((n, r) => n + r.seconds, 0);
+    const answered = history.reduce((n, r) => n + r.answered, 0);
+    const right = history.reduce((n, r) => n + r.right, 0);
+    const d14 = lastDays(14);
+    const d30 = lastDays(30);
+    const boxes = VS.store.boxes();
+    return html`
           <dl class="stat-tiles card">
             <div><dt>${icon("clock", "icon-sm")} Study time</dt><dd>${VS.formatDuration(totalSec)}</dd></div>
             <div><dt>${icon("flame", "icon-sm")} Days studied</dt><dd>${history.length} <small>${t.streak}-day streak</small></dd></div>
@@ -156,7 +141,6 @@
             })}
           </div>
           <p class="hint stats-note">Remember a word on its day and it moves one step along the ruler. Mastered means it came back after a week or more, and now waits two weeks.</p>
-        </div>`;
-    },
+`;
   };
 })();

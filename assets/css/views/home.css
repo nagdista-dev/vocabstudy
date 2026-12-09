@@ -289,15 +289,10 @@
    stats line stays on the desktop where it has room. */
 .lib-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-6); }
 .lib-head h2 { font-size: 1.4rem; line-height: 1.2; letter-spacing: -.015em; }
-/* Your words, its own page (#/words): the page title, then the tools. */
-.words-page .lib-head { margin-top: 0; margin-bottom: var(--s-5); flex-wrap: wrap; align-items: center; }   /* room before the search box */
+/* The word list inside the merged home: its title, then the tools. */
+.lib-section .lib-head { margin-bottom: var(--s-5); flex-wrap: wrap; align-items: center; }   /* room before the search box */
 .words-title { display: grid; gap: 2px; min-width: 0; }
-.words-page .lib-head h1 { font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -.02em; }
-/* Today: the newest few words, and the way to all of them. */
-.home-recent { margin-top: var(--s-6); }
-.home-recent-head { align-items: center; margin: 0 0 var(--s-3); }
-.home-all { display: inline-flex; align-items: center; gap: var(--s-1); min-height: var(--tap); font-weight: 600; text-decoration: none; white-space: nowrap; }
-.home-all:hover { text-decoration: underline; }
+.lib-section .lib-head h1 { font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.15; letter-spacing: -.02em; }
 .lib-stats {
   display: none;
   font-size: var(--text-xs); color: var(--ink-3);
@@ -331,8 +326,6 @@
   }
   .home-rail { display: grid; gap: var(--s-3); position: sticky; top: calc(var(--bar-h) + var(--s-4)); }
   .today-steps .is-quick { display: none; }
-  /* The rail stays beside an open word: the week and progress never vanish (owner's call). */
-  .words-page .home-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ── Desktop rail ───────────────────────────────────────────────

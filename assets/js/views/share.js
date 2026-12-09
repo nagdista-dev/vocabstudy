@@ -357,7 +357,7 @@
             ${r.done.kind === "wallet"
               ? html`<a class="btn btn-primary btn-lg" href="#/wallet?folder=${encodeURIComponent(walletFolder)}">Open ${walletName}</a>`
               : html`<a class="btn btn-primary btn-lg" href="#/pick/cards${r.done.tag ? "?tag=" + encodeURIComponent(r.done.tag) : ""}">${icon("play", "icon-sm")} Learn them now</a>
-                <a class="btn" href="#/words${r.done.tag ? "?tag=" + encodeURIComponent(r.done.tag) : ""}">See them in Words</a>`}
+                <a class="btn" href="#/${r.done.tag ? "?tag=" + encodeURIComponent(r.done.tag) : ""}">See them in your library</a>`}
             ${r.done.kind !== "wallet" && r.done.tag ? html`<a class="btn btn-quiet" href="#/share?tag=${encodeURIComponent(r.done.tag)}">${icon("share", "icon-sm")} Share them on</a>` : ""}
           </div>
         </div>

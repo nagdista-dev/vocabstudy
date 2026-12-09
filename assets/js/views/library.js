@@ -9,7 +9,7 @@
    exactly that list: practise it, print it, export it, reset it, or
    delete it.
 
-   The filters live in the address (#/words?status=learning&tag=IELTS),
+   The filters live in the address (#/?status=learning&tag=IELTS),
    via core/filters.js — so a list can be bookmarked, and every activity
    started from here works on the same words (#/pick/quiz?…).
    ------------------------------------------------------------------ */
@@ -22,8 +22,6 @@
   let f = F.parse("");
   let limit = PAGE;
   let panelOpen = false;
-  let page = "today";   // "today" (#/): the plan and a few recent words · "words" (#/words): the whole library
-  const RECENT = 5;
   const COMMUNITY_COOLDOWN_DAYS = 14;   // after the X, the invitation stays away this long
   let stepsRO = null;   // watches the one-row practice scroller for overflow
 
@@ -40,7 +38,7 @@
   /** Keep the address in step with the filters, without a new history entry. */
   function syncAddress() {
     const q = query();
-    VS.replaceAddress("#/words" + (q ? "?" + q : ""));
+    VS.replaceAddress("#/" + (q ? "?" + q : ""));
   }
 
   function select(name, label, options) {
@@ -190,7 +188,7 @@
     const last = start !== VS.week.range().start;
     return html`
       <div class="recall-strip week-ready">
-        <a class="recall-strip-main week-ready-main" href="#/week?start=${start}">
+        <a class="recall-strip-main week-ready-main" href="#/progress?start=${start}">
           <span class="week-ready-ico" aria-hidden="true">${icon("trophy")}</span>
           <span class="week-ready-copy"><b>${last ? "Last week's report" : "Your week is ready"}</b>
             <span class="hint">What you did, and one thing for next week.</span></span>
@@ -262,7 +260,7 @@
     return html`
       <aside class="home-rail" aria-label="Your week and progress">
         <section class="rail-card">
-          <div class="rail-head"><h2>This week</h2><a href="#/week">Open ${icon("arrow-right", "icon-sm")}</a></div>
+          <div class="rail-head"><h2>This week</h2><a href="#/progress">Open ${icon("arrow-right", "icon-sm")}</a></div>
           <ol class="rail-days" aria-label="Answers each day this week">
             ${week.days.map((d) => {
               const n = d.row ? d.row.answered : 0;
@@ -282,7 +280,7 @@
             ${icon("arrow-right", "icon-sm")}
           </a>` : ""}
         <section class="rail-card">
-          <div class="rail-head"><h2>Your progress</h2><a href="#/stats">Details</a></div>
+          <div class="rail-head"><h2>Your progress</h2><a href="#/progress">Details</a></div>
           <dl class="rail-stats">
             <div><dt>Streak</dt><dd>${t.streak} ${t.streak === 1 ? "day" : "days"}</dd></div>
             <div><dt>Mastered</dt><dd>${t.mastered} / ${t.words}</dd></div>
@@ -360,9 +358,9 @@
   }
 
   VS.views.library = {
-    title: () => (page === "words" ? "Your words" : "Today"),
+    title: () => "Library",
 
-    start(p) { f = F.parse(p.query); limit = PAGE; panelOpen = false; page = p.words ? "words" : "today"; },
+    start(p) { f = F.parse(p.query); limit = PAGE; panelOpen = false; },
 
     render() {
       const s = VS.store.statsFor(VS.allWords());
@@ -384,72 +382,61 @@
             </section>
           </div>`;
       }
-      if (page === "today") {
-        // Today: the plan, the add box and the newest few words — the library
-        // itself is one tap away, on its own tab.
-        const recent = F.apply(VS.allWords(), F.parse("")).slice(0, RECENT);
-        return html`
-          <div class="page home-page view-enter">
-            <div class="home-grid">
-              <div class="home-main">
-                ${VS.today.strip()}
-                ${weekReady()}
-                ${addBox()}
-                ${readingRow()}
-                ${communityCard()}
-                ${backupNudge()}
-                <section class="home-recent" aria-labelledby="recent-title">
-                  <header class="lib-head home-recent-head">
-                    <h2 id="recent-title">${s.total > RECENT ? "Newest words" : "Your words"}</h2>
-                    ${s.total > RECENT ? html`<a class="home-all" href="#/words">All ${s.total.toLocaleString("en-GB")} words ${icon("arrow-right", "icon-sm")}</a>` : ""}
-                  </header>
-                  <div class="word-list">${recent.map((w) => VS.ui.wordRow(w))}</div>
-                </section>
-              </div>
-              ${rail()}
-            </div>
-          </div>`;
-      }
       return html`
-        <div class="page home-page words-page view-enter">
+        <div class="page home-page view-enter">
           <div class="home-grid">
             <div class="home-main">
-              <header class="lib-head">
-                <div class="words-title">
-                  <h1>Your words</h1>
-                  <p class="lib-stats"><b>${s.total}</b> words<span aria-hidden="true">·</span><b>${s.learning}</b> learning<span aria-hidden="true">·</span><b>${s.mastered}</b> mastered</p>
-                </div>
-                <!-- Print & PDF in plain sight (it hid in the ⋯ menu): the words on screen, ready for paper. -->
-                <div class="words-head-actions">
-                  <a class="btn" href="#/share${query() ? "?" + query() : ""}">${icon("share", "icon-sm")} Share</a>
-                  <a class="btn" href="#/print/pick${query() ? "?" + query() : ""}">${icon("print", "icon-sm")} Print &amp; PDF</a>
-                </div>
-              </header>
+              ${VS.today.strip()}
+              ${weekReady()}
+              ${addBox()}
+              ${readingRow()}
+              ${communityCard()}
+              ${backupNudge()}
+              <section class="lib-section" aria-labelledby="libTitle">
+                <header class="lib-head">
+                  <div class="words-title">
+                    <h1 id="libTitle">Your words</h1>
+                    <p class="lib-stats"><b>${s.total}</b> words<span aria-hidden="true">·</span><b>${s.learning}</b> learning<span aria-hidden="true">·</span><b>${s.mastered}</b> mastered</p>
+                  </div>
+                  <!-- Print & PDF in plain sight (it hid in the ⋯ menu): the words on screen, ready for paper. -->
+                  <div class="words-head-actions">
+                    <a class="btn" href="#/share${query() ? "?" + query() : ""}">${icon("share", "icon-sm")} Share</a>
+                    <a class="btn" href="#/print/pick${query() ? "?" + query() : ""}">${icon("print", "icon-sm")} Print &amp; PDF</a>
+                  </div>
+                </header>
 
-              ${s.total < EARLY ? "" : html`<div class="lib-tools">
-                <div class="lib-search-row">
-                  <label class="field">
-                    ${icon("search", "icon-sm")}
-                    <span class="sr-only">Search the library</span>
-                    <input dir="auto" type="search" id="libSearch" value="${f.q}" placeholder="${narrow() ? "Search words" : "Search your words"}" autocomplete="off"
-                           aria-label="Search English, Arabic, definitions, examples, tags and your notes"/>
-                  </label>
-                  <button class="btn lib-filter-btn" type="button" data-action="lib-panel" aria-expanded="${panelOpen}" aria-controls="libPanel" aria-label="Filters">
-                    ${icon("settings", "icon-sm")}<span class="lib-filter-label">Filters</span><span class="pill" data-filter-pill ${on ? "" : VS.raw("hidden")}>${on}</span>
-                  </button>
-                </div>
-                ${statusChips(s)}
-                ${panel()}
-              </div>`}
+                ${s.total < EARLY ? "" : html`<div class="lib-tools">
+                  <div class="lib-search-row">
+                    <label class="field">
+                      ${icon("search", "icon-sm")}
+                      <span class="sr-only">Search the library</span>
+                      <input dir="auto" type="search" id="libSearch" value="${f.q}" placeholder="${narrow() ? "Search words" : "Search your words"}" autocomplete="off"
+                             aria-label="Search English, Arabic, definitions, examples, tags and your notes"/>
+                    </label>
+                    <button class="btn lib-filter-btn" type="button" data-action="lib-panel" aria-expanded="${panelOpen}" aria-controls="libPanel" aria-label="Filters">
+                      ${icon("settings", "icon-sm")}<span class="lib-filter-label">Filters</span><span class="pill" data-filter-pill ${on ? "" : VS.raw("hidden")}>${on}</span>
+                    </button>
+                  </div>
+                  ${statusChips(s)}
+                  ${panel()}
+                </div>`}
 
-                <div id="libResults">${results()}</div>
+                  <div id="libResults">${results()}</div>
+              </section>
             </div>
+            ${rail()}
           </div>
         </div>`;
     },
 
     mount(root) {
       if (stepsRO) { stepsRO.disconnect(); stepsRO = null; }
+      // Arriving from a saved or shared filter link (or a tag tap): the list
+      // is the destination, not the plan above it.
+      if (VS.app.params().query) {
+        const sec = VS.$(".lib-section", root);
+        if (sec) requestAnimationFrame(() => sec.scrollIntoView({ behavior: "auto", block: "start" }));
+      }
       const search = VS.$("#libSearch", root);
       if (search) {
         search.addEventListener("input", () => { f.q = search.value; limit = PAGE; syncAddress(); refreshResults(); });

@@ -1343,7 +1343,7 @@
         note.hidden = !w;
         note.innerHTML = w ? String(html`${icon("check", "icon-sm")} <span>“${w.word}” is already in your library${twins.length > 1 ? " (" + twins.length + " meanings)" : ""}. ${
             opts && opts.wallet ? "You don't need it in your wallet." : "Add a different Arabic meaning to keep another one."}</span>
-          <a href="#/words?q=${encodeURIComponent(w.word)}">Show it</a>`) : "";
+          <a href="#/?q=${encodeURIComponent(w.word)}">Show it</a>`) : "";
       };
       input.addEventListener("input", update);
       update();
@@ -1628,7 +1628,7 @@
     },
 
     /** Tags as small chips that open the library filtered by that tag. */
-    tags: (w) => w.tags.map((t) => html`<a class="tag" href="#/words?tag=${encodeURIComponent(t)}">#${t}</a>`),
+    tags: (w) => w.tags.map((t) => html`<a class="tag" href="#/?tag=${encodeURIComponent(t)}">#${t}</a>`),
 
     /** The small tag on a word row whose spelling looks wrong. */
     checkFlag(w) {

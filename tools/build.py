@@ -89,6 +89,7 @@ SCRIPTS = [
     "assets/js/views/articles.js",     # the reading room and one article at a time
     "assets/js/views/stats.js",
     "assets/js/views/week.js",
+    "assets/js/views/progress.js",     # Progress: week report + charts (stats/week land here)
     "assets/js/views/print.js",
     "assets/js/views/import.js",
     "assets/js/views/wallet.js",
