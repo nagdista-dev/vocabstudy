@@ -128,13 +128,91 @@
   const dialectLabel = (d) => d[0] === "msa" ? d[2] : d[3];
   VS.profileSet = () => !!(VS.myLevel() && VS.myDialect());
   const LEVEL_NAMES = { A1: "Beginner", A2: "Elementary", B1: "Intermediate", B2: "Upper-mid", C1: "Advanced", C2: "Proficient" };
-  const meLine = () => "I'm an Arabic speaker learning English at CEFR level " + VS.myLevel() +
-    ". Write every definition and example so a " + VS.myLevel() + " learner understands it easily.";
-  /** The "arabic:" line of every prompt: meanings in the learner's own Arabic. */
+  /* What "at my level" means, in numbers an AI can count. The level sentence
+     alone ("so a B1 learner understands it easily") changes almost nothing:
+     the model still writes C1 definitions for an A1 learner. So each level
+     carries its own caps — definition words, example words, the grammar the
+     example may use — and the card template repeats the caps on the very
+     lines being written, because a rule stated once at the top drifts away
+     by the last card of a long answer. */
+  const LEVEL_PROFILE = {
+    A1: { defMax: 8, exMax: 8, rules: "definition = one identifying phrase of at most 8 words (You drink it.); example = at most 8 words, present simple only, one short everyday sentence (I drink water every day.); no idioms, no relative clauses, no passive voice" },
+    A2: { defMax: 10, exMax: 10, rules: "definition = at most 10 words, one clause (a person who … is allowed); example = at most 10 words: present/past simple, can, will, imperatives, one short because-clause; everyday situations only" },
+    B1: { defMax: 12, exMax: 14, rules: "definition = one sentence of at most 12 words; example = at most 14 words: present/past simple and will, at most one subordinate clause (because, when, so); no passive, no present perfect, no conditionals" },
+    B2: { defMax: 15, exMax: 16, rules: "definition = at most 15 words in natural learner-dictionary English; example = at most 16 words, natural and clear, two clauses allowed; everyday English, not formal or academic unless the word itself is formal" },
+    C1: { defMax: 18, exMax: 18, rules: "definition = at most 18 words naming the exact sense and register; example = at most 18 words, natural and authentic — natural collocation matters more than simplicity; say formal or informal in the sense: line when it matters" },
+    C2: { defMax: 24, exMax: 22, rules: "definition = at most 24 words and example = at most 22 words, natural, precise and native-like — never simplify in a way that changes the meaning; say formal or informal in the sense: line when it matters" },
+  };
+  const levelCode = () => (LEVEL_PROFILE[VS.myLevel()] ? VS.myLevel() : "");
+  VS.levelProfile = () => LEVEL_PROFILE[levelCode()] || null;
+  const meLine = () => {
+    const lv = levelCode();
+    if (!lv) return "I'm an Arabic-speaking learner of English. Write every definition and example in simple, clear English.";
+    return "I'm an Arabic-speaking learner of English at CEFR level " + lv + " (" + LEVEL_NAMES[lv] + "). " +
+      "RULE FOR EVERY LINE (except a wrong: sentence, which is wrong on purpose): use only English words at or below " + lv + " — every word easier than the word itself — except the headword. " +
+      "If a harder word is unavoidable, use a shorter, simpler sentence instead. At my level: " + LEVEL_PROFILE[lv].rules + ".";
+  };
+  VS.aiLearnerLine = meLine;
+  /* Everyday anchors: three function words whose spoken form gives the dialect
+     away. Naming the country alone earns generic Gulf or fusha-flavoured
+     Arabic; a model told "want = عايز, now = دلوقتي, very = أوي" writes the
+     rest of the gloss in the same spoken register. Only the learner's own
+     dialect anchors are ever sent. Where training data for the spoken variety
+     is thin (Hassaniya, Yemeni sub-varieties), no anchors are sent: a clear
+     near-dialect gloss beats invented spelling. */
+  const DIALECT_ANCHORS = {
+    eg: { want: "عايز", now: "دلوقتي", very: "أوي", yes: "عايز أروح", no: "أريد الذهاب" },
+    sa: { want: "أبغى", now: "الحين", very: "مرة", yes: "أبغى أروح", no: "أريد الذهاب" },
+    ae: { want: "أبغي", now: "الحين", very: "وايد", yes: "أبغي أروح", no: "أريد الذهاب" },
+    kw: { want: "أبي", now: "الحين", very: "وايد", yes: "أبي أروح", no: "أريد الذهاب" },
+    qa: { want: "أبي", now: "الحين", very: "وايد", yes: "أبي أروح", no: "أريد الذهاب" },
+    bh: { want: "أبي", now: "الحين", very: "وايد", yes: "أبي أروح", no: "أريد الذهاب" },
+    om: { want: "أبغي", now: "الحين", very: "واجد", yes: "أبغي أروح", no: "أريد الذهاب" },
+    iq: { want: "أريد", now: "هسّه", very: "كلش", yes: "أريد أروح", no: "أرغب في الذهاب" },
+    sy: { want: "بدي", now: "هلّق", very: "كتير", yes: "بدي روح", no: "أريد أن أذهب" },
+    lb: { want: "بدي", now: "هلأ", very: "كتير", yes: "بدي روح", no: "أريد أن أذهب" },
+    jo: { want: "بدي", now: "هلأ", very: "كتير", yes: "بدي روح", no: "أريد أن أذهب" },
+    ps: { want: "بدي", now: "هلأ", very: "كتير", yes: "بدي روح", no: "أريد أن أذهب" },
+    sd: { want: "داير", now: "هسّي", very: "شديد", yes: "داير أمشي", no: "أريد الذهاب" },
+    ma: { want: "بغيت", now: "دابا", very: "بزاف", yes: "بغيت نمشي", no: "أريد الذهاب" },
+    dz: { want: "نحب", now: "دروك", very: "بزاف", yes: "نحب نروح", no: "أريد الذهاب" },
+    tn: { want: "نحب", now: "توّا", very: "برشا", yes: "نحب نمشي", no: "أريد الذهاب" },
+    ly: { want: "نبي", now: "توا", very: "هلبا", yes: "نبي نمشي", no: "أريد الذهاب" },
+  };
+  /* MSA itself, and the countries the app already teaches in simple MSA
+     (Somalia, Djibouti, Comoros — their DIALECTS entries say so). */
+  const simpleMsa = (d) => !d || /Standard/.test(d[1]);
+  /** The "arabic:" line of every prompt: THIS meaning in the learner's own
+      spoken Arabic — the form a friend from their country would say, so the
+      gloss is the word they already own, not a textbook translation. */
   VS.aiArabicLine = () => {
     const d = VS.myDialect();
-    return "arabic: <one short Arabic meaning written in " + (d ? d[1] : "Modern Standard Arabic") +
-      (d && !/Standard/.test(d[1]) ? ", the way people there really say it" : "") + " — for THIS meaning only>";
+    if (simpleMsa(d)) return "arabic: <1–4 Arabic words in clear, simple Modern Standard Arabic (short everyday words a learner can read — no rare formal vocabulary): THIS meaning only>";
+    const a = DIALECT_ANCHORS[d[0]];
+    return "arabic: <1–4 Arabic words in Arabic script: THIS meaning in everyday spoken " + d[1] +
+      " — the word people in " + d[2] + " actually say at home, like a WhatsApp voice note to a friend, not news or textbook fusha. " +
+      "Prefer the spoken word even when it differs from the Modern Standard dictionary word" +
+      (a ? ". Spoken anchors: want = " + a.want + ", now = " + a.now + ", very = " + a.very +
+        " — write the whole gloss in this spoken style (✓ " + a.yes + " · ✗ fusha-flavoured: " + a.no + ")"
+        : ". If no true spoken equivalent exists, use the clearest everyday Arabic word people there would understand") +
+      ". For THIS meaning only>";
+  };
+  /** One instruction for any Arabic explanation (the pairs prompt): the same
+      spoken-vs-fusha rule, without the card template around it. */
+  VS.aiDialectLine = () => {
+    const d = VS.myDialect();
+    if (!d) return "";
+    if (simpleMsa(d)) return " If you explain anything in Arabic, use clear, simple Modern Standard Arabic.";
+    const a = DIALECT_ANCHORS[d[0]];
+    return " If you explain anything in Arabic, use everyday spoken " + d[1] + " as people in " + d[2] +
+      " really speak it (voice-note Arabic, not news fusha)" +
+      (a ? " — spoken anchors: want = " + a.want + ", now = " + a.now + ", very = " + a.very : "") + ".";
+  };
+  const dialectCheck = () => {
+    const d = VS.myDialect();
+    return simpleMsa(d)
+      ? "the arabic: line is clear, simple Modern Standard Arabic with short everyday words"
+      : "the arabic: line sounds like everyday spoken Arabic from " + d[2] + " — a friend there would say exactly this; if it sounds like news or fusha, replace it with the spoken word";
   };
   /** One quiet line where the AI is used: who it writes for, and Change. */
   VS.levelPick = () => {
@@ -210,31 +288,59 @@
 
   /* Every AI answer is a stack of complete word cards — one per meaning.
      The same lines serve one word and many, so a learner who learns one
-     prompt has learned them all. */
-  const CARD_LINES = [
-    "word: <the English base form>",
-    "sense: <2–4 English words naming THIS meaning — REQUIRED, never blank and never just the part of speech. E.g. games and sport, music>",
-    VS.aiArabicLine(),
-    "definition: <one simple English definition, learner-dictionary style>",
-    "example: <one natural example sentence, 14 words or fewer, that uses the word in THIS meaning>",
-    "type: <Noun, Verb, Adjective, Adverb, Phrase, Phrasal Verb or Idiom>",
-    "level: <A1, A2, B1, B2, C1 or C2>",
-    "ipa: </IPA/>",
-    "synonyms: <up to 4 words with the same meaning, comma-separated, or —>",
-    "antonyms: <up to 3 opposites, comma-separated, or —>",
-    "goes with: <up to 3 natural word partners for THIS meaning (play the piano), comma-separated, or —>",
-    "memory: <a short memory hook in English, 12 words or fewer, that ties this meaning to the word, or —>",
-    "# one mistake Arab learners often make with THIS meaning:",
-    "wrong: <the wrong sentence, or —>",
-    "right: <the correct sentence, or —>",
-    "why: <one short line in English explaining the rule, or —>",
-  ];
-  const answerShape = [
-    "",
-    "Put ALL the blocks inside ONE markdown code block (```markdown … ```) so I can copy it in one tap — nothing outside it.",
-    "Each block has exactly these lines, with a blank line between blocks. Every line is in English except the arabic: line — including the memory hook and the mistake's why:",
-    ...CARD_LINES,
-  ];
+     prompt has learned them all.
+     Built fresh for every prompt, never cached: the level and dialect lines
+     are baked from the learner's saved choices, and a template built once at
+     page load kept sending the first dialect the learner ever picked (or
+     Modern Standard Arabic for a first-run learner) until the next reload.
+     The caps and the level-gated fields ride inside the lines themselves,
+     where the writing happens. */
+  const cardLines = () => {
+    const p = VS.levelProfile();
+    const lv = levelCode() || "B1";
+    const defMax = p ? p.defMax : 12;
+    const exMax = p ? p.exMax : 14;
+    const low = lv === "A1" || lv === "A2";   // below B1 the extras fire noise, not help
+    return [
+      "word: <the English base form>",
+      "sense: <2–4 English words naming THIS meaning — REQUIRED, never blank and never just the part of speech. E.g. games and sport, music>",
+      VS.aiArabicLine(),
+      lv === "A1"
+        ? "definition: <one identifying phrase, " + defMax + " words or fewer, using only words I already know (You drink it.)>"
+        : "definition: <one simple English definition, " + defMax + " words or fewer, using only " + lv + "-or-easier words — learner-dictionary style>",
+      "example: <one natural example sentence, " + exMax + " words or fewer, at " + lv + " grammar, that uses the word in THIS meaning>",
+      "type: <Noun, Verb, Adjective, Adverb, Phrase, Phrasal Verb or Idiom>",
+      "level: <the CEFR level of THIS word itself: A1, A2, B1, B2, C1 or C2 — not my level>",
+      "ipa: <American English IPA inside /slashes/>",
+      low
+        ? "synonyms: <up to 2 very common synonyms at or below my level, comma-separated, or — if none>"
+        : "synonyms: <up to 3 words with the same meaning, comma-separated, or —>",
+      low
+        ? "antonyms: <1 very common opposite everyone knows, or —>"
+        : "antonyms: <up to 3 opposites, comma-separated, or —>",
+      "goes with: <up to 3 natural word partners for THIS meaning (play the piano), comma-separated, or —>",
+      "memory: <a short memory hook in English, 12 words or fewer, that ties this meaning to the word, or —>",
+      low
+        ? "# one mistake Arab learners often make with THIS meaning at my level — only if it is real and specific; otherwise — for all three:"
+        : "# one mistake Arab learners often make with THIS meaning — only when it is real and specific; otherwise — for all three:",
+      "wrong: <the wrong sentence, or —>",
+      "right: <the correct sentence, or —>",
+      "why: <one short line in English explaining the rule, or —>",
+    ];
+  };
+  const answerShape = () => {
+    const lv = levelCode() || "B1";
+    return [
+      "",
+      "Put ALL the blocks inside ONE markdown code block (```markdown … ```) so I can copy it in one tap — nothing outside it.",
+      "Each block has exactly these lines, with a blank line between blocks. Every line is in English except the arabic: line — including the memory hook and the mistake's why:",
+      ...cardLines(),
+      "",
+      "Before sending, silently check every block and rewrite any that fail: (1) " + dialectCheck() +
+        "; (2) definition and example stay within the " + lv + " limits above, and the example uses THIS meaning; " +
+        "(3) sense: names THIS meaning and level: is this word's own level. If a block fails, fix it before you reply — no explanation, just the code block.",
+    ];
+  };
 
   function aiPrompt(w) {
     const fixed = !!(w.context || w.arabic || w.sense);
@@ -247,8 +353,8 @@
     return [head, "",
       fixed
         ? "Give exactly ONE block — this one meaning only. Do not add other meanings."
-        : "Give each common meaning of “" + w.word + "” its own block — up to 4. Example: play = يلعب (games and sport) is one block; play = يعزف (music) is another. Skip rare meanings. If it has one common meaning, one block only.",
-      ...answerShape].join("\n");
+        : "Give each common meaning of “" + w.word + "” its own block — up to 4. Example: play (games and sport) is one block; play (music) is another. Skip rare meanings. If it has one common meaning, one block only.",
+      ...answerShape()].join("\n");
   }
   VS.aiPrompt = aiPrompt;
 
@@ -264,22 +370,22 @@
     return [meLine() + " For EACH of these English words, give a complete word card:", words.join(", "),
       ...(met.length ? ["", "I met some of them in these sentences, and I know some in Arabic — use THAT meaning for those words:", ...met] : []),
       "",
-      "One block per word. If a word has two very common, clearly different meanings (like play = يلعب / يعزف), give it two blocks — no more than two per word, each with its own sense and arabic. When I give a sentence or an Arabic meaning, use THAT meaning only.",
-      ...answerShape].join("\n");
+      "One block per word. If a word has two very common, clearly different meanings (like play: games and sport / play: music), give it two blocks — no more than two per word, each with its own sense and arabic. When I give a sentence or an Arabic meaning, use THAT meaning only. The arabic: line of each block must follow the template line exactly — my spoken dialect, or clear simple Modern Standard Arabic if that is what I chose — and never give the same Arabic word for two different meanings.",
+      ...answerShape()].join("\n");
   };
-  /** The most useful words about a topic, at a level. */
+  /** The most useful words about a topic, at a level. The level caps the
+      words themselves here, not just the writing: an A2 learner asking for
+      travel words needs A2 travel words, not C1 words defined simply. */
   VS.aiPromptTopic = (topic, n) => [
     meLine() + " Choose the " + n + " most useful English words and phrases about “" + topic + "” for my level.",
-    /^A/.test(VS.myLevel())
-      ? "Pick simple, everyday words people really use in that situation. One block per word, with the meaning that fits this topic:"
-      : "Pick words people really use in that situation; skip very basic words I surely know. One block per word, with the meaning that fits this topic:",
-    ...answerShape].join("\n");
+    "Every word you choose must be CEFR " + (levelCode() || "B1") + " or easier — never above my level, unless the topic has no word at my level for something people there really need (then, and only then, take the common word everyone uses). Pick the words people really use in that situation. One block per word, with the meaning that fits this topic:",
+    ...answerShape()].join("\n");
   /** Arabic I know → the natural English for it. */
   VS.aiPromptArabic = (arabic) => [
     meLine() + " For EACH Arabic word or phrase below, give the most natural English word or phrase with that meaning.",
-    "One block per Arabic item. Keep my Arabic in the “arabic” line as I wrote it; the “sense” line names the English meaning.",
+    "One block per Arabic item. Keep my Arabic in the “arabic” line as I wrote it (keep the short phrase that carries this meaning if I wrote a whole sentence) — I may have written it in my own spoken dialect; do not rewrite it into fusha. The “sense” line names the English meaning, and the English word must be one a learner at my level can use.",
     arabic.join("\n"),
-    ...answerShape].join("\n");
+    ...answerShape()].join("\n");
   /**
    * The AI's answer for several words → [{ word, arabic, … }].
    * Reads a JSON array (or { meanings: [] }), or "key: value" blocks
@@ -346,6 +452,10 @@
     while (words.length > 1 && /^(?:so|that|which|who|it|to|with|from|of|in|on|at|for|about|by|than|without|into|through|during|before|after|over|under|between|around)$/i.test(words[words.length - 1])) words.pop();
     return words.join(" ").replace(/[^\w' -]+$/g, "").toLowerCase();
   };
+  /* Hard ceiling for an example sentence, per learner level: the prompt asks
+     for stricter caps (LEVEL_PROFILE above); these are the prompt cap plus a
+     couple of words of slack, enforced when an AI answer is read back. */
+  VS.exampleCaps = { A1: 10, A2: 12, B1: 16, B2: 18, C1: 22, C2: 26 };
   /** The AI's answer → { field: value } (only fields that look right). */
   VS.parseAiWord = function (text, opts) {
     let t = String(text || "").replace(/```[a-z]*\n?/gi, "").trim();
@@ -381,7 +491,14 @@
       if (k === "level") { v = v.toUpperCase().match(/[ABC][12]/); if (!v) return; v = v[0]; }
       if (k === "type") { const hit = VS.importer.TYPES.find((x) => x.toLowerCase() === v.toLowerCase()); if (!hit) return; v = hit; }
       if (k === "ipa") v = "/" + v.replace(/^\/+|\/+$/g, "") + "/";
-      if (k === "example" && v.split(/\s+/).length > 22) return;
+      if (k === "example") {
+        /* The prompt asks for a short, level-true sentence; this is the hard
+           ceiling, with a couple of words of slack so one long word doesn't
+           cost the whole sentence. A sentence far above the learner's level
+           is dropped (the empty field is theirs to fix when they review)
+           rather than taught. No level chosen → the old flat ceiling of 22. */
+        if (v.split(/\s+/).length > (VS.exampleCaps[VS.myLevel()] || 22)) return;
+      }
       if (k === "context") v = v.slice(0, 300);
       if (k === "sense") v = v.replace(/^[([{]+|[)\]}]+$/g, "").slice(0, 60);
       if (k === "synonyms") v = VS.parseTags(v).slice(0, 6).join(", ");
@@ -602,7 +719,11 @@
    */
   VS.aiOpen = (to, text) => {
     const base = to === "claude" ? "https://claude.ai/new" : "https://chatgpt.com/";
-    const fits = text.length < 6000;
+    /* Measure the URL as sent, not the raw text: Arabic prompts triple in
+       length once percent-encoded, and a prompt judged "fitting" on raw
+       characters could arrive truncated by the chat's own URL cap with no
+       copy fallback. Over the limit, the copy path below takes over. */
+    const fits = (base + "?q=" + encodeURIComponent(text)).length < 6000;
     const url = fits ? base + "?q=" + encodeURIComponent(text) : base;
     let copying = null;
     try {

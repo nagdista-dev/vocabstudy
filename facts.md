@@ -75,8 +75,8 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 - No native iOS or Android app.
 - The interface is English, not Arabic.
 - It focuses on vocabulary, not a complete conversation or grammar course.
-- The AI paths need an external AI chat or a local helper; there is no model
-  inside the app and no AI subscription.
+- The AI path needs an external AI chat; there is no model inside the app and
+  no AI subscription.
 
 ## Full feature catalogue
 

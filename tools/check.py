@@ -104,18 +104,23 @@ def check_pairs(errors: list[str]) -> None:
             errors.append("test_pairs.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
-def check_mcp(errors: list[str]) -> None:
-    """The AI messenger (mcp/server.js) speaks MCP, offers no delete, and refuses other websites."""
+def check_ai_prompt(errors: list[str]) -> None:
+    """The AI prompt is rebuilt at send time from the learner's level and dialect."""
     node = shutil.which("node")
     if not node:
         return
     try:
-        run = subprocess.run([node, str(ROOT / "mcp" / "test.js")], capture_output=True, text=True, timeout=40)
+        run = subprocess.run([node, str(ROOT / "tools" / "test_ai_prompt.js")], capture_output=True, text=True, timeout=40)
     except subprocess.TimeoutExpired:
-        errors.append("mcp/test.js: timed out")
+        errors.append("test_ai_prompt.js: timed out")
         return
     if run.returncode:
-        errors.extend("mcp: " + line.strip() for line in run.stdout.splitlines() if "FAIL" in line)
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_ai_prompt.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
 def check_icons(errors: list[str]) -> None:
@@ -204,7 +209,7 @@ def main(argv: list[str]) -> int:
     check_styles(errors)
     check_traps(errors)
     check_pairs(errors)
-    check_mcp(errors)
+    check_ai_prompt(errors)
     check_overrides(errors)
     check_starters(errors)
     check_old_safari(errors)

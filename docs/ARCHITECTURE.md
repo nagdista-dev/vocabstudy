@@ -125,8 +125,11 @@ library, then goes to `#/`. Closing the tab mid-setup therefore leaves the
 learner here, not in an empty library.
 
 `body[data-mode="start"]` hides the app bar, phone tab bar and site footer on
-this screen. The starter Arabic is clear Arabic for every learner; the chosen
-dialect is what `core/autofill.js` uses for meanings written later. An existing
+this screen. The starter Arabic is clear Arabic for every learner. The chosen
+dialect shapes every AI prompt (`views/shared.js`); dictionary auto-fill
+(`core/autofill.js`) deliberately stays in generic Arabic — it is Google
+Translate and a dictionary, and neither knows the learner's spoken variety.
+An existing
 learner who opens `#/start` sees a "Back to Today" link, the promise becomes
 "Your level and dialect are saved when you start", the final action reads
 "Save and go to Today", and their library is never seeded again.
@@ -406,18 +409,35 @@ The ask row is shared: **ChatGPT**, **Claude** and **Copy prompt**
 ChatGPT and Claude open with the prompt already typed; Copy is for Gemini or
 any other chat. The prompt asks for one block per word — or two blocks for one
 English word with two common meanings, each with its own Arabic — carrying
-`arabic`, `definition`, `example`, `type`, `level`, `ipa`, and `tags`.
-`VS.parseAiWords` reads it whether the AI answers with labelled lines, a table
-or JSON, and keeps at most three tags per word. The learner can then edit each row — including its
+`sense`, `arabic`, `definition`, `example`, `type`, `level`, `ipa`, synonyms,
+antonyms, word partners, a memory hook and an optional mistake (tags are the
+learner's own, entered on the review step). `VS.parseAiWords` reads it whether the AI answers with labelled lines, a table
+or JSON. The learner can then edit each row — including its
 tags — untick one, or add "Tags for all", which merges into every added word.
+
+**The prompt is rebuilt at send time from the learner's saved level and
+dialect** (`cardLines()`/`answerShape()` in `views/shared.js`, called by every
+builder on every click — never cached at page load, which once froze the
+first dialect a learner ever picked into every later prompt). Each CEFR level
+carries countable rules — definition and example word caps, allowed grammar,
+"every word easier than the headword" — repeated inside the template lines
+themselves, and `VS.parseAiWord` enforces a hard per-level example ceiling
+(prompt cap plus two words of slack) when the answer is read back. The
+`arabic:` line demands the learner's everyday spoken variety (voice-note
+Arabic, anchored by three spoken function words for the major dialects),
+never news fusha, unless the learner chose Modern Standard Arabic; the
+topic prompt additionally caps the *chosen words* at the learner's level.
+The pairs prompt (`views/pairs.js`) reuses the same learner and dialect
+lines. `tools/test_ai_prompt.js` (run by `tools/check.py`)
+pins the rebuild-at-send behaviour.
 The review marks each row **Ready**, **Another meaning**, **In your library**
 or **Needs Arabic** using the same Arabic-aware duplicate rule as the store; a
 blocked row cannot be added. Nothing is saved until **Add N**.
 
 **English learning content.** Every field the AI writes is English except
 `arabic`, the one meaning line; `memory` and the mistake's `why` are English
-too. The prompt says so in `CARD_LINES` and the line above them, and the MCP
-field descriptions say the same. The word card renders the hook in its own
+too. The prompt says so in `cardLines()` and the line above them. The word
+card renders the hook in its own
 `Memory` chapter and the recall schedule in a separate `Recall` chapter, one
 hairline between them; the Memory chapter appears only when a hook exists.
 Both the hook and each mistake reason carry `data-sentence`, `data-source` and

@@ -201,6 +201,9 @@
       // The install nudge no longer stores a snooze: it returns on every visit
       // until the app is installed. Drop the flag old saves still carry.
       delete st.installNudgeDismissed;
+      // A removed feature's old toggle: drop it so an existing save or backup
+      // doesn't carry a setting nothing reads any more.
+      delete st.settings.aiBridge;
       // A wallet entry is a word the learner met and kept; it carries the sentence
       // that made them tap. Old saves have no folder: shared words go to Shared,
       // everything else to General.

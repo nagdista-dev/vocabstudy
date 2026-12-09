@@ -85,23 +85,23 @@
     const [a, b] = words();
     const one = a || "<first word>";
     const two = b || "<second word>";
-    const level = VS.myLevel();
-    const dialect = VS.myDialect();
-    const arabic = !dialect ? ""
-      : dialect[0] === "msa"
-        ? " If you explain anything in Arabic, use simple Modern Standard Arabic."
-        : " If you explain anything in Arabic, use " + dialect[1].replace(/\s*\(.*\)\s*$/, "") + " the way people really speak it.";
+    /* Same learner line and spoken-dialect rule as every other prompt
+       (views/shared.js): the level caps ride inside the example lines, and
+       any Arabic explanation must sound like the learner, not a newsreader. */
+    const arabic = VS.aiDialectLine ? VS.aiDialectLine() : "";
+    const profile = VS.levelProfile ? VS.levelProfile() : null;
+    const exMax = profile ? profile.exMax : 14;
     return [
-      "I'm an Arabic speaker learning English" + (level ? " at CEFR level " + level : "") +
-        ". I keep mixing up the words “" + one + "” and “" + two + "”. Explain the difference so I stop confusing them." + arabic,
+      (VS.aiLearnerLine ? VS.aiLearnerLine() : "I'm an Arabic speaker learning English.") +
+        " I keep mixing up the words “" + one + "” and “" + two + "”. Explain the difference so I stop confusing them." + arabic,
       "",
-      "The first word is “" + one + "”; the second is “" + two + "”. Write in simple English I can understand. Reply with exactly these nine lines, one per line, inside one markdown code block:",
+      "The first word is “" + one + "”; the second is “" + two + "”. Write in simple English I can understand, at my level. Reply with exactly these nine lines, one per line, inside one markdown code block:",
       "",
       "difference: <the difference in one sentence>",
       "first_when: <when to use the first word>",
-      "first_example: <one natural example sentence with the first word>",
+      "first_example: <one natural example sentence with the first word, " + exMax + " words or fewer>",
       "second_when: <when to use the second word>",
-      "second_example: <one natural example sentence with the second word>",
+      "second_example: <one natural example sentence with the second word, " + exMax + " words or fewer>",
       "trap: <the mistake learners make with these two>",
       "wrong: <a short wrong sentence that mixes them up>",
       "right: <the same sentence, corrected>",
@@ -437,7 +437,7 @@
               ${VS.aiAsk({ openAction: "pair-open", copyAction: "pair-copy-prompt", disabled: !!issue })}
               <details class="pairs-prompt">
                 <summary>${icon("text", "icon-sm")} See the prompt <span class="pairs-chev" aria-hidden="true">${icon("chevron-down", "icon-sm")}</span></summary>
-                <pre class="pairs-prompt-text" data-pair-prompt>${promptNow()}</pre>
+                <pre class="pairs-prompt-text" data-pair-prompt>${VS.profileSet() ? promptNow() : "Choose your level and Arabic first — the prompt is written for them."}</pre>
               </details>
             </div>
           </section>
@@ -506,7 +506,9 @@
 
   function updatePrompt() {
     const pre = rootEl && rootEl.querySelector("[data-pair-prompt]");
-    if (pre) pre.textContent = promptNow();
+    /* The preview is a copyable prompt like any other: until the level and
+       dialect are chosen it shows the invitation, never a generic prompt. */
+    if (pre) pre.textContent = VS.profileSet() ? promptNow() : "Choose your level and Arabic first — the prompt is written for them.";
   }
 
   function updateAsk() {
@@ -791,6 +793,7 @@
       },
 
       "pair-open"(el) {
+        if (!VS.profileSet()) { VS.openProfile(true); return; }
         if (!requireWords()) return;
         VS.aiOpen(el.dataset.to, promptNow());
         const box = rootEl && rootEl.querySelector("[data-pair-answer]");
@@ -803,6 +806,7 @@
       },
 
       async "pair-copy-prompt"(el) {
+        if (!VS.profileSet()) { VS.openProfile(true); return; }
         if (!requireWords()) return;
         const ok = await VS.copyWithFeedback(promptNow(), el, "Your prompt");
         if (!ok) return;

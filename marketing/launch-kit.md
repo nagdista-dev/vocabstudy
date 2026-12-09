@@ -282,7 +282,6 @@ browser tabs with private data.
 | Product Hunt | https://www.producthunt.com/ | launch | see 5.1 |
 | Slant | https://www.slant.co/ | answer existing "best vocabulary app" questions | community rules; disclose |
 | LibHunt | https://www.libhunt.com/ | open-source project | add the GitHub repo |
-| MCP directories | https://mcp.so/ , https://smithery.ai/ , https://github.com/punkpeye/awesome-mcp-servers | the local MCP server in `mcp/` | only if the server is documented and works |
 | GitHub topics | https://github.com/topics | repository topics | free and immediate |
 
 For every directory, use the same short description and the canonical URL.

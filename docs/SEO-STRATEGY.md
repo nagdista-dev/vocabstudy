@@ -182,7 +182,7 @@ corroborated. The plan:
 1. **Be readable.** Static HTML, no JS required for content, clean headings,
    direct answers, tables.
 2. **Be specific.** Named numbers, dates, limits, prices ("free"), platforms.
-3. **Be corroborated.** GitHub repo, `nagdista.com`, MCP directory listings,
+3. **Be corroborated.** GitHub repo, `nagdista.com`,
    AlternativeTo, Product Hunt, Hacker News, Arabic communities. AI models
    trust facts that appear in more than one place.
 4. **Be machine-readable.** `llms.txt` for a curated map, `facts.md` for a
@@ -222,7 +222,7 @@ errors immediately.
 
 **Weeks 3–6 — distribution**
 - Product Hunt launch (prepare assets, choose a Tuesday–Thursday).
-- AlternativeTo, Slant, OpenAlternative, awesome lists, MCP directories.
+- AlternativeTo, Slant, OpenAlternative, awesome lists.
 - Show HN with an honest "I built this" post.
 - Arabic communities: answer questions, link only when it fits.
 

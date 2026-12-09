@@ -162,16 +162,13 @@ and which fields appear.
 
 ## AI, stated accurately
 
-There are three different paths:
+There are two different paths:
 
 1. **Add with AI.** The app builds a prompt for one word, many words, a topic,
    or Arabic words the learner knows. It opens ChatGPT or Claude with the
    prompt ready, or copies it for Gemini. The learner pastes the answer back,
    reviews every field and adds the cards. Nothing is sent automatically.
-2. **Local AI assistant.** Claude Desktop, Claude Code, opencode or Cursor can
-   add and edit words through a small local helper on `127.0.0.1`. Changes
-   appear with Undo and there is no delete. Computer only (Chrome or Edge).
-3. **Auto-fill.** A dictionary lookup, not generative AI. Only the English word
+2. **Auto-fill.** A dictionary lookup, not generative AI. Only the English word
    is sent, and it fills Arabic, definition, example, IPA and common partners.
 
 There is no AI subscription, no API key and no model inside the app.
@@ -191,7 +188,7 @@ the first visit.
 - No automatic sync; moving is manual by QR code or backup file.
 - The interface is English by design; Arabic lives in meanings and traps.
 - It focuses on vocabulary, not conversation or grammar from zero.
-- The AI paths need an external AI chat or a local helper.
+- The AI path needs an external AI chat.
 
 ## Canonical pages
 
