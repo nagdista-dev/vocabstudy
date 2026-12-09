@@ -68,7 +68,6 @@ SCRIPTS = [
     "assets/js/core/importer.js",
     "assets/data/overrides.js",       # meanings checked by hand (core/autofill.js uses them first)
     "assets/data/starters.js",        # five complete words for each CEFR level (views/start.js)
-    "assets/data/articles.js",        # real articles from The Conversation (tools/articles.py)
     "assets/js/core/autofill.js",
     "assets/js/core/spelling.js",      # "Did you mean receive?" before a typo becomes a lesson
     "assets/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
@@ -157,7 +156,7 @@ def write_service_worker() -> None:
     # Fonts and the PDF maker live in the project too, so everything works offline.
     files += sorted(str(p.relative_to(ROOT)) for p in (ROOT / "assets" / "fonts").glob("*.woff2"))
     files += ["assets/vendor/html2pdf.bundle.min.js", "assets/vendor/qrcode.js", "assets/vendor/jsQR.js",
-              "assets/data/frequency.js"]
+              "assets/data/frequency.js", "assets/data/articles.js"]
     # The photographs are part of the offline promise, not a remote asset.
     files += ["assets/img/wallet-page.webp", "assets/img/library-aisle.webp"]
     stamp = hashlib.sha1("|".join(files).encode()).hexdigest()[:10]

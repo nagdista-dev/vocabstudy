@@ -1310,6 +1310,9 @@
       const busy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
       if (current && current.name === "library" && VS.frequency.ready && !busy) render();
     }), 0);
+    // The reading room's list (403 KB) follows the same way: after the first
+    // screen, then the library re-renders so its reading row appears.
+    setTimeout(() => { if (VS.loadArticles) VS.loadArticles(); }, 0);
     readShare();
     window.addEventListener("hashchange", go);
     if (VS.store.storageMode() === "memory") {

@@ -53,6 +53,39 @@
   const info = () => window.VS_ARTICLES_META || {};
   const find = (id) => all().find((a) => String(a.id) === String(id)) || null;
 
+  /* The article list (403 KB) loads after the first screen, like the
+     frequency list — it is no longer an eager <script>. It stays in the
+     offline precache, so a returning learner gets it from the cache. */
+  let dataPromise = null;
+  let dataFailed = false;
+  const articlesReady = () => Array.isArray(window.VS_ARTICLES);
+  function ensureData() {
+    if (articlesReady()) return Promise.resolve(true);
+    if (dataFailed) return Promise.resolve(false);
+    if (!dataPromise) {
+      dataPromise = VS.loadScript("assets/data/articles.js", "VS_ARTICLES")
+        .then(() => { dataPromise = null; return true; })
+        .catch(() => { dataPromise = null; dataFailed = true; return false; })
+        .then((ok) => {
+          const here = VS.app && VS.app.current && VS.app.current();
+          const busy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+          if (ok && !busy && (here === "articles" || here === "article" || here === "library")) VS.app.render();
+          return ok;
+        });
+    }
+    return dataPromise;
+  }
+  VS.loadArticles = ensureData;
+  VS.actions = VS.actions || {};
+  VS.actions["article-retry"] = () => { dataFailed = false; VS.app.render(); };
+  function dataLoading() {
+    ensureData();
+    return html`<div class="page articles-page view-enter"><p class="page" role="status">Loading articles…</p></div>`;
+  }
+  function dataFailedPage() {
+    return html`<div class="page articles-page view-enter"><div class="empty articles-empty"><h2>The reading room couldn't load</h2><p>Articles need one connection to download. Check yours and try again.</p><button class="btn btn-primary" type="button" data-action="article-retry">Try again</button></div></div>`;
+  }
+
   /* Reading settings live in the same place as every other preference, so
      they follow the learner from one article to the next. The values are
      small and known: anything unexpected falls back to the default rather
@@ -348,7 +381,7 @@
 
     start(params) {
       const wanted = new URLSearchParams(params.query || "").get("cat") || "all";
-      const nextTopic = wanted === "saved" || wanted === "all" || all().some((a) => a.category === wanted) ? wanted : "all";
+      const nextTopic = wanted === "saved" || wanted === "all" || !articlesReady() || all().some((a) => a.category === wanted) ? wanted : "all";
       if (nextTopic !== topic) leadId = null;
       topic = nextTopic;
       restoreScroll = returningFromArticle ? listScroll : 0;
@@ -356,6 +389,7 @@
     },
 
     render() {
+      if (!articlesReady()) return dataFailed ? dataFailedPage() : dataLoading();
       const list = all();
       if (!list.length) return html`<div class="page articles-page view-enter">${empty()}</div>`;
 
@@ -537,6 +571,7 @@
     title: (p) => (find(p.id) || {}).title || "Article",
 
     render(p) {
+      if (!articlesReady()) return dataFailed ? dataFailedPage() : dataLoading();
       const a = find(p.id);
       if (!a) {
         return html`
