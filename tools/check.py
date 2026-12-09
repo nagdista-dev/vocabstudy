@@ -250,11 +250,39 @@ def check_js_syntax(errors: list[str]) -> None:
     if not node:
         errors.append("Node.js is required to check JavaScript syntax and run the Node tests")
         return
-    for js in sorted((ROOT / "assets").glob("js/**/*.js")) + sorted((ROOT / "assets").glob("data/*.js")):
-        run = subprocess.run([node, "--check", str(js)], capture_output=True, text=True)
+    files = (sorted((ROOT / "assets").glob("js/**/*.js")) + sorted((ROOT / "assets").glob("data/*.js"))
+             + sorted((ROOT / "assets").glob("vendor/*.js")))
+    if (ROOT / "sw.js").exists():  # the generated service worker (its template carries {{PRECACHE}})
+        files.append(ROOT / "sw.js")
+    for js in files:
+        try:
+            run = subprocess.run([node, "--check", str(js)], capture_output=True, text=True, timeout=30)
+        except subprocess.TimeoutExpired:
+            errors.append(f"{js.relative_to(ROOT)}: syntax check timed out")
+            continue
         if run.returncode:
             detail = (run.stderr or run.stdout).strip().splitlines()
             errors.append(f"{js.relative_to(ROOT)}: syntax error — {detail[0] if detail else run.returncode}")
+
+
+def check_custom_properties(errors: list[str]) -> None:
+    """Every var(--x) used in CSS/JS is defined in CSS or set inline by JS.
+    (The --card-paper rename shipped green without this: classes were
+    checked, custom-property resolution was not.)"""
+    defined: set[str] = set()
+    for css in sorted((ROOT / "assets" / "css").glob("**/*.css")):
+        defined |= set(re.findall(r"(--[a-z0-9-]+)\s*:", css.read_text(encoding="utf-8")))
+    used: dict[str, str] = {}
+    inline: set[str] = set()
+    for f in sorted((ROOT / "assets").glob("js/**/*.js")) + sorted((ROOT / "assets").glob("data/*.js")):
+        text = f.read_text(encoding="utf-8")
+        inline |= set(re.findall(r"(--[a-z0-9-]+)\s*:", text))
+        inline |= set(re.findall(r"setProperty\(\s*['\"](--[a-z0-9-]+)['\"]", text))
+    for f in sorted((ROOT / "assets" / "css").glob("**/*.css")) + sorted((ROOT / "assets").glob("js/**/*.js")) + sorted((ROOT / "assets").glob("data/*.js")):
+        for name in re.findall(r"var\(\s*(--[a-z0-9-]+)", f.read_text(encoding="utf-8")):
+            used.setdefault(name, str(f.relative_to(ROOT)))
+    for name in sorted(set(used) - defined - inline):
+        errors.append(f"CSS variable {name} is used in {used[name]} but never defined")
 
 
 def main(argv: list[str]) -> int:
@@ -264,6 +292,7 @@ def main(argv: list[str]) -> int:
     check_storage(errors)
     check_db(errors)
     check_styles(errors)
+    check_custom_properties(errors)
     check_traps(errors)
     check_pairs(errors)
     check_ai_prompt(errors)
