@@ -47,6 +47,10 @@ VS.db = {
 };
 
 require(path.join(__dirname, "..", "assets", "js", "core", "store.js"));
+require(path.join(__dirname, "..", "assets", "js", "core", "store-wallet.js"));
+require(path.join(__dirname, "..", "assets", "js", "core", "store-pairs.js"));
+require(path.join(__dirname, "..", "assets", "js", "core", "store-articles.js"));
+require(path.join(__dirname, "..", "assets", "js", "core", "store-library.js"));
 const store = VS.store;
 
 let failed = 0, cases = 0;

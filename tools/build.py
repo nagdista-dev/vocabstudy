@@ -60,6 +60,10 @@ SCRIPTS = [
     "assets/js/core/icons.js",
     "assets/js/core/db.js",            # the IndexedDB engine + record mapping (store.js writes through it)
     "assets/js/core/store.js",
+    "assets/js/core/store-wallet.js",   # wallet folders + kept words (split from store.js)
+    "assets/js/core/store-pairs.js",    # confusing pairs (split from store.js)
+    "assets/js/core/store-articles.js", # read/saved articles + meta flags (split from store.js)
+    "assets/js/core/store-library.js", # user-word library + merge/import (split from store.js)
     "assets/js/core/pair-parse.js",    # the AI's comparison of two words → fields (views/pairs.js)
     "assets/js/core/backup.js",      # one full backup, shared by Backup & export and Start over
     "assets/js/core/speech.js",
