@@ -345,7 +345,6 @@
 
   VS.views.articles = {
     title: () => "Articles",
-    crumbs: () => [{ label: "Articles" }],
 
     start(params) {
       const wanted = new URLSearchParams(params.query || "").get("cat") || "all";
@@ -536,11 +535,6 @@
 
   VS.views.article = {
     title: (p) => (find(p.id) || {}).title || "Article",
-    crumbs: (p) => {
-      const a = find(p.id);
-      const short = a && a.title.length > 46 ? a.title.slice(0, 44).trim() + "…" : (a ? a.title : "Article");
-      return [{ label: "Articles", href: listHref() }, { label: short }];
-    },
 
     render(p) {
       const a = find(p.id);

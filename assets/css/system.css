@@ -10,7 +10,7 @@
    around them takes the extra touch area, so the type stays quiet and the target big. */
 
 /* ── Touch floor: 44 px ─────────────────────────────────────────── */
-.today-steps a, .chip, .bar-link, .bar-index, .seg button, .word-other, .word-hear,
+.today-steps a, .chip, .bar-link, .bar-index, .seg button, .word-other, .word-hear, .check,
 .speak-btn, .icon-btn, .backup-dismiss,
 .lib-actions > summary, .lib-bar summary, .lib-filter-btn, .meaning-list .btn, .mine-del,
 .summary-actions .btn, .empty-actions .btn,
@@ -22,10 +22,10 @@
 .brand { min-height: var(--tap); display: inline-flex; align-items: center; }
 
 /* Inline links that stay small to the eye: the touch area grows invisibly around them. */
-.tag, .rail-head a, .crumbs a, .hint a, .word-row-flag, .quick-wallet a {
+.tag, .rail-head a, .hint a, .word-row-flag, .quick-wallet a {
   position: relative;
 }
-.tag::after, .rail-head a::after, .crumbs a::after, .quick-wallet a::after {
+.tag::after, .rail-head a::after, .quick-wallet a::after {
   content: ""; position: absolute; inset: 50% auto auto 50%;
   width: max(100%, var(--tap)); height: max(100%, var(--tap)); transform: translate(-50%, -50%);
 }

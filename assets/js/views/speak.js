@@ -41,7 +41,6 @@
 
   VS.views.speak = {
     title: () => "Speak",
-    crumbs: (p) => VS.ui.crumbs(p, "Speak"),
 
     start(p) {
       const scope = VS.scope(p);

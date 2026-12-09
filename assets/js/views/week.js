@@ -74,7 +74,6 @@
 
   VS.views.week = {
     title: () => "Your week",
-    crumbs: () => [{ label: "Progress", href: "#/stats" }, { label: "Your week" }],
 
     start(p) {
       const q = new URLSearchParams(p.query || "").get("start");

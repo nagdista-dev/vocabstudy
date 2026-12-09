@@ -29,7 +29,6 @@
      leave()        → when the route changes (stop timers)
      actions        → handlers for [data-action="name"] clicks
      keys(event)    → keyboard shortcuts while the view is open
-     crumbs(params) → breadcrumb items for the app bar
 
    Clicks are handled ONCE here (event delegation): any element with
    data-action="x" calls the current view's actions.x, or a global one.
@@ -261,12 +260,9 @@
   /* ── App bar ──────────────────────────────────────────────────── */
   let lastTabId = null, lastTabSig = null, lastDue = null, lastKept = null;
   function renderBar() {
-    const crumbs = current.view.crumbs ? current.view.crumbs(current.params) : [];
     const due = VS.store.totals().due;
     const kept = VS.store.wallet().length;
     appBadge(due);
-    const crumbsEl = VS.$("#crumbs");
-    if (!crumbsEl) return;
     // An activity hides the bars so nothing distracts — but only while there is
     // something to do. Its empty state and its results show them again, so no
     // screen is a dead end ("Nothing to recall right now" had no way home).
@@ -329,9 +325,6 @@
         }
       }
     }
-    crumbsEl.innerHTML = String(html`
-      ${crumbs.length ? html`<a href="#/">Today</a>` : ""}
-      ${crumbs.map((c) => html`<span aria-hidden="true">/</span>${c.href ? html`<a href="${c.href}">${c.label}</a>` : html`<span aria-current="page">${c.label}</span>`}`)}`);
   }
 
   /* ── The Menu: every place, one page ────────────────────────────

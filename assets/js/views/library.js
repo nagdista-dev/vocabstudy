@@ -361,7 +361,6 @@
 
   VS.views.library = {
     title: () => (page === "words" ? "Your words" : "Today"),
-    crumbs: () => [],           // Today and Words are main tabs: the nav already says where you are
 
     start(p) { f = F.parse(p.query); limit = PAGE; panelOpen = false; page = p.words ? "words" : "today"; },
 

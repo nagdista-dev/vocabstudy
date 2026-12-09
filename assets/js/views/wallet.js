@@ -459,9 +459,6 @@
 
   VS.views.wallet = {
     title: () => (st.folder === "all" ? "Wallet" : folderName(st.folder) + " · Wallet"),
-    crumbs: () => (st.folder === "all"
-      ? [{ label: "Wallet" }]
-      : [{ label: "Wallet", href: "#/wallet" }, { label: folderName(st.folder) }]),
 
     start(p) {
       const wanted = new URLSearchParams(p.query || "").get("folder") || "all";

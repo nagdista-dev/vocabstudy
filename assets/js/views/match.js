@@ -118,7 +118,6 @@
 
   VS.views.match = {
     title: () => "Match",
-    crumbs: (p) => VS.ui.crumbs(p, "Match"),
 
     start(p) {
       const scope = VS.scope(p);

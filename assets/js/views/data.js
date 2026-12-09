@@ -55,7 +55,6 @@
 
   VS.views.data = {
     title: () => "Backup & export",
-    crumbs: () => [{ label: "Backup & export" }],
 
     render() {
       const t = VS.store.totals();

@@ -113,7 +113,6 @@
 
   VS.views.write = {
     title: () => "Use it",
-    crumbs: (p) => VS.ui.crumbs(p, "Use it"),
 
     start(p) {
       const scope = VS.scope(p);

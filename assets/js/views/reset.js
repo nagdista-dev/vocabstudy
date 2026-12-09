@@ -42,7 +42,6 @@
 
   VS.views.reset = {
     title: () => "Start over",
-    crumbs: () => [{ label: "Start over" }],
 
     start() {
       backupSaved = false;

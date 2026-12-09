@@ -2307,7 +2307,6 @@
 
   VS.views.image = {
     title: () => (s && s.w ? `Card studio: ${VS.cap(s.w.word)}` : "Card studio"),
-    crumbs: () => [{ label: "Card studio" }],
     start(params) {
       const id = new URLSearchParams(params.query || "").get("id") || "";
       if (s) s.token++;

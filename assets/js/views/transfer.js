@@ -252,7 +252,6 @@
 
   VS.views.transfer = {
     title: () => "Move to another device",
-    crumbs: () => [{ label: "Backup & export", href: "#/data" }, { label: "Move to another device" }],
 
     start() { s = { mode: "" }; },
 

@@ -209,7 +209,6 @@
 
   VS.views.recall = {
     title: () => "Recall",
-    crumbs: (p) => VS.ui.crumbs(p, "Recall"),
 
     start(p) {
       const scope = VS.scope(p);

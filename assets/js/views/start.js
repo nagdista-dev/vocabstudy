@@ -223,7 +223,6 @@
 
   VS.views.start = {
     title: () => "Set up your learning",
-    crumbs: () => [],
 
     start() {
       step = 1;

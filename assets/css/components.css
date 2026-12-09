@@ -121,20 +121,11 @@
 }
 .bar-country > .icon { width: 13px; height: 13px; color: var(--ink-3); }
 .bar-country-name { line-height: 1; }
-.crumbs {
-  display: flex; align-items: center; gap: var(--s-2); min-width: 0;
-  color: var(--ink-3); font-size: var(--text-sm);
-}
-.crumbs a { color: var(--ink-2); text-decoration: none; font-weight: 500; }
-.crumbs a:hover { color: var(--brand); }
-.crumbs span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 599px) {
   :root { --bar-h: 56px; }
   .app-bar-inner { gap: var(--s-2); padding-inline: var(--gutter); }
   .brand { font-size: 1rem; gap: 8px; }
   .brand-mark { width: 28px; height: 28px; }
-  /* The page headline already names the screen; the bar stays brand chrome. */
-  .crumbs { display: none; }
   .bar-actions { gap: 4px; }
   /* On a phone the stamp is the whole country marker; the name and the
      chevron would be two more words in a bar that already fits tightly. */
@@ -1647,7 +1638,6 @@ kbd {
    page's own title already say where you are (phones never showed them). */
 @media (min-width: 1024px) {
   .app-bar-inner { gap: var(--s-3); }
-  .app-bar-inner > .crumbs { display: none; }
   /* The destinations stand beside the wordmark; the Menu holds the right
      edge, so the eye reads left to right: who, where, what to do. */
   .bar-nav { margin-inline-start: var(--s-4); }

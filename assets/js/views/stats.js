@@ -96,7 +96,6 @@
 
   VS.views.stats = {
     title: () => "Progress",
-    crumbs: () => [],           // a main tab: the nav already says where you are
 
     render() {
       const t = VS.store.totals();

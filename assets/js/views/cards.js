@@ -206,7 +206,6 @@
 
   VS.views.cards = {
     title: () => "Learn",
-    crumbs: (p) => VS.ui.crumbs(p, "Learn"),
 
     start(p) {
       const scope = VS.scope(p);

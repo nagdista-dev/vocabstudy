@@ -267,7 +267,7 @@
 .articles-source a { color: var(--ink-2); text-decoration-color: var(--line-strong); text-underline-offset: 2px; }
 .articles-source a:hover { color: var(--brand); }
 /* Small print keeps its size, but not a thumb-sized target. The invisible
-   ring follows the same rule as the tags and crumbs elsewhere in the app. */
+   ring follows the same rule as the tags elsewhere in the app. */
 .articles-source a, .reading-credit a, .reading-byline summary { position: relative; }
 .articles-source a::after, .reading-credit a::after, .reading-byline summary::after {
   content: ""; position: absolute; inset: 50% auto auto 50%;

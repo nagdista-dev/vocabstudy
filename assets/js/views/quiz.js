@@ -194,7 +194,6 @@
 
   VS.views.quiz = {
     title: () => "Quiz",
-    crumbs: (p) => VS.ui.crumbs(p, "Quiz"),
 
     /** `only` (optional): quiz exactly these words — used by "Practise mistakes". */
     start(p, only) {

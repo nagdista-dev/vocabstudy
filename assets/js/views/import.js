@@ -819,7 +819,6 @@
 
   VS.views.import = {
     title: () => "Add words",
-    crumbs: () => [],           // a main tab: the nav already says where you are
 
     start(p) {
       const query = new URLSearchParams(p.query || "");

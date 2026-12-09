@@ -1788,12 +1788,6 @@
     /** Suggestions for tag inputs: every tag already in the library. */
     tagList: () => html`<datalist id="tagList">${VS.allTags().map((t) => html`<option value="${t.tag}">`)}</datalist>`,
 
-    /** Breadcrumbs for activities: Words › Your list › Activity for a filtered list. */
-    crumbs(p, name) {
-      return p.scope === "pick" && p.query
-        ? [{ label: "Your list", href: "#/words?" + p.query }, { label: name }]
-        : [{ label: name }];
-    },
     /**
      * The ruler (V4.2): where a word stands on the spaced days 1·3·7·14·30·60 —
      * the same six days the first run promises. Days already reached wear the

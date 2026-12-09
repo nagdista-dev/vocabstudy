@@ -681,18 +681,6 @@
       return "Words you mix up";
     },
 
-    crumbs(p) {
-      if (p.mode === "one") {
-        const pair = VS.store.pair(p.id);
-        return [
-          { label: "Words you mix up", href: "#/pairs" },
-          { label: pair ? VS.cap(pair.a) + " / " + VS.cap(pair.b) : "Pair" },
-        ];
-      }
-      if (p.mode === "new") return [{ label: "Words you mix up", href: "#/pairs" }, { label: "Compare two words" }];
-      return [{ label: "Words you mix up" }];
-    },
-
     start(p) {
       document.body.classList.toggle("is-pairs-one", p.mode === "one");
       st.busy = false;

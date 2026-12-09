@@ -29,7 +29,6 @@
 
   VS.views.spell = {
     title: () => "Spell",
-    crumbs: (p) => VS.ui.crumbs(p, "Spell"),
 
     /** `only` (optional): spell exactly these words — used by "Practise mistakes". */
     start(p, only) {

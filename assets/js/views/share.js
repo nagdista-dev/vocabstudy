@@ -448,7 +448,6 @@
 
   VS.views.share = {
     title: () => "Share with a friend",
-    crumbs: () => [{ label: "Share" }],
     start(params) { freshSend(params); },
     render: () => sendScreen(),
     mount(root) {
@@ -512,7 +511,6 @@
 
   VS.views.shared = {
     title: () => (r && r.list && r.list.title) || "Shared with you",
-    crumbs: () => [{ label: "Shared with you" }],
     start(params) { freshReceive(params); },
     render: () => receiveScreen(),
     mount(root) {

@@ -513,7 +513,6 @@
   /* ── The view ───────────────────────────────────────────────── */
   VS.views.print = {
     title: () => "Print",
-    crumbs: (p) => VS.ui.crumbs(p, "Print"),
 
     render(p) {
       fromRoute(p);
