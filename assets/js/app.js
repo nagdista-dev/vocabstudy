@@ -1057,6 +1057,7 @@
   }
   VS.store.ready.then(async () => {
     applySettings();
+    if (VS.celebrate) VS.celebrate.boot();   // celebration flags: seed silently for existing learners
     VS.store.onChange(() => current && renderBar());
     VS.autofill.resume();                          // words added offline get filled now
     VS.autofill.review();                          // words saved before the spelling check: typos get flagged

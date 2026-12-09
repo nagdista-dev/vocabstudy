@@ -23,7 +23,7 @@
 
   function finish() {
     const next = VS.finishStep(s.scope, "speak");
-    if (!s.missed.length && s.right) setTimeout(VS.ui.celebrate, 150);
+    if (!s.missed.length && s.right) VS.celebrate?.notePerfect?.({ kind: "speak", count: s.right });
     return VS.ui.summary({
       title: s.missed.length ? "Speaking done" : "Every word said right",
       message: s.missed.length ? "Listen to these again, then try once more — slowly is fine." : "Your mouth knows these words now.",

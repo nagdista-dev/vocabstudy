@@ -1,0 +1,35 @@
+/* assets/css/celebrate.css — celebration lines shared by the summary
+   (views/shared.js) and the home strip (views/home.js).
+   Loaded after motion.css, before system.css: the confetti pieces, their
+   `fall` animation and their stacking live in motion.css — this file only
+   retints them at night, and styles the home line. */
+
+/* Celebrations are English-only, like the rest of the interface chrome:
+   no Arabic teacher line lives here (founder ruling, 2026-12-09). */
+
+/* Small one-liner for the home strip (streak / goal reached): the --note
+   voice, as .milestone-hit and .setting-status, at the meta text step. */
+.celebrate-line {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-size: var(--text-xs);
+  color: var(--note-ink);
+}
+
+/* Night: the 3n strips take --brand (the light tint at night) instead of
+   --brand-fill, whose contrast on the dark page measured low. */
+:root[data-theme="night"] .confetti i:nth-child(3n) { background: var(--brand); }
+
+/* Belt and braces: the celebration JS already refuses both under reduced
+   motion. The lines stay — only the falling strips and any animation go. */
+@media (prefers-reduced-motion: reduce) {
+  .confetti { display: none; }
+  .celebrate-line { animation: none; }
+}
+
+/* Paper keeps the milestone block (English, like the screen); home chrome lines stay off paper. */
+@media print {
+  .celebrate-line { display: none; }
+  .confetti { display: none; }
+}

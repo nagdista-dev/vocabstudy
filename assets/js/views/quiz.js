@@ -172,7 +172,7 @@
     const next = VS.finishStep(s.scope, mode);
     const total = s.questions.length;
     const pct = Math.round((s.right / total) * 100);
-    if (pct === 100) setTimeout(VS.ui.celebrate, 150);
+    if (pct === 100) VS.celebrate?.notePerfect?.({ kind: "quiz", count: total });
     return VS.ui.summary({
       title: pct === 100 ? "Perfect score" : pct >= 70 ? "Well done" : "Keep going",
       message: s.wrong.length

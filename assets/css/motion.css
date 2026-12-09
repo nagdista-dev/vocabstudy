@@ -2,7 +2,9 @@
    ------------------------------------------------------------------
    Rule: motion answers the learner. It shows what just happened
    (a right answer, a card leaving, a word appearing) and is over in
-   well under a second. Nothing loops, nothing moves on its own.
+   under a second — except the celebration rain tiers (motion.css §7 /
+   celebrate.css), the one documented exception. Nothing loops, nothing
+   moves on its own.
    For hours-long study days that keeps the page lively, not tiring.
 
    Two rules keep it light:
@@ -154,16 +156,26 @@
 
 /* 7. Results arrive with their screen — no cascade over numbers you read. */
 
-/* One celebration for a perfect round: highlighter strips falling. */
+/* One celebration for a perfect round: a gentle swaying fall, soft rain over
+   the whole screen — mixed shapes (strips/dots/squares) + flutter scale, per-piece --d/--sway/--o. */
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: calc(var(--z-dialog) + 10); overflow: hidden; }
 .confetti i {
-  position: absolute; top: -20px; width: 10px; height: 16px; border-radius: var(--r-xs);
+  position: absolute; top: -20px; width: 8px; height: 13px; border-radius: var(--r-xs);
   background: var(--mark); opacity: .9;
-  animation: fall 1400ms cubic-bezier(.3, .6, .4, 1) forwards;
+  animation: fall var(--d, 2600ms) linear forwards;
 }
 .confetti i:nth-child(3n)   { background: var(--brand-fill); }
 .confetti i:nth-child(3n+1) { background: var(--good); }
-@keyframes fall { to { transform: translateY(105vh) rotate(540deg); opacity: .2; } }
+.confetti i:nth-child(4n) { border-radius: var(--r-pill); }
+.confetti i:nth-child(5n) { border-radius: var(--r-xs); }
+@keyframes fall {
+  0% { transform: translate3d(0,-6vh,0) rotate(0deg); opacity: 0; }
+  10% { opacity: var(--o, .9); }
+  25% { transform: translate3d(var(--sway, 12px), 22vh, 0) rotate(calc(var(--rot-dir, 1) * 150deg)) scale(1.08, .92); }
+  50% { transform: translate3d(calc(var(--sway, 12px) * -0.65), 50vh, 0) rotate(calc(var(--rot-dir, 1) * 310deg)) scale(.94, 1.05); opacity: var(--o, .9); }
+  75% { transform: translate3d(var(--sway, 12px), 76vh, 0) rotate(calc(var(--rot-dir, 1) * 470deg)) scale(1.05, .95); opacity: var(--o, .9); }
+  100% { transform: translate3d(0, 108vh, 0) rotate(calc(var(--rot-dir, 1) * 600deg)); opacity: 0; }
+}
 
 /* 8. Charts and meters: bars and the progress ring draw once from their base. */
 @keyframes rise { from { transform: scaleY(0); } }

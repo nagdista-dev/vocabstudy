@@ -89,17 +89,17 @@
      the streak moving. Compared against the previous strip() call; the
      first call (prev null) never fires. */
   let prevGoalReached = null, prevStreak = null;
-  let goalJustDone = false, streakFresh = false;
+  let goalJustDone = false, streakFresh = false, homeGoalJustDone = false;
 
   /* Daily goal: answers across every activity, against Settings → Daily goal.
      On the dark hero it is one quiet line with a short track. */
-  function goal(t) {
+  function goal(t, celOn) {
     const target = VS.store.settings().dailyGoal || 0;
     // No goal before the first session: "0 / 50" on day one is a debt, not a goal.
     if (!target || !t.words || !t.started) { goalJustDone = false; prevGoalReached = null; return ""; }
     const done = (t.today.answered || 0) + (t.today.met || 0);     // answers, plus new words met on cards
     const reached = done >= target;
-    goalJustDone = prevGoalReached !== null && !prevGoalReached && reached;
+    goalJustDone = ((prevGoalReached !== null && !prevGoalReached && reached) && celOn) || homeGoalJustDone;
     prevGoalReached = reached;
     const pct = Math.min(100, Math.round((done / target) * 100));
     const markup = html`
@@ -291,12 +291,25 @@
     const p = plan();
     const h = headline(p);
     const streak = p.t.streak || 0;
-    streakFresh = prevStreak !== null && streak > prevStreak;
+    const celOn = !VS.celebrate || VS.celebrate.enabled() !== false;
+    const ch = VS.celebrate?.claimHome?.() || null;
+    homeGoalJustDone = !!(ch && ch.goalJustDone);
+    streakFresh = ((prevStreak !== null && streak > prevStreak) && celOn) || !!(ch && ch.streakHit > 0);
     prevStreak = streak;
+    let celebrateCopy = "";
+    if (ch && ch.streakHit >= 7) {
+      const hit = ch.streakHit;
+      celebrateCopy = hit === 7 ? "7 days in a row — a habit now, not a day's enthusiasm."
+        : hit === 30 ? "30 days in your bank. Your words feel it."
+        : hit === 100 ? "100 days in a row — this is who you are as a learner now."
+        : hit === 365 ? "A full year: 365 days in your bank."
+        : hit === 60 ? `${hit} days in a row — your memory has a rhythm now.`
+        : `${hit} days in a row.`;
+    }
     const cta = h.cta || p.next && (p.next.key === "recall" ? "Start recall"
       : p.next.key === "learn" ? "Learn new words"
       : "Start " + p.next.name.toLowerCase());
-    const goalMarkup = goal(p.t);
+    const goalMarkup = goal(p.t, celOn);
     return html`
       <section class="today-hero ${p.next ? "" : "is-done"}" aria-labelledby="today-title">
         ${streak || goalMarkup ? html`
@@ -304,6 +317,7 @@
             ${streak ? html`<span class="today-streak${streakFresh ? " is-fresh" : ""}" title="${streak} days in a row">${icon("flame", "icon-sm")} ${streak}-day streak</span>` : html`<span></span>`}
             ${goalMarkup}
           </div>` : ""}
+        ${celebrateCopy ? html`<p class="celebrate-line" role="status">${icon("flame", "icon-sm")} <span>${celebrateCopy}</span></p>` : ""}
         <div class="today-copy">
           <h1 id="today-title" tabindex="-1">${h.markup}</h1>
           <p class="today-line">${h.line}</p>

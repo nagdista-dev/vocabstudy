@@ -160,7 +160,7 @@
     const counts = { again: 0, good: 0, easy: 0 };
     s.results.forEach((g) => counts[g]++);
     const forgot = [...s.results].filter(([, g]) => g === "again").map(([id]) => VS.byId[id]).filter(Boolean);
-    if (!counts.again && s.results.size >= 5) setTimeout(VS.ui.celebrate, 150);
+    if (!counts.again) VS.celebrate?.notePerfect?.({ kind: "recall", count: s.results.size });
     const next = VS.store.nextReview();
     const due = VS.store.totals().due;
     // The end names what moved: each word remembered, and when it comes back (peak-end).

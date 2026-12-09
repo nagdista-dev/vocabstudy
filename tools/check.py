@@ -443,6 +443,21 @@ def check_boot(errors: list[str]) -> None:
         errors.extend(fails or ["test_boot.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
 
 
+def check_celebrate(errors: list[str]) -> None:
+    """Celebration detection (wins and milestones) behaves as pinned."""
+    test = ROOT / "tools" / "test_celebrate.js"
+    if not test.exists():
+        errors.append("tools/test_celebrate.js is missing")
+        return
+    node = shutil.which("node")
+    if not node:
+        return
+    run = subprocess.run([node, str(test)], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line or "CRASHED" in line]
+        errors.extend(fails or ["test_celebrate.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
+
+
 def check_js_syntax(errors: list[str]) -> None:
     """Every shipped script parses. Node is required: a missing Node is an
     error here (once), not a silent skip of every Node-gated check below."""
@@ -495,6 +510,7 @@ def main(argv: list[str]) -> int:
     check_db(errors)
     check_store(errors)
     check_boot(errors)
+    check_celebrate(errors)
     check_styles(errors)
     check_custom_properties(errors)
     check_traps(errors)

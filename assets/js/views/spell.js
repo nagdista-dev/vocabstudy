@@ -6,11 +6,11 @@
   "use strict";
   const { html, icon } = VS;
   
-  let s = null;   // { scope, words, index, typed, checked, hints, right, wrong: [] }
+  let s = null;   // { scope, words, index, typed, checked, hints, right, wrong: [], hinted: [] }
 
   function finish() {
     const next = VS.finishStep(s.scope, "spell");
-    if (!s.wrong.length) setTimeout(VS.ui.celebrate, 150);
+    if (!s.wrong.length && !s.hinted.length) VS.celebrate?.notePerfect?.({ kind: "spell", count: s.words.length });
     return VS.ui.summary({
       title: s.wrong.length ? "Spelling done" : "Every word spelled right",
       message: s.wrong.length ? "Misspelled words come back tomorrow for recall." : "Your ear and your spelling agree.",
@@ -34,7 +34,7 @@
     start(p, only) {
       const scope = VS.scope(p);
       s = { scope, words: only || (scope ? VS.sessionWords(scope.words, VS.roundSize()) : []), index: 0,
-            typed: "", checked: false, hints: 0, right: 0, wrong: [], combo: 0 };
+            typed: "", checked: false, hints: 0, right: 0, wrong: [], hinted: [], combo: 0 };
     },
 
     render() {
@@ -142,7 +142,7 @@
         const ok = VS.normalise(s.typed) === VS.normalise(VS.spellingOf(w));
         // A word you needed hints for still counts as a miss for the schedule.
         VS.store.grade(w.id, ok && !s.hints ? "good" : "again");
-        if (ok) s.right++; else s.wrong.push(w);
+        if (ok) { s.right++; if (s.hints) s.hinted.push(w); } else s.wrong.push(w);
         s.combo = ok && !s.hints ? s.combo + 1 : 0;
         VS.sfx.play(ok ? "right" : "wrong");
         VS.app.render();

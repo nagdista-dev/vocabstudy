@@ -57,8 +57,9 @@
     reminder: "",                                  // "9 PM": the daily calendar reminder the learner added (views/home.js)
     weekSeen: "",                                  // the Saturday of the last weekly report opened (core/week.js)
     milestone: 0,                                  // the highest mastered-words milestone celebrated
+    celebrated: { v: 1, streak: 0, goalDate: "", smallDate: "", smallCount: 0, mediumDate: "", firstLearn: false, box6Date: "", lastSeen: "" },
     best: {},                                      // "match" → best time in ms
-    settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true,
+    settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true, celebrations: true,
                 accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, cardFront: "ar", newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false,
                 readingSize: "md", readingFace: "serif", readingLead: "normal", readingMarks: true,
                 quizTypes: ["meaning", "arabic", "english", "gap", "listen"] },
@@ -82,6 +83,7 @@
       const st = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), saved, {
         settings: Object.assign({}, DEFAULTS.settings, saved && saved.settings),
       });
+      st.celebrated = Object.assign({}, DEFAULTS.celebrated, st.celebrated);
       // Daily goal choices are 20 / 50 / 100 / 200 now: an old 150, 300 or 600 moves to the nearest one.
       // Light for everyone unless they chose Night or Auto themselves: an "auto" saved
       // as the old default (before anyone picked it) goes back to light.
@@ -312,6 +314,8 @@
     grade(id, grade, opts) {
       const before = { id, entry: state.words[id] ? state.words[id].slice() : null,
                        today: JSON.parse(JSON.stringify(state.today)), streak: Object.assign({}, state.streak) };
+      const beforeBox = before.entry ? before.entry[0] || 0 : 0;
+      const goalBefore = (before.today.answered || 0) + (before.today.met || 0);
       const e = Object.assign({}, entry(id));
       const meet = !!(opts && opts.meet) && e.box === 0;
       const correct = grade !== "again";
@@ -339,6 +343,7 @@
       put(id, e);
       save();
       lastUndo = before;
+      VS.celebrate?.onGrade?.({ id, beforeBox, afterBox: e.box, goalBefore });
       return before;
     },
 
@@ -352,6 +357,7 @@
       state.streak = t.streak;
       lastUndo = null;
       save();
+      VS.celebrate?.onUndo?.(t.id);
       return true;
     },
 
@@ -520,6 +526,7 @@
       VS.removeWords(ids);
       destructiveSeq = persistSeq + 1; // Start over is the deliberate whole-library delete (next scheduled flush)
       save();
+      VS.celebrate?.reseed?.();
       return ids.length;
     },
 

@@ -1890,22 +1890,65 @@
         </header>`;
     },
 
-    /** A short burst of highlighter strips — only for a perfect round. */
-    celebrate() {
+    /**
+     * Highlighter-strip rain, by tier: 1 = sfx only (no rain), 2 = sfx + 84
+     * pieces in 2 sub-waves of 42 staggered 0/600ms, gone by ~3.9s; 3 = sfx +
+     * 3 waves of 45 pieces (135 total) staggered 0/500/1000ms, last gone
+     * ~4.3s after this call. Pieces are depth-driven (near = bigger, faster,
+     * more opaque, wider sway) and evenly spread across the whole width
+     * with 2.3-3.2s falls pre-populated via negative delays (the screen is
+     * already filled with rain at the first frame). No argument =
+     * tier 1 (back-compat for older callers).
+     * Reduced motion stops the rain; the sfx still plays (sfx.js itself
+     * honours the effects setting). Celebrations switched off in Settings
+     * stop everything here too — no sfx, no rain.
+     */
+    celebrate(tier) {
+      if (VS.celebrate && VS.celebrate.enabled() === false) return;
       VS.sfx.play("perfect");
+      const tn = Number(tier);
+      const t = tier == null || !Number.isFinite(tn) ? 1 : tn >= 3 ? 3 : tn <= 1 ? 1 : 2;
+      if (t === 1) return;
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      const box = document.createElement("div");
-      box.className = "confetti";
-      box.setAttribute("aria-hidden", "true");
-      for (let i = 0; i < 36; i++) {
-        const piece = document.createElement("i");
-        piece.style.left = Math.random() * 100 + "vw";
-        piece.style.animationDelay = Math.random() * 300 + "ms";
-        piece.style.transform = "rotate(" + Math.random() * 180 + "deg)";
-        box.appendChild(piece);
+      const rain = (count, cls, removeMs, sizeMin, sizeMax) => {
+        const box = document.createElement("div");
+        box.className = cls;
+        box.setAttribute("aria-hidden", "true");
+        for (let i = 0; i < count; i++) {
+          const piece = document.createElement("i");
+          const depth = Math.random();
+          const w = sizeMin + depth * (sizeMax - sizeMin);
+          const dur = 3200 - depth * 900;
+          const swayAmp = 10 + depth * 20;
+          const sway = swayAmp * (Math.random() < 0.5 ? -1 : 1);
+          const slot = (i + 0.5) / count * 100;
+          const jitter = Math.random() * 3 - 1.5;
+          const vwPx = window.innerWidth || 390;
+          const minL = Math.abs(sway) / vwPx * 100;
+          const maxL = Math.max(minL, 100 - (w + Math.abs(sway)) / vwPx * 100);
+          const leftPct = Math.min(maxL, Math.max(minL, slot + jitter));
+          piece.style.left = leftPct + "vw";
+          piece.style.setProperty("--d", Math.round(dur) + "ms");
+          // Negative delay: screen already filled with rain at first frame,
+          // keeps falling — distributed over the whole screen.
+          piece.style.animationDelay = Math.round(-(Math.random() * dur * 0.85)) + "ms";
+          piece.style.setProperty("--sway", Math.round(sway) + "px");
+          piece.style.setProperty("--o", (0.35 + depth * 0.5).toFixed(2));
+          piece.style.setProperty("--rot-dir", Math.random() < 0.5 ? "-1" : "1");
+          piece.style.width = w.toFixed(1) + "px";
+          piece.style.height = ((i % 4 === 3 || i % 5 === 4) ? w : w * 1.6).toFixed(1) + "px";
+          box.appendChild(piece);
+        }
+        document.body.appendChild(box);
+        setTimeout(() => box.remove(), removeMs);
+      };
+      if (t === 3) {
+        // Each wave lives 3300ms from its own creation, so the last box
+        // (created at +1000ms) is gone ~4.3s after the call.
+        [0, 500, 1000].forEach((d) => setTimeout(() => rain(45, "confetti", 3300, 7, 11), d));
+        return;
       }
-      document.body.appendChild(box);
-      setTimeout(() => box.remove(), 2000);
+      [0, 600].forEach((d) => setTimeout(() => rain(42, "confetti", 3300, 6, 10), d));
     },
 
     /** End-of-session screen. `stats` = [{ value, label, tone }], `words` = mistakes to show. */
@@ -1922,16 +1965,74 @@
       });
       // A milestone reached in this session (100, 500, 1000… mastered) is celebrated once.
       const reached = VS.milestones.claim();
-      if (reached) setTimeout(VS.ui.celebrate, 250);
+      const celOn = !VS.celebrate || VS.celebrate.enabled() !== false;
+      const firstWord = reached === 1 ? VS.milestones.firstWord() : "";
+      // No mastered milestone: one queued session event fills the same kind
+      // of block instead (box 6 / first Learn / perfect). Normally claimSession
+      // is only called here, so a mastered milestone never consumes the queue;
+      // the one exception is celebrations off, below, where the queue is
+      // consumed silently instead of being left to retro-fire on re-enable.
+      let sessionBlocks = [];
+      if (reached) {
+        const mapped = { 1: 2, 5: 1, 10: 1, 25: 2, 50: 2 }[reached];
+        if (celOn) {
+          setTimeout(() => VS.ui.celebrate(mapped == null ? (reached >= 100 ? 3 : 2) : mapped), 250);
+        } else {
+          VS.celebrate?.claimSession?.();
+        }
+      } else {
+        const ev = VS.celebrate?.claimSession?.() || null;
+        if (ev) {
+          setTimeout(() => VS.ui.celebrate(ev.tier), 250);
+          const lines = Array.isArray(ev.lines) && ev.lines.length ? ev.lines : ev.kind ? [ev] : [];
+          sessionBlocks = lines.map((line) => {
+            const kind = String(line.kind || line.type || "").toLowerCase().replace(/[-_]/g, "");
+            const wordRaw = line.word || (Array.isArray(line.words) ? line.words[0] : "");
+            const word = wordRaw && typeof wordRaw === "object" ? (wordRaw.word || "") : wordRaw || "";
+            const count = line.count != null ? line.count : line.n != null ? line.n
+              : Array.isArray(line.words) ? line.words.length : word ? 1 : 0;
+            let iconName = "check";
+            let title = "";
+            let sub = "";
+            if (kind === "box6") {
+              iconName = "star";
+              if (count === 1 && word) {
+                title = html`“${word}” held after 60 days.`;
+                sub = "It came back after two months — it is yours now.";
+              } else {
+                title = count === 1 ? "One word held after 60 days." : html`${count} words held after 60 days.`;
+                if (count === 1) sub = "It came back after two months — it is yours now.";
+                else sub = "They came back after two months — they are yours now.";
+              }
+            } else if (kind === "firstlearn") {
+              iconName = "sparkles";
+              title = "Your first session is done.";
+              sub = "Tomorrow one of these words comes back on its own — that is the real moment.";
+            } else if (kind === "perfect") {
+              iconName = "check";
+              title = count ? html`Perfect round — ${count} in a row.` : "Perfect round.";
+              sub = "Nothing missed. That one goes in today's bank.";
+            } else {
+              return null;
+            }
+            return html`
+              <div class="milestone-hit">
+                ${icon(iconName, "icon-lg")}
+                <p><b>${title}</b>${sub ? html`<span>${sub}</span>` : ""}</p>
+              </div>`;
+          }).filter(Boolean);
+        }
+      }
       return html`
         <section class="summary view-enter" aria-live="polite">
           ${reached ? html`
             <div class="milestone-hit">
               ${icon("trophy", "icon-lg")}
-              <p><b>${reached === 1 ? (VS.milestones.firstWord() ? "“" + VS.milestones.firstWord() + "” is yours now." : "Your first word mastered.") : reached.toLocaleString("en-GB") + " words mastered."}</b>
-                <span>${reached === 1 ? "You remembered it after a week or more — it's yours now."
+              <p><b>${reached === 1 ? (firstWord ? "“" + firstWord + "” is yours now." : "Your first word mastered.") : reached.toLocaleString("en-GB") + " words mastered."}</b>
+                <span>${reached === 1 ? "You remembered it after a week or more."
                   : reached.toLocaleString("en-GB") + " words you remembered after a week or more — they're yours now."}</span></p>
             </div>` : ""}
+          ${sessionBlocks}
           <header class="summary-head">
             <p class="summary-kicker">Round finished</p>
             <h1 class="summary-title"><span class="mark">${title}</span></h1>

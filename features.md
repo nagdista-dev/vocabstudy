@@ -115,6 +115,16 @@ and which fields appear.
   days studied, new words, answers, time, compared with last week, plus one
   note on what to do next.
 - Milestones: 1, 5, 10, 25, 50, 100, 250, 500, 1,000, 2,000, 5,000, 10,000.
+- Celebrations (Settings → Celebrations, on by default): a milestone block
+  with confetti rain on mastered milestones (bigger rain at 100+ mastered),
+  the first completed Learn session, words held after 60 days, and
+  exceptional perfect rounds (rain only at 20+ answers; shorter perfect
+  rounds get sound and a line only). Daily-goal and streak (7/30/60/100/365
+  days) moments appear on the home card. At most three small moments and
+  one rain moment a day; each milestone celebrates once, existing learners'
+  past milestones are never re-celebrated, and reduced-motion keeps the
+  words without the rain. All celebration copy is English, like the rest
+  of the interface.
 - Study time measures time inside activities, not time with the tab open.
 
 ## Tags, notes and filters

@@ -508,8 +508,12 @@ exception says so in its own comment where it happens.
 
 ## Motion (`assets/css/motion.css`)
 
-Motion shows what just happened and is over in under a second. Four
-durations and one easing, from `tokens.css`: `--fast` 140ms (hover, press),
+Motion shows what just happened and is over in under a second — with one
+documented exception family: the celebration rain tiers (see Celebrations
+below) fall 2.3–3.2s per piece with a gentle sway and flutter — tier 2
+gone by ~3.9s, tier 3's last wave by ~4.3s. Everything else is still
+under a second. Four durations
+and one easing, from `tokens.css`: `--fast` 140ms (hover, press),
 `--base` 240ms (opening, leaving, answering), `--slow` 320ms (a screen
 arriving), `--draw` 560ms (the highlighter and meters), all on `--ease`
 (the boot status slide is `linear`: constant motion, and a status loop).
@@ -532,7 +536,7 @@ with its `prefers-reduced-transparency` fallback, the studio veil).
 | Study card answered | card flies right (know) / left (learning); swipe on phones |
 | Right / wrong | pop / shake; the option's icon pops |
 | Streak of right answers | combo pill pulses |
-| Results | arrive with their screen; the title's highlighter draws and a milestone block pops; a perfect round gets highlighter confetti |
+| Results | arrive with their screen; the title's highlighter draws and a milestone block pops. A perfect retrieval round of 8-19 gets sound and a block only (tier 1, no rain); rain (tier 2) is only for an exceptional perfect round of 20+, a first completed Learn session, a first mastered word, or mastered 25/50; tier 3 waves for mastered 100+. Match perfects never qualify; a mastery rain can still fire after a Match round because it rewards the mastery, not the Match. |
 | Sheets, menus, opened rows | sheet lifts from the bottom edge, a menu scales from its trigger, a row body fades down |
 | Practise / Manage opens | the page and the app bar dim behind one scrim; the menu is the only paper in the light |
 | An AI answer arrives | its closed rows cascade 24ms apart; opening one fades its fields down |
@@ -554,7 +558,40 @@ snapshots would otherwise freeze it) and the fallback path is unchanged.
 `prefers-reduced-motion` sets every animation and transition to 1ms and every
 delay to 0 (`base.css`), so nothing is still waiting to start after the screen
 is already visible.
+
+### Celebrations
+
+Celebrations are delivered only in summary blocks and in the home strip —
+never mid-activity, never as a floating card over work in progress. Tier 1
+(small) is capped at 3 a day; tier 2 rain at 1 a day, by priority, never
+stacked. The 1/day tier-2 cap binds session events (perfect/first-Learn
+via `mediumDate`); mastered milestones are exempt — once-ever, finite
+thresholds. Celebration copy is English only — the learner lives in English
+from first tap to celebration (founder ruling, 2026-12-09); Arabic stays
+where it teaches (meanings, traps, quoted words), never in chrome. The
+Celebrations setting gates the rain and
+the celebration blocks; a mastered milestone's information still shows,
+only its rain is off.
+
+The rain falls gently and evenly: mixed pieces — strips, dots and
+squares at varied sizes and opacities (depth-driven) — each fall
+2.3–3.2s with a gentle sway and flutter on translate/rotate keyframes
+(motion.css §7), distributed evenly across the viewport width with edge
+clamping and per-piece `--d`/`--sway`/`--o` set in `shared.js`. Negative
+delays at a 0.85 factor pre-populate the screen, so it is already raining
+at the first frame — transform and opacity only, opacity ceiling 0.85.
+Tier 2 is 84 pieces in two sub-waves (42 + 42, staggered 600ms), the
+last gone by ~3.9s; tier 3 is three waves of 45 pieces (135 total),
+staggered 0/500/1000ms, the last gone by ~4.3s.
+
+Two inherited exceptions are documented here pending a redesign, not
+introduced with the celebration tiers: the confetti layer sits at
+`calc(var(--z-dialog) + 10)` — 70, above the dialog layer at 60 — and
+every third strip (3n+1) is `--good`, against the rule that green/red are
+only for right/wrong. Both pre-date this system; fix them together,
+deliberately, not by accident in a tier change.
+
 ## Files
 
-`tokens.css` → `base.css` → `shell.css` → `components.css` → `overlays.css` → `menu.css` → `forms.css` → `word-bits.css` → `ai-bits.css` → `desktop.css` → `views/*.css` → `motion.css`
+`tokens.css` → `base.css` → `shell.css` → `components.css` → `overlays.css` → `menu.css` → `forms.css` → `word-bits.css` → `ai-bits.css` → `desktop.css` → `views/*.css` → `motion.css` → `celebrate.css`
 → `system.css`. Screens combine components; they never restyle them.

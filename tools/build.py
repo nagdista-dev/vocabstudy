@@ -46,6 +46,7 @@ STYLES = [
     "assets/css/views/reset.css",
     "assets/css/word-card.css",     # the word, opened over the list (a native dialog)
     "assets/css/motion.css",
+    "assets/css/celebrate.css",      # celebration overlay (detected wins and milestones)
     "assets/css/system.css",        # the floors: 44px targets, visible focus, one stacking order (v10)
 ]
 SCRIPTS = [
@@ -70,6 +71,7 @@ SCRIPTS = [
     "assets/js/core/frequency.js",     # how common a word is (list in assets/data, loaded after start-up)
     "assets/js/core/study-time.js",
     "assets/js/core/week.js",          # the Saturday–Friday week and milestones
+    "assets/js/core/celebrate.js",     # celebration detection, loads before views
     "assets/js/core/importer.js",
     "assets/data/overrides.js",       # meanings checked by hand (core/autofill.js uses them first)
     "assets/data/starters.js",        # five complete words for each CEFR level (views/start.js)

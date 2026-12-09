@@ -204,6 +204,7 @@
     const next = VS.finishStep(s.scope, "cards");
     const total = s.known.size + s.learning.size;
     const learning = [...s.learning].map((id) => VS.byId[id]);
+    if (VS.celebrate && VS.celebrate.noteLearnDone) VS.celebrate.noteLearnDone();
     return VS.ui.summary({
       title: "Round complete",
       message: learning.length

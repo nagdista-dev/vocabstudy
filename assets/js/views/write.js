@@ -93,7 +93,6 @@
 
   function finish() {
     const next = VS.finishStep(s.scope, "write");
-    if (s.written.length >= 3 && !s.skipped) setTimeout(VS.ui.celebrate, 150);
     return VS.ui.summary({
       title: s.written.length ? "Your words, your sentences" : "Round over",
       message: s.written.length

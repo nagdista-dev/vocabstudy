@@ -74,6 +74,7 @@
         <div class="setting"><b>Say new words automatically</b><div class="seg">${choice("autoplay", true, "On")}${choice("autoplay", false, "Off")}</div></div>
         <div class="setting"><b>Speaking speed</b><div class="seg">${choice("rate", 0.7, "Slow")}${choice("rate", 0.9, "Normal")}${choice("rate", 1.1, "Fast")}</div></div>
         <div class="setting"><b>Sound effects</b><div class="seg">${choice("effects", true, "On")}${choice("effects", false, "Off")}</div></div>
+        <div class="setting"><b>Celebrations</b><div class="seg">${choice("celebrations", true, "On")}${choice("celebrations", false, "Off")}</div><span class="hint">Confetti and milestone moments when a word sticks, a streak grows, or a round is perfect. Separate from sound effects above.</span></div>
 
           <h3 class="sheet-group">Study</h3>
         <div class="setting"><b>Study cards show first</b><div class="seg">${choice("cardFront", "en", "English word")}${choice("cardFront", "ar", "Arabic meaning")}</div>

@@ -127,6 +127,7 @@
       });
       VS.store._normalizeWallet(VS.store._state());
       VS.store._save();
+      VS.celebrate?.reseed?.();
       return true;
     },
 
@@ -150,6 +151,7 @@
       if (!VS.store._ACCENTS.includes(VS.store._state().settings.accent)) VS.store._state().settings.accent = "blue";
       VS.store._allowDestructiveFlush();   // replacing the state may legitimately empty the library
       VS.store._save();
+      VS.celebrate?.reseed?.();
       return true;
     },
 
@@ -478,6 +480,7 @@
       }));
       VS.store._clearUndo();
       VS.store._save();
+      VS.celebrate?.reseed?.();
     },
   });
 })();
