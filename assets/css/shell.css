@@ -39,7 +39,7 @@
 .boot-status { margin-top: var(--s-5); color: var(--ink-2); font-size: var(--text-md); }
 .boot-dots { display: inline-flex; gap: 4px; margin-inline-start: 3px; vertical-align: baseline; }
 .boot-dots i {
-  width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--brand);
+  width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--brand-fill);
   animation: boot-dot 1200ms var(--ease) infinite; animation-delay: calc(var(--i, 0) * 160ms);
 }
 /* The library, sketched: three quiet rows breathing under the bar while the
@@ -58,11 +58,11 @@
 }
 .boot-progress::-webkit-progress-bar { background: transparent; }
 .boot-progress::-webkit-progress-value {
-  background: var(--brand); border-radius: var(--r-pill);
+  background: var(--brand-fill); border-radius: var(--r-pill);
   inline-size: 38%; animation: boot-slide 1400ms var(--ease) infinite;
 }
 .boot-progress::-moz-progress-bar {
-  background: var(--brand); border-radius: var(--r-pill);
+  background: var(--brand-fill); border-radius: var(--r-pill);
   animation: boot-slide 1400ms var(--ease) infinite;
 }
 .activity {
@@ -240,13 +240,13 @@
   .tab-add .tab-label { visibility: hidden; }
   .tab-add .tab-ico {
     width: 54px; height: 54px; margin-top: -25px; border-radius: var(--r-add);
-    background: var(--brand); color: var(--on-brand);
+    background: var(--brand-fill); color: var(--on-brand);
     box-shadow: 0 0 0 4px var(--surface), 0 12px 22px -14px rgb(var(--shadow-rgb) / .65);
   }
   .tab-add .tab-ico .icon { width: 24px; height: 24px; color: var(--on-brand); }
   .tab-add[aria-current="page"] { color: var(--brand); }
   .tab-add[aria-current="page"] .tab-ico {
-    background: var(--brand);
+    background: var(--brand-fill);
     box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--brand-soft), 0 12px 22px -14px rgb(var(--shadow-rgb) / .65);
   }
   /* A pointer gets a quiet pill on the four places; the action only lifts. */
@@ -290,7 +290,7 @@
 .bar-index-dot {
   position: absolute; top: 9px; inset-inline-end: 9px;
   display: none; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--brand);
+  background: var(--brand-fill);
 }
 .bar-index[data-current="true"] .bar-index-dot { display: block; }
 

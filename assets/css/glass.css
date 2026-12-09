@@ -325,3 +325,61 @@
     box-shadow: none;
   }
 }
+
+/* ── Glass at night ────────────────────────────────────────────────
+   The day material is light glass; at night the same family turns to
+   dark glass: a translucent smoked-blue bar with a pale rim, and the
+   primary action as a steel-blue bead. Meaning never becomes
+   transparent — labels keep the night --on-brand ink on the fill, and
+   only the two bars (content passes beneath) get a blur. */
+:root[data-accent="glass"][data-theme="night"] {
+  --lg-rim-night: rgb(255 255 255 / .22);
+  --lg-edge-night: rgb(169 194 216 / .28);
+}
+:root[data-accent="glass"][data-theme="night"] .app-bar {
+  background: linear-gradient(180deg, rgb(24 32 44 / .82), rgb(16 21 29 / .78));
+  border-bottom-color: var(--lg-edge-night);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .10), 0 10px 28px -22px rgb(0 0 0 / .8);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+          backdrop-filter: blur(18px) saturate(1.4);
+}
+:root[data-accent="glass"][data-theme="night"] .tab-bar {
+  background: linear-gradient(180deg, rgb(17 22 30 / .80), rgb(23 31 42 / .84));
+  border-top-color: var(--lg-edge-night);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 -10px 28px -22px rgb(0 0 0 / .8);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+          backdrop-filter: blur(18px) saturate(1.4);
+}
+:root[data-accent="glass"][data-theme="night"] .btn-primary,
+:root[data-accent="glass"][data-theme="night"] .today-cta,
+:root[data-accent="glass"][data-theme="night"] .mic {
+  border: 1px solid var(--lg-rim-night);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .22), rgb(255 255 255 / .03) 45%, rgb(255 255 255 / 0) 60%),
+    linear-gradient(152deg, var(--brand-fill), color-mix(in srgb, var(--brand-fill) 72%, #1c2f47));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / .28),
+    inset 0 0 0 1px rgb(255 255 255 / .08),
+    0 12px 24px -18px rgb(0 0 0 / .75);
+}
+:root[data-accent="glass"][data-theme="night"] .btn-primary:hover,
+:root[data-accent="glass"][data-theme="night"] .today-cta:hover,
+:root[data-accent="glass"][data-theme="night"] .mic:hover {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / .30), rgb(255 255 255 / .05) 45%, rgb(255 255 255 / 0) 60%),
+    linear-gradient(152deg, var(--brand-fill-hover), color-mix(in srgb, var(--brand-fill-hover) 72%, #1c2f47));
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-accent="glass"][data-theme="night"] .app-bar,
+  :root[data-accent="glass"][data-theme="night"] .tab-bar { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (forced-colors: active) {
+  :root[data-accent="glass"][data-theme="night"] .app-bar,
+  :root[data-accent="glass"][data-theme="night"] .tab-bar,
+  :root[data-accent="glass"][data-theme="night"] .btn-primary,
+  :root[data-accent="glass"][data-theme="night"] .today-cta,
+  :root[data-accent="glass"][data-theme="night"] .mic {
+    color: CanvasText; border-color: CanvasText; background: Canvas; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+}

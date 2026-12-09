@@ -6,7 +6,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="Nagdista">
 <meta name="description" content="{{DESCRIPTION}}">
-<meta name="theme-color" content="#f3f5f9">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0c11">
+<script>
+/* Theme before first paint: app.js mirrors the learner's Theme/Accent
+   choice to localStorage (the setting itself lives in IndexedDB), so a
+   night (or chosen-accent) page never flashes white. */
+(function(){try{
+var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent");
+var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
+if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite|glass)$/.test(a||""))document.documentElement.dataset.accent=a;
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#0a0c11":"#f3f5f9";});
+}catch(e){}})();
+</script>
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="https://vocabstudy.nagdista.com/">
 <link rel="alternate" hreflang="en" href="https://vocabstudy.nagdista.com/">
@@ -135,7 +149,7 @@
        If the boot throws, app.js swaps this for a plain way back (Reload);
        with JavaScript off, the noscript card below says the same. -->
   <div class="page boot">
-    <svg class="boot-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path class="boot-mark-line" d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg class="boot-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="var(--brand-fill)"/><path class="boot-mark-line" d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <p class="boot-word" aria-hidden="true"><span style="--i:0">V</span><span style="--i:1">O</span><span style="--i:2">L</span><span style="--i:3">I</span><span style="--i:4">S</span><span style="--i:5">H</span></p>
     <p class="boot-status" role="status">Loading your words<span class="boot-dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span></p>
     <progress class="boot-progress" aria-label="Loading your words"></progress>

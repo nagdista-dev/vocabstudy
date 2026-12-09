@@ -92,7 +92,7 @@
 .lib-actions .lib-practise { gap: var(--s-2); padding: 0 var(--s-3) 0 6px; border: 0; border-radius: var(--r-md);
   background: var(--brand-soft); color: var(--brand); font-weight: 700; }
 .lib-actions .lib-practise:hover { filter: brightness(.97); }
-.lib-play { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--brand); color: var(--on-brand); }
+.lib-play { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--brand-fill); color: var(--on-brand); }
 .lib-play .icon { width: 14px; height: 14px; color: var(--on-brand); margin-inline-start: 2px; }
 .lib-chev { transform: rotate(90deg); }
 .lib-more[open] > summary .lib-chev { transform: rotate(-90deg); }
@@ -190,6 +190,11 @@
 }
 .word-row-open:hover .word-row-head b,
 .word-row-open:focus-visible .word-row-head b { background-size: 100% 100%; }
+/* Night: the sweep is a full gold band with dark letters, on hover only. */
+:root[data-theme="night"] .word-row-open:hover .word-row-head b,
+:root[data-theme="night"] .word-row-open:focus-visible .word-row-head b {
+  background-image: linear-gradient(var(--mark), var(--mark)); color: var(--on-mark);
+}
 /* The sense names the meaning. It gets two lines of its own instead of
    clipping beside the word; the card holds the full text. No brackets: the
    smaller, quieter line and its place under the headword already say what it

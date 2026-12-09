@@ -21,7 +21,7 @@
 .form-field textarea { resize: none; field-sizing: content; min-height: 72px; max-height: 240px; line-height: 1.5; }
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--brand); }
 .check { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 34px; font-size: var(--text-sm); cursor: pointer; }
-.check input { width: 18px; height: 18px; accent-color: var(--brand); }
+.check input { width: 18px; height: 18px; accent-color: var(--brand-fill); }
 
 /* ── Touch screens ───────────────────────────────────────────────
    Most learning happens on a phone, one-handed, by learners of every

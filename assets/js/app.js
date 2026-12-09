@@ -764,13 +764,16 @@
   function applyTheme() {
     const night = nightNow(VS.store.settings().theme || "light");
     document.documentElement.dataset.theme = night ? "night" : "light";
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = night ? "#0f1420" : "#f3f5f9";
+    const chrome = night ? "#0a0c11" : "#f3f5f9";
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = chrome; });
   }
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", applyTheme);
 
   function applySettings() {
     const st = VS.store.settings();
+    /* Mirror for the pre-paint script in <head> (and the static pages):
+       the setting lives in IndexedDB, too late for the first paint. */
+    if (VS.db && VS.db.mirrorTheme) VS.db.mirrorTheme(st.theme || "light", st.accent || "blue");
     document.documentElement.style.setProperty("--text-scale", st.textScale);
     document.documentElement.dataset.accent = st.accent || "blue";
     applyTheme();

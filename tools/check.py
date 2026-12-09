@@ -79,6 +79,7 @@ def check_styles(errors: list[str]) -> None:
 SYSTEM_PAGE_TOKENS = (
     "--paper", "--surface", "--surface-2", "--surface-3", "--line", "--line-strong",
     "--ink", "--ink-2", "--ink-3", "--brand", "--brand-hover", "--brand-soft", "--on-brand",
+    "--brand-fill", "--brand-fill-hover", "--on-bad",
     "--mark", "--mark-soft", "--on-mark", "--on-mark-soft",
     "--good", "--good-soft", "--bad", "--bad-soft",
     "--note", "--note-soft", "--note-line", "--note-ink",
@@ -327,15 +328,21 @@ def check_storage(errors: list[str]) -> None:
         if f == db_js or not f.exists():
             continue
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            # The one sanctioned read outside db.js: the pre-paint hint
+            # in <head> (page.html template). Read-only, two mirror keys.
+            if "volish-theme" in line and "localStorage.getItem" in line:
+                continue
             for token in ("localStorage.", "localStorage[", "sessionStorage.", "sessionStorage[", "indexedDB"):
                 if token in line:
                     errors.append(f"{f.relative_to(ROOT)}:{n}: '{token}' — persistence lives in core/db.js (VS.db / VS.store)")
-    # The bridge is exactly two touches — readLegacy and purgeLegacy. If that
-    # ever changes, change this count on purpose, in the same commit.
+    # db.js touches storage exactly four times: the legacy bridge
+    # (readLegacy + purgeLegacy) and the theme mirror (mirrorTheme x2,
+    # the pre-paint hint the <head> script reads). If that ever changes,
+    # change this count on purpose, in the same commit.
     if db_js.exists():
         bridge = db_js.read_text(encoding="utf-8").count("localStorage.")
-        if bridge != 2:
-            errors.append(f"assets/js/core/db.js: legacy bridge has {bridge} localStorage touch(es), expected 2 (read + purge)")
+        if bridge != 4:
+            errors.append(f"assets/js/core/db.js: has {bridge} localStorage touch(es), expected 4 (legacy bridge read+purge, theme mirror x2)")
 
 
 def check_store(errors: list[str]) -> None:

@@ -6,8 +6,21 @@
 <meta name="color-scheme" content="light dark">
 <title>Page not found · VOLISH</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#f3f5f9">
-<meta name="theme-color" content="#0f1420" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0c11">
+<script>
+/* Theme before first paint: app.js mirrors the learner's Theme/Accent
+   choice to localStorage (the setting itself lives in IndexedDB), so a
+   night (or chosen-accent) page never flashes white. */
+(function(){try{
+var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent");
+var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
+if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite|glass)$/.test(a||""))document.documentElement.dataset.accent=a;
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#0a0c11":"#f3f5f9";});
+}catch(e){}})();
+</script>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
 <!-- Progressive enhancement only: the real VOLISH faces when they can load;
@@ -30,6 +43,9 @@
   --brand-hover: #2039b5;
   --brand-soft: #e5eaff;
   --on-brand: #ffffff;
+    --on-bad: #ffffff;
+    --brand-fill-hover: var(--brand-hover);
+    --brand-fill: var(--brand);
   --mark: #ffe066;
   --mark-soft: #fff5c7;
   --note: #3b5b8c;
@@ -60,34 +76,117 @@
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --paper: #0f1420;
-    --surface: #171d2b;
-    --surface-2: #212a3b;
-    --surface-3: #2a3346;
-    --line: #2c3546;
-    --line-strong: #47526a;
-    --ink: #e8ecf4;
-    --ink-2: #b7c0d1;
-    --ink-3: #9aa4b8;
-    --brand: #8fa3ff;
-    --brand-hover: color-mix(in srgb, var(--brand) 82%, white);
-    --brand-soft: color-mix(in srgb, var(--brand) 20%, var(--surface));
-    --on-brand: #0b1020;
-    --mark: #d9bb52;
-    --mark-soft: #3a3217;
-    --note: #8fb0e0;
-    --note-soft: #1b2638;
-    --note-line: #2f4060;
-    --note-ink: #d3e2fb;
-    --on-mark: #221a00;
-    --on-mark-soft: #f1dc93;
-    --good: #5ccf98;
-    --good-soft: #13352a;
-    --bad: #ff8a80;
-    --bad-soft: #3f1c1e;
-    --shadow-2: 0 12px 32px -12px rgb(0 0 0 / .6), 0 2px 6px rgb(0 0 0 / .3);
+    --paper: #0a0c11;
+    --surface: #141821;
+    --surface-2: #1e242f;
+    --surface-3: #2a3140;
+    --line: #2b3344;
+    --line-strong: #525f76;
+    --ink: #e0e4ea;
+    --ink-2: #acb6c6;
+    --ink-3: #939fb2;
+    --brand: #a1aace;
+    --brand-hover: color-mix(in srgb, var(--brand) 88%, white);
+    --brand-soft: color-mix(in srgb, var(--brand-fill) 20%, var(--surface));
+    --on-brand: #ffffff;
+    --on-bad: #33161a;
+    --brand-fill-hover: #526be3;
+    --brand-fill: #3653de;
+    --mark: #e0b84f;
+    --mark-soft: color-mix(in srgb, var(--mark) 20%, var(--surface));
+    --note: #a2b0c6;
+    --note-soft: #212b3e;
+    --note-line: #42567a;
+    --note-ink: #cddcf4;
+    --on-mark: #241a00;
+    --on-mark-soft: #fbe9a7;
+    --good: #6fbf92;
+    --good-soft: #17362a;
+    --bad: #e89a8a;
+    --bad-soft: #3a2428;
+    --shadow-2: 0 12px 32px -12px rgb(10 13 20 / .55), 0 2px 6px rgb(10 13 20 / .28);
   }
 }
+/* The learner's own choice (localStorage mirror, script above) beats
+   the device media query in both directions. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f3f5f9;
+  --surface: #ffffff;
+  --surface-2: #eaeef5;
+  --surface-3: #eaeef5;
+  --line: #d9dfe9;
+  --line-strong: #b9c2d3;
+  --ink: #141b2d;
+  --ink-2: #465066;
+  --ink-3: #56617a;
+  --brand: #2b48d6;
+  --brand-hover: #2039b5;
+  --brand-soft: #e5eaff;
+  --on-brand: #ffffff;
+    --on-bad: #ffffff;
+    --brand-fill-hover: var(--brand-hover);
+    --brand-fill: var(--brand);
+  --mark: #ffe066;
+  --mark-soft: #fff5c7;
+  --note: #3b5b8c;
+  --note-soft: #eef2f8;
+  --note-line: #c8d3e6;
+  --note-ink: #22344f;
+  --on-mark: #4a3900;
+  --on-mark-soft: #4a3900;
+  --good: #0f744f;
+  --good-soft: #dcf4e9;
+  --bad: #b3302f;
+  --bad-soft: #fce3e3;
+  --shadow-2: 0 10px 30px -12px rgb(20 27 45 / .25), 0 2px 6px rgb(20 27 45 / .06);
+  --r-xs: 2px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-add: 16px;
+  --font-word: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--font-word);
+  --font-display: "Bricolage Grotesque", var(--font-word);
+  --font-arabic: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-ipa: "Charis SIL", "Doulos SIL", "Noto Serif", Georgia, serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --fast: 140ms;
+}
+:root[data-theme="night"] {
+    color-scheme: dark;
+    --paper: #0a0c11;
+    --surface: #141821;
+    --surface-2: #1e242f;
+    --surface-3: #2a3140;
+    --line: #2b3344;
+    --line-strong: #525f76;
+    --ink: #e0e4ea;
+    --ink-2: #acb6c6;
+    --ink-3: #939fb2;
+    --brand: #a1aace;
+    --brand-hover: color-mix(in srgb, var(--brand) 88%, white);
+    --brand-soft: color-mix(in srgb, var(--brand-fill) 20%, var(--surface));
+    --on-brand: #ffffff;
+    --on-bad: #33161a;
+    --brand-fill-hover: #526be3;
+    --brand-fill: #3653de;
+    --mark: #e0b84f;
+    --mark-soft: color-mix(in srgb, var(--mark) 20%, var(--surface));
+    --note: #a2b0c6;
+    --note-soft: #212b3e;
+    --note-line: #42567a;
+    --note-ink: #cddcf4;
+    --on-mark: #241a00;
+    --on-mark-soft: #fbe9a7;
+    --good: #6fbf92;
+    --good-soft: #17362a;
+    --bad: #e89a8a;
+    --bad-soft: #3a2428;
+    --shadow-2: 0 12px 32px -12px rgb(10 13 20 / .55), 0 2px 6px rgb(10 13 20 / .28);
+  }
+
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
@@ -274,13 +373,13 @@ h1 {
   transition: background var(--fast) var(--ease), border-color var(--fast) var(--ease), color var(--fast) var(--ease), transform var(--fast) var(--ease);
 }
 .btn-primary {
-  background: var(--brand);
-  border-color: var(--brand);
+  background: var(--brand-fill);
+  border-color: var(--brand-fill);
   color: var(--on-brand);
 }
 .btn-primary:hover {
-  background: var(--brand-hover);
-  border-color: var(--brand-hover);
+  background: var(--brand-fill-hover);
+  border-color: var(--brand-fill-hover);
 }
 .btn-tonal {
   background: var(--brand-soft);

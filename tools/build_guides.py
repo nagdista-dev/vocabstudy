@@ -294,6 +294,23 @@ def nav_html(page: dict) -> str:
     return "\n      ".join(out)
 
 
+THEME_HEAD = """<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0c11">
+<script>
+/* Theme before first paint: app.js mirrors the learner's Theme/Accent
+   choice to localStorage (the setting itself lives in IndexedDB), so a
+   night (or chosen-accent) page never flashes white. */
+(function(){try{
+var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent");
+var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
+if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite|glass)$/.test(a||""))document.documentElement.dataset.accent=a;
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#0a0c11":"#f3f5f9";});
+}catch(e){}})();
+</script>"""
+
+
 def head_html(page: dict) -> str:
     url = canonical(page)
     pair_url = url_for_output(page["pair"])
@@ -316,7 +333,7 @@ def head_html(page: dict) -> str:
 <meta name="description" content="{esc(page["desc"])}">
 <meta name="author" content="Nagdista">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-<meta name="theme-color" content="#f3f5f9">
+{THEME_HEAD}
 <link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="ar" href="{ar_url}">
 <link rel="alternate" hreflang="en" href="{en_url}">
@@ -545,7 +562,7 @@ def footer_html(page: dict) -> str:
     ar = page["lang"] == "ar"
     brand_mark = (
         '<svg class="foot-mark" viewBox="0 0 32 32" aria-hidden="true">'
-        '<rect width="32" height="32" rx="8" fill="var(--brand)"/>'
+        '<rect width="32" height="32" rx="8" fill="var(--brand-fill)"/>'
         '<path d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/>'
         '<path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" '
         'stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'

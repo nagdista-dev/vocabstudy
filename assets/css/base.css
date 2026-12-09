@@ -8,6 +8,7 @@ html {
   /* The page never scrolls sideways, whatever a child does (clip, not hidden:
      sticky bars keep working). Wide things scroll inside their own box. */
   overflow-x: clip;
+  accent-color: var(--brand-fill);  /* native checks, radios and ranges take the action blue */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   font-size: calc(100% * var(--text-scale, 1));   /* Settings → text size */

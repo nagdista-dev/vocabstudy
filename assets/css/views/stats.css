@@ -28,7 +28,7 @@
 }
 .bar {
   display: block; width: 100%; max-width: 26px; min-height: 0;
-  background: var(--brand); border-radius: var(--r-sm) var(--r-sm) 0 0;
+  background: var(--brand-fill); border-radius: var(--r-sm) var(--r-sm) 0 0;
   transform-origin: bottom; animation: rise var(--draw) var(--ease) both;
 }
 .bar-col small {
@@ -39,7 +39,7 @@
 .bars + .chart-table { margin-top: var(--s-4); }
 
 /* Tooltip: the column is the hit target, wider and taller than the bar. */
-.bar-col:hover .bar, .bar-col:focus-visible .bar { background: var(--brand-hover); }
+.bar-col:hover .bar, .bar-col:focus-visible .bar { background: var(--brand-fill-hover); }
 .bar-col:hover::after, .bar-col:focus-visible::after {
   content: attr(data-tip);
   position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: var(--z-base);
@@ -72,7 +72,7 @@
 .fc-bars b { font-size: var(--text-sm); min-height: 1.2em; }
 .fc-bars small { color: var(--ink-3); font-size: var(--text-2xs); white-space: nowrap; }
 .fc-bar { display: flex; align-items: end; width: 100%; max-width: 44px; height: 72px; border-radius: var(--r-sm); background: var(--surface-2); overflow: hidden; }
-.fc-bar i { display: block; width: 100%; background: var(--brand); border-radius: var(--r-sm) var(--r-sm) 0 0; transform-origin: bottom; animation: rise var(--draw) var(--ease) both; }
+.fc-bar i { display: block; width: 100%; background: var(--brand-fill); border-radius: var(--r-sm) var(--r-sm) 0 0; transform-origin: bottom; animation: rise var(--draw) var(--ease) both; }
 .fc-bars .is-today .fc-bar i { background: var(--mark); }
 .fc-bars .is-today small { color: var(--ink); font-weight: 600; }
 
@@ -112,7 +112,7 @@
   .fc-bars { padding-inline: var(--s-3); gap: 4px; }
 }
 .wk-dot { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--line-strong); color: var(--on-brand); }
-.wk-days .is-done .wk-dot { background: var(--brand); border-color: var(--brand); }
+.wk-days .is-done .wk-dot { background: var(--brand-fill); border-color: var(--brand-fill); }
 .wk-days .is-future .wk-dot { border-style: dashed; border-color: var(--line); }
 .wk-days .is-today small { color: var(--ink); font-weight: 700; }
 .wk-days .is-today .wk-dot { box-shadow: 0 0 0 3px var(--mark); }

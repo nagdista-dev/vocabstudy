@@ -6,7 +6,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VOLISH — الكلمة اللي بتقابلها، متضيعش منك</title>
 <meta name="description" content="تطبيق ببلاش ومفتوح المصدر للي بيتعلم إنجليزي: محفظة كلمات، وطباعة وPDF، وصور بطاقات، ومراجعة متباعدة، واستريك ودقة، ونسخ احتياطي. من غير حساب، وشغال من غير نت.">
-<meta name="theme-color" content="#f3f5f9">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0c11">
+<script>
+/* Theme before first paint: app.js mirrors the learner's Theme/Accent
+   choice to localStorage (the setting itself lives in IndexedDB), so a
+   night (or chosen-accent) page never flashes white. */
+(function(){try{
+var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent");
+var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
+if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite|glass)$/.test(a||""))document.documentElement.dataset.accent=a;
+document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#0a0c11":"#f3f5f9";});
+}catch(e){}})();
+</script>
 <meta name="author" content="Nagdista">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="https://vocabstudy.nagdista.com/about.html">
@@ -154,7 +168,7 @@
 <header class="top">
   <div class="top-inner">
     <a class="brand" href="./" lang="en" dir="ltr">
-      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand-fill)"/><path d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span class="brand-text"><span class="brand-name">VOLISH</span></span>
     </a>
     <nav class="top-nav" aria-label="أقسام الصفحة">
@@ -396,7 +410,7 @@
   <div class="foot-inner">
     <div class="foot-brand">
       <a class="foot-brand-link" href="./" lang="en" dir="ltr" aria-label="VOLISH — افتح التطبيق">
-        <svg class="foot-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="foot-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand-fill)"/><path d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <span>VOLISH</span>
       </a>
       <p class="foot-tagline">تطبيق مجاني ومفتوح المصدر للعرب الذين يتعلمون الإنجليزية.</p>

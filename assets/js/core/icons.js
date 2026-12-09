@@ -90,7 +90,7 @@
   /* The brand mark: a blue tile with a highlighted "V". Same artwork as favicon.svg. */
   VS.brandMark = VS.raw(
     '<svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">' +
-      '<rect width="32" height="32" rx="8" fill="var(--brand)"/>' +
+      '<rect width="32" height="32" rx="8" fill="var(--brand-fill)"/>' +
       '<path d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/>' +
       '<path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
     "</svg>"

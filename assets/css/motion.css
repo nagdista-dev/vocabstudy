@@ -141,7 +141,7 @@
   background: var(--mark); opacity: .9;
   animation: fall 1400ms cubic-bezier(.3, .6, .4, 1) forwards;
 }
-.confetti i:nth-child(3n)   { background: var(--brand); }
+.confetti i:nth-child(3n)   { background: var(--brand-fill); }
 .confetti i:nth-child(3n+1) { background: var(--good); }
 @keyframes fall { to { transform: translateY(105vh) rotate(540deg); opacity: .2; } }
 
@@ -229,6 +229,11 @@
   background-size: 0% 100%; padding: 0 .08em;
 }
 .added-pop.is-on .added-word { animation: added-mark 520ms var(--ease) 520ms forwards; }
+/* Night: no sweep under dark letters — the gold band is simply there. */
+:root[data-theme="night"] .added-word {
+  background-image: linear-gradient(var(--mark), var(--mark)); background-size: 100% 100%; color: var(--on-mark);
+}
+:root[data-theme="night"] .added-pop.is-on .added-word { animation: none; }
 @keyframes added-mark { to { background-size: 100% 100%; } }
 /* A row that just arrived: slides in and glows with the highlighter, then settles. */
 .just-added { animation: added-row 1800ms var(--ease) both; }

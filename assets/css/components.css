@@ -17,11 +17,11 @@
 .btn:hover { border-color: var(--line-strong); }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: .45; pointer-events: none; }
-.btn-primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
-.btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+.btn-primary { background: var(--brand-fill); border-color: var(--brand-fill); color: var(--on-brand); }
+.btn-primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
 /* The one action that cannot be undone: named in red, so it is never
    mistaken for the safe choice beside it. */
-.btn-danger { background: var(--bad); border-color: var(--bad); color: var(--on-brand); }
+.btn-danger { background: var(--bad); border-color: var(--bad); color: var(--on-bad); }
 .btn-danger:hover { background: color-mix(in srgb, var(--bad) 84%, black); border-color: color-mix(in srgb, var(--bad) 84%, black); }
 /* A destructive door, not a red alarm: the label carries the warning. */
 .btn-danger-quiet {
@@ -64,7 +64,7 @@
 .icon-btn .count {
   position: absolute; top: 4px; inset-inline-end: 2px;
   min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-sm);
-  background: var(--bad); color: var(--on-brand); font: 700 var(--text-badge)/18px var(--font-body); text-align: center;
+  background: var(--bad); color: var(--on-bad); font: 700 var(--text-badge)/18px var(--font-body); text-align: center;
 }
 /* Sound is a control, not a bead: a rounded square in the same scale as
    every other button. The microphone stays the one circle in the app. */
@@ -75,7 +75,7 @@
   transition: transform var(--fast), background var(--fast);
 }
 .speak-btn:hover { transform: scale(1.06); }
-.speak-btn.is-speaking { background: var(--brand); color: var(--on-brand); }
+.speak-btn.is-speaking { background: var(--brand-fill); color: var(--on-brand); }
 
 /* ── Surfaces ──────────────────────────────────────────────────── */
 .card {
@@ -111,7 +111,7 @@
 }
 .progress > i {
   display: block; height: 100%; width: var(--value, 0%);
-  border-radius: inherit; background: var(--brand);
+  border-radius: inherit; background: var(--brand-fill);
   transition: width var(--slow) var(--ease);
 }
 .progress.is-good > i { background: var(--good); }
@@ -157,7 +157,7 @@
    folder chips and article chips reuse them from their own screens. */
 .pill {
   display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: var(--r-sm);
-  background: var(--brand); color: var(--on-brand); font-size: var(--text-badge); font-weight: 700;
+  background: var(--brand-fill); color: var(--on-brand); font-size: var(--text-badge); font-weight: 700;
 }
 .pill[hidden] { display: none; }
 

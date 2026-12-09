@@ -7,12 +7,27 @@ Everything serves long, focused sessions:
 
 - **Light by default, Night for the dark room** (V6, Settings → Basics → Theme:
   Light / Night / Auto). The app always opens Light; Night only when the
-  learner chooses it (or chooses Auto on a dark device). Night is a navy desk, not black; every colour has a
-  night token in `tokens.css`, the ten accents get a light tint and mix their
-  soft fill and hover from it, the highlighter becomes a muted yellow band
-  behind the whole word with dark text, and green / red stay ≥ 4.5:1.
-  Glass is day-only (at night it is a flat accent). Paper and PDFs are always
-  light. The first load shows a quiet splash while IndexedDB opens; the theme applies with the state (there is no pre-paint script).
+  learner chooses it (or chooses Auto on a dark device). Night is a calm
+  dark desk, rebuilt so it carries its own hierarchy instead of a navy wash:
+  near-neutral layered surfaces (`#0a0c11` → `#141821` → `#1e242f` →
+  `#2a3140`) with borders doing the elevation work, soft ink text
+  (`#e0e4ea` / `#acb6c6` / `#939fb2`, ≥ 5:1 on every surface and soft),
+  and a clean gold highlighter band behind the whole word with dark text.
+  The action blue is split by job: `--brand-fill` keeps the deep ink blue
+  of the light theme (`#3653de`, white label) for buttons and fills,
+  while `--brand` is a muted slate-blue tint of the same blue for links, icons and
+  focus rings; each of the ten accents carries its own tint/fill pair,
+  mixes its soft from the saturated fill at 20% — a deep tinted panel, never a pale lavender wash — (hint ink stays ≥ 5:1 on it), and green / red
+  stay right and wrong at ≥ 4.5:1. The study card keeps its warm paper
+  at night (`--paper-card`: lamplit, its own surface — never the
+  quiet-fill grey). Glass turns to a dark smoked material at night.
+  Paper and PDFs are always light. The theme choice is mirrored to
+  `localStorage` (`volish-theme` / `volish-accent`, written by
+  `applySettings`) so a tiny script in `<head>` (`tools/templates/page.html`,
+  the guides generator, `about.html`, and inline in `404.html` /
+  `offline.html`) applies it before the first paint — no white flash,
+  and the static pages follow the learner's own choice, not just the
+  device.
 - **One action accent at a time** — ink blue by default, plus nine alternates in
   Settings → Look (teal, sky, violet, plum, rose, cocoa, amber, graphite, glass) —
   and **one for memory** (highlighter yellow). The nine flat colours and the
@@ -33,7 +48,9 @@ Everything serves long, focused sessions:
 | `--paper` | `#f3f5f9` | page background |
 | `--surface` | `#ffffff` | cards |
 | `--ink` / `--ink-2` / `--ink-3` | `#141b2d` / `#465066` / `#56617a` | text, secondary, hints |
-| `--brand` | `#2b48d6` | actions, links, current step |
+| `--brand` | `#2b48d6` | actions as text/links/rings (night: a muted slate tint, `#a1aace`) |
+| `--brand-fill` / `-hover` | `var(--brand)` / `var(--brand-hover)` | the saturated button/fill form of the action blue (night: `#3653de` / `#526be3`, white label); every accent defines its own pair at night |
+| `--on-bad` | `#ffffff` | label on a solid `--bad` fill (night: dark maroon on the salmon) |
 | accent sets | teal `#0a6f6a`, sky `#0e6688`, violet `#6a3fc4`, plum `#8a2f6b`, rose `#b8325f`, cocoa `#7a4a2b`, amber `#8a5600`, graphite `#3d4452` | optional action colours; each brings its own hover and soft tint |
 | `--brand` (glass) | `#26384a` · hover `#17283a` · soft `#eef4f8` | the tenth accent; swaps the action surfaces for the Liquid Glass material (`glass.css`) |
 | `--mark` | `#ffe066` | the highlighter: **memory only** — the word being learned and the count that is due |
@@ -41,8 +58,8 @@ Everything serves long, focused sessions:
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
 | `--photo-frame` / `-line` / `--photo-ink` / `--photo-ink-2` | `#ffffff` / `#e1e5ec` / `#141b2d` / `#465066` | a photograph's paper frame and caption; fixed in both themes, like a real print |
-| `--paper-card` | mark-soft 38% over surface (night: surface-2) | cream paper of study cards, the word dialog and the reading room — defined once in tokens.css |
-| `--surface-3` | `#eaeef5` (night `#2a3346`) | raised panels: the night toast and update bar |
+| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards, the word dialog and the reading room — defined once in tokens.css |
+| `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding |
 | `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / the reading room / reset + first-run tablet page |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word dialog / print controls + sheet / the Spell form / system states |
@@ -139,6 +156,10 @@ untouched.
   buttons, speaker buttons and the swatch itself.
 - **What never does:** cards, text surfaces, the Menu panel, the word being
   learned, the highlighter, and green / red. Meaning never becomes transparent.
+- **At night** the same family turns to dark glass: a translucent
+  smoked-blue bar with a pale rim and a blur where content passes
+  beneath, and the primary action as a steel-blue bead
+  (`glass.css`, `[data-accent="glass"][data-theme="night"]`).
 - **How it is made:** a cool blue-grey tint, a top specular highlight, a white
   rim with a cool inner hairline, and a short soft shadow. Blur is used only
   where content can pass underneath — the two bars and the primary actions.

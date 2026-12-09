@@ -52,7 +52,7 @@
   background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-weight: 700;
 }
 .wallet-folder-chip[aria-current="page"] .chip-n {
-  background: var(--brand); color: var(--on-brand); opacity: 1;
+  background: var(--brand-fill); color: var(--on-brand); opacity: 1;
 }
 .wallet-folder-new { border-style: dashed; color: var(--brand); }
 .wallet-folder-new:hover { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); }
@@ -326,7 +326,7 @@
 }
 .wallet-move-row:hover { background: var(--surface-2); }
 .wallet-move-row:has(input:checked) { background: var(--brand-soft); }
-.wallet-move-row input { flex: none; width: 18px; height: 18px; accent-color: var(--brand); }
+.wallet-move-row input { flex: none; width: 18px; height: 18px; accent-color: var(--brand-fill); }
 .wallet-move-name {
   flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   color: var(--ink); font-size: var(--text-sm);

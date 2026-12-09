@@ -341,14 +341,22 @@
   /* ── The one-time legacy bridge ─────────────────────────────────
      The pre-IndexedDB app kept everything under this key. Read once
      on the first database boot, written to IndexedDB by store.js,
-     and removed only after that write commits. These two lines are
-     the only web-storage touches in the shipped app; check.py
-     permits them nowhere else. */
+     and removed only after that write commits. With the theme mirror
+     below these are the only web-storage touches in the shipped app;
+     check.py permits them nowhere else. */
   const LEGACY_KEY = "vocabstudy";
   VS.db.readLegacy = () => {
     try { return localStorage.getItem(LEGACY_KEY); } catch (e) { return null; }
   };
   VS.db.purgeLegacy = () => {
     try { localStorage.removeItem(LEGACY_KEY); } catch (e) { /* retry next boot */ }
+  };
+  /* The theme mirror: two small keys the <head> paint script reads
+     before IndexedDB can answer, so a night page never flashes white.
+     Not app data — a first-paint hint only, rewritten on every
+     applySettings(); the setting itself stays in IndexedDB. */
+  VS.db.mirrorTheme = (theme, accent) => {
+    try { localStorage.setItem("volish-theme", theme); } catch (e) { /* private mode */ }
+    try { localStorage.setItem("volish-accent", accent); } catch (e) { /* private mode */ }
   };
 })();
