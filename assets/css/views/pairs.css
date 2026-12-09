@@ -74,7 +74,7 @@
 .pairs-card-side { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .pairs-card-side.is-b { justify-content: flex-end; }
 /* Two long words cannot share a card line when the card is narrow: at
-   768–1024 the two-column grid leaves ~108px per word and the browser
+   under 1024px the two-column grid leaves ~108px per word and the browser
    ellipsizes "Complementary". Stack them whenever the card can't hold
    both; the same block keeps 320 safe. */
 @media (max-width: 1023px) {

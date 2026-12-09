@@ -73,7 +73,7 @@
 
   Object.assign(VS.store, {
     pairs: () => VS.store._state().pairs || [],
-    pairLimit: VS.store._MAX_PAIRS,
+    pairLimit: MAX_PAIRS,
 
     pair(id) {
       return (VS.store._state().pairs || []).find((p) => p.id === id) || null;

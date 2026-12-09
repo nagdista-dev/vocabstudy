@@ -153,5 +153,5 @@
   /* Text shared to the app (core: VS.capture, read at start-up in app.js):
      a word or two goes to "Type" with its sentence; more goes to "From text". */
 
-  VS.importText = { tokens, sentenceAt, textTab, collectPick, glossPicked, pickedPhrases };
+  VS.importText = { tokens, sentenceAt, textTab, collectPick, glossPicked, pickedPhrases, gloss };
 })();

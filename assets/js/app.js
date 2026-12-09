@@ -94,13 +94,14 @@
     print: ["assets/js/views/print.js", "assets/css/views/print.css"],
     pairs: ["assets/js/views/pairs.js", "assets/css/views/pairs.css"],
     share: ["assets/js/views/share.js", "assets/css/views/share.css"],
+    shared: ["assets/js/views/share.js", "assets/css/views/share.css"],   // received lists register with the share screen
     transfer: ["assets/js/views/transfer.js", null],
   };
   let navToken = 0;
   function loadLazyView(name) {
     const [src, css] = LAZY[name];
     const chain = (Array.isArray(src) ? src : [src]).reduce((p, s) => p.then(() => VS.loadView(s)), Promise.resolve());
-    return chain.then(() => (css ? VS.loadStyle(css) : null));
+    return (css ? VS.loadStyle(css) : Promise.resolve()).then(() => chain);
   }
 
   let current = null;     // { name, view, params }
@@ -131,7 +132,9 @@
     }
     if (LAZY[params.view] && !VS.views[params.view]) {
       loadLazyView(params.view).then(() => {
-        if (token === navToken && parse(location.hash).view === params.view) go();
+        if (token !== navToken || parse(location.hash).view !== params.view) return;
+        if (!VS.views[params.view]) throw new Error("view did not register: " + params.view);
+        go();
       }).catch(() => {
         if (token !== navToken) return;
         viewRoot.innerHTML = String(html`<div class="page view-enter"><div class="empty"><h1>Couldn't load this screen</h1><p>Check your connection and try again.</p><button class="btn btn-primary" type="button" data-action="reload">Reload</button></div></div>`);
@@ -208,7 +211,10 @@
      with its own identical handler once loaded. */
   VS.openWordImage = (id) => {
     if (VS.closeWordCard) VS.closeWordCard();
-    loadLazyView("image").then(() => { location.hash = "#/image?id=" + encodeURIComponent(id); }).catch(() => {});
+    const from = location.hash;
+    loadLazyView("image").then(() => {
+      if (location.hash === from) location.hash = "#/image?id=" + encodeURIComponent(id);
+    }).catch(() => {});
   };
 
   VS.app = {

@@ -402,5 +402,5 @@
      session — not only the words added since the last reload. */
 
   VS.importAi = { aiTab, aiPromptNow, aiReady, aiWhy, aiReview, refreshAiReview,
-                  aiRowInfo, showStep, AI_MODES, AI_TAB_MODE };
+                  aiRowInfo, showStep, aiWords, aiRowBlocked, aiStepNote, AI_MODES, AI_TAB_MODE };
 })();

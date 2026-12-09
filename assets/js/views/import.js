@@ -412,7 +412,7 @@
       const review = VS.$("#aiReview", root);
       const readAnswer = () => {
         st.ai.answer = aiBox.value;
-        const typed = aiWords();
+        const typed = VS.importAi.aiWords();
         let rows = VS.parseAiWords(aiBox.value);
         // One typed word and an answer without a "word:" line: it's that word.
         if (st.ai.mode === "words" && rows.length === 1 && !rows[0].word && typed.length === 1) rows[0].word = typed[0];
@@ -433,7 +433,7 @@
         });
         if (review) review.innerHTML = String(VS.importAi.aiReview());
         const infos = st.ai.rows.map((r, i) => VS.importAi.aiRowInfo(r, st.ai.rows, i));
-        const fine = st.ai.rows.filter((r, i) => !aiRowBlocked(infos[i]));
+        const fine = st.ai.rows.filter((r, i) => !VS.importAi.aiRowBlocked(infos[i]));
         const skipped = st.ai.rows.length - fine.length;
         VS.aiFillStatus(aiBox.closest(".ai-fill"), fine.map((r) => r.word), !!aiBox.value.trim());
         const status = aiBox.closest(".ai-fill").querySelector(".ai-fill-status");
@@ -461,7 +461,7 @@
           setTimeout(() => {
             readAnswer();
             if (st.ai.rows.length && st.ai.step === 3) {
-              VS.importAi.showStep(4, { note: aiStepNote(), focus: "review" });
+              VS.importAi.showStep(4, { note: VS.importAi.aiStepNote(), focus: "review" });
             }
           }, 0);
         });
@@ -491,7 +491,7 @@
     actions: {
       async "add-ai-copy"(el) {
         if (!VS.importAi.aiReady()) { VS.importAi.aiWhy(); return; }
-        if (st.ai.mode === "words" && aiWords().some((w) => VS.isArabicTyping(w))) { VS.toast("Type the English words — the AI adds the Arabic."); return; }
+        if (st.ai.mode === "words" && VS.importAi.aiWords().some((w) => VS.isArabicTyping(w))) { VS.toast("Type the English words — the AI adds the Arabic."); return; }
         st.ai.via = "Copy prompt";
         const ok = await VS.copyWithFeedback(VS.importAi.aiPromptNow(), el, "Your prompt");
         if (ok) { st.ai.via = "Prompt copied"; VS.importAi.showStep(3, { note: "Prompt copied", focus: "paste" }); }
@@ -500,7 +500,7 @@
          copied too, so a long one — or Gemini — still works with one paste. */
       "ai-open"(el) {
         if (!VS.importAi.aiReady()) { VS.importAi.aiWhy(); return; }
-        if (st.ai.mode === "words" && aiWords().some((w) => VS.isArabicTyping(w))) { VS.toast("Arabic? Use “From Arabic”."); return; }
+        if (st.ai.mode === "words" && VS.importAi.aiWords().some((w) => VS.isArabicTyping(w))) { VS.toast("Arabic? Use “From Arabic”."); return; }
         st.ai.via = el.dataset.to === "claude" ? "Claude" : "ChatGPT";
         VS.aiOpen(el.dataset.to, VS.importAi.aiPromptNow());
         VS.importAi.showStep(3, { note: st.ai.via + " opened", focus: "paste" });
@@ -514,7 +514,7 @@
           if (box) box.focus();
           return;
         }
-        VS.importAi.showStep(to, { note: to === 4 ? aiStepNote() : "", focus: to === 4 ? "review" : "title" });
+        VS.importAi.showStep(to, { note: to === 4 ? VS.importAi.aiStepNote() : "", focus: to === 4 ? "review" : "title" });
       },
       "ai-step"(el) {
         const n = Number(el.dataset.step) || 1;
@@ -553,7 +553,7 @@
         const batchTag = globalTags[0] || "";
         const rows = st.ai.rows;
         const infos = rows.map((r, i) => VS.importAi.aiRowInfo(r, rows, i));
-        const words = rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i])).map((r) => {
+        const words = rows.filter((r, i) => r.keep && !VS.importAi.aiRowBlocked(infos[i])).map((r) => {
           const w = { word: r.word, tags: [...new Set(globalTags)] };
           ["arabic", "sense", "definition", "example", "type", "level", "ipa", "context", "source", "memory"]
             .forEach((k) => { if (r[k]) w[k] = String(r[k]).trim(); });
@@ -602,7 +602,6 @@
         const again = VS.$(`[data-action="collect-tok"][data-i="${i}"]`);
         if (again) again.focus({ preventScroll: true });
       },
-      "collect-clear"() { st.collect.picked = new Set(); VS.app.render(); },
       "collect-save"() {
         const c = st.collect;
         const src = VS.$("#collectSource");
@@ -612,11 +611,11 @@
         const fresh = VS.importText.pickedPhrases().filter((p) => {
           const twins = VS.words.filter((w) => VS.wordKey(w.word) === VS.wordKey(p.word));
           if (!twins.length) return true;
-          const ar = VS.arKey(gloss[p.word] || "");
+          const ar = VS.arKey(VS.importText.gloss[p.word] || "");
           return !!ar && !twins.some((w) => VS.arKey(w.arabic) === ar);
         });
         if (!fresh.length) { VS.toast("Those words are already in your library — or their meanings are."); return; }
-        const r = save(fresh.map((p) => ({ word: p.word, arabic: gloss[p.word] || "", context: p.context, source: c.source, tags: [] })));
+        const r = save(fresh.map((p) => ({ word: p.word, arabic: VS.importText.gloss[p.word] || "", context: p.context, source: c.source, tags: [] })));
         c.picked = new Set(); c.text = ""; c.source = "";
         c.done = `Added ${VS.plural(r.added.length, "word")}, each with its sentence.`;
         VS.sfx.play("done");

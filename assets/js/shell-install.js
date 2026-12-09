@@ -24,7 +24,7 @@
       /* The studio is a task with a file at the end. A reload offer
          over the export buttons can only lose the sheet the learner
          is working on; the new version can wait for the next screen. */
-      if (VS.app.current() === "image") return;
+      if (VS.app && VS.app.current && VS.app.current() === "image") return;
       if (document.querySelector(".update-bar")) return;
       const bar = document.createElement("div");
       bar.className = "update-bar";

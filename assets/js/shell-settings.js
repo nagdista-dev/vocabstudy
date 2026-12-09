@@ -20,7 +20,7 @@
   }, true);
 
   // Google paused or back (core/autofill.js): an open settings sheet says so at once.
-  VS.google.onStatus(() => { const dlg = VS.$("#settings"); if (dlg && dlg.open) VS.app.redrawSettings(); });
+  VS.google.onStatus(() => { const dlg = VS.$("#settings"); if (dlg && dlg.open && VS.app && VS.app.redrawSettings) VS.app.redrawSettings(); });
 
   function settingsMarkup() {
     const st = VS.store.settings();
