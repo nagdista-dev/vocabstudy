@@ -40,7 +40,7 @@
   /** Keep the address in step with the filters, without a new history entry. */
   function syncAddress() {
     const q = query();
-    history.replaceState(null, "", "#/words" + (q ? "?" + q : ""));
+    VS.replaceAddress("#/words" + (q ? "?" + q : ""));
   }
 
   function select(name, label, options) {

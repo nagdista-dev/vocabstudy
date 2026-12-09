@@ -46,7 +46,7 @@
      at ".../index.html". Arriving on index.html quietly rewrites the address,
      keeping the screen (#/…) and any shared text (?share-…). */
   VS.cleanPath = () => location.pathname.replace(/index\.html$/, "");
-  if (/index\.html$/.test(location.pathname)) history.replaceState(null, "", VS.cleanPath() + location.search + location.hash);
+  if (/index\.html$/.test(location.pathname)) VS.replaceAddress(VS.cleanPath() + location.search + location.hash);
   VS.homeHref = "./";
 
   /* ── Routing ──────────────────────────────────────────────────── */
@@ -104,7 +104,7 @@
     let params = parse(location.hash);
     if (params.view === "library" && firstRun()) {
       // replace, not push: the empty Today is not a place to go back to.
-      history.replaceState(null, "", "#/start");
+      VS.replaceAddress("#/start");
       params = parse("#/start");
     }
     const view = VS.views[params.view] || VS.views.library;
@@ -784,6 +784,7 @@
     if (String(e.key).toLowerCase() !== "k") return;
     if ([...document.querySelectorAll("dialog[open]")].some((d) => d.id !== "indexDialog")) return;
     e.preventDefault();
+    if (!current) return;   // still loading the state (VS.store.ready): no screen to put the menu over
     if (!indexOpen()) openIndex();
     const search = VS.$("#indexSearch");
     if (search) search.focus({ preventScroll: true });
@@ -1120,7 +1121,7 @@
     "close-more"() { closeIndex(); },
     "more-share"() { closeIndex(); VS.openAppShare(); },
     "more-settings"() { closeIndex(); VS.actions["open-settings"](); },
-    reload() { location.reload(); },
+    async reload() { await VS.store.flush(); location.reload(); },
     "open-settings"() {
       closeIndex();
       const dlg = VS.$("#settings");
@@ -1191,11 +1192,12 @@
     const el = e.target.closest("[data-action]");
     if (!el) return;
     const name = el.dataset.action;
-    const handler = (current.view.actions && current.view.actions[name]) || GLOBAL[name];
+    const viewActions = current && current.view.actions;   // null until the first screen (still loading)
+    const handler = (viewActions && viewActions[name]) || GLOBAL[name];
     if (!handler) return;
     // A speak button inside a link or a row button must not also follow/open it.
     if (name === "speak") e.preventDefault();
-    handler.call(current.view.actions && current.view.actions[name] ? current.view.actions : GLOBAL, el, e);
+    handler.call(viewActions && viewActions[name] ? viewActions : GLOBAL, el, e);
   });
 
   // Quiz question types (Settings): keep at least one switched on.
@@ -1231,7 +1233,7 @@
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (tag === "BUTTON" && (e.key === "Enter" || e.key === " ")) return;   // let the focused button act
-    if (current.view.keys) current.view.keys(e);
+    if (current && current.view.keys) current.view.keys(e);
   });
 
   /* ── Shared to the app ──────────────────────────────────────────
@@ -1257,17 +1259,17 @@
         const folder = (kept.entry && kept.entry.folder) || "shared";
         const name = VS.store.walletFolderName(folder);
         VS.toast(kept.existed ? `“${text}” is already in your wallet — in ${name}.` : `“${text}” saved to ${name}.`);
-        history.replaceState(null, "", VS.cleanPath() + "#/wallet?folder=" + encodeURIComponent(folder));
+        VS.replaceAddress(VS.cleanPath() + "#/wallet?folder=" + encodeURIComponent(folder));
         return;
       }
       if (kept.inLibrary) {
         VS.toast(`“${text}” is already in your words.`);
-        history.replaceState(null, "", VS.cleanPath() + "#/words");
+        VS.replaceAddress(VS.cleanPath() + "#/words");
         return;
       }
     }
     VS.capture = { text, context, source: source.slice(0, 80) };
-    history.replaceState(null, "", VS.cleanPath() + "#/add?from=share");
+    VS.replaceAddress(VS.cleanPath() + "#/add?from=share");
   }
 
   /* ── Boot ─────────────────────────────────────────────────────────
@@ -1284,23 +1286,48 @@
   if (brandLink) brandLink.setAttribute("aria-label", "VocabStudy — Today");
   fill("indexBtn", html`${icon("menu")}<span class="bar-index-dot" aria-hidden="true"></span>`);
   bindIndexDialog(VS.$("#indexDialog"));
-  applySettings();
-  VS.store.onChange(() => current && renderBar());
-  VS.autofill.resume();                          // words added offline get filled now
-  VS.autofill.review();                          // words saved before the spelling check: typos get flagged
-  VS.autofill.migrateChecked();                  // words filled before their meaning was checked by hand get it now
-  // Ask the browser to keep this site's data for good (Safari otherwise may clear
-  // a site that hasn't been opened for a week). Installed apps are usually granted it.
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then((on) => on || navigator.storage.persist()).catch(() => {});
-  // How common each word is: a 113 KB list, loaded after the first screen is drawn.
-  // Redrawn only if the learner isn't in the middle of something (an open word, a focused field).
-  setTimeout(() => VS.frequency.load().then(() => {
-    const busy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
-    if (current && current.name === "library" && VS.frequency.ready && !busy) render();
-  }), 0);
-  readShare();
-  window.addEventListener("hashchange", go);
-  go();
+  const indexBtnEl = VS.$("#indexBtn");
+  if (indexBtnEl) indexBtnEl.disabled = true;   // until the state loads: the menu reads totals
+  // A database that refuses a write says so once, not on every answer:
+  // the words still live in this session, and a backup keeps them for good.
+  let persistToastAt = 0;
+  VS.store.onPersistError(() => {
+    const now = Date.now();
+    if (now - persistToastAt < 60000) return;
+    persistToastAt = now;
+    VS.toast("Couldn't save on this device just now. Your words are still here this session — use Backup & export to keep a copy.");
+  });
+  /* The learner's state loads from IndexedDB (core/store.js): the first
+     screen, the settings look, offline fills and a shared-to-the-app
+     word all wait for VS.store.ready. A hash change during the load is
+     not lost — go() re-reads the address when it runs. */
+  VS.store.ready.then(() => {
+    if (indexBtnEl) indexBtnEl.disabled = false;
+    applySettings();
+    VS.store.onChange(() => current && renderBar());
+    VS.autofill.resume();                          // words added offline get filled now
+    VS.autofill.review();                          // words saved before the spelling check: typos get flagged
+    VS.autofill.migrateChecked();                  // words filled before their meaning was checked by hand get it now
+    // Ask the browser to keep this site's data for good (Safari otherwise may clear
+    // a site that hasn't been opened for a week). Installed apps are usually granted it.
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then((on) => on || navigator.storage.persist()).catch(() => {});
+    // How common each word is: a 113 KB list, loaded after the first screen is drawn.
+    // Redrawn only if the learner isn't in the middle of something (an open word, a focused field).
+    setTimeout(() => VS.frequency.load().then(() => {
+      const busy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+      if (current && current.name === "library" && VS.frequency.ready && !busy) render();
+    }), 0);
+    readShare();
+    window.addEventListener("hashchange", go);
+    if (VS.store.storageMode() === "memory") {
+      VS.toast("This browser couldn't open its database, so words won't be saved after you close this tab. Use Backup & export to keep a copy.");
+    }
+    go();
+  }).catch(() => {
+    // A boot that throws must not strand the learner on the splash.
+    const line = VS.$("#view .page");
+    if (line) line.textContent = "Couldn't load your words. Please reload the page.";
+  });
   // The first run is a screen, not a modal: go() sends a visitor with no
   // profile, words or wallet to #/start, where the first five are prepared.
 })();

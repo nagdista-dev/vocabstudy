@@ -833,7 +833,7 @@
       if (tab) {
         query.delete("tab");
         const rest = query.toString();
-        history.replaceState(null, "", "#/add" + (rest ? "?" + rest : ""));
+        VS.replaceAddress("#/add" + (rest ? "?" + rest : ""));
       }
     },
 

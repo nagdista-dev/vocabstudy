@@ -2,10 +2,15 @@
    Paste the body into the browser console on http://127.0.0.1:8791/ (or run it with a
    browser tool's "execute JavaScript"), wait ~40 s, and the page reloads as a learner
    two weeks in: 22 words (8 due today, 3 mastered, 7 new), study history, notes, own
-   sentences, tags, a word flagged "Which meaning?" and an unsure sentence.
-   Needs the internet (auto-fill fills the words). Kept in git so any copy of the repo can seed a review. */
+   sentences, tags, and an unsure sentence.
+   Needs the internet (auto-fill fills the words). Kept in git so any copy of the repo can seed a review.
+   Seeding goes through the store's own API (core/store.js) — the database is IndexedDB,
+   and every write is flushed before the reload. */
 (async () => {
-  localStorage.clear();
+  await VS.store.ready;
+  VS.store.startOver();
+  await VS.db.kvDel("pairDraft");
+  await VS.store.flush();
   const list = [
     { word: "achieve", tags: ["IELTS"], context: "She worked hard to achieve her goals this year.", source: "BBC article" },
     { word: "postpone", tags: ["work"], context: "The manager decided to postpone the meeting until Monday.", source: "Work email" },
@@ -14,13 +19,14 @@
     { word: "receive", tags: ["work"] }, { word: "resilient", tags: ["IELTS"] }, { word: "challenge" }, { word: "decision" },
     { word: "give up" }, { word: "look after" },
     { word: "relieved", context: "Employees were relieved when the news came.", source: "News" },
-    { word: "deadline", tags: ["work"] }, { word: "borrow" }, { word: "depend" }, { word: "opportunity", tags: ["IELTS"] },
+    { word: "deadline", tags: ["work"] }, { word: "borrow" }, { word: "depend" }, { word: "opportunity", tags: ["IELTS" ] },
     { word: "commute", tags: ["work"] }, { word: "persuade" }, { word: "essential" }, { word: "afford" }, { word: "suggest" }, { word: "improve" },
   ];
   VS.store.saveUserWords(list.map((w) => Object.assign({ auto: "todo" }, w)));
   VS.autofill.fill(VS.allWords().map((w) => w.id));
   await new Promise((r) => setTimeout(r, 30000));
-  const st = JSON.parse(localStorage.vocabstudy);
+  await VS.store.flush();
+  const st = JSON.parse(VS.store.exportJSON());
   const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   const relieved = st.library.find((x) => /^reliev/.test(x.word)).word.toLowerCase();
   st.words = { achieve: [5, day(9), 6, 1], postpone: [6, day(40), 7, 0], actually: [3, day(0), 3, 2], beautiful: [2, day(0), 2, 1],
@@ -37,6 +43,7 @@
   f("deadline").mine = ["The deadline for my project is next Thursday."];
   f("depend").mine = ["It depends of the weather tomorrow."];
   f("depend").unsure = ["It depends of the weather tomorrow."];
-  localStorage.vocabstudy = JSON.stringify(st);
+  VS.store.importJSON(JSON.stringify(st));
+  await VS.store.flush();
   location.reload();
 })();

@@ -253,6 +253,12 @@
   VS.$ = (sel, root) => (root || document).querySelector(sel);
   VS.$$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 
+  /** history.replaceState that never throws: on file:// the origin is
+      opaque and Chrome refuses the call outright — and at boot that
+      refusal used to stop app.js before it ever drew a screen. The
+      address is a nicety (clean URLs, filter state), never worth dying for. */
+  VS.replaceAddress = (url) => { try { history.replaceState(null, "", url); } catch (e) { /* file:// */ } };
+
   /** Fisher–Yates: an unbiased shuffle (sort(() => Math.random() - .5) is not). */
   VS.shuffle = function (list) {
     const a = list.slice();

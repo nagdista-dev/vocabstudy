@@ -482,7 +482,7 @@
         topic = el.dataset.value || "all";
         leadId = null;
         const q = topic === "all" ? "" : "?cat=" + encodeURIComponent(topic);
-        history.replaceState(null, "", "#/articles" + q);
+        VS.replaceAddress("#/articles" + q);
         VS.app.render();
         // A new shelf starts at its top; scrollY alone would leave the reader
         // stranded in the middle of a shorter list.

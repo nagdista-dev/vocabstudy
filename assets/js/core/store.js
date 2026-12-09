@@ -1,7 +1,12 @@
-/* core/store.js — the learner's progress and settings, saved in localStorage.
+/* core/store.js — the learner's progress and settings, kept in IndexedDB.
    ------------------------------------------------------------------
-   One object, one key, one place that writes it. Screens read and
-   change progress only through VS.store — never localStorage directly.
+   One in-memory state, one place that writes it. Screens read and
+   change progress only through VS.store. The state above is the
+   working copy every screen uses synchronously; core/db.js is the
+   storage engine underneath it, and VS.store.flush() is the promise
+   that the database now looks like the state (or memory mode, when
+   the browser offers no database). Loading is async: nothing draws
+   until VS.store.ready resolves — see the boot block at the bottom.
 
    SPACED REPETITION (a Leitner system)
    Every word sits in a box 0–6. The box decides when you see it again:
@@ -22,7 +27,6 @@
 (function () {
   "use strict";
 
-  const KEY = "vocabstudy";
   const WAIT_DAYS = [0, 1, 3, 7, 14, 30, 60];
   const MASTERED_BOX = 4;
   const MAX_FOLDERS = 50;
@@ -135,7 +139,7 @@
      second copy. The unordered key is what decides "same pair": entering
      effect / affect must not save a twin. */
   const MAX_PAIRS = 200;
-  const pairKey = (a, b) => [VS.wordKey(a), VS.wordKey(b)].sort().join(" | ");
+  const pairKey = VS.pairKey;   // defined in core/db.js, next to the pairs store it keys
   const pairText = (v, max) => String(v || "").replace(/\s+/g, " ").trim().slice(0, max);
   const pairDate = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) ? String(v) : "");
 
@@ -185,11 +189,15 @@
     return st;
   }
 
-  function load() {
+  /* Any saved state — from IndexedDB, from the one-time legacy
+     migration, hand-edited or not — becomes a safe full state here:
+     defaults underneath, the old-save cleanups the app once applied
+     on load, then the wallet/pair normalizers. Pure: callers decide
+     where the result is written. */
+  function normalizeSaved(saved) {
     try {
-      const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
       const st = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), saved, {
-        settings: Object.assign({}, DEFAULTS.settings, saved.settings),
+        settings: Object.assign({}, DEFAULTS.settings, saved && saved.settings),
       });
       // Daily goal choices are 20 / 50 / 100 / 200 now: an old 150, 300 or 600 moves to the nearest one.
       // Light for everyone unless they chose Night or Auto themselves: an "auto" saved
@@ -221,9 +229,86 @@
     }
   }
 
-  let state = load();
+  /* The live state starts as defaults and is replaced by the boot
+     block at the bottom once VS.store.ready resolves. Screens never
+     read it before then (app.js gates the first render); the few
+     timers that run at load check VS.store.loaded() first. */
+  let state = JSON.parse(JSON.stringify(DEFAULTS));
   const listeners = [];
   let lastUndo = null;     // the last grade, so a mis-tap can be taken back
+
+  /* ── Persistence queue ──────────────────────────────────────────
+     save() fires listeners synchronously and schedules this queue;
+     the queue clones the state, diffs it against what the database
+     last acknowledged (core/db.js), and writes one transaction.
+     Rapid answers coalesce: only the latest state lands. A failed
+     flush leaves the acknowledged fingerprints untouched, so the
+     next save retries the same diff — and tells the app (see
+     onPersistError), which says so once instead of failing quietly.
+     With no database (VS.db.available false) the queue accepts the
+     state for the session and resolves true: memory is the mode,
+     announced at boot, not a silent fallback. */
+  let acked = null;                    // fingerprints the database last confirmed
+  let persistTimer = 0;
+  let persistDirty = false;
+  let flushing = null;                 // the in-flight flush promise, if any
+  let loadedFlag = false;
+  let persistBlocked = false;          // the database could not be read at boot: session only, DB untouched
+  const persistErrorListeners = [];
+
+  function notifyPersistError(e) {
+    persistErrorListeners.forEach((fn) => { try { fn(e); } catch (ignore) { /* a listener must not break saving */ } });
+  }
+
+  function schedulePersist() {
+    persistDirty = true;
+    clearTimeout(persistTimer);
+    persistTimer = setTimeout(() => { flushPersist(); }, 150);
+  }
+
+  function flushPersist() {
+    if (flushing) return flushing;
+    flushing = (async () => {
+      clearTimeout(persistTimer);
+      if (!loadedFlag) return true;   // pre-boot: never write the default state over the database
+      if (!VS.db.available || persistBlocked) { persistDirty = false; return true; }
+      let ok = true;
+      while (persistDirty) {
+        persistDirty = false;
+        let records, diff;
+        try {
+          const snap = JSON.parse(JSON.stringify(state));
+          records = VS.db.toRecords(snap);
+          diff = VS.db.diffRecords(records, acked);
+        } catch (e) {
+          ok = false;
+          persistDirty = true;         // retry on the next save/flush
+          notifyPersistError(e);
+          break;
+        }
+        if (diff.empty) continue;
+        try {
+          await VS.db.applyDiff(diff);
+          acked = VS.db.fingerprintMap(records);
+        } catch (e) {
+          ok = false;
+          persistDirty = true;         // retry on the next save/flush
+          notifyPersistError(e);
+          break;
+        }
+      }
+      return ok;
+    })();
+    flushing.then(() => { flushing = null; }, () => { flushing = null; });
+    return flushing;
+  }
+
+  /* Closing the tab must not strand the last answer: flush now
+     instead of waiting out the debounce. Best effort only — a
+     transaction started here may still lose the race with unload,
+     which is why the debounce stays short. */
+  window.addEventListener("pagehide", () => { flushPersist(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) flushPersist(); });
 
   /* A library entry's id: the headword, its sense, and the hidden variant that
      keeps two Arabic meanings of one English word apart (core/vs.js). */
@@ -241,17 +326,15 @@
 
   function save() {
     logToday();
-    let stored = true;
-    try { localStorage.setItem(KEY, JSON.stringify(state)); }
-    catch (e) { stored = false; /* private window or full: keep in memory */ }
     listeners.forEach((fn) => fn());
-    return stored;
+    schedulePersist();
+    return true;
   }
 
-  /* Each word is saved as a small array instead of an object:
+  /* Each word's progress is kept as a small array instead of an object:
      [2, "2026-11-18", 5, 1] is about half the size of
-     {"box":2,"due":"2026-11-18","right":5,"wrong":1}. With thousands of
-     words that keeps us far below the browser's ~5 MB storage limit. */
+     {"box":2,"due":"2026-11-18","right":5,"wrong":1}. In the database
+     the progress store unpacks it to named fields (core/db.js). */
   function entry(id) {
     const p = state.words[id];
     if (!p) return { box: 0, due: "", right: 0, wrong: 0 };
@@ -293,6 +376,17 @@
 
   VS.store = {
     onChange(fn) { listeners.push(fn); },
+
+    /* Boot + persistence, for app.js and the few load-time timers:
+       ready    resolves once the database (or memory) holds the state
+       loaded   true from that moment on — earlier calls see defaults
+       flush    resolves true when the database matches this state
+       storageMode  "db" | "memory" (no IndexedDB: session only) */
+    ready: null,
+    loaded: () => loadedFlag,
+    storageMode: () => (VS.db.available && !persistBlocked ? "db" : "memory"),
+    flush: () => flushPersist(),
+    onPersistError(fn) { persistErrorListeners.push(fn); },
 
     word: entry,
     status: (id) => statusOf(entry(id)),
@@ -482,7 +576,7 @@
       freshToday();
       state.today.seconds = (state.today.seconds || 0) + seconds;
       logToday();
-      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      schedulePersist();
       return state.today.seconds;
     },
 
@@ -672,8 +766,11 @@
       return (state.pairs || []).find((p) => pairKey(p.a, p.b) === key) || null;
     },
 
-    /** Create or update one pair. Returns { ok, pair, updated }. */
-    pairSave(fields) {
+    /** Create or update one pair. Returns { ok, pair, updated }.
+        Async: resolves only once the database holds the pair, so a
+        full disk still rolls the change back (the old synchronous
+        storage check, now an awaited flush). Callers await it. */
+    async pairSave(fields) {
       const f = fields || {};
       const a = pairText(f.a, 60), b = pairText(f.b, 60);
       if (!a || !b || VS.wordKey(a) === VS.wordKey(b)) return { ok: false, error: "words" };
@@ -719,9 +816,11 @@
         found.b = b;
         Object.assign(found, values);
         found.updated = VS.todayKey();
-        if (!save()) {
+        save();
+        if (!(await flushPersist())) {
           Object.keys(found).forEach((k) => { delete found[k]; });
           Object.assign(found, before);
+          save();
           return { ok: false, error: "storage" };
         }
         return { ok: true, pair: found, updated: true, kept };
@@ -730,36 +829,46 @@
       if (list.length >= MAX_PAIRS) return { ok: false, error: "full" };
       const pair = Object.assign({ id: newPairId(list), a, b, added: VS.todayKey() }, values);
       list.push(pair);
-      if (!save()) {
-        list.pop();
+      save();
+      if (!(await flushPersist())) {
+        const at = list.findIndex((x) => x.id === pair.id);   // by id, not pop(): a concurrent add stays
+        if (at >= 0) list.splice(at, 1);
+        save();
         return { ok: false, error: "storage" };
       }
       return { ok: true, pair, updated: false };
     },
 
-    /** Take one pair out; returns it so a toast can put it back. */
-    pairRemove(id) {
+    /** Take one pair out; returns it so a toast can put it back.
+        Async, like pairSave: resolves to the pair once the removal
+        is in the database, or null (change rolled back) when it is not. */
+    async pairRemove(id) {
       const list = state.pairs || [];
       const i = list.findIndex((p) => p.id === id);
       if (i < 0) return null;
       const [gone] = list.splice(i, 1);
-      if (!save()) {
+      save();
+      if (!(await flushPersist())) {
         list.splice(i, 0, gone);
+        save();
         return null;
       }
       return gone;
     },
 
-    /** Put a removed pair back, unless the same two words are already saved. */
-    pairRestore(pair) {
+    /** Put a removed pair back, unless the same two words are already saved.
+        Async: resolves true once the restore is in the database. */
+    async pairRestore(pair) {
       if (!pair || !pair.a || !pair.b) return false;
       const list = state.pairs || (state.pairs = []);
       if (this.pairFind(pair.a, pair.b) || list.length >= MAX_PAIRS) return false;
-      const before = list.slice();
       list.push(Object.assign({}, pair));
       normalizePairs(state);
-      if (!save()) {
-        state.pairs = before;
+      save();
+      if (!(await flushPersist())) {
+        const at = (state.pairs || []).findIndex((x) => x.id === pair.id);   // take back only this restore
+        if (at >= 0) state.pairs.splice(at, 1);
+        save();
         return false;
       }
       return true;
@@ -1307,12 +1416,62 @@
     return out;
   }
 
-  // Your words join the library before any screen draws.
-  VS.addWords(state.library);
+  /* ── Boot: the state loads (async) before any screen draws ────
+     Priority: the IndexedDB database, then the old localStorage
+     blob (migrated once, below, then deleted), then a fresh start.
+     If the database opens but cannot be read, this visit runs in
+     memory and the database is left untouched — overwriting it with
+     defaults would be the one unforgivable outcome. */
+  VS.store.ready = (async () => {
+    await VS.db.ready;
+    let migratedUnpurged = false;
+    if (VS.db.available) {
+      const loaded = await VS.db.loadAll().catch(() => null);
+      if (loaded && loaded.hasData) {
+        state = normalizeSaved(loaded.state);
+        acked = VS.db.fingerprintMap(loaded.records);
+      } else if (loaded) {
+        acked = VS.db.emptyFingerprints();
+        // First database boot. A learner upgrading from the old
+        // localStorage app arrives with a blob: write it to the
+        // database, and only once that transaction commits delete
+        // the blob — a crash between the two steps just migrates
+        // again next visit, never loses the words. A corrupt blob
+        // is kept untouched (the old loader silently defaulted too).
+        const legacy = VS.db.readLegacy();
+        let migrated = null;
+        if (legacy) {
+          try { migrated = normalizeSaved(JSON.parse(legacy)); } catch (e) { migrated = null; }
+        }
+        if (migrated) {
+          state = migrated;
+          try {
+            const records = VS.db.toRecords(state);
+            await VS.db.applyDiff(VS.db.diffRecords(records, acked));
+            acked = VS.db.fingerprintMap(records);
+            VS.db.purgeLegacy();
+          } catch (e) {
+            migratedUnpurged = true;   // the queue below retries the write; purge follows its success
+            notifyPersistError(e);
+          }
+        }
+      } else {
+        persistBlocked = true;
+      }
+    }
 
-  // Progress or notes without a word (a word deleted elsewhere, a merged
-  // backup) are dropped on the next save.
-  Object.keys(state.words).forEach((id) => { if (!VS.byId[id]) delete state.words[id]; });
-  Object.keys(state.notes).forEach((id) => { if (!VS.byId[id]) delete state.notes[id]; });
-  delete state.settings.showSample;
+    // Your words join the library before any screen draws.
+    VS.addWords(state.library);
+
+    // Progress or notes without a word (a word deleted elsewhere, a merged
+    // backup) are dropped on the next save.
+    Object.keys(state.words).forEach((id) => { if (!VS.byId[id]) delete state.words[id]; });
+    Object.keys(state.notes).forEach((id) => { if (!VS.byId[id]) delete state.notes[id]; });
+    delete state.settings.showSample;
+
+    loadedFlag = true;
+    schedulePersist();   // first-visit sentinel + migration/normalization cleanup
+    if (migratedUnpurged) flushPersist().then((ok) => { if (ok) VS.db.purgeLegacy(); });
+    return true;
+  })();
 })();

@@ -202,7 +202,14 @@
           const ok = mode === "merge" ? VS.store.mergeJSON(text) : VS.store.importJSON(text);
           if (!ok) { VS.toast("That file is not a VocabStudy backup."); return; }
           VS.toast(mode === "merge" ? "Backup merged." : "Backup restored.");
-          setTimeout(() => location.reload(), 600);      // reload so added words and settings apply everywhere
+          // Reload so added words and settings apply everywhere — but only
+          // once the database holds them (writes are async now, core/db.js).
+          // A failed flush reloads back to the last saved state instead:
+          // that is coherent, and the toast says the restore didn't stick.
+          VS.store.flush().then((ok) => {
+            if (!ok) VS.toast("Couldn't save on this device — that restore didn't stick. Try again.");
+            setTimeout(() => location.reload(), ok ? 0 : 1500);
+          });
         });
       }));
     },

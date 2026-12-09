@@ -137,7 +137,7 @@ for other directories to list the app.
 ### 5.2 Hacker News (Show HN)
 
 HN rewards technical honesty and punishes marketing language. Lead with the
-constraint: static PWA, no backend, localStorage, service worker, MIT.
+constraint: static PWA, no backend, IndexedDB, service worker, MIT.
 
 - **Title:** `Show HN: Free offline vocabulary app for Arabic speakers (no account, MIT)`
 - **Body:** see section 6.5.
@@ -373,7 +373,7 @@ The app is a static PWA. You add a word you met, it fetches the Arabic meaning,
 an English definition, an example and pronunciation, you write a sentence,
 and it schedules recall on days 1, 3, 7, 14, 30 and 60. There are 112
 hand-written usage traps. No account, no ads, and no server that stores your
-words; words live in localStorage, and a service worker makes it work offline.
+words; words live in the browser's IndexedDB database, and a service worker makes it work offline.
 MIT licensed.
 
 Limits, stated up front: no ready-made 1,000-word list, no automatic sync between

@@ -112,7 +112,9 @@
     : VS.html`<span class="muted-num rail-later">after ${ACCURACY_FROM - answered} more ${ACCURACY_FROM - answered === 1 ? "answer" : "answers"}</span>`;
 
   // Words already mastered when the app opened: only milestones past this are celebrated.
-  const startMastered = VS.store.totals().mastered;
+  // Captured lazily on first claim() — the store now loads async (core/db.js),
+  // so a snapshot here would read the empty defaults and re-celebrate old milestones.
+  let startMastered = null;
 
   VS.milestones = {
     LIST: MILESTONES,
@@ -132,6 +134,10 @@
      * marked quietly: "Your first word mastered" never greets someone with 3.
      */
     claim() {
+      if (startMastered === null) {
+        if (!VS.store.loaded()) return 0;   // not yet loaded: nothing to celebrate against
+        startMastered = VS.store.totals().mastered;
+      }
       const m = VS.store.totals().mastered;
       const before = MILESTONES.filter((x) => x <= startMastered).pop() || 0;
       if (before > VS.store.milestoneSeen()) VS.store.setMilestoneSeen(before);

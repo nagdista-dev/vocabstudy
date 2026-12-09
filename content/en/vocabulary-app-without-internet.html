@@ -52,7 +52,7 @@
       <h2>What "works offline" really means</h2>
       <h3>An installable web app</h3>
 <p>VocabStudy has no listing in the App Store or Google Play. It is an installable web app, often called a PWA. You open the site once while connected, and the app and its files are stored on your device. After that you can open it from your home screen and use it without a connection. This works in modern browsers on Android, iPhone, iPad and desktop.</p>
-<p>Your words are stored in the browser on your device. The spaced review dates depend on that local storage, so your schedule stays with you even when there is no network. More detail is on the <a href="https://vocabstudy.nagdista.com/en/features/">features page</a> and the <a href="https://vocabstudy.nagdista.com/en/">English guide</a>.</p>
+<p>Your words are stored in the browser on your device. The spaced review dates depend on that browser database, so your schedule stays with you even when there is no network. More detail is on the <a href="https://vocabstudy.nagdista.com/en/features/">features page</a> and the <a href="https://vocabstudy.nagdista.com/en/">English guide</a>.</p>
 <h3>What works offline and what needs a connection</h3>
 <table>
 <thead>
@@ -207,7 +207,7 @@
       <h2>Questions</h2>
       <details><summary>Does the app work completely without internet?</summary><p>Saved words and review work offline after the first visit. Fetching data for a new word and building a card with AI may need a connection.</p></details>
 <details><summary>Do I need an account or a phone number?</summary><p>No. There is no sign-up, no data collection and no advertising. Your words stay in your browser on your device.</p></details>
-<details><summary>Where are my words stored?</summary><p>In your browser's local storage on the device you use. There is no backend service holding your list.</p></details>
+<details><summary>Where are my words stored?</summary><p>In your browser's IndexedDB database on the device you use. There is no backend service holding your list.</p></details>
 <details><summary>How do I move my words to a new phone?</summary><p>Export a JSON backup or use QR transfer, then restore it on the new device. The process is manual, not automatic.</p></details>
 <details><summary>Can I find the app in Google Play or the App Store?</summary><p>No. It is an installable web app from the browser and works in modern browsers.</p></details>
 <details><summary>Can I print my words?</summary><p>Yes. There are seven print and PDF layouts, including a self-test sheet and cut-out cards. See the <a href="https://vocabstudy.nagdista.com/en/features/">features page</a>.</p></details>
@@ -220,7 +220,7 @@
       <ul>
 <li>Progressive web apps explained: <a href="https://web.dev/progressive-web-apps/">web.dev/progressive-web-apps</a></li>
 <li>Service Worker documentation: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API">MDN Web Docs</a></li>
-<li>Local storage documentation: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage">MDN Web Docs</a></li>
+<li>IndexedDB documentation: <a href="https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API">MDN Web Docs</a></li>
 <li>Official Anki site: <a href="https://apps.ankiweb.net/">apps.ankiweb.net</a></li>
 <li>Word frequency data: <a href="https://github.com/rspeer/wordfreq">wordfreq</a> (CC BY-SA 4.0)</li>
 <li>Source code: <a href="https://github.com/nagdista-dev/vocabstudy">GitHub</a></li>

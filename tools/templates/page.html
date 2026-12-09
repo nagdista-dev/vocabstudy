@@ -111,13 +111,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="VocabStudy">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<script>
-/* Night before the first paint (V6): same rule as applyTheme() in app.js. */
-try { var s = JSON.parse(localStorage.getItem("vocabstudy") || "{}").settings || {}, t = s.theme || "light";
-  /* Light unless the learner chose Night, or chose Auto on a dark device. */
-  if (t === "night" || (t === "auto" && s.themeChosen && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.dataset.theme = "night";
-} catch (e) {}
-</script>
 {{STYLES}}
 </head>
 <body{{BODY_ATTRS}}>
@@ -137,6 +130,10 @@ try { var s = JSON.parse(localStorage.getItem("vocabstudy") || "{}").settings ||
   </div>
 </header>
 <main id="view" tabindex="-1">
+  <!-- First paint while IndexedDB loads (core/db.js): the theme and the
+       first screen are applied by app.js the moment the state is ready,
+       so this line is all a night-mode learner ever sees in light. -->
+  <p class="page" role="status">Loading your words…</p>
   <noscript><p class="page">VocabStudy needs JavaScript to run. You can <a href="{{ROOT}}ar/">read about it in Arabic</a> or <a href="{{ROOT}}en/">in English</a>.</p></noscript>
 </main>
 <nav class="tab-bar" id="tabBar" aria-label="Main"></nav>

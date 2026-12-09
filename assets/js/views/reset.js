@@ -164,7 +164,7 @@
         });
       },
 
-      "reset-all"(el) {
+      async "reset-all"(el) {
         if (deleting || !backupSaved) return;
         const input = VS.$("#resetWord");
         if (!input || input.value.trim().toUpperCase() !== "RESET") return;
@@ -173,6 +173,7 @@
         el.textContent = "Deleting…";
         VS.speech.stop();
         VS.store.startOver();
+        await VS.store.flush();   // the deletion must land before we say it did
         VS.capture = null;
         VS.app.applySettings();
         VS.toast(backupHow === "downloaded"

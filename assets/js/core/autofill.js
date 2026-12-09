@@ -666,8 +666,9 @@
       return n;
     },
     /** At start-up and when the connection comes back: words added offline. */
-    resume() {
+    async resume() {
       if (!enabled()) return;
+      await VS.store.ready;   // the "online" listener can fire during the boot load
       VS.autofill.fill(VS.allWords().filter((w) => w.auto === "todo").map((w) => w.id));
     },
     /**

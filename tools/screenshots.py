@@ -48,7 +48,9 @@ def main(argv: list[str]) -> int:
     if not chrome:
         raise SystemExit("needs google-chrome or chromium")
     OUT.mkdir(exist_ok=True)
-    server = socketserver.TCPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+    # Threaded: the browser fetches ~50 assets in parallel; a single-threaded
+    # server starves the boot (and the IndexedDB load behind it) on big windows.
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     port = server.server_address[1]
     wanted = {k: v for k, v in SCREENS.items() if len(argv) < 2 or any(a in k for a in argv[1:])}
@@ -56,10 +58,17 @@ def main(argv: list[str]) -> int:
         for name, path in wanted.items():
             for size, (w, h) in WIDTHS.items():
                 png = OUT / f"{name}-{size}.png"
-                subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
-                                f"--window-size={w},{h}", "--virtual-time-budget=4000",
-                                f"--screenshot={png}", f"http://127.0.0.1:{port}/{path}"],
+                # The boot load is IndexedDB work (core/db.js): creating the
+                # database and reading it races the virtual-time budget, so
+                # it gets a long one — and a shot that came back as almost
+                # nothing (the "Loading your words…" splash) is retried once.
+                for _attempt in range(2):
+                    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                                    f"--window-size={w},{h}", "--virtual-time-budget=60000",
+                                    f"--screenshot={png}", f"http://127.0.0.1:{port}/{path}"],
                                capture_output=True, timeout=90)
+                    if png.exists() and png.stat().st_size > 30000:
+                        break
                 print(f"{name:8} {size:7} {png.relative_to(ROOT)}")
     finally:
         server.shutdown()

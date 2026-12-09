@@ -45,9 +45,10 @@ def check_pages(errors: list[str]) -> None:
             if not (page.parent / ref).resolve().exists():
                 errors.append(f"{page.relative_to(ROOT)}: missing file {ref}")
     # One helper, one home: these must not be redefined outside core/.
+    # (Web storage is banned repo-wide by check_storage; core/db.js is its only home.)
     for js in (ROOT / "assets" / "js" / "views").glob("*.js"):
         text = js.read_text(encoding="utf-8")
-        for helper in ("function escape", "replace(/[&<>", "Math.random() - .5", "localStorage."):
+        for helper in ("function escape", "replace(/[&<>", "Math.random() - .5"):
             if helper in text:
                 errors.append(f"{js.relative_to(ROOT)}: uses '{helper}' — use the shared helper in core/ instead")
 
@@ -203,9 +204,50 @@ def check_overrides(errors: list[str]) -> None:
     errors.extend("overrides.js — " + line for line in run.stdout.splitlines() if line.strip())
 
 
+def check_storage(errors: list[str]) -> None:
+    """One database, one home: no web storage anywhere in the shipped app
+    except the one-time legacy bridge in core/db.js, and no IndexedDB
+    outside core/db.js. A new touchpoint has to argue its way in here."""
+    db_js = ROOT / "assets" / "js" / "core" / "db.js"
+    targets = sorted((ROOT / "assets" / "js").rglob("*.js")) + [
+        ROOT / "tools" / "templates" / "page.html",
+        ROOT / "tools" / "seed_learner.js",
+    ]
+    for f in targets:
+        if f == db_js or not f.exists():
+            continue
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            for token in ("localStorage.", "localStorage[", "sessionStorage.", "sessionStorage[", "indexedDB"):
+                if token in line:
+                    errors.append(f"{f.relative_to(ROOT)}:{n}: '{token}' — persistence lives in core/db.js (VS.db / VS.store)")
+    # The bridge is exactly two touches — readLegacy and purgeLegacy. If that
+    # ever changes, change this count on purpose, in the same commit.
+    if db_js.exists():
+        bridge = db_js.read_text(encoding="utf-8").count("localStorage.")
+        if bridge != 2:
+            errors.append(f"assets/js/core/db.js: legacy bridge has {bridge} localStorage touch(es), expected 2 (read + purge)")
+
+
+def check_db(errors: list[str]) -> None:
+    """The IndexedDB record mapping round-trips and the flush diff is exact."""
+    node = shutil.which("node")
+    if not node:
+        return
+    run = subprocess.run([node, str(ROOT / "tools" / "test_db.js")], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_db.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
+
+
 def main(argv: list[str]) -> int:
     errors: list[str] = []
     check_pages(errors)
+    check_storage(errors)
+    check_db(errors)
     check_styles(errors)
     check_traps(errors)
     check_pairs(errors)

@@ -8,7 +8,8 @@ tools/templates/sw.js ──build.py──▶ sw.js           (offline cache lis
 tools/vendor.py (by hand) ──▶ assets/fonts/, assets/vendor/   (fonts, PDF maker)
 
 In the browser:  core/vs.js ─▶ core/* ─▶ views/* ─▶ app.js
-                 core/store.js loads the learner's words from localStorage
+                 core/db.js loads the learner's words from IndexedDB;
+                 core/store.js keeps them in memory for the screens
 ```
 
 There is one page and **one word library**, and it is the home screen. The
@@ -40,9 +41,42 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | Classic `<script>` files + one global `VS` | ES modules are blocked on `file://`. One namespace means every shared thing has exactly one name. |
 | One library, one word per meaning | The same English word can be kept twice only with a different Arabic meaning; progress belongs to that meaning, not to when it was added. |
 | Hash routes, filters in the address (`#/words?tag=IELTS`) | Work on `file://`, keep the back button, make any list bookmarkable. |
-| Learner's words + progress in localStorage, packed arrays | No account and no server: free and private. Tens of thousands of words fit. |
+| Learner's words + progress in IndexedDB (`core/db.js`), one object store per kind | No account and no server: free and private. No ~5 MB blob ceiling, and a flush writes only the records that changed. |
 | Markup from template strings via `VS.html` | Escapes every value automatically, so word data can never break the page. |
 | One click handler (`data-action`) | No `onclick` in HTML; every screen lists its actions in one object. |
+
+## The database (`core/db.js`, `core/store.js`)
+
+The learner's data lives in one IndexedDB database (`vocabstudy`, v1) with
+an object store per kind: `library` (the word fields plus a derived `_id`
+and the learner's own `seq` order), `progress` (box, due, right, wrong per
+word), `notes`, `wallet`, `walletFolders`, `pairs` (with its `pairKey`
+index), `history` (one row per study day), `meta` (settings, streak,
+today, done, best, article marks and the other singletons) and `kv` for
+small screen-owned values (the pairs draft).
+
+Two layers, one job each. `store.js` keeps the whole state in memory and
+every screen reads and mutates it **synchronously**, exactly as before;
+`db.js` is only the storage engine — state→records, records→state, and a
+fingerprint diff so a flush writes just the records that changed, in one
+transaction. `save()` fires the change listeners immediately and queues
+the flush (150 ms debounce, coalescing rapid answers); `VS.store.flush()`
+awaits it where the truth matters: pair saves roll back if the write
+fails, and screens that reload after an edit, restore or transfer flush
+first. Loading is async — `VS.store.ready` gates the first render in
+`app.js` behind a one-line splash, and the handful of load-time timers
+(`study-time`, `week`, the autofill online listener) wait for
+`VS.store.loaded()`.
+
+If IndexedDB is unavailable (a `file://` page in a browser that refuses
+it an origin, a hard private mode), the app runs the session in memory
+and says so once — it never falls back to web storage. The one exception
+is history: on the first database boot, a blob left by the old
+localStorage app is read, written to IndexedDB, and deleted only after
+that transaction commits, so an upgrade loses nobody's library.
+`tools/check.py` bans `localStorage.`/`sessionStorage.`/`indexedDB`
+outside `core/db.js` (the bridge is exactly two touches: read, purge) and
+`tools/test_db.js` pins the record mapping and the diff.
 
 ## Load order (`tools/build.py → SCRIPTS`)
 
@@ -51,7 +85,8 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | `core/vs.js` | `VS`, `VS.addWords`, `VS.wordKey`, `VS.arKey`, `VS.wordId`, `VS.findWord`, `VS.findSameWord`, `VS.parseTags`, `VS.allTags`, `VS.html`, `VS.shuffle`, dates, toast |
 | `core/word-forms.js` | `VS.IRREGULAR`, `VS.STAND_INS` (brought ← bring, my ← your) |
 | `core/icons.js` | `VS.icon(name)`, `VS.brandMark` |
-| `core/store.js` | `VS.store` — library, progress, spaced repetition, settings, wallet, backup |
+| `core/db.js` | `VS.db` — the IndexedDB engine (`vocabstudy`, schema v1): stores `kv`, `meta`, `library`, `progress`, `notes`, `wallet`, `walletFolders`, `pairs`, `history`; state↔record mapping, the fingerprint diff a flush writes through, and the one-time migration from the old localStorage blob (read, written, verified, deleted) |
+| `core/store.js` | `VS.store` — library, progress, spaced repetition, settings, wallet, backup; `ready` (the boot load), `flush()` (database caught up), `loaded()`, `storageMode()` |
 | `core/speech.js` | `VS.speech.say()` — browser voices |
 | `core/listen.js` | `VS.listen.hear()` — speech recognition for Speak |
 | `core/sfx.js` | `VS.sfx.play()` — synthesised sound effects (Web Audio) |

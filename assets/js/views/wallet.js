@@ -222,7 +222,7 @@
     if (validFolder(st.folder)) return;
     st.folder = "all";
     st.q = "";
-    if (/[?&]folder=/.test(location.hash)) history.replaceState(null, "", VS.cleanPath() + "#/wallet");
+    if (/[?&]folder=/.test(location.hash)) VS.replaceAddress(VS.cleanPath() + "#/wallet");
   }
 
   /* ── The folder sheet: create, rename, delete ──────────────────── */
@@ -468,7 +468,7 @@
       const next = validFolder(wanted) ? wanted : "all";
       if (next !== st.folder) st.q = "";
       st.folder = next;
-      if (next !== wanted) history.replaceState(null, "", VS.cleanPath() + "#/wallet");
+      if (next !== wanted) VS.replaceAddress(VS.cleanPath() + "#/wallet");
     },
 
     leave() {
@@ -688,7 +688,7 @@
         if (st.folder === f.id) {
           st.folder = "all";
           st.q = "";
-          history.replaceState(null, "", VS.cleanPath() + "#/wallet");
+          VS.replaceAddress(VS.cleanPath() + "#/wallet");
         }
         VS.app.render();
         drawFolders("[data-new-folder]");

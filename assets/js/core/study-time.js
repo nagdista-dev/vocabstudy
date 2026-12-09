@@ -75,6 +75,7 @@
   });
 
   setInterval(() => {
+    if (!VS.store.loaded()) return;   // the database is still loading; never count into defaults
     if (document.hidden || Date.now() - lastInput > IDLE_AFTER) return;
     VS.store.addStudyTime(TICK);
     sinceBreak += TICK;

@@ -1010,7 +1010,10 @@
     if (result.error === "duplicate") { VS.toast("“" + result.word.word + "” with that Arabic meaning is already in your library."); return; }
     if (result.error === "needsArabic") { VS.toast("“" + result.word.word + "” is already in your library — add this meaning's Arabic to keep a second word."); return; }
     if (result.error) { VS.toast("That word is no longer in your library."); return; }
-    location.reload();                 // rebuild every list with the new version
+    VS.store.flush().then((ok) => {   // rebuild every list with the new version
+      if (!ok) VS.toast("Couldn't save that change on this device.");
+      setTimeout(() => location.reload(), ok ? 0 : 1500);
+    });
   };
   // Cancel goes back to the word card, with the keyboard on Edit where it was.
   VS.actions["word-cancel"] = (el) => {
@@ -1049,7 +1052,13 @@
     if (result.error === "duplicate") { VS.cardNote("“" + result.word.word + "” with that Arabic meaning is already in your library."); return; }
     if (result.error === "needsArabic") { VS.cardNote("“" + result.word.word + "” is already in your library — add this meaning's Arabic to keep a second word."); return; }
     if (result.error) { VS.cardNote("That word is no longer in your library."); return; }
-    if (result.id !== w.id) { location.reload(); return; }
+    if (result.id !== w.id) {
+      VS.store.flush().then((ok) => {
+        if (!ok) VS.toast("Couldn't save that change on this device.");
+        setTimeout(() => location.reload(), ok ? 0 : 1500);
+      });
+      return;
+    }
     // Same word, same meaning: update the live card and row at once. Mirror
     // what editUserWord did to the stored copy (context, mistake, variant).
     const prevContext = w.context;

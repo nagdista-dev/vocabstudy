@@ -51,6 +51,7 @@ SCRIPTS = [
     "assets/js/core/vs.js",          # must come first: defines VS.addWords
     "assets/js/core/word-forms.js",
     "assets/js/core/icons.js",
+    "assets/js/core/db.js",            # the IndexedDB engine + record mapping (store.js writes through it)
     "assets/js/core/store.js",
     "assets/js/core/pair-parse.js",    # the AI's comparison of two words → fields (views/pairs.js)
     "assets/js/core/backup.js",      # one full backup, shared by Backup & export and Start over

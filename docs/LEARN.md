@@ -72,7 +72,7 @@ to put animation in the user's service.
    "bring").
 4. `core/speech.js` — the Web Speech API in 40 lines.
 
-**You learned:** closures, the namespace pattern, localStorage, regex, Web APIs.
+**You learned:** closures, the namespace pattern, IndexedDB, regex, Web APIs.
 
 ## Stage 5 — Screens and routing (one hour)
 

@@ -48,29 +48,61 @@
 
   /* ── The draft ───────────────────────────────────────────────────
      Leaving the page must not throw away an answer the learner just pasted.
-     The draft lives in sessionStorage, so it survives Back and a reload but
-     not a new browser session; saving or Cancel clears it. */
-  const DRAFT_KEY = "vocabstudy.pairDraft";
+     The draft lives in the database's kv store (core/db.js): it survives
+     Back and a reload, expires after a week, and clearing it is a delete
+     there too. In memory it is a cache over that store; the first load
+     is async, so start() kicks draftFetch() and applies the draft when
+     it lands — but only onto a form nobody has typed in yet. */
+  const DRAFT_KEY = "pairDraft";
+  const DRAFT_TTL = 7 * 24 * 60 * 60 * 1000;
+  let draftCache;   // undefined: not fetched yet · null: none · object: the draft
+  let draftWriteTimer = 0;
+  let draftTouched = false;   // typed or cleared since the fetch started: their draft wins
   function draftSave() {
-    try {
-      if (!st.a && !st.b && !st.answer) { sessionStorage.removeItem(DRAFT_KEY); return; }
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
-        a: st.a, b: st.b, answer: st.answer, originId: st.originId, at: Date.now(),
-      }));
-    } catch (e) { /* storage may be off; the form still works in memory */ }
+    draftTouched = true;
+    draftCache = (!st.a && !st.b && !st.answer)
+      ? null
+      : { a: st.a, b: st.b, answer: st.answer, originId: st.originId, at: Date.now() };
+    clearTimeout(draftWriteTimer);
+    draftWriteTimer = setTimeout(() => {
+      if (draftCache) VS.db.kvSet(DRAFT_KEY, draftCache);
+      else VS.db.kvDel(DRAFT_KEY);
+    }, 300);
   }
   function draftClear() {
-    try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) { /* ignore */ }
+    draftTouched = true;
+    draftCache = null;
+    clearTimeout(draftWriteTimer);
+    VS.db.kvDel(DRAFT_KEY);
   }
   function draftLoad() {
-    try {
-      const raw = sessionStorage.getItem(DRAFT_KEY);
-      if (!raw) return null;
-      const d = JSON.parse(raw);
-      if (!d || typeof d !== "object") return null;
-      if (d.at && Date.now() - d.at > 7 * 24 * 60 * 60 * 1000) { draftClear(); return null; }
-      return d;
-    } catch (e) { return null; }
+    if (draftCache && draftCache.at && Date.now() - draftCache.at > DRAFT_TTL) { draftClear(); return null; }
+    return draftCache || null;
+  }
+  /* Write the draft now, not after the debounce: leaving the page or
+     closing the tab must not lose what was just typed. */
+  function draftWriteNow() {
+    clearTimeout(draftWriteTimer);
+    if (draftCache) VS.db.kvSet(DRAFT_KEY, draftCache);
+  }
+  window.addEventListener("pagehide", draftWriteNow);
+  function draftFetch() {
+    if (draftCache !== undefined) return;
+    draftCache = null;   // until the fetch lands, behave as "no draft"
+    VS.db.kvGet(DRAFT_KEY).then((d) => {
+      if (draftTouched) return;   // typed or cancelled meanwhile: never overwrite it, never resurrect a cleared draft
+      if (!d || typeof d !== "object") return;
+      draftCache = {
+        a: clean(d.a), b: clean(d.b),
+        answer: String(d.answer || ""), originId: String(d.originId || ""),
+        at: Number(d.at) || 0,
+      };
+      if (draftLoad() &&
+          VS.app.current() === "pairs" && VS.app.params() && VS.app.params().mode === "new") {
+        VS.views.pairs.start(VS.app.params());   // re-fill from the loaded draft (start() re-reads the words from the address)
+        VS.app.render();
+      }
+    });
   }
 
   function parseNow() {
@@ -597,7 +629,7 @@
     return false;
   }
 
-  function savePair() {
+  async function savePair() {
     if (st.busy) return;
     clearErrors();
     if (!requireWords()) return;
@@ -610,8 +642,12 @@
     st.busy = true;
     const [a, b] = words();
     const parsed = parseNow();
-    const r = VS.store.pairSave(Object.assign({ a, b, answer: st.answer.trim() }, parsed));
-    st.busy = false;
+    let r;
+    try {
+      r = await VS.store.pairSave(Object.assign({ a, b, answer: st.answer.trim() }, parsed));
+    } finally {
+      st.busy = false;
+    }
     if (!r.ok) {
       if (r.error === "full") {
         error("save", "You've saved " + VS.store.pairLimit + " pairs — remove one before adding another.");
@@ -627,7 +663,11 @@
     VS.sfx.play("pop");
     draftClear();
     VS.toast((r.updated ? "Updated “" : "Saved “") + VS.cap(a) + " / " + VS.cap(b) + "”.");
-    location.hash = "#/pairs/" + encodeURIComponent(r.pair.id);
+    // Still on the form? Opening the saved pair is the reward. If the
+    // learner navigated away during the save, don't yank them back.
+    if (VS.app.current() === "pairs" && VS.app.params() && VS.app.params().mode === "new") {
+      location.hash = "#/pairs/" + encodeURIComponent(r.pair.id);
+    }
   }
 
   /* ── The view ──────────────────────────────────────────────────── */
@@ -657,6 +697,7 @@
       document.body.classList.toggle("is-pairs-one", p.mode === "one");
       st.busy = false;
       if (p.mode !== "new") return;
+      draftFetch();
       const q = new URLSearchParams(p.query || "");
       const qa = clean(q.get("one")).slice(0, 60);
       const qb = clean(q.get("two")).slice(0, 60);
@@ -679,7 +720,9 @@
         } else {
           const found = VS.store.pairFind(qa, qb);
           st.originId = qPair || (found ? found.id : "");
-          draftClear();
+          // Before the fetch lands the draft may still turn out to be for
+          // these very words: clear it from the database only once loaded.
+          if (draftCache !== undefined) draftClear();
           const origin = originPair();
           // Edit opens the saved comparison in the paste box; Ask again starts
           // empty so the new reply can be pasted straight in.
@@ -772,6 +815,7 @@
       document.body.classList.remove("is-pairs-one");
       rootEl = null;
       st.busy = false;
+      draftWriteNow();
     },
 
     actions: {
@@ -825,21 +869,22 @@
         VS.openWordCard(el.dataset.id, { opener: el });
       },
 
-      "pair-remove"(el) {
+      async "pair-remove"(el) {
         const pair = VS.store.pair(el.dataset.id);
         if (!pair) return;
-        const gone = VS.store.pairRemove(pair.id);
+        const gone = await VS.store.pairRemove(pair.id);
         if (!gone) {
           VS.toast("Couldn't remove it — this browser is out of space. Export a backup first.");
           return;
         }
-        location.hash = "#/pairs";
+        if (VS.app.current() === "pairs") location.hash = "#/pairs";
         VS.toast("Pair removed.", {
           label: "Undo",
           run: () => {
-            const back = VS.store.pairRestore(gone);
-            VS.app.render();
-            if (!back) VS.toast("Couldn't put that pair back — the list is full, or the browser is out of space.");
+            VS.store.pairRestore(gone).then((back) => {
+              VS.app.render();
+              if (!back) VS.toast("Couldn't put that pair back — the list is full, or the browser is out of space.");
+            });
           },
         });
       },
