@@ -17,7 +17,6 @@
    a dark hairline, an index line at the top and a dotted fold at the foot.
    The content is set from the left so it reads like an entry, not a poster. */
 .flash-face {
-  --card-paper: color-mix(in srgb, var(--mark-soft) 38%, var(--surface));
   grid-area: 1 / 1; min-width: 0;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   padding: 0; text-align: start;
@@ -27,7 +26,6 @@
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
   transition: transform 520ms var(--ease);
 }
-:root[data-theme="night"] .flash-face { --card-paper: var(--surface-2); }
 .flash-back { transform: rotateY(180deg); }
 .flash.is-flipped .flash-front { transform: rotateY(-180deg); }
 .flash.is-flipped .flash-back { transform: rotateY(0); }
@@ -160,7 +158,6 @@
 /* The question sits on the study card's cream paper — a worksheet on
    the desk (flash card, Match board), not a floating white card. */
 .question {
-  --card-paper: color-mix(in srgb, var(--mark-soft) 38%, var(--surface));
   padding: clamp(20px, 4vw, 32px); display: grid; gap: var(--s-3);
   background: var(--card-paper); border: 1px solid var(--line-strong);
   border-radius: var(--r-lg); box-shadow: var(--shadow-1);
@@ -168,7 +165,6 @@
 /* One board, like Match: the answers sit inside the sheet, under the
    prompt — not as separate white cards floating on the page. */
 .question .options { margin-top: 0; }
-:root[data-theme="night"] .question { --card-paper: var(--surface-2); }
 .q-label { color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; }
 .q-def, .q-sentence { font-size: var(--text-xl); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 .q-ar { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); font-weight: 600; overflow-wrap: anywhere; }
@@ -315,13 +311,11 @@
    tiles are controls (--r-md). Green stays momentary (just matched);
    a settled pair is quiet ink with a green check. */
 .match-board {
-  --card-paper: color-mix(in srgb, var(--mark-soft) 38%, var(--surface));
   display: grid; gap: var(--s-4); min-width: 0;
   padding: clamp(var(--s-3), 3vw, var(--s-5));
   background: var(--card-paper); border: 1px solid var(--line-strong);
   border-radius: var(--r-lg); box-shadow: var(--shadow-1);
 }
-:root[data-theme="night"] .match-board { --card-paper: var(--surface-2); }
 .match-bar {
   display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
   gap: var(--s-1) var(--s-3); font-variant-numeric: tabular-nums;

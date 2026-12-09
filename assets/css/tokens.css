@@ -19,6 +19,8 @@
   --paper:      #f3f5f9;   /* page background */
   --surface:    #ffffff;   /* cards, panels */
   --surface-2:  #eaeef5;   /* quiet fills: inputs, tracks, chips */
+  --paper-card: color-mix(in srgb, var(--mark-soft) 38%, var(--surface)); /* cream paper: study cards, word dialog, reading room */
+  --scrim:      rgb(10 14 25 / .45); /* dialog and sheet backdrop */
   --line:       #d9dfe9;   /* borders and dividers */
   --line-strong:#b9c2d3;
 
@@ -63,7 +65,7 @@
 
   /* CEFR level badges — three calm steps, information only */
   --lvl-a: #0f7a6d;  --lvl-a-soft: #d9f2ee;
-  --lvl-b: #2b48d6;  --lvl-b-soft: #e5eaff;
+  --lvl-b: var(--brand);  --lvl-b-soft: var(--brand-soft); /* B follows the chosen accent */
   --lvl-c: #7a3fb8;  --lvl-c-soft: #f0e6fa;
 
   /* Type — chosen for hours of reading and for learning spelling.
@@ -137,6 +139,10 @@
   --z-dialog: 60;          /* modal dialogs (they use the top layer anyway) */
 }
 
+/* Swatch dots in the picker read these, so the hexes live only here. */
+:root { --sw-blue: #2b48d6; --sw-teal: #0a6f6a; --sw-sky: #0e6688; --sw-violet: #6a3fc4;
+        --sw-plum: #8a2f6b; --sw-rose: #b8325f; --sw-cocoa: #7a4a2b; --sw-amber: #8a5600; --sw-graphite: #3d4452; }
+
 /* Accent colours (Settings → Look). Only the action colour changes;
    the highlighter, right and wrong keep their meaning. All pass AA. */
 :root[data-accent="teal"]     { --brand: #0a6f6a; --brand-hover: #085a56; --brand-soft: #d9f1ef; }
@@ -190,7 +196,8 @@
     --bad:       #ff8a80;  --bad-soft:  #3f1c1e;
 
     --lvl-a: #56d6c4;  --lvl-a-soft: #12332f;
-    --lvl-b: #8fa3ff;  --lvl-b-soft: #222c52;
+    --lvl-b: var(--brand);  --lvl-b-soft: var(--brand-soft);
+    --paper-card: var(--surface-2);
     --lvl-c: #c9a6f7;  --lvl-c-soft: #2e2142;
 
     --shadow-1: 0 1px 2px rgb(0 0 0 / .4);

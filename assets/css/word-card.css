@@ -34,7 +34,6 @@ html.word-card-open body { overflow: hidden; }
   /* Cream paper for the head, the hero and the learner's blocks; the chapters
      between them stay white so the page breathes. At night the same material
      becomes the quiet raised surface, never a glowing cream. */
-  --card-paper: color-mix(in srgb, var(--mark-soft) 38%, var(--surface));
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   width: 100%;
@@ -45,7 +44,6 @@ html.word-card-open body { overflow: hidden; }
   box-shadow: 0 34px 90px -32px rgb(var(--shadow-rgb) / .55), 0 8px 26px -14px rgb(var(--shadow-rgb) / .3);
   overflow: hidden;
 }
-:root[data-theme="night"] .word-card-shell { --card-paper: var(--surface-2); }
 
 /* ── Head: where the word stands, and one way out ───────────────── */
 .word-card-head {

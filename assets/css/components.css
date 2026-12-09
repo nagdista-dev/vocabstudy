@@ -384,7 +384,7 @@
 }
 .note textarea::placeholder { color: var(--ink-3); }
 .note textarea:hover { border-color: var(--line-strong); }
-.note textarea:focus { outline: none; border-color: var(--brand); background: var(--surface); box-shadow: 0 0 0 3px var(--brand-soft); }
+.note textarea:focus { outline: 3px solid var(--brand); outline-offset: 2px; border-color: var(--brand); background: var(--surface); }
 
 /* Segmented filter: one row of choices, one selected. Scrolls on phones. */
 .seg {
@@ -518,7 +518,7 @@
   box-shadow: var(--shadow-2);
   animation: nudge-in var(--base) var(--ease) both;
 }
-.install-nudge::backdrop { background: rgb(10 14 25 / .45); }
+.install-nudge::backdrop { background: var(--scrim); }
 @keyframes nudge-in { from { opacity: 0; transform: translateY(10px); } }
 .install-nudge.is-off { animation: none; opacity: 0; transform: translateY(6px); transition: opacity var(--fast), transform var(--fast); }
 @media (min-width: 600px) and (pointer: fine) { .install-nudge { display: none; } }
@@ -578,7 +578,7 @@ body:has(.index-dialog[open]) .break-card { display: none; }
   box-shadow: var(--shadow-2);
   max-height: calc(100dvh - 32px); overflow-y: auto;
 }
-.sheet::backdrop { background: rgb(10 14 25 / .45); }
+.sheet::backdrop { background: var(--scrim); }
 /* On a phone a sheet rises from the thumb, where every native sheet lives. */
 @media (max-width: 599px) {
   .sheet {
@@ -822,7 +822,7 @@ body:has(.index-dialog[open]) .break-card { display: none; }
     box-shadow: 0 -24px 48px -32px rgb(var(--shadow-rgb) / .45);
     transform-origin: bottom center;
   }
-  .index-dialog::backdrop { background: rgb(10 14 25 / .45); }
+  .index-dialog::backdrop { background: var(--scrim); }
   /* The jump rail is the last row of the head, so the head's own rule would
      draw a line under the tabs. The search field already ends the head. */
   .index-head { border-bottom: 0; }
@@ -963,9 +963,9 @@ kbd {
 }
 .swatches button { display: inline-flex; align-items: center; gap: 6px; min-width: 0; padding-inline: var(--s-2); }
 .swatch { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none; }
-.sw-blue { background: #2b48d6; } .sw-teal { background: #0a6f6a; } .sw-sky { background: #0e6688; } .sw-violet { background: #6a3fc4; }
-.sw-plum { background: #8a2f6b; } .sw-rose { background: #b8325f; } .sw-cocoa { background: #7a4a2b; } .sw-amber { background: #8a5600; }
-.sw-graphite { background: #3d4452; }
+.sw-blue { background: var(--sw-blue); } .sw-teal { background: var(--sw-teal); } .sw-sky { background: var(--sw-sky); } .sw-violet { background: var(--sw-violet); }
+.sw-plum { background: var(--sw-plum); } .sw-rose { background: var(--sw-rose); } .sw-cocoa { background: var(--sw-cocoa); } .sw-amber { background: var(--sw-amber); }
+.sw-graphite { background: var(--sw-graphite); }
 /* The glass swatch is a bead, not a flat dot: a cool rim, a highlight and
    a shaded underside keep it visible on both the grey track and the white
    selected pill. */

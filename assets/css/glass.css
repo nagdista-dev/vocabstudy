@@ -201,19 +201,6 @@
   border-color: #fff;
   color: var(--ink);
 }
-:root[data-accent="glass"]:not([data-theme="night"]) .today-hero .today-steps .is-done a {
-  background: var(--mark-soft);
-  border-color: transparent;
-  box-shadow: none;
-  color: var(--on-mark);
-}
-:root[data-accent="glass"]:not([data-theme="night"]) .today-hero .today-steps .is-quick a {
-  background: rgb(255 255 255 / .38);
-  border-color: rgb(83 122 155 / .30);
-  border-style: dashed;
-  box-shadow: none;
-  color: var(--ink-2);
-}
 
 /* ── Tonal controls and speakers ──────────────────────────────── */
 :root[data-accent="glass"]:not([data-theme="night"]) .btn-tonal {
