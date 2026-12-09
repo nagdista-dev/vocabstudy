@@ -20,6 +20,7 @@
      #/wallet                words kept from examples, waiting to be learned
      #/progress[?start=…]    your week (Saturday to Friday, ready Thursday) and your charts (#/stats and #/week land here)
      #/print/pick?level=B2   print or save as PDF (also /print/recall, /tricky, /all, /today, /new)
+     (anything else)         the in-app 404: Page not found, with a way back
 
    A VIEW is an object in VS.views with:
      render(params) → markup (required)
@@ -83,8 +84,38 @@
     if (parts[0] === "recall") return { view: "recall", scope: "recall" };
     if (parts[0] === "quick") return { view: "recall", scope: "quick" };
     if (SCOPES.includes(parts[0]) && MODES.includes(parts[1])) return { view: parts[1], scope: parts[0], query };
-    return { view: "library", query: "" };
+    // An unknown address is a page of its own, not a silent trip home: the
+    // learner who followed a broken link should see that, with a way back.
+    return { view: "notfound", path: parts.join("/"), query };
   }
+
+  /* The in-app 404 (unknown #/… addresses never reach the server, so
+     404.html cannot answer them). Registered here, with the router that
+     calls it: one quiet state, the address shown as typed (escaped by
+     html``), and the next step follows the learner — a first run starts,
+     everyone else returns to their library. */
+  VS.views = VS.views || {};
+  VS.views.notfound = {
+    title: () => "Page not found",
+    render(params) {
+      const raw = String((params && params.path) || "");
+      const path = raw.length > 80 ? raw.slice(0, 80) + "…" : raw;
+      const first = firstRun();
+      return html`<div class="page view-enter"><div class="empty system-state">
+        <p class="system-code" aria-hidden="true"><span class="mark">404</span></p>
+        <h1>Page not found</h1>
+        <p><span class="system-path">#/${path}</span> isn't a place in VOLISH. The link may have a typo, or the page moved.</p>
+        <p>Your words are safe on this device — nothing was lost.</p>
+        <div class="empty-actions">
+          ${first
+            ? html`<a class="btn btn-primary" href="#/start">Start with five words</a>`
+            : html`<a class="btn btn-primary" href="#/">Go to your library</a>`}
+          <a class="btn btn-tonal" href="#/add">Add a word</a>
+          <a class="btn btn-quiet" href="#/articles">Reading room</a>
+        </div>
+      </div></div>`;
+    },
+  };
 
   /* Lazy screens: heavy views that most visits never open. Their script
      (and stylesheet) loads on first entry — from the offline precache, so
@@ -137,11 +168,11 @@
         go();
       }).catch(() => {
         if (token !== navToken) return;
-        viewRoot.innerHTML = String(html`<div class="page view-enter"><div class="empty"><h1>Couldn't load this screen</h1><p>Check your connection and try again.</p><button class="btn btn-primary" type="button" data-action="reload">Reload</button></div></div>`);
+        viewRoot.innerHTML = String(html`<div class="page view-enter"><div class="empty system-state"><h1>Couldn't load this screen</h1><p>Check your connection and try again. Your words are safe on this device.</p><div class="empty-actions"><button class="btn btn-primary" type="button" data-action="reload">Reload</button><a class="btn btn-tonal" href="#/">Go to your library</a></div></div></div>`);
       });
       return;
     }
-    const view = VS.views[params.view] || VS.views.library;
+    const view = VS.views[params.view] || VS.views.notfound;
     closeIndex();
     if (current && current.view.leave) current.view.leave();
     VS.speech.stop();
@@ -942,9 +973,16 @@
     }
     go();
   }).catch(() => {
-    // A boot that throws must not strand the learner on the splash.
-    const line = VS.$("#view .page");
-    if (line) line.textContent = "Couldn't load your words. Please reload the page.";
+    // A boot that throws must not strand the learner on the splash: the same
+    // system state as everywhere else, with a plain reload (no store flush —
+    // the store is exactly what just failed).
+    viewRoot.innerHTML = String(html`<div class="page view-enter"><div class="empty system-state">
+      <h1>Couldn't load your words</h1>
+      <p>Something went wrong opening your library on this device. Your saved words were not changed.</p>
+      <div class="empty-actions"><button class="btn btn-primary" type="button" id="bootRetry">Reload VOLISH</button></div>
+    </div></div>`);
+    const retry = VS.$("#bootRetry");
+    if (retry) retry.addEventListener("click", () => location.reload());
   });
   // The first run is a screen, not a modal: go() sends a visitor with no
   // profile, words or wallet to #/start, where the first five are prepared.

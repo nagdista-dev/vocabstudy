@@ -131,9 +131,17 @@
 <main id="view" tabindex="-1">
   <!-- First paint while IndexedDB loads (core/db.js): the theme and the
        first screen are applied by app.js the moment the state is ready,
-       so this line is all a night-mode learner ever sees in light. -->
-  <p class="page" role="status">Loading your words…</p>
-  <noscript><p class="page">VOLISH needs JavaScript to run. You can <a href="{{ROOT}}ar/">read about it in Arabic</a> or <a href="{{ROOT}}en/">in English</a>.</p></noscript>
+       so this splash is all a night-mode learner ever sees in light.
+       If the boot throws, app.js swaps this for a plain way back (Reload);
+       with JavaScript off, the noscript card below says the same. -->
+  <div class="page boot">
+    <svg class="boot-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="var(--brand)"/><path class="boot-mark-line" d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <p class="boot-word" aria-hidden="true"><span style="--i:0">V</span><span style="--i:1">O</span><span style="--i:2">L</span><span style="--i:3">I</span><span style="--i:4">S</span><span style="--i:5">H</span></p>
+    <p class="boot-status" role="status">Loading your words<span class="boot-dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span></p>
+    <progress class="boot-progress" aria-label="Loading your words"></progress>
+    <div class="boot-skel" aria-hidden="true"><i class="boot-skel-row" style="--w:100%"></i><i class="boot-skel-row" style="--w:68%"></i><i class="boot-skel-row" style="--w:84%"></i></div>
+  </div>
+  <noscript><div class="page boot"><div class="empty system-state"><h2>VOLISH needs JavaScript</h2><p>The app itself runs in your browser, word by word, so it needs JavaScript to open your library. You can still read about VOLISH:</p><div class="empty-actions"><a class="btn btn-primary" href="{{ROOT}}ar/">Read in Arabic</a><a class="btn btn-tonal" href="{{ROOT}}en/">Read in English</a></div></div></div></noscript>
 </main>
 <nav class="tab-bar" id="tabBar" aria-label="Main"></nav>
 <dialog class="sheet" id="settings" aria-labelledby="settingsTitle"></dialog>

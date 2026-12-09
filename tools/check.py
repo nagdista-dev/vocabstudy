@@ -74,6 +74,27 @@ def check_styles(errors: list[str]) -> None:
                     errors.append(f"{src.relative_to(ROOT)}: class “{cls}” has no CSS rule")
 
 
+def check_system_pages(errors: list[str]) -> None:
+    """404.html + offline.html: the pages a learner meets when something is
+    wrong must ship with the site, stay out of the index (noindex), carry one
+    heading, and never depend on an external script — they answer exactly
+    when the usual machinery may be the thing that failed."""
+    for name in ("404.html", "offline.html"):
+        page = ROOT / name
+        if not page.exists():
+            errors.append(f"{name} is missing — the site needs its error pages")
+            continue
+        text = page.read_text(encoding="utf-8")
+        if 'content="noindex' not in text:
+            errors.append(f"{name}: missing noindex robots meta")
+        if text.count("<h1") != 1:
+            errors.append(f"{name}: expected exactly one <h1>")
+        if "<script src" in text:
+            errors.append(f"{name}: must not load an external script")
+        if 'href="/"' not in text:
+            errors.append(f"{name}: no absolute link home (it is served at any depth)")
+
+
 def check_traps(errors: list[str]) -> None:
     """Every usage trap must catch its own mistake and leave good English alone."""
     node = shutil.which("node")
@@ -300,6 +321,7 @@ def main(argv: list[str]) -> int:
     errors: list[str] = []
     check_js_syntax(errors)
     check_pages(errors)
+    check_system_pages(errors)
     check_storage(errors)
     check_db(errors)
     check_store(errors)

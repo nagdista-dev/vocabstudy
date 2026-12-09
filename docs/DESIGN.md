@@ -322,6 +322,25 @@ exception says so in its own comment where it happens.
 - Week strips shorten "Today" to "Now" at ≤360px so seven labels never
   collide.
 
+### System states: loading, offline, not found
+
+- Boot is a splash, not a blank page (`tools/templates/page.html` +
+  `.boot` in shell.css): brand mark, one status line, one indeterminate
+  bar. It loops only as a status and stops when the first screen lands;
+  reduced motion slows it instead of freezing it. A boot that throws, a
+  lazy screen that fails to load, and an unknown `#/…` address all land on
+  the same `.empty.system-state` anatomy: say what happened, reassure
+  that words are safe, offer a way home — never a dead end.
+- Server-level misses are `404.html` (GitHub Pages serves it at any depth,
+  so its links are absolute and its CSS is inline: it must render even if
+  every asset fails) and `offline.html`, the service worker's last
+  fallback for an address this device has never opened. Both are
+  `noindex`, stay out of the sitemap and discovery files, and carry the
+  Arabic reassurance line under the English UI copy.
+- The in-app 404 (`VS.views.notfound`) names the address as typed and
+  aims the primary action at the learner's place: first run → Start,
+  otherwise → Library.
+
 ### The word page (a dialog over the list)
 
 - A native dialog over the list, never a page route: opening and closing

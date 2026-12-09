@@ -133,7 +133,7 @@ def render(root: str, title: str, description: str, body_attrs: str) -> str:
 # Everything the published site needs — and nothing else (no tools, no docs).
 # CNAME pins the GitHub Pages custom domain (vocabstudy.nagdista.com).
 SITE_FILES = [
-    "index.html", "about.html", "sw.js", "manifest.webmanifest", ".nojekyll", "CNAME",
+    "index.html", "about.html", "404.html", "offline.html", "sw.js", "manifest.webmanifest", ".nojekyll", "CNAME",
     # Search and AI discovery
     "robots.txt", "sitemap.xml", "llms.txt", "llms-full.txt", "facts.md", "features.md", "pricing.md",
     "76c5101da7d1c6ad4a579e18a35016d9.txt",   # IndexNow key
@@ -159,7 +159,7 @@ def write_service_worker() -> None:
     """sw.js lists every file the app needs offline, with the same ?v= URLs the pages use."""
     import hashlib
     import json
-    files = ["index.html", "manifest.webmanifest", "assets/favicon.svg",
+    files = ["index.html", "offline.html", "manifest.webmanifest", "assets/favicon.svg",
              "assets/icons/icon-192.png", "assets/icons/icon-512.png",
              "assets/icons/maskable-512.png", "assets/icons/apple-touch-icon.png"]
     files += [f"{p}?v={version(p)}" for p in STYLES + SCRIPTS]

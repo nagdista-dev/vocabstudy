@@ -20,6 +20,51 @@
   .page-head h1 { font-size: var(--text-2xl); }
   .page-head { gap: var(--s-3); }
 }
+/* The boot splash (templates/page.html): the first paint while IndexedDB
+   loads. Brand mark, one status line and an indeterminate bar — a status,
+   not decoration, so its one loop lives here and in motion.css. It is
+   replaced by the first screen the moment the state is ready. */
+.boot {
+  min-height: calc(100dvh - var(--bar-h) - var(--tab-clear) - env(safe-area-inset-top));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding-top: var(--s-6);
+}
+.boot-mark { width: 56px; height: 56px; animation: badge-in var(--base) var(--ease) both; }
+.boot-mark-line { stroke-dasharray: 20; stroke-dashoffset: 20; animation: boot-draw 520ms var(--ease) 240ms both; }
+.boot-word {
+  font-family: var(--font-display); font-weight: 700; font-size: var(--text-xl);
+  letter-spacing: .01em; color: var(--ink); margin-top: var(--s-4); line-height: 1.1;
+}
+.boot-word span { display: inline-block; animation: boot-letter var(--base) var(--ease) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.boot-status { margin-top: var(--s-5); color: var(--ink-2); font-size: var(--text-md); }
+.boot-dots { display: inline-flex; gap: 4px; margin-inline-start: 3px; vertical-align: baseline; }
+.boot-dots i {
+  width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--brand);
+  animation: boot-dot 1200ms var(--ease) infinite; animation-delay: calc(var(--i, 0) * 160ms);
+}
+/* The library, sketched: three quiet rows breathing under the bar while the
+   real words load. Paint only (background position), no layout thrash. */
+.boot-skel { width: min(420px, 82vw); margin-top: var(--s-7); display: grid; gap: var(--s-3); }
+.boot-skel-row {
+  --w: 100%;
+  display: block; width: var(--w); height: 14px; border-radius: var(--r-pill);
+  background-image: linear-gradient(100deg, var(--surface-2) 38%, color-mix(in srgb, var(--surface) 82%, var(--surface-2)) 50%, var(--surface-2) 62%);
+  background-size: 220% 100%; animation: boot-shimmer 1600ms var(--ease) infinite;
+}
+.boot-progress {
+  appearance: none; border: 0 solid; overflow: clip;
+  width: min(220px, 60vw); height: 4px; margin-top: var(--s-4);
+  border-radius: var(--r-pill); background: var(--surface-2);
+}
+.boot-progress::-webkit-progress-bar { background: transparent; }
+.boot-progress::-webkit-progress-value {
+  background: var(--brand); border-radius: var(--r-pill);
+  inline-size: 38%; animation: boot-slide 1400ms var(--ease) infinite;
+}
+.boot-progress::-moz-progress-bar {
+  background: var(--brand); border-radius: var(--r-pill);
+  animation: boot-slide 1400ms var(--ease) infinite;
+}
 .activity {
   width: 100%;
   max-width: var(--activity-max);

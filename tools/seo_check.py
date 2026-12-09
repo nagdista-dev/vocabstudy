@@ -327,6 +327,22 @@ def check_discovery(errors: list[str]) -> None:
             errors.append(f"llms-full.txt: missing {url_for(rel)}")
 
 
+def check_system_pages(errors: list[str]) -> None:
+    """404.html/offline.html ship with the site but stay OUT of PAGES, the
+    sitemap and llms-full.txt (check_sitemap's exact-equality pass guards
+    that): both must exist, say noindex, and never canonicalise to a page
+    they are not."""
+    for rel in ("404.html", "offline.html"):
+        if not (ROOT / rel).exists():
+            errors.append(f"{rel}: missing — GitHub Pages serves it for unknown addresses")
+            continue
+        text = read(rel)
+        if 'content="noindex' not in text:
+            errors.append(f"{rel}: missing noindex robots meta")
+        if 'rel="canonical"' in text:
+            errors.append(f"{rel}: an error page must not carry a canonical")
+
+
 def check_about(errors: list[str]) -> None:
     if not (ROOT / "about.html").exists():
         return
@@ -345,6 +361,7 @@ def main() -> int:
     check_sitemap(errors)
     check_discovery(errors)
     check_about(errors)
+    check_system_pages(errors)
     if errors:
         print(f"SEO check failed with {len(errors)} error(s):")
         for error in errors:

@@ -4,7 +4,9 @@
    • On install: saves every page, style, script, icon and the words, so
      the app opens with no connection at all.
    • Pages: network first, cache as fallback — online
-     you always get the newest version; offline you get the last saved ones.
+     you always get the newest version; offline you get the last saved ones,
+     the app shell at the app's own root, or offline.html for an address
+     this device has never opened.
    • Styles, scripts, icons: cache first (their URLs carry ?v=version,
      so a new build means new URLs and a fresh download).
    • Fonts and the PDF maker are part of the app (assets/fonts, assets/vendor):
@@ -43,7 +45,18 @@ async function networkFirst(req) {
     if (res.ok) cache.put(req, res.clone());
     return res;
   } catch (e) {
-    return (await cache.match(req, { ignoreSearch: true })) || (await cache.match("index.html")) || Response.error();
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    // Offline and never opened here: the installed app at its own root gets
+    // the app shell (it runs fully offline); any other address — a reading
+    // page never visited on this device — gets the offline page, which says
+    // so plainly instead of silently swapping in the English app.
+    const scope = new URL(self.registration.scope).pathname;
+    if (new URL(req.url).pathname === scope) {
+      const shell = await cache.match("index.html", { ignoreSearch: true });
+      if (shell) return shell;
+    }
+    return (await cache.match("offline.html", { ignoreSearch: true })) || Response.error();
   }
 }
 
