@@ -421,8 +421,8 @@
                 </div>
                 <!-- Print & PDF in plain sight (it hid in the ⋯ menu): the words on screen, ready for paper. -->
                 <div class="words-head-actions">
-                  <a class="btn words-print" href="#/share${query() ? "?" + query() : ""}">${icon("share", "icon-sm")} Share</a>
-                  <a class="btn words-print" href="#/print/pick${query() ? "?" + query() : ""}">${icon("print", "icon-sm")} Print &amp; PDF</a>
+                  <a class="btn" href="#/share${query() ? "?" + query() : ""}">${icon("share", "icon-sm")} Share</a>
+                  <a class="btn" href="#/print/pick${query() ? "?" + query() : ""}">${icon("print", "icon-sm")} Print &amp; PDF</a>
                 </div>
               </header>
 
