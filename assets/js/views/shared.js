@@ -2045,7 +2045,6 @@
     opposites: (w, cls) => (w.antonyms && w.antonyms.length
       ? html`<div class="rel ${cls || ""}"><span class="rel-label">Opposite</span><span class="rel-chips">${w.antonyms.map((g) => html`<span class="rel-chip">${g}</span>`)}</span></div>` : ""),
 
-    /** One expandable row in a word list (day page and review page). */
     /** Your note for a word, editable in place. Saved when you leave the box. */
     noteBox(w) {
       const note = VS.store.note(w.id);

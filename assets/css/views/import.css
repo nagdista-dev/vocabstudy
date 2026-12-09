@@ -349,7 +349,7 @@
   grid-column: 1 / -1;
   margin: 0; padding: var(--s-3); min-width: 0;
   border: 1px solid var(--line); border-radius: var(--r-md);
-  background: var(--card-paper, var(--surface-2));
+  background: var(--paper-card, var(--surface-2));
 }
 .ai-mistake legend {
   padding: 0 6px; font-size: var(--text-xs); font-weight: 700; color: var(--ink-2);

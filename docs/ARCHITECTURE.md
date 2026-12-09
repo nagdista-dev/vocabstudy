@@ -105,7 +105,7 @@ outside `core/db.js` (the bridge is exactly two touches: read, purge) and
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
 | `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
-| `views/start.js` | `VS.views.start`, `VS.startersFor(level)`, `VS.seedStarters(level)` — choose country + level on a learner card, save five starter cards |
+| `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — choose country + level on a learner card, save five starter cards |
 | `views/*.js` | one screen each: library (home), cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
 | `app.js` | router, app bar, Menu, settings, click + keyboard handling, focus keeping, boot |
 
@@ -152,7 +152,7 @@ The cards themselves are never previewed. The five starter cards come from
 `assets/data/starters.js` (`VS_STARTERS`), five complete entries for each of
 A1–C2, with Arabic, definition, example, IPA, type, memory hook, mistake and
 collocations. Nothing is fetched: the first lesson works offline.
-`VS.startersFor(level)` returns a deep copy; `VS.seedStarters(level)` passes it
+`VS.seedStarters(level)` deep-copies the starters and passes them
 to `VS.store.saveUserWords`. The defaults are Egypt and A2, so the primary
 button is ready immediately. Country and level stay in the view until the
 final "Add 5 words and start", which writes both settings and seeds the
@@ -185,7 +185,7 @@ Add in the thumb's centre). Activities hide both bars until their empty state
 or results.
 
 Beside the wordmark, `#barCountry` shows the country the learner chose. The
-ISO initials and name come from `VS.countryInfo()` / `VS.countries`, built on
+ISO initials and name come from `VS.countryInfo()`, built on
 the start screen from `DIALECTS`; `renderBar()` reads `settings().dialect`, so
 the stamp follows a change made in the profile sheet. The button itself opens
 that sheet (`data-action="open-profile"`); a phone keeps the stamp alone,
@@ -349,7 +349,7 @@ them; the folder sheet stays open while `VS.confirm` deletes a folder.
 
 **The slip (v20).** `slip(e, i)` renders one `<article class="wallet-slip">`:
 a plain tabular index number (`wallet-slip-n`, no chip), a head with
-`VS.ui.headword` and a square speaker, `.wallet-translation` — a small
+the word itself and a square speaker, `.wallet-translation` — a small
 uppercase **Translation** label above the Arabic — then the kept sentence as a
 serif margin quote (`wallet-sentence`) with the word marked, and one meta line
 where the folder is a quiet text button (`wallet-folder-tag`, opens the move

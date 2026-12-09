@@ -693,8 +693,9 @@ library. Nothing in it is studied or scheduled until the learner chooses.
   selected folder (up to 30), suggests the folder name as the batch tag, and a
   successful add offers **Study** for that tag.
 - **On Today.** The compact box under the plan saves to the wallet's **General**
-  folder, not the library: placeholder `Save a word or phrase`, button `Save`,
-  and one quiet note under it — `English or Arabic · saves to General`, plus
+  folder, not the library: placeholder `Save a word or phrase for later`, button
+  `Save to wallet`, and one quiet note under it — `Saved for later · English or
+  Arabic · wallet folder: General`, plus
   `N in your wallet →` while the wallet has words. A pasted English sentence
   (5+ words) still opens Add → From text, and Arabic is checked before that
   route. The learner decides in the wallet when a kept word becomes a library
@@ -804,7 +805,7 @@ phones so the tiles keep theirs.
 ## Quiz (`#/…/quiz`)
 
 Five question shapes on one desk: the question card is the study card's
-cream paper (`.question`, `--card-paper` like `.flash-face`,
+cream paper (`.question`, `--paper-card` like `.flash-face`,
 `--surface-2` at night) with the options inside it — one board for
 question and answers, like Match — and the teaching after an answer is
 a margin note ruled below the board on the desk, never a floating

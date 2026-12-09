@@ -364,7 +364,7 @@
 @media (max-width: 599px) {
   .lib-filter-label { display: none; }
   .lib-filter-btn { width: 46px; min-width: 46px; padding: 0; position: relative; }
-  .lib-filter-btn .pill { position: absolute; top: -6px; inset-inline-end: -4px; min-width: 18px; height: 18px; font-size: var(--text-badge); padding: 0 4px; border: 2px solid var(--page, var(--paper)); }
+  .lib-filter-btn .pill { position: absolute; top: -6px; inset-inline-end: -4px; min-width: 18px; height: 18px; font-size: var(--text-badge); padding: 0 4px; border: 2px solid var(--paper); }
   .chip-row {
     margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter);
     scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter);

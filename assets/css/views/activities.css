@@ -20,7 +20,7 @@
   grid-area: 1 / 1; min-width: 0;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   padding: 0; text-align: start;
-  background: var(--card-paper); border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+  background: var(--paper-card); border: 1px solid var(--line-strong); border-radius: var(--r-lg);
   box-shadow: 0 26px 64px -44px rgb(var(--shadow-rgb) / .55), 0 6px 18px -14px rgb(var(--shadow-rgb) / .25);
   overflow: hidden;
   backface-visibility: hidden; -webkit-backface-visibility: hidden;
@@ -159,7 +159,7 @@
    the desk (flash card, Match board), not a floating white card. */
 .question {
   padding: clamp(20px, 4vw, 32px); display: grid; gap: var(--s-3);
-  background: var(--card-paper); border: 1px solid var(--line-strong);
+  background: var(--paper-card); border: 1px solid var(--line-strong);
   border-radius: var(--r-lg); box-shadow: var(--shadow-1);
 }
 /* One board, like Match: the answers sit inside the sheet, under the
@@ -313,7 +313,7 @@
 .match-board {
   display: grid; gap: var(--s-4); min-width: 0;
   padding: clamp(var(--s-3), 3vw, var(--s-5));
-  background: var(--card-paper); border: 1px solid var(--line-strong);
+  background: var(--paper-card); border: 1px solid var(--line-strong);
   border-radius: var(--r-lg); box-shadow: var(--shadow-1);
 }
 .match-bar {

@@ -65,7 +65,7 @@
 
   /* CEFR level badges — three calm steps, information only */
   --lvl-a: #0f7a6d;  --lvl-a-soft: #d9f2ee;
-  --lvl-b: var(--brand);  --lvl-b-soft: var(--brand-soft); /* B follows the chosen accent */
+  --lvl-b: #2b48d6;  --lvl-b-soft: #e5eaff; /* fixed in both themes: a level is information, not the action colour */
   --lvl-c: #7a3fb8;  --lvl-c-soft: #f0e6fa;
 
   /* Type — chosen for hours of reading and for learning spelling.
@@ -196,7 +196,7 @@
     --bad:       #ff8a80;  --bad-soft:  #3f1c1e;
 
     --lvl-a: #56d6c4;  --lvl-a-soft: #12332f;
-    --lvl-b: var(--brand);  --lvl-b-soft: var(--brand-soft);
+    --lvl-b: #8fa3ff;  --lvl-b-soft: #222c52;
     --paper-card: var(--surface-2);
     --lvl-c: #c9a6f7;  --lvl-c-soft: #2e2142;
 

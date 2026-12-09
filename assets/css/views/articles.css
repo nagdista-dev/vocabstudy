@@ -10,9 +10,6 @@
    and nowhere else. */
 
 /* ── The index ──────────────────────────────────────────────────── */
-.articles-page, .reading {
-  /* The same cream as the word card and the study card: one notebook. */
-}
 .articles-page { padding-bottom: var(--s-7); }
 
 .articles-masthead {
@@ -547,10 +544,6 @@
 body[data-mode="read"] { --tab-clear: 0px; }
 body[data-mode="read"] .tab-bar { display: none; }
 
-@media screen {
-  :root[data-theme="night"] .articles-page,
-  
-}
 
 /* ── Phones: room to read, not room for chrome ────────────────────
    Every size below is an app token, so Settings → Text size scales the

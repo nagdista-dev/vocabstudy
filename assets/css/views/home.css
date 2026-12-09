@@ -166,7 +166,7 @@
 }
 .quick-wallet a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .quick-wallet a .icon { width: 14px; height: 14px; }
-/* The smallest phones: the compact box keeps "Save" — it is short enough. */
+/* The smallest phones: the compact box tightens its padding to fit. */
 @media (max-width: 374px) {
   .quick-add.is-compact .add-line .btn { padding: 0 12px; }
 }

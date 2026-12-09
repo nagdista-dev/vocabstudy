@@ -32,7 +32,6 @@
 /* 2. Arriving: one lift and fade for the screen itself (components.css),
    then its small pieces settle in a short cascade. */
 @keyframes view-in { from { opacity: .4; transform: translateY(4px); } }   /* never a see-through screen that reads as disabled */
-@keyframes rise-in { from { opacity: 0; transform: translateY(7px); } }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes badge-in { from { opacity: 0; transform: scale(.84); } }
@@ -148,7 +147,6 @@
 
 /* 8. Charts and meters: bars and the progress ring draw once from their base. */
 @keyframes rise { from { transform: scaleY(0); } }
-@keyframes ring-in { from { stroke-dashoffset: 100.5; } }
 
 /* 9. The one loop: the live mic. It is a listening status, not decoration. */
 @keyframes mic-pulse {

@@ -189,8 +189,8 @@
     0 0 0 1px rgb(83 122 155 / .10),
     0 18px 40px -30px rgb(20 27 45 / .60);
 }
-/* The shortcuts are clear glass chips. Done and Quick keep their own
-   meaning: yellow for done, a dashed edge for quick. */
+/* The shortcuts are clear glass chips. Done and Quick keep the base
+   meanings (green done, solid Quick) — glass changes material, not meaning. */
 :root[data-accent="glass"]:not([data-theme="night"]) .today-hero .today-steps a {
   background: rgb(255 255 255 / .62);
   border-color: rgb(255 255 255 / .95);
