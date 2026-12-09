@@ -42,7 +42,7 @@
   display: grid; gap: var(--s-3); grid-template-columns: minmax(0, 1fr);
 }
 .pairs-item { min-width: 0; }
-@media (min-width: 760px) {
+@media (min-width: 600px) {
   .pairs-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
 }
 
@@ -77,7 +77,7 @@
    768–1024 the two-column grid leaves ~108px per word and the browser
    ellipsizes "Complementary". Stack them whenever the card can't hold
    both; the same block keeps 320 safe. */
-@media (max-width: 480px), (min-width: 760px) and (max-width: 1100px) {
+@media (max-width: 1023px) {
   .pairs-card-words.is-long { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .pairs-card-words.is-long .pairs-card-side.is-b { justify-content: flex-start; }
   .pairs-card-words.is-long .pairs-vs { justify-self: start; margin-inline-start: 30px; }
@@ -170,7 +170,7 @@
    ("Comple / mentary"), which is exactly the confusion this page exists to
    end. Stack them, keep the A / B tags beside the words, and let "vs" be
    the small hinge between the two rows. */
-@media (max-width: 620px) {
+@media (max-width: 599px) {
   .pairs-hero.is-long { grid-template-columns: minmax(0, 1fr); gap: var(--s-1); align-items: start; }
   .pairs-hero.is-long .pairs-hero-side { flex-direction: row; align-items: center; }
   .pairs-hero.is-long .pairs-hero-side.is-b { justify-content: flex-start; text-align: start; }
@@ -192,14 +192,14 @@
 }
 
 .pairs-uses { display: grid; gap: var(--s-4); margin-top: var(--s-5); }
-@media (min-width: 720px) {
+@media (min-width: 600px) {
   .pairs-uses { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; }
 }
 .pairs-use {
   display: grid; gap: var(--s-3); align-content: start; min-width: 0;
 }
 .pairs-use + .pairs-use { border-top: 1px solid var(--line); padding-top: var(--s-4); }
-@media (min-width: 720px) {
+@media (min-width: 600px) {
   .pairs-use + .pairs-use {
     border-top: 0; padding-top: 0; padding-inline-start: var(--s-5);
     border-inline-start: 1px solid var(--line);
@@ -270,7 +270,7 @@
 .pairs-foot { margin-top: var(--s-6); padding-top: var(--s-4); border-top: 1px solid var(--line); }
 .pairs-foot-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-bottom: var(--s-3); }
 .pairs-foot .hint { margin: 0; font-size: var(--text-xs); }
-@media (min-width: 720px) {
+@media (min-width: 600px) {
   .pairs-foot [data-action="pair-remove"] { margin-inline-start: auto; }
 }
 @media (max-width: 599px) {
@@ -328,7 +328,7 @@
 .pairs-ai { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-3); }
 .pairs-ai > * { min-width: 0; }
 .pairs-ai .me-chip { justify-self: start; }
-@media (max-width: 460px) {
+@media (max-width: 599px) {
   .pairs-ai .me-chip { flex-wrap: wrap; row-gap: 2px; }
   .pairs-ai .me-chip-text { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.4; }
   .pairs-ai .me-chip-edit { margin-inline-start: auto; }
@@ -381,7 +381,7 @@
 /* ── Small screens ────────────────────────────────────────────────
    At 320px the two word fields still sit side by side; the labels can
    wrap under the tag instead of forcing the fields apart. */
-@media (max-width: 379px) {
+@media (max-width: 599px) {
   .pairs-tag { width: 22px; height: 22px; }
   .pairs-words { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   .pairs-swap { justify-self: center; margin: 0; transform: rotate(90deg); }

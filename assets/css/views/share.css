@@ -181,7 +181,7 @@
   display: block; unicode-bidi: isolate; white-space: nowrap; direction: ltr;
   font-family: var(--font-body); font-size: .86em; letter-spacing: -.01em;
 }
-@media (max-width: 359px) { .app-share-preview { padding-inline: var(--s-3); } }
+@media (max-width: 374px) { .app-share-preview { padding-inline: var(--s-3); } }
 .app-share-native { width: 100%; gap: var(--s-2); }
 .app-share-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .app-share-channel {

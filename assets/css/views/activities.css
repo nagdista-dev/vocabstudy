@@ -626,7 +626,7 @@
 .flash-extra .rel-chip { padding: 0; border: 0; background: none; }
 .flash-extra .rel-chip + .rel-chip::before { content: "·"; margin-inline: 7px; color: var(--line-strong); font-weight: 400; }
 .flash-teach .flash-extra { justify-self: stretch; max-width: 54ch; }
-@media (max-width: 420px) {
+@media (max-width: 599px) {
   .flash-extra .rel { grid-template-columns: minmax(0, 1fr); gap: 6px; }
   .flash-extra .rel-label { padding-top: 0; }
 }
@@ -643,7 +643,7 @@
   font-size: clamp(1.3rem, 1.1rem + .9vw, 1.65rem); line-height: 1.4; color: var(--ink);
 }
 .flash-teach .flash-def { max-width: 54ch; font-size: var(--text-lg); color: var(--ink-2); }
-@media (max-width: 479px) {
+@media (max-width: 599px) {
   .flash-headrow { grid-template-columns: minmax(0, 1fr); }
   .flash-teach .flash-headrow .flash-ar { justify-self: start; text-align: start; max-width: none; }
 }

@@ -54,6 +54,7 @@ One rule per concern, written once. Screens use them; they never restate them.
 | phone | < 600px | `max-width: 599px` (narrow phones: `max-width: 374px`) |
 | tablet | 600–1023px | `min-width: 600px` / `max-width: 1023px` |
 | desktop | ≥ 1024px | `min-width: 1024px` |
+| desktop-wide | ≥ 1200px | `min-width: 1200px` (the Menu panel replaces the bottom sheet) |
 
 `about.html` is a marketing page with its own reading widths and is exempt. Older view CSS still carries one-off widths from before this rule; they retire when the file is touched — do not add new ones outside the three.
 

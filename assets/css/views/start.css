@@ -481,7 +481,7 @@ body[data-mode="start"] main {
    Two columns there, three everywhere else on a phone. The learner pass
    also drops its stamp beside the name: at this width the stamp sits
    above the name so long levels like Intermediate still fit whole. */
-@media (max-width: 359px) {
+@media (max-width: 374px) {
   .start-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .start-card-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .start-card-value { display: grid; gap: 5px; }

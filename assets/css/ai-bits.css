@@ -54,11 +54,11 @@
 .ai-provider.is-done { border-color: var(--good); background: var(--good-soft); }
 .ai-provider.is-done .ai-provider-ico { background: var(--surface); color: var(--good); }
 .ai-provider.is-done .ai-provider-copy b { color: var(--good); }
-@media (max-width: 719px) {
+@media (max-width: 1023px) {
   .ai-ask { grid-template-columns: 1fr 1fr; }
   .ai-provider.is-copy { grid-column: 1 / -1; }
 }
-@media (max-width: 479px) {
+@media (max-width: 599px) {
   .ai-provider { min-height: var(--tap); padding: var(--s-2); gap: 6px; }
   .ai-provider-ico { width: 32px; height: 32px; }
   .ai-provider-copy small { display: none; }
@@ -111,7 +111,7 @@
 .profile-dialects button { min-height: 46px; padding: 4px var(--s-2); font-family: var(--font-arabic); }
 .profile-dialects b { font-size: var(--text-sm); }
 .profile-dialects .is-msa { grid-column: 1 / -1; grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--s-2); min-height: 40px; }
-@media (max-width: 430px) {
+@media (max-width: 599px) {
   .profile-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-dialects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-dialects .is-msa { grid-column: 1 / -1; }

@@ -526,7 +526,7 @@ html.studio-busy { overflow: hidden; }
   .studio-block + .studio-block { padding-top: var(--s-4); }
   .studio-actions { padding-top: var(--s-4); }
 }
-@media (max-width: 359px) {
+@media (max-width: 374px) {
   /* At 320 the page is all preview: the deck would push the stage under
      the tab bar, and the word card is the thing to see. */
   .studio-deck { display: none; }

@@ -261,7 +261,7 @@
 }
 /* A 320px phone cannot hold two long labels side by side: stack them, with
    the primary answer nearest the thumb, and leave room under the fixed bar. */
-@media (max-width: 359px) {
+@media (max-width: 374px) {
   .action-bar { flex-wrap: wrap; }
   .action-bar > .btn { flex: 1 0 100%; }
   body[data-mode="activity"] .activity { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }

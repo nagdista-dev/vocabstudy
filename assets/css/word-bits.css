@@ -161,7 +161,7 @@
 }
 /* A narrow column (a phone, the Meet card): the number steps aside, the Arabic
    takes its own line under the part of speech when the two don't fit. */
-@media (max-width: 420px) {
+@media (max-width: 599px) {
   .meaning-item { grid-template-columns: minmax(0, 1fr); padding: var(--s-3); }
   .meaning-n { display: none; }
   .meaning-head { flex-wrap: wrap; }

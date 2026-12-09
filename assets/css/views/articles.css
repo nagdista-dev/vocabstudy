@@ -64,7 +64,7 @@
 }
 /* A feature well, not a stretched card: headline and deck on the left,
    the folio, facts and the one action on the right, divided by a hairline. */
-@media (min-width: 760px) {
+@media (min-width: 600px) {
   .article-feature-body {
     grid-template-columns: minmax(0, 1.55fr) minmax(210px, .65fr);
     gap: var(--s-7); align-items: stretch;
