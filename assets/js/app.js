@@ -90,7 +90,7 @@
      (and stylesheet) loads on first entry — from the offline precache, so
      it is instant there — and the old screen stays up meanwhile. */
   const LAZY = {
-    image: ["assets/js/views/word-image.js", "assets/css/views/word-image.css"],
+    image: [["assets/js/views/word-image-measure.js", "assets/js/views/word-image-draw.js", "assets/js/views/word-image.js"], "assets/css/views/word-image.css"],
     print: ["assets/js/views/print.js", "assets/css/views/print.css"],
     pairs: ["assets/js/views/pairs.js", "assets/css/views/pairs.css"],
     share: ["assets/js/views/share.js", "assets/css/views/share.css"],
@@ -99,7 +99,8 @@
   let navToken = 0;
   function loadLazyView(name) {
     const [src, css] = LAZY[name];
-    return VS.loadView(src).then(() => (css ? VS.loadStyle(css) : null));
+    const chain = (Array.isArray(src) ? src : [src]).reduce((p, s) => p.then(() => VS.loadView(s)), Promise.resolve());
+    return chain.then(() => (css ? VS.loadStyle(css) : null));
   }
 
   let current = null;     // { name, view, params }
