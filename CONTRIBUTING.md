@@ -60,4 +60,4 @@ wrong sentence, miss your right one, and leave everyday good English alone.
   good first refactor)
 
 Read `docs/ARCHITECTURE.md` for how the app boots and routes, and
-`docs/LEARN.md` (Arabic) for a guided tour of the code.
+`docs/LEARN.md` for a guided tour of the code.

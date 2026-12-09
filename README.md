@@ -257,7 +257,7 @@ marketing/                launch kit and the monthly AI-visibility log
 | [marketing/launch-kit.md](marketing/launch-kit.md) | launch copy for X, LinkedIn, Product Hunt, HN and communities |
 | [PRODUCT.md](PRODUCT.md) | read who the app is for, its promise and its principles |
 | [DESIGN.md](DESIGN.md) | change colours, fonts, spacing, motion or sounds safely |
-| [docs/LEARN.md](docs/LEARN.md) | learn web development from this codebase (Arabic) |
+| [docs/LEARN.md](docs/LEARN.md) | learn web development from this codebase |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | send an improvement |
 
 ## Updating the app
