@@ -458,7 +458,7 @@
         if (countryBtn.dataset.value !== d[0]) {
           countryBtn.dataset.value = d[0];
           const iso = info ? info.iso : d[0].slice(0, 2).toUpperCase();
-          countryBtn.innerHTML = String(html`<span class="bar-country-stamp" aria-hidden="true">${iso}</span><span class="bar-country-name">${name}</span>${icon("chevron-down")}`);
+          countryBtn.innerHTML = String(html`<span class="bar-country-stamp" aria-hidden="true">${iso}</span><span class="bar-country-name" ${VS.isArabicTyping(name) ? VS.raw('lang="ar" dir="rtl"') : ""}>${name}</span>${icon("chevron-down")}`);
           countryBtn.classList.remove("is-fresh");
           void countryBtn.offsetWidth;   // restart the stamp pop when the country changes
           countryBtn.classList.add("is-fresh");

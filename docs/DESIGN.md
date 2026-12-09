@@ -60,6 +60,9 @@ Everything serves long, focused sessions:
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding |
 | `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / the reading room / reset + first-run tablet page |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word dialog / print controls + sheet / the Spell form / system states |
+| `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
+| `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | Arabic teaching text (Atkinson after Plex covers Latin strays inside Arabic runs) |
+| `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
 | `--font-mono` | `ui-monospace, "Cascadia Mono", Consolas, monospace` | file types, reset counts, lost paths — the one mono stack, never spelled out again |
 | `--scrim` | `rgb(10 14 25 / .45)` | sheet and dialog backdrop |
 ## The system (`assets/css/system.css`, v10 V3)
@@ -145,10 +148,27 @@ right-answer streak (combo) is green.
 
 | Role | Font | Why |
 | --- | --- | --- |
-| Words being learned, all body text | Atkinson Hyperlegible Next | Look-alike letters (l I 1, rn m, O 0) can't be confused |
-| Screen headings | Bricolage Grotesque | Characterful at large sizes; never the word being learned |
-| Arabic | IBM Plex Sans Arabic | Set a step larger than the English, which looks the same size |
-| IPA | Charis SIL | A dictionary face with full IPA coverage |
+| Words being learned, all body text, screen headings, labels and meta | Atkinson Hyperlegible Next only | Look-alike letters (l I 1, rn m, O 0) can't be confused; one Latin face for the whole UI |
+| Arabic | IBM Plex Sans Arabic (arabic-subset files only), set ×1.12, letter-spacing 0 always | Set a step larger than the English, which looks the same size. Positive tracking breaks joining, so Arabic is never tracked. Line-height: 1.7 in the app, 1.75 for guides body, 1.40–1.50 for headings |
+| IPA and example sentences | Noto Serif 400 — upright for IPA, italic for examples | The previous IPA subsets lacked ˈ U+02C8, ˌ U+02CC, ː U+02D0 and θ U+03B8 despite their unicode-range advertising (cmap-verified). The vendor now ships the greek subset for the Noto normal face, guarded by a cmap check in `tools/vendor.py` / `tools/check.py` |
+
+**Faces:** Atkinson ships as discrete `{400, 500, 600, 700}` weights declared
+on one variable file — the vendor keeps the discrete descriptors for
+canvas/PDF raster safety, and the intermediate 650 tier is deleted (it left
+synthetic-weight ambiguity: the same nominal weight rendered differently by
+surface).
+
+**Heading tiers (Atkinson only). No negative letter-spacing on
+learner-facing text — enforced by a grep gate:**
+
+| Size | Weight / line-height / letter-spacing |
+| --- | --- |
+| ≥32px, the word | 700 / 1.25 / +.01em |
+| ≥30px, hero / h1 | 700 / 1.25 / 0 |
+| 24px | 600 / 1.30 / +.005em |
+| 20px | 600 / 1.30 / +.005em |
+| Labels ≤17px | 600 max |
+| 13px meta | 500 |
 
 Scale: tuned for phones — 13 / 15 / 17 / 20 / 24 / 30 / 32–48px (12px only for numbers in badges).
 Settings → Text size multiplies everything (`--text-scale`: Normal, Large 1.12,
@@ -158,9 +178,10 @@ Larger 1.25).
 and `--text-word-ar` (the Arabic prompt), in `tokens.css`, on every study
 face — Learn, Recall, Quiz, Spell, Speak, Use it, and the word dialog's
 title. No activity invents its own clamp; before this rule the same word
-measured 2.6rem in Use it, 2.8rem in Recall and 3.3rem in Learn. Bricolage
-(`--font-display`) is for headings at `--text-lg` and up, never for labels,
-tags or numbers at 13–15px.
+measured 2.6rem in Use it, 2.8rem in Recall and 3.3rem in Learn. Headings
+are the same Atkinson face at the tiers above; labels and tags at 13–15px
+never exceed 600 (13px meta is 500), and nothing learner-facing carries
+negative letter-spacing.
 ## Sound traps and the keyboard note
 
 Advice, not errors: `.traps` is quiet ink on a soft fill (never red/green);
@@ -450,7 +471,10 @@ exception says so in its own comment where it happens.
   Menu. Dictionary fields only — never the learner's notes or sentences.
   Square or story, Daylight or Lamplight, editorial typography, branding,
   and a QR that opens the whole entry ready to add. Canvas faces are
-  Instrument Serif, Newsreader, Caveat and Aref Ruqaa (Arabic).
+  Instrument Serif (the written word), Newsreader (body/label,
+  unchanged by the font restructure), Caveat (hand asides), Aref Ruqaa
+  (Arabic poster), Atkinson Hyperlegible Next (display/postmark) and
+  Noto Serif (IPA).
 
 ### Confirmations, profile, reset, install
 
@@ -467,10 +491,20 @@ exception says so in its own comment where it happens.
 
 - The interface is English/LTR built on logical properties; Arabic appears
   only where it teaches (meanings, traps, quoted words), set RTL at
-  `--arabic-scale`. A quoted Arabic word inside English sits on a small soft
-  chip so both directions read correctly.
-- The studio's Arabic face (Aref Ruqaa) is the one intentional exception: it
-  sets the exported artifact, not the UI (IBM Plex Sans Arabic).
+  `--arabic-scale` (×1.12): line-height 1.7 in the app, 1.75 for guides
+  body and 1.40–1.50 for headings, letter-spacing 0 always — positive
+  tracking breaks joining. A quoted Arabic word inside English sits on a
+  small soft chip so both directions read correctly.
+- The font stacks are bidirectional, set by field rather than by a
+  `[lang="ar"]` override (attribute selectors lost on specificity to the
+  Latin stacks they meant to replace): `--font-word` puts IBM Plex Sans
+  Arabic after Atkinson so Arabic runs in mixed English fields render in
+  Plex, and `--font-arabic` puts Atkinson after Plex so Latin strays in
+  Arabic runs render in Atkinson.
+- The studio's canvas faces (Instrument Serif, Newsreader, Caveat, Aref
+  Ruqaa, Atkinson display/postmark, Noto Serif IPA — see The card studio)
+  are the intentional exception: they set the exported artifact, not the
+  UI (Atkinson Hyperlegible Next / IBM Plex Sans Arabic).
 
 ## Motion (`assets/css/motion.css`)
 

@@ -70,20 +70,28 @@
   --lvl-b: #2b48d6;  --lvl-b-soft: #e5eaff; /* fixed in both themes: a level is information, not the action colour */
   --lvl-c: #7a3fb8;  --lvl-c-soft: #f0e6fa;
 
-  /* Type — chosen for hours of reading and for learning spelling.
-     --font-word  Atkinson Hyperlegible Next: made so look-alike letters
-                  (l I 1, rn m, cl d, O 0) can't be confused. Every English
-                  word you learn, and all body text, uses it.
-     --font-display  Bricolage Grotesque: big screen headings only — never
-                  the word being learned.
-     --font-arabic   IBM Plex Sans Arabic, set a step larger than Latin
-                  (Arabic looks smaller at the same size).
-     --font-ipa      Charis SIL: the dictionary face, full IPA coverage. */
-  --font-word:    "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  /* Type — one Latin voice, one Arabic voice, one dictionary serif.
+     --font-word / --font-body  Atkinson Hyperlegible Next: made so
+                  look-alike letters (l I 1, rn m, cl d, O 0) can't be
+                  confused. Every English word you learn, and all body
+                  text, uses it. The shipped file is one variable face
+                  exposed as discrete 400/500/600/700 @font-face
+                  descriptors, so canvas and PDF rendering stay safe;
+                  weights anywhere are restricted to {400, 500, 600, 700}
+                  (no 650). IBM Plex Sans Arabic sits second in the stack
+                  so Arabic inside mixed fields routes to Plex.
+     --font-arabic   IBM Plex Sans Arabic from its arabic-subset files
+                  only, set a step larger by --arabic-scale (Arabic looks
+                  smaller at the same size); Atkinson Hyperlegible Next
+                  follows so stray Latin digits and punctuation keep the
+                  word voice.
+     --font-ipa      Noto Serif: the dictionary face and the italic voice
+                  of example sentences. It replaces Charis SIL — the
+                  shipped Charis subsets lacked ˈ ˌ ː and θ. */
+  --font-word:    "Atkinson Hyperlegible Next", "IBM Plex Sans Arabic", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --font-body:    var(--font-word);
-  --font-display: "Bricolage Grotesque", var(--font-word);
-  --font-arabic:  "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-ipa:     "Charis SIL", "Doulos SIL", "Noto Serif", Georgia, serif;
+  --font-arabic:  "IBM Plex Sans Arabic", "Atkinson Hyperlegible Next", "Noto Sans Arabic", "Noto Naskh Arabic", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-ipa: "Noto Serif", Georgia, serif;
   --font-mono:    ui-monospace, "Cascadia Mono", Consolas, monospace; /* file types, reset counts, lost paths */
   --arabic-scale: 1.12;    /* Arabic text is drawn this much larger */
 

@@ -182,7 +182,7 @@
       <label class="share-row ${on ? "is-on" : ""}">
         <input type="checkbox" data-share-pick="${w.id}" ${on ? VS.raw("checked") : ""}>
         <span class="share-row-main">
-          <b class="share-row-word">${VS.cap(w.word)}</b>
+          <b class="share-row-word" lang="en">${VS.cap(w.word)}</b>
           <span class="share-row-meta">${[w.type, w.level].filter(Boolean).join(" · ") || (w.definition ? w.definition.slice(0, 60) + (w.definition.length > 60 ? "…" : "") : "")}</span>
         </span>
         ${w.arabic ? html`<span class="share-row-ar" lang="ar" dir="rtl">${w.arabic}</span>` : ""}
@@ -310,7 +310,7 @@
         <input type="checkbox" data-shared-pick="${i}" ${on ? VS.raw("checked") : ""} ${have ? VS.raw("disabled") : ""}>
         <span class="share-row-main">
           <span class="share-row-top">
-            <b class="share-row-word">${VS.cap(w.word)}</b>
+            <b class="share-row-word" lang="en">${VS.cap(w.word)}</b>
             ${w.type || w.level ? html`<span class="share-row-meta">${[w.type, w.level].filter(Boolean).join(" · ")}</span>` : ""}
             ${have ? html`<span class="share-row-have">${icon("check", "icon-sm")} Already yours</span>` : ""}
           </span>

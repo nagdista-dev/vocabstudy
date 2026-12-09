@@ -23,9 +23,10 @@
 }
 .articles-masthead h1 {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(var(--text-2xl), calc(var(--text-xl) + 2.2vw), var(--text-3xl));
-  font-weight: 700; line-height: 1; letter-spacing: -.035em;
+  font-weight: 700; line-height: 1.25; letter-spacing: 0;
+  overflow-wrap: break-word;
 }
 .articles-deck {
   max-width: 54ch; margin: var(--s-3) 0 0;
@@ -59,8 +60,9 @@
 .article-feature-facts { display: grid; gap: var(--s-3); }
 .article-feature-folio {
   display: none; color: color-mix(in srgb, var(--ink-3) 35%, transparent);
-  font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700;
-  line-height: 1; letter-spacing: -.04em;
+  font-family: var(--font-body); font-size: var(--text-3xl); font-weight: 600;
+  line-height: 1.25; letter-spacing: 0;
+  overflow-wrap: break-word;
 }
 /* A feature well, not a stretched card: headline and deck on the left,
    the folio, facts and the one action on the right, divided by a hairline. */
@@ -97,9 +99,10 @@
 }
 .article-feature-title {
   margin: 0; max-width: 22ch;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(var(--text-2xl), calc(var(--text-lg) + 2vw), var(--text-3xl));
-  font-weight: 700; line-height: 1.08; letter-spacing: -.03em;
+  font-weight: 700; line-height: 1.25; letter-spacing: 0;
+  overflow-wrap: break-word;
   text-wrap: balance;
 }
 .article-feature-deck {
@@ -176,9 +179,9 @@
 }
 .article-card-title {
   margin: 0; max-width: 34ch;
-  font-family: var(--font-display);
-  font-size: var(--text-xl); font-weight: 700;
-  line-height: 1.22; letter-spacing: -.015em; text-wrap: balance;
+  font-family: var(--font-body);
+  font-size: var(--text-xl); font-weight: 600;
+  line-height: 1.30; letter-spacing: .005em; overflow-wrap: break-word; text-wrap: balance;
 }
 .article-card-link { color: inherit; text-decoration: none; }
 /* The title is the link; its overlay makes the entry the target. */
@@ -262,7 +265,7 @@
   display: flex; align-items: flex-start; gap: var(--s-2);
   margin: var(--s-6) 0 0; padding-top: var(--s-4);
   border-top: 1px solid var(--line);
-  max-width: 72ch;
+  max-width: 64ch;
   color: var(--ink-3); font-size: var(--text-xs); line-height: 1.6;
 }
 .articles-source .icon { flex: none; margin-top: 2px; color: var(--ink-2); }
@@ -282,8 +285,8 @@
   --read-size: clamp(var(--text-md), calc(var(--text-md) + .28vw), var(--text-lg));
   --read-leading: 1.78;
   --read-gap: 1.35em;
-  /* Charis is the reading face here, not only the IPA face. It is the one
-     book face the app ships, and it is what makes the sheet read as paper. */
+  /* The serif face is the reading face here, not only the IPA face. It is
+     the one book face the app ships, and it is what makes the sheet read as paper. */
   --read-face: var(--font-ipa);
   width: 100%; max-width: var(--reading-max); margin-inline: auto;
   /* The tab bar is gone on this screen, so the sheet itself clears the
@@ -296,6 +299,7 @@
 .reading[data-read-size="xl"] { --read-size: clamp(var(--text-xl), calc(var(--text-xl) + .55vw), calc(var(--text-xl) * 1.15)); }
 .reading[data-read-face="sans"] { --read-face: var(--font-body); }
 .reading[data-read-lead="snug"] { --read-leading: 1.58; --read-gap: 1.1em; }
+.reading[data-read-face="sans"][data-read-lead="snug"] { --read-leading: 1.65; }
 .reading[data-read-lead="airy"] { --read-leading: 1.98; --read-gap: 1.7em; }
 .reading ::selection { background: var(--mark-soft); color: var(--on-mark-soft); }
 
@@ -327,8 +331,8 @@
 }
 .reading-aa:hover { border-color: var(--line); background: var(--surface); color: var(--ink); }
 .reading-aa-mark {
-  font-family: var(--font-display); font-size: var(--text-md); font-weight: 700;
-  line-height: 1; letter-spacing: -.03em; color: var(--ink);
+  font-family: var(--font-body); font-size: var(--text-md); font-weight: 600;
+  line-height: 1.25; letter-spacing: 0; color: var(--ink);
 }
 .reading-aa-label { font-weight: 500; }
 .reading-toolbar .article-save {
@@ -382,9 +386,10 @@
 .reading-kicker .badge { margin-left: auto; text-transform: none; letter-spacing: 0; }
 .reading-title {
   margin: var(--s-3) 0 0; max-width: 24ch;
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(1.875rem, calc(var(--text-lg) + 1.7vw), 2.5rem);
-  font-weight: 700; line-height: 1.12; letter-spacing: -.025em;
+  font-weight: 700; line-height: 1.25; letter-spacing: 0;
+  overflow-wrap: break-word;
   text-wrap: balance;
 }
 .reading-deck {
@@ -414,20 +419,22 @@
 
 /* Long reading: size, face and leading all come from the reader's settings. */
 .reading-body {
-  max-width: 64ch; padding-top: var(--s-6); color: var(--ink);
+  max-width: 58ch; padding-top: var(--s-6); color: var(--ink);
   font-family: var(--read-face); font-size: var(--read-size); line-height: var(--read-leading);
+  overflow-wrap: break-word;
 }
 .reading-p { margin: 0 0 var(--read-gap); text-wrap: pretty; }
-.reading-open { font-size: 1.04em; line-height: 1.7; }
+.reading-open { font-size: 1.04em; line-height: var(--read-leading); }
 .reading-h2 {
   margin: 2em 0 .6em; padding-top: 1.2em;
   border-top: 1px solid var(--hairline);
-  font-family: var(--font-display); font-size: 1.28em; line-height: 1.22;
-  letter-spacing: -.015em; text-wrap: balance;
+  font-family: var(--font-body); font-size: 1.28em; font-weight: 600; line-height: 1.30;
+  letter-spacing: .005em; overflow-wrap: break-word; text-wrap: balance;
 }
 .reading-h3 {
   margin: 1.6em 0 .45em;
-  font-family: var(--font-display); font-size: 1.06em; line-height: 1.3;
+  font-family: var(--font-body); font-size: 1.06em; font-weight: 600; line-height: 1.30;
+  letter-spacing: .005em; overflow-wrap: break-word;
 }
 .reading-quote {
   margin: 1.7em 0; padding: 0 0 0 var(--s-5);
@@ -481,8 +488,9 @@
   padding-top: var(--s-5); border-top: 1px solid var(--line-strong);
 }
 .reading-end h2 {
-  margin: 0; font-family: var(--font-display);
-  font-size: var(--text-xl); line-height: 1.25; letter-spacing: -.02em;
+  margin: 0; font-family: var(--font-body);
+  font-size: var(--text-xl); font-weight: 600; line-height: 1.30; letter-spacing: .005em;
+  overflow-wrap: break-word;
   text-wrap: balance;
 }
 .reading-end .hint { max-width: 56ch; margin: 0; }
@@ -503,8 +511,8 @@
 }
 .reading-next-title {
   grid-column: 1; grid-row: 2;
-  font-family: var(--font-display); font-size: var(--text-lg);
-  font-weight: 700; line-height: 1.25; text-wrap: balance;
+  font-family: var(--font-body); font-size: var(--text-lg);
+  font-weight: 600; line-height: 1.30; letter-spacing: .005em; overflow-wrap: break-word; text-wrap: balance;
 }
 .reading-next-meta {
   grid-column: 1; grid-row: 3;
@@ -535,7 +543,7 @@
 }
 .reading[data-read-marks="off"] .reading-preview-text .tap-word { text-decoration-color: transparent; }
 .reading-pref { display: grid; gap: var(--s-2); }
-.reading-pref-title { margin: 0; font-size: var(--text-sm); font-weight: 600; }
+.reading-pref-title { margin: 0; font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
 .reading-pref .seg { width: 100%; }
 .reading-pref .seg button { flex: 1; }
 .reading-pref-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: 1.55; }
@@ -556,7 +564,7 @@ body[data-mode="read"] .tab-bar { display: none; }
   .articles-masthead h1 { font-size: var(--text-2xl); }
   .articles-deck { font-size: var(--text-sm); line-height: 1.6; }
   .article-feature { padding: var(--s-4); }
-  .article-feature-title { max-width: none; font-size: var(--text-2xl); line-height: 1.12; }
+  .article-feature-title { max-width: none; font-size: var(--text-2xl); line-height: 1.25; }
   .article-feature-deck {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
     overflow: hidden; font-size: var(--text-sm); line-height: 1.6;
@@ -564,7 +572,7 @@ body[data-mode="read"] .tab-bar { display: none; }
   .article-feature-open { flex: 1 1 auto; }
   .article-card { grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-2); padding: var(--s-4) 0; }
   .article-folio { padding-top: 1px; }
-  .article-card-title { font-size: var(--text-lg); line-height: 1.26; }
+  .article-card-title { font-size: var(--text-lg); line-height: 1.30; }
   .article-card-deck { font-size: var(--text-sm); line-height: 1.55; }
   .article-meta { font-size: var(--text-2xs); line-height: 1.5; }
   .article-card-foot { flex-wrap: wrap; }
@@ -579,7 +587,7 @@ body[data-mode="read"] .tab-bar { display: none; }
     padding-inline: var(--gutter);
   }
   .reading-head { padding-top: var(--s-4); }
-  .reading-title { max-width: none; font-size: var(--text-2xl); line-height: 1.15; }
+  .reading-title { max-width: none; font-size: var(--text-2xl); line-height: 1.25; }
   .reading-deck { font-size: var(--text-md); line-height: 1.55; }
   .reading-byline { font-size: var(--text-xs); line-height: 1.6; }
   .reading-hint { font-size: var(--text-xs); }

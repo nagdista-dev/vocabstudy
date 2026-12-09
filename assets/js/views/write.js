@@ -132,7 +132,7 @@
           <div class="activity-stage stage-center">
           <section class="write study-surface">
             <div class="write-word">
-              <p class="write-headword"><span class="mark">${VS.cap(w.word)}</span></p>
+              <p class="write-headword" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
               <div class="row">${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
               ${w.arabic ? html`<p class="write-ar" lang="ar" dir="rtl">${w.arabic}</p>` : ""}
               ${w.definition ? html`<p class="write-def">${w.definition}</p>` : ""}
@@ -147,7 +147,7 @@
             <form class="write-form" data-form="write" autocomplete="off">
               ${VS.ui.goes(w)}
               <label class="form-field">
-                <span>Write a sentence about <b>your own life</b> with “${w.word}”</span>
+                <span>Write a sentence about <b>your own life</b> with “<span lang="en">${w.word}</span>”</span>
                 <textarea dir="auto" id="writeInput" rows="3" maxlength="300" spellcheck="true" lang="en" enterkeyhint="done"
                   placeholder="${IDEAS[(s.idea + s.index) % IDEAS.length]}" ${done ? VS.raw("readonly") : ""}>${s.draft}</textarea>
               </label>

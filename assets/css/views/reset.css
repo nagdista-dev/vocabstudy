@@ -8,14 +8,14 @@
 
 /* The receipt: exactly what leaves the browser, in four rows. */
 .reset-ledger { padding: var(--s-5); display: grid; gap: var(--s-3); }
-.reset-ledger h2 { font-size: var(--text-md); }
+.reset-ledger h2 { font-size: var(--text-lg); font-weight: 600; }
 .reset-ledger dl { display: grid; }
 .reset-ledger dl > div {
   display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-4);
   padding: 9px 0; border-top: 1px solid var(--line);
 }
 .reset-ledger dt { color: var(--ink-2); }
-.reset-ledger dd { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; text-align: end; }
+.reset-ledger dd { font-family: var(--font-body); font-weight: 600; font-variant-numeric: tabular-nums; text-align: end; }
 .reset-keep {
   display: flex; align-items: flex-start; gap: var(--s-2);
   padding-top: var(--s-3); border-top: 1px solid var(--line);
@@ -40,13 +40,13 @@
 }
 .reset-backup-status {
   display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px;
-  min-width: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: 1.45;
+  min-width: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.5;
 }
 .reset-backup-status .icon { color: var(--brand); }
 .reset-backup-done { color: var(--ink); font-weight: 600; }
 .reset-file-name {
   font-family: var(--font-mono);
-  font-size: var(--text-xs); color: var(--ink-3); overflow-wrap: anywhere;
+  font-size: var(--text-xs); font-weight: 500; color: var(--ink-3); overflow-wrap: anywhere;
 }
 .reset-state { color: var(--ink-3); }
 
@@ -56,13 +56,13 @@
   padding-inline-start: calc(36px + var(--s-3));
 }
 .reset-label { color: var(--ink-2); font-size: var(--text-sm); }
-.reset-label b { font-family: var(--font-mono); letter-spacing: .09em; color: var(--ink); }
+.reset-label b { font-family: var(--font-mono); font-weight: 600; letter-spacing: .09em; color: var(--ink); }
 .reset-word {
   width: min(220px, 100%); min-height: 46px; padding: 0 12px;
   border: 1px solid var(--line-strong); border-radius: var(--r-md);
   background: var(--surface); color: var(--ink);
-  font-family: var(--font-display); font-weight: 700;
-  font-size: var(--text-md); letter-spacing: .14em; text-transform: uppercase;
+  font-family: var(--font-mono); font-weight: 600;
+  font-size: var(--text-md); letter-spacing: .09em; line-height: 1.4; text-transform: uppercase;
 }
 .reset-word:focus { outline: none; border-color: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
 .reset-confirm.is-matched .reset-word { border-color: var(--bad); }

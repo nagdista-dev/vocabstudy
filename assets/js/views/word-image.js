@@ -112,11 +112,10 @@
       ["400 100px 'Newsreader'", "the meaning"],
       ["italic 400 100px 'Newsreader'", "a happy accident"],
       ["400 100px 'Newsreader'", ipa],
-      ["400 100px 'Charis SIL'", ipa],
-      ["italic 400 100px 'Charis SIL'", "as in"],
+      ["400 100px 'Noto Serif'", ipa],
+      ["italic 400 100px 'Noto Serif'", "as in"],
       ["500 100px 'Caveat'", "a word for you"],
       ["600 100px 'Caveat'", "Keep this word."],
-      ["700 100px 'Bricolage Grotesque'", "VOLISH"],
       ["400 100px 'Atkinson Hyperlegible Next'", "VOLISH"],
       ["600 100px 'Atkinson Hyperlegible Next'", "VOLISH"],
       ["400 100px 'Aref Ruqaa'", arabic],
@@ -550,7 +549,7 @@
       <div class="page studio-page view-enter">
         <header class="page-head studio-head">
           <div class="studio-head-copy">
-            <h1 class="studio-title">${VS.cap(w.word)}</h1>
+            <h1 class="studio-title" lang="en">${VS.cap(w.word)}</h1>
             ${bits.length ? html`
               <p class="studio-facts">
                 ${bits.map((b, i) => html`${i ? html`<span aria-hidden="true">·</span>` : ""}<span>${b}</span>`)}

@@ -141,8 +141,8 @@ and which fields appear.
   goal, card front (English or Arabic), quiz types.
 - Reminders: a study reminder as a calendar event (.ics), and break reminders
   every 25 or 50 minutes.
-- Accessibility: Atkinson Hyperlegible option, 44px targets, visible focus,
-  full keyboard control and reduced motion.
+- Accessibility: Atkinson Hyperlegible Next as the one Latin UI face,
+  44px targets, visible focus, full keyboard control and reduced motion.
 - Keyboard shortcuts: Space to flip, 1–4 to answer, Enter to check, arrows to
   grade cards, H for a hint, U to undo, / to search.
 

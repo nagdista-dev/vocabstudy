@@ -218,8 +218,8 @@
   function firstFiveMarkup(lv) {
     const words = startersFor(lv);
     return html`${words.map((x, i) => (i === words.length - 1
-      ? html`<span class="start-preview-words-item">${x.word}</span>`
-      : html`<span class="start-preview-words-item">${x.word} ·</span> `))}`;
+      ? html`<span class="start-preview-words-item" lang="en">${x.word}</span>`
+      : html`<span class="start-preview-words-item" lang="en">${x.word} ·</span> `))}`;
   }
 
   function previewMarkup(known) {
@@ -235,7 +235,7 @@
           <div class="start-wordcard-body" data-spec-body>
             <div class="start-wordcard-wordrow">
               <p class="start-wordcard-word">
-                <span class="mark" data-spec-word>${w ? w.word : ""}</span>
+                <span class="mark" lang="en" data-spec-word>${w ? w.word : ""}</span>
                 <span class="sr-only">Pronunciation </span><span class="start-wordcard-ipa" data-spec-ipa>${w ? w.ipa : ""}</span>
               </p>
               ${w ? html`<button class="speak-btn start-wordcard-speak" type="button" data-action="speak" data-say="${w.word}" aria-label="Hear ${w.word}">${icon("volume", "icon-sm")}</button>` : ""}

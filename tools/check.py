@@ -84,7 +84,7 @@ SYSTEM_PAGE_TOKENS = (
     "--good", "--good-soft", "--bad", "--bad-soft",
     "--note", "--note-soft", "--note-line", "--note-ink",
     "--r-xs", "--r-sm", "--r-md", "--r-lg", "--r-add",
-    "--font-word", "--font-body", "--font-display", "--font-arabic", "--font-ipa", "--font-mono",
+    "--font-word", "--font-body", "--font-arabic", "--font-ipa", "--font-mono",
 )
 
 
@@ -183,6 +183,53 @@ def check_system_pages(errors: list[str]) -> None:
                     if (label == "light" or token in reference) and token not in inline:
                         errors.append(
                             f"{name}: missing inline token {token} ({label}) — copy it from tokens.css")
+
+
+def check_fonts(errors: list[str]) -> None:
+    """Every font fonts.css names must ship, and the Noto Serif files together
+    must cover the IPA the word cards use (stress ˈˌ, length ː, θ ð ʃ ʒ ŋ ɪ ʊ ə æ).
+    A missing file breaks the face silently; a missing glyph renders the IPA
+    with a fallback box. fontTools is optional: without it the cmap half warns
+    instead of failing."""
+    fonts_css = ROOT / "assets" / "css" / "fonts.css"
+    if not fonts_css.exists():
+        errors.append("assets/css/fonts.css is missing — cannot check shipped fonts")
+        return
+    css = fonts_css.read_text(encoding="utf-8")
+    urls = sorted(set(re.findall(r"url\(\s*['\"]?(\.\./fonts/[^'\")\s]+)['\"]?\s*\)", css)))
+    for url in urls:
+        if not (fonts_css.parent / url).resolve().exists():
+            errors.append(f"assets/css/fonts.css: missing font file {url}")
+    try:
+        from fontTools.ttLib import TTFont
+    except ImportError:
+        print("  WARN     fontTools unavailable — Noto Serif cmap check skipped")
+        return
+    required = {0x02C8, 0x02CC, 0x02D0, 0x03B8, 0x00F0, 0x0283, 0x0292, 0x014B, 0x026A, 0x028A, 0x0259, 0x00E6}
+    serif_urls: set[str] = set()
+    for block in re.findall(r"@font-face\s*\{(.*?)\}", css, re.S):
+        family = re.search(r"font-family\s*:\s*['\"]?([^;'\"]+)['\"]?\s*;", block)
+        name = family.group(1).strip().strip("'\"").lower() if family else ""
+        for url in re.findall(r"url\(\s*['\"]?([^'\")\s]+)['\"]?\s*\)", block):
+            if name == "noto serif" or "noto-serif" in url.lower():
+                serif_urls.add(url)
+    covered: set[int] = set()
+    for url in sorted(serif_urls):
+        path = (fonts_css.parent / url).resolve()
+        if not path.exists():
+            continue
+        try:
+            font = TTFont(str(path))
+            try:
+                covered |= set(font.getBestCmap() or {})
+            finally:
+                font.close()
+        except Exception as exc:
+            errors.append(f"assets/css/fonts.css: could not read {url} ({exc})")
+    missing = sorted(required - covered)
+    if missing:
+        listing = ", ".join(f"U+{cp:04X}" for cp in missing)
+        errors.append(f"assets/css/fonts.css: Noto Serif cmap missing {listing}")
 
 
 def check_traps(errors: list[str]) -> None:
@@ -443,6 +490,7 @@ def main(argv: list[str]) -> int:
     check_js_syntax(errors)
     check_pages(errors)
     check_system_pages(errors)
+    check_fonts(errors)
     check_storage(errors)
     check_db(errors)
     check_store(errors)

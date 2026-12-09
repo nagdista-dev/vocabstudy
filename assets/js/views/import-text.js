@@ -91,7 +91,7 @@
   const chipsMarkup = (phrases) => html`<p class="row collect-chips">${phrases.map((p) => {
     const known = VS.findWord(p.word);
     const ar = known ? known.arabic : gloss[p.word];
-    return html`<span class="${known ? "collect-chip is-known" : "collect-chip"}"><b>${p.word}</b>${ar ? html`<bdi lang="ar" dir="rtl">${ar}</bdi>` : ""}</span>`;
+    return html`<span class="${known ? "collect-chip is-known" : "collect-chip"}"><b lang="en">${p.word}</b>${ar ? html`<bdi lang="ar" dir="rtl">${ar}</bdi>` : ""}</span>`;
   })}</p>`;
 
   function collectPick() {
@@ -144,7 +144,7 @@
     return html`
       <label class="form-field"><span class="sr-only">English text</span>
         <textarea dir="auto" id="collectText" class="collect-input" rows="${c.text ? 2 : 4}" spellcheck="false" lang="en" placeholder="Paste or type some English here">${c.text}</textarea></label>
-      ${c.source ? html`<p class="hint">From ${c.source}</p>` : ""}
+      ${c.source ? html`<p class="hint">From <span ${VS.isArabicTyping(c.source) ? VS.raw('lang="ar" dir="rtl"') : ""}>${c.source}</span></p>` : ""}
       <div id="collectPick">${collectPick()}</div>
       ${c.done ? html`<p class="import-done" role="status">${icon("check", "icon-sm")} ${c.done} <a href="#/new/cards">Learn them</a></p>` : ""}
       ${matchMedia("(min-width: 600px)").matches ? bookmarklet() : ""}`;

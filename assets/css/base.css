@@ -27,15 +27,12 @@ body {
 }
 
 h1, h2, h3 {
-  font-family: var(--font-display);
-  line-height: 1.15;
-  letter-spacing: -.01em;
-  font-weight: 700;
+  font-family: var(--font-body);
   text-wrap: balance;
 }
-h1 { font-size: var(--text-2xl); }
-h2 { font-size: var(--text-xl); }
-h3 { font-size: var(--text-lg); }
+h1 { font-size: var(--text-2xl); font-weight: 700; line-height: 1.25; letter-spacing: 0; }
+h2 { font-size: var(--text-xl); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
+h3 { font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
 p  { text-wrap: pretty; max-width: 70ch; }   /* short lines read faster */
 
 img, svg { display: block; max-width: 100%; }
@@ -48,10 +45,12 @@ a { color: var(--brand); text-underline-offset: 3px; }
   font-family: var(--font-arabic);
   font-size: calc(1em * var(--arabic-scale));
   line-height: 1.7;
+  letter-spacing: 0;
+  text-transform: none;
   direction: rtl;
   unicode-bidi: isolate;
 }
-.ipa { font-family: var(--font-ipa); color: var(--ink-2); letter-spacing: .01em; overflow-wrap: anywhere; }
+.ipa { font-family: var(--font-ipa); font-size: var(--text-md); font-weight: 400; font-style: normal; letter-spacing: 0; line-height: 1.5; color: var(--ink-2); overflow-wrap: anywhere; }
 
 /* One visible focus style for every interactive element. */
 :focus-visible {

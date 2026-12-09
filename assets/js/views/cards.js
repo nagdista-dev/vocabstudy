@@ -25,7 +25,7 @@
   function meta(w, side, sub) {
     const ar = sub && /[\u0600-\u06FF]/.test(sub);
     return html`<div class="flash-top">
-      <span class="flash-side">${side}${sub ? html` · <span class="${ar ? "is-ar" : ""}">${sub}</span>` : ""}</span>
+      <span class="flash-side">${side}${sub ? html` · <span class="${ar ? "is-ar" : ""}" ${ar ? VS.raw('lang="ar" dir="rtl"') : ""}>${sub}</span>` : ""}</span>
       <div class="row flash-badges">${VS.ui.levelBadge(w)}${w.type ? html`<span class="badge">${w.type}</span>` : ""}${VS.ui.freq(w)}</div>
     </div>`;
   }
@@ -80,7 +80,7 @@
         ${meta(w, "Back", "English")}
         <div class="flash-main">
           <div class="flash-answer">
-            <p class="flash-word"><span class="mark">${VS.cap(w.word)}</span></p>
+            <p class="flash-word" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
             ${w.sense ? html`<p class="flash-sense">${w.sense}</p>` : ""}
             ${sound(w)}
           </div>
@@ -99,7 +99,7 @@
           <div class="flash-main">
             <div class="flash-headrow">
               <div class="flash-answer">
-                <p class="flash-word"><span class="mark">${VS.cap(w.word)}</span></p>
+                <p class="flash-word" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
                 ${w.sense ? html`<p class="flash-sense">${w.sense}</p>` : ""}
                 ${sound(w)}
               </div>
@@ -127,7 +127,7 @@
         <div class="flash-face flash-front" aria-hidden="${s.flipped}">
           ${meta(w, "Front", "English")}
           <div class="flash-main">
-            <p class="flash-word"><span class="mark">${VS.cap(w.word)}</span></p>
+            <p class="flash-word" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
             ${w.sense ? html`<p class="flash-sense">${w.sense}</p>` : ""}
             ${sound(w)}
           </div>

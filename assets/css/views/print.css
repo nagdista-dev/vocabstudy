@@ -15,10 +15,10 @@
 }
 /* Options scroll, the two actions stay in reach at the bottom of the card. */
 .print-options { display: grid; gap: var(--s-4); padding: var(--s-5); overflow-y: auto; min-height: 0; }
-.print-controls h1 { font-size: var(--text-xl); letter-spacing: -.015em; }
+.print-controls h1 { font-size: var(--text-xl); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
 .print-lead { margin-top: calc(var(--s-2) * -1); }
 .print-controls fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s-3); min-width: 0; }
-.print-controls legend { font-weight: 700; font-size: var(--text-sm); margin-bottom: var(--s-2); padding: 0; }
+.print-controls legend { font-weight: 600; font-size: var(--text-sm); margin-bottom: var(--s-2); padding: 0; }
 .print-controls .seg { flex-wrap: wrap; }
 .print-controls fieldset + fieldset { padding-top: var(--s-4); border-top: 1px solid var(--line); }
 
@@ -38,7 +38,7 @@
   display: grid; gap: 2px; text-align: start; padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
   border: 1.5px solid var(--line); background: var(--surface); transition: border-color var(--fast);
 }
-.layout-opt b { font-size: var(--text-sm); }
+.layout-opt b { font-size: var(--text-sm); font-weight: 600; }
 .layout-opt span { font-size: var(--text-xs); color: var(--ink-3); line-height: 1.3; }
 .layout-opt:hover { border-color: var(--line-strong); }
 .layout-opt[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
@@ -70,27 +70,36 @@
   display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
   padding-bottom: 8px; margin-bottom: 10px; border-bottom: 2px solid #111; font-size: .95em;
 }
-.p-brand { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-display); font-weight: 700; }
+.p-brand { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-body); font-weight: 600; }
 .p-brand .brand-mark { width: 18px; height: 18px; }
 /* The maker's credit on paper: one grey line at the end. The PDF stamps it
    on every page itself, so the drawn copy leaves it out. */
-.p-foot { margin-top: 14px; padding-top: 6px; border-top: 1px solid #ddd; color: #888; font-size: .75em; }
+.p-foot { margin-top: 14px; padding-top: 6px; border-top: 1px solid #ddd; color: #666; font-size: .85em; }
 .print-doc.pdf-render .p-foot, .layout-cards .p-foot { display: none; }
 .p-name { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 12px; font-size: .85em; color: #555; }
 .p-name span { border-bottom: 1px solid #999; padding: 10px 0 2px; }
 .p-howto { margin-bottom: 10px; color: #444; font-size: .9em; }
-.p-meta { display: block; color: #666; font-size: .82em; }
+.p-meta { display: block; color: #666; font-size: .85em; }
+/* Size-small is 9pt: .85em would be 7.65pt, so meta/th and the other
+   .85em lines hold an 8pt floor. */
+.print-doc.size-small .p-meta,
+.print-doc.size-small .p-table th,
+.print-doc.size-small .p-bank b,
+.print-doc.size-small .p-note,
+.print-doc.size-small .p-n,
+.print-doc.size-small .p-fold-hint,
+.print-doc.size-small .p-name { font-size: 8pt; }
 .p-sense { color: #555; font-weight: 400; }
-.p-w { font-family: var(--font-word); font-size: 1.1em; }
-.p-ipa { display: block; color: #444; font-size: .9em; }
-.p-ar { font-family: var(--font-arabic); font-size: 1.1em; }
+.p-w { font-family: var(--font-word); font-size: 1.1em; font-weight: 600; }
+.p-ipa { display: block; font-family: var(--font-ipa); color: #444; font-size: 1em; letter-spacing: .01em; }
+.p-ar { font-family: var(--font-arabic); font-size: 1.12em; font-weight: 500; line-height: 1.7; letter-spacing: 0; }
 .p-note { display: block; margin-top: 3px; color: #5a4a00; font-size: .85em; }
-.p-n { color: #888; font-size: .82em; width: 2.2em; }
+.p-n { color: #888; font-size: .85em; width: 2.2em; }
 .p-empty-note { color: #666; padding: 24px 0; }
 
 /* Word sheet and self-test tables */
 .p-table { width: 100%; border-collapse: collapse; }
-.p-table th { text-align: start; font-size: .8em; font-weight: 600; color: #555; border-bottom: 1px solid #999; padding: 4px 6px; }
+.p-table th { text-align: start; font-size: .85em; font-weight: 600; color: #555; border-bottom: 1px solid #999; padding: 4px 6px; }
 .p-table td { padding: 6px; border-bottom: 1px solid #ddd; vertical-align: top; }
 .p-table tr { break-inside: avoid; }
 .p-sheet .p-word { width: 26%; }
@@ -111,12 +120,12 @@
    layouts so a typical 25–30 word list still fits on one A4 page. */
 .p-compact { columns: 2; column-gap: 10mm; padding-inline-start: 1.6em; line-height: 1.3; }
 .p-compact li { break-inside: avoid; padding: 2px 0; border-bottom: 1px solid #eee; }
-.p-compact .ipa { color: #555; font-size: .85em; }
+.p-compact .ipa { color: #555; font-size: .95em; letter-spacing: .01em; }
 .p-compact .p-ar { display: block; text-align: right; }
 
 /* Fill the gap */
 .p-bank { display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 8px 10px; margin-bottom: 12px; border: 1.2px solid #999; border-radius: 6px; }
-.p-bank b { width: 100%; font-size: .8em; color: #555; }
+.p-bank b { width: 100%; font-size: .85em; font-weight: 600; color: #555; }
 .p-bank span { font-family: var(--font-word); }
 .p-gaps { display: grid; gap: 7px; padding-inline-start: 1.6em; }
 .p-gaps li { break-inside: avoid; }
@@ -146,7 +155,7 @@
 .p-answers { margin-top: 16px; break-inside: avoid; }
 .p-fold-hint {
   border-top: 1.5px dashed #999; padding-top: 4px; margin-bottom: 8px;
-  color: #666; font-size: .82em;
+  color: #666; font-size: .85em;
 }
 .p-key { margin-top: 0; padding-top: 0; border-top: 0; }
 .p-key h3 { font-size: 1em; margin-bottom: 6px; }
@@ -166,8 +175,8 @@
    behind as a stray dashed line above the footer. The paper edge is the
    top cut line. */
 .p-card:nth-child(odd) { border-left: 1px dashed #999; }
-.p-front .p-w { font-size: 20pt; line-height: 1.1; }
-.p-back .p-ar { font-size: 15pt; }
+.p-front .p-w { font-size: 20pt; font-weight: 600; line-height: 1.1; }
+.p-back .p-ar { font-size: 15pt; font-weight: 500; line-height: 1.7; letter-spacing: 0; }
 .p-back .p-def { font-size: .95em; }
 .p-back i { font-size: .85em; color: #444; }
 

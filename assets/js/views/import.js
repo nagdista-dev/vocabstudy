@@ -108,7 +108,7 @@
       ? html`<select data-form-field="${name}"><option value="">${o.empty}</option>${o.options.map((v) => html`<option ${v === value ? VS.raw("selected") : ""}>${v}</option>`)}</select>`
       : o.long
         ? html`<textarea data-form-field="${name}" rows="2" dir="auto" placeholder="${o.placeholder || ""}">${value}</textarea>`
-        : html`<input data-form-field="${name}" value="${value}" placeholder="${o.placeholder || ""}" ${o.ar ? VS.raw('lang="ar" dir="rtl"') : ""} ${o.list ? VS.raw('list="' + o.list + '"') : ""} autocomplete="off"/>`;
+        : html`<input data-form-field="${name}" value="${value}" placeholder="${o.placeholder || ""}" ${o.ar ? VS.raw('lang="ar" dir="rtl"') : ""} ${name === "ipa" ? VS.raw('data-ai-k="ipa"') : ""} ${o.list ? VS.raw('list="' + o.list + '"') : ""} autocomplete="off"/>`;
     return html`<label class="form-field ${o.wide ? "is-wide" : ""}"><span>${label}</span>${control}</label>`;
   }
 
@@ -191,7 +191,7 @@
             const s = VS.store.status(w.id);
             return html`<li class="${VS.justAdded.has(w.id) ? "just-added" : ""}">
               <a class="recent-row" href="#/?q=${encodeURIComponent(w.word)}">
-                <span class="recent-word"><i class="recent-dot" data-s="${s}" aria-hidden="true"></i><b title="${w.word}">${VS.cap(w.word)}</b></span>
+                <span class="recent-word"><i class="recent-dot" data-s="${s}" aria-hidden="true"></i><b lang="en" title="${w.word}">${VS.cap(w.word)}</b></span>
                 <span class="recent-meta">${waiting ? html`<span>Filling in…</span>` : html`<span class="recent-state" data-s="${s}">${s === "new" ? "New" : s === "learning" ? "Learning" : "Mastered"}</span>`}${[w.type, w.level].filter(Boolean).map((x) => " · " + x).join("")}</span>
               </a>
             </li>`;

@@ -75,7 +75,7 @@
      same two-line entry the Match tiles use, never a bracketed tail. */
   function promptWord(w) {
     const sense = VS.ui.senseOf(w);
-    return html`<span class="q-word-text"><span class="q-word">${VS.cap(w.word)}</span>${sense ? html`<span class="q-sense">${sense.toLowerCase()}</span>` : ""}</span>`;
+    return html`<span class="q-word-text"><span class="q-word" lang="en">${VS.cap(w.word)}</span>${sense ? html`<span class="q-sense">${sense.toLowerCase().replace(/\bi\b/g, "I")}</span>` : ""}</span>`;
   }
 
   function promptMarkup(q) {
@@ -111,7 +111,7 @@
       else if (o.id === s.picked) { state = "is-wrong"; mark = icon("x", "icon-sm"); }
     }
     const isAr = q.field === "arabic";
-    const sense = !isAr && o.sense ? o.sense.toLowerCase() : "";
+    const sense = !isAr && o.sense ? o.sense.toLowerCase().replace(/\bi\b/g, "I") : "";
     const stateTxt = state === "is-right" ? ", correct" : state === "is-wrong" ? ", you chose this" : "";
     const label = isAr
       ? `${value}, Arabic meaning, option ${"ABCD"[i]} (${i + 1})${stateTxt}`
@@ -121,7 +121,7 @@
         aria-label="${label}">
         <kbd class="opt-key"><span class="opt-letter">${"ABCD"[i]}</span><span class="opt-num">${i + 1}</span></kbd>
         ${isAr ? html`<span class="opt-label"><span lang="ar" dir="rtl">${value}</span></span>`
-               : html`<span class="opt-label"><span class="opt-word">${value}</span>${sense ? html`<span class="opt-sense">${sense}</span>` : ""}</span>`}
+               : html`<span class="opt-label"><span class="opt-word" lang="en">${value}</span>${sense ? html`<span class="opt-sense">${sense}</span>` : ""}</span>`}
         <span class="opt-mark" aria-hidden="true">${mark}</span>
       </button>`;
   }
@@ -138,7 +138,7 @@
       <div class="feedback feedback-quiz ${ok ? "is-right" : "is-wrong"} ${s.settled ? "is-settled" : ""}">
         <div class="feedback-quiz-head">
           <p class="feedback-title">${icon(ok ? "check" : "x", "icon-sm")}<span>${ok ? "Correct" : "Not quite"}</span></p>
-          <div class="row"><b class="feedback-word">${VS.cap(w.word)}</b>${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
+          <div class="row"><b class="feedback-word" lang="en">${VS.cap(w.word)}</b>${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
           ${w.arabic ? html`<p lang="ar" dir="rtl" class="feedback-ar">${w.arabic}</p>` : ""}
         </div>
         ${w.definition ? html`<p class="feedback-def">${w.definition}</p>` : ""}
@@ -157,7 +157,7 @@
     return html`
       <div class="feedback-picked">
         <p class="feedback-picked-label">${icon("x", "icon-sm")}<span>You chose</span></p>
-        <p class="feedback-picked-word"><bdi class="feedback-picked-name" dir="ltr">${VS.cap(o.word)}</bdi>${o.arabic ? html`<span class="feedback-picked-sep" aria-hidden="true">·</span><bdi lang="ar" dir="rtl">${o.arabic}</bdi>` : ""}</p>
+        <p class="feedback-picked-word"><bdi class="feedback-picked-name" lang="en" dir="ltr">${VS.cap(o.word)}</bdi>${o.arabic ? html`<span class="feedback-picked-sep" aria-hidden="true">·</span><bdi lang="ar" dir="rtl">${o.arabic}</bdi>` : ""}</p>
         ${o.definition ? html`<p class="feedback-picked-def">${short(o.definition)}</p>` : ""}
       </div>`;
   }

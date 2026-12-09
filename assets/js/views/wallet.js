@@ -49,6 +49,7 @@
   const validFolder = (id) => id === "all" || !!VS.store.walletFolder(id);
   const destId = () => (st.folder === "all" ? "general" : st.folder);
   const destName = () => folderName(destId());
+  const arNameAttrs = (t) => (VS.isArabicTyping(t) ? VS.raw('lang="ar" dir="rtl"') : "");
   let folderRO = null;            // watches the chip row for the edge fade
 
   /** The kept sentence with the kept word highlighted, the way a teacher
@@ -137,14 +138,14 @@
       folder tag, and the two doors plus remove. */
   function slip(e, i) {
     const lead = sourceLead(e.kind);
-    const from = e.source ? html`${lead} <b>${e.kind === "shared" ? e.source : VS.cap(e.source)}</b>` : "";
+    const from = e.source ? html`${lead} <b ${arNameAttrs(e.source)}>${e.kind === "shared" ? e.source : VS.cap(e.source)}</b>` : "";
     const isArabic = VS.isArabicTyping(e.word);
     const inName = folderName(e.folder);
     return html`
       <li class="wallet-slip ${isArabic ? "is-arabic" : ""}" data-id="${e.id}">
         <div class="wallet-slip-head">
           <span class="wallet-slip-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
-          <h2 class="wallet-word ${isArabic ? "is-arabic" : ""}" ${isArabic ? VS.raw('lang="ar" dir="rtl"') : ""}>${VS.cap(e.word)}</h2>
+          <h2 class="wallet-word ${isArabic ? "is-arabic" : ""}" ${isArabic ? VS.raw('lang="ar" dir="rtl"') : VS.raw('lang="en"')}>${VS.cap(e.word)}</h2>
           ${isArabic ? "" : VS.ui.speakButton(e.word, `Hear “${e.word}”`)}
         </div>
         ${isArabic
@@ -154,11 +155,11 @@
               <p class="wallet-ar-label">Translation</p>
               <p class="wallet-ar" lang="ar" dir="rtl">${e.arabic}</p>
             </div>` : ""}
-        ${e.sentence ? html`<blockquote class="wallet-sentence" dir="auto">“${sentence(e)}”</blockquote>` : ""}
+        ${e.sentence ? html`<blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote>` : ""}
         <div class="wallet-meta">
           <button class="wallet-folder-tag" type="button" data-action="wallet-move" data-id="${e.id}"
             aria-label="Move “${VS.cap(e.word)}” — in ${inName}. Change folder" title="Change folder">
-            ${icon("folder", "icon-sm")}<span>${inName}</span></button>
+            ${icon("folder", "icon-sm")}<span ${arNameAttrs(inName)}>${inName}</span></button>
           <span class="wallet-sep" aria-hidden="true">·</span>
           <span class="wallet-meta-text">${from}${from ? html`<span class="wallet-sep" aria-hidden="true">·</span>` : ""}<span>Saved ${VS.ui.dateText(e.added)}</span></span>
         </div>
@@ -239,7 +240,7 @@
     if (st.rename === f.id) {
       return html`<li class="wallet-folder-row is-renaming" data-folder="${f.id}">
         <form class="wallet-folder-rename" data-form="wallet-folder-rename">
-          <label class="form-field"><span>Rename “${f.name}”</span>
+          <label class="form-field"><span>Rename “<span ${arNameAttrs(f.name)}>${f.name}</span>”</span>
             <input name="name" data-rename-input maxlength="40" dir="auto" value="${st.renameName}" autocomplete="off"></label>
           ${st.renameError ? html`<p class="wallet-form-error" role="alert">${st.renameError}</p>` : ""}
           <div class="row wallet-folder-row-actions">
@@ -251,7 +252,7 @@
     }
     return html`<li class="wallet-folder-row" data-folder="${f.id}">
       <span class="wallet-folder-ico" aria-hidden="true">${icon("folder", "icon-sm")}</span>
-      <span class="wallet-folder-name">${f.name}</span>
+      <span class="wallet-folder-name" ${arNameAttrs(f.name)}>${f.name}</span>
       ${builtin ? html`<span class="wallet-folder-badge">Default</span>` : ""}
       <span class="wallet-folder-n">${n}</span>
       <button class="icon-btn" type="button" data-action="wallet-folder-rename" data-id="${f.id}"
@@ -408,7 +409,7 @@
             ${folders().map((f) => html`
               <label class="wallet-move-row">
                 <input type="radio" name="folder" value="${f.id}" ${f.id === e.folder ? VS.raw("checked") : ""}>
-                <span class="wallet-move-name">${f.name}</span>
+                <span class="wallet-move-name" ${arNameAttrs(f.name)}>${f.name}</span>
                 <span class="wallet-move-n">${counts.by[f.id] || 0}</span>
               </label>`)}
           </fieldset>
@@ -497,8 +498,8 @@
                   ? html`<b>${VS.plural(total, "word")}</b> waiting. Add one when you're ready — nothing here is studied until you do.`
                   : "Words you're saving for later. Nothing here is studied until you choose to learn it."
                 : n
-                  ? html`<b>${VS.plural(n, "word")}</b> in <b>${name}</b>. Add one when you're ready — nothing here is studied until you do.`
-                  : html`No words in <b>${name}</b> yet. Save one in the pocket, or move one here from another folder.`}</p>
+                  ? html`<b>${VS.plural(n, "word")}</b> in <b ${arNameAttrs(name)}>${name}</b>. Add one when you're ready — nothing here is studied until you do.`
+                  : html`No words in <b ${arNameAttrs(name)}>${name}</b> yet. Save one in the pocket, or move one here from another folder.`}</p>
             </div>
           </header>
 
@@ -507,7 +508,7 @@
               <span class="wallet-folder-name">All</span><span class="chip-n">${counts.all}</span></a>
             ${folders().map((f) => html`
               <a class="chip wallet-folder-chip" href="${folderHref(f.id)}" ${st.folder === f.id ? VS.raw('aria-current="page"') : ""}>
-                <span class="wallet-folder-name">${f.name}</span><span class="chip-n">${counts.by[f.id] || 0}</span></a>`)}
+                <span class="wallet-folder-name" ${arNameAttrs(f.name)}>${f.name}</span><span class="chip-n">${counts.by[f.id] || 0}</span></a>`)}
             <button class="chip wallet-folder-new" type="button" data-action="wallet-folders">
               ${icon("plus", "icon-sm")}<span>New folder</span></button>
           </nav>
@@ -521,7 +522,7 @@
                   <h2 class="wallet-pocket-title" id="walletKeepTitle">Keep a word</h2>
                   ${n ? html`<span class="wallet-pocket-count">${n} saved</span>` : ""}
                 </div>
-                <p class="wallet-dest">${icon("folder", "icon-sm")}<span>Saving to <b>${dest}</b></span></p>
+                <p class="wallet-dest">${icon("folder", "icon-sm")}<span>Saving to <b ${arNameAttrs(dest)}>${dest}</b></span></p>
                 <form class="wallet-keep" data-form="wallet-keep" autocomplete="off" aria-label="Save a word in your wallet">
                   <div class="wallet-keep-line">
                     <span class="field wallet-keep-field">
@@ -555,7 +556,7 @@
                   <p class="wallet-count" aria-live="polite"></p>
                 </div>` : ""}
                 <ol class="wallet-slip-list">${list.map((e, i) => slip(e, i))}</ol>
-                <p class="wallet-none hint" hidden>${inAll ? "Nothing in your wallet" : html`Nothing in <b>${name}</b>`} matches “<b data-wallet-q-term></b>”.</p>
+                <p class="wallet-none hint" hidden>${inAll ? "Nothing in your wallet" : html`Nothing in <b ${arNameAttrs(name)}>${name}</b>`} matches “<b data-wallet-q-term></b>”.</p>
                 <footer class="wallet-end">
                   <p class="hint">Saved on this device, inside your backup.</p>
                   <button class="btn btn-danger-quiet wallet-clear" type="button" data-action="wallet-clear">
@@ -564,13 +565,13 @@
               : total === 0 ? html`
                 <div class="empty wallet-empty">
                   <h2>Your wallet is empty</h2>
-                  <p>Keep a word here when you meet it — type it in the pocket, or tap a word you don't know while reading and save it with its sentence. New words land in <b>${dest}</b>.</p>
+                  <p>Keep a word here when you meet it — type it in the pocket, or tap a word you don't know while reading and save it with its sentence. New words land in <b ${arNameAttrs(dest)}>${dest}</b>.</p>
                   <div class="row empty-actions"><a class="btn" href="#/">Open your library</a></div>
                 </div>`
               : html`
                 <div class="empty wallet-empty wallet-folder-empty">
                   <span class="wallet-empty-mark" aria-hidden="true">${icon("folder", "icon-lg")}</span>
-                  <h2>Nothing in “${name}” yet</h2>
+                  <h2>Nothing in “<span ${arNameAttrs(name)}>${name}</span>” yet</h2>
                   <p>Save a word in the pocket above and it lands here. Or move one in from another folder with the folder tag on its slip.</p>
                   <div class="row empty-actions"><a class="btn" href="#/wallet">Show all words</a></div>
                 </div>`}

@@ -86,7 +86,7 @@
 
   /* ── Small pieces shared by layouts ─────────────────────────── */
   const has = (field) => opts.show.has(field);
-  const word = (w) => html`<b class="p-w">${w.word}</b>${w.sense ? html` <span class="p-sense">(${w.sense.toLowerCase()})</span>` : ""}`;
+  const word = (w) => html`<b class="p-w" lang="en">${w.word}</b>${w.sense ? html` <span class="p-sense">(${w.sense.toLowerCase().replace(/\bi\b/g, "I")})</span>` : ""}`;
   const note = (w) => (has("notes") && VS.store.note(w.id) ? html`<span class="p-note">✎ ${VS.store.note(w.id)}</span>` : "");
 
   function answerKey(title, rows) {
@@ -222,8 +222,8 @@
             ${padded(page).map((w) => w ? html`
               <div class="p-card p-front">
                 <span class="p-meta">${w.type}${w.level ? " · " + w.level : ""}</span>
-                <b class="p-w">${w.word}</b>
-                ${w.sense ? html`<span class="p-sense">(${w.sense.toLowerCase()})</span>` : ""}
+                <b class="p-w" lang="en">${w.word}</b>
+                ${w.sense ? html`<span class="p-sense">(${w.sense.toLowerCase().replace(/\bi\b/g, "I")})</span>` : ""}
                 ${has("ipa") ? html`<span class="p-ipa ipa">${VS.ipaText(w)}</span>` : ""}
               </div>` : html`<div class="p-card p-empty"></div>`)}
           </div>
@@ -416,6 +416,7 @@
     try {
       const html2pdf = await loadPdfLib();
       await document.fonts.ready;
+      await Promise.all([document.fonts.load('600 12pt "Atkinson Hyperlegible Next"'), document.fonts.load('700 12pt "Atkinson Hyperlegible Next"'), document.fonts.load('500 12pt "IBM Plex Sans Arabic"'), document.fonts.load('400 12pt "Noto Serif"')]).catch(() => {});
       // Draw a full-size copy off to the left. The visible preview may be
       // scaled down to fit a phone; changing it would make the screen jump
       // and zoom while the file is being made.

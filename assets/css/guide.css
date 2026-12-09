@@ -6,22 +6,24 @@
 
 /* ── Language ─────────────────────────────────────────────────────────────
    Arabic pages inherit the Arabic face from about.css. English pages switch
-   the body to the reading face and the headings to the display face. Arabic
-   quoted inside an English page stays Arabic, isolated. */
+   the body and the headings to the body face. Arabic quoted inside an
+   English page stays Arabic, isolated. */
 html[lang="en"] body {
   font-family: var(--font-word);
   font-size: var(--text-md);
-  line-height: 1.75;
+  line-height: 1.70;
 }
 html[lang="en"] h1,
 html[lang="en"] h2,
 html[lang="en"] h3 {
-  font-family: var(--font-display);
-  letter-spacing: -0.015em;
+  font-family: var(--font-body);
+  letter-spacing: 0;
 }
-html[lang="en"] .lead,
-html[lang="en"] .dek {
+html[lang="en"] .lead {
   line-height: 1.7;
+}
+html[lang="en"] .dek {
+  line-height: 1.6;
 }
 [lang="ar"]:not(html) {
   font-family: var(--font-arabic);
@@ -66,22 +68,35 @@ html[lang="en"] .dek {
   color: var(--brand);
   font-size: var(--text-xs);
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0;
   line-height: 1.5;
 }
+html[lang="en"] .kicker {
+  letter-spacing: 0.03em;
+}
+html[lang="ar"] .kicker {
+  letter-spacing: 0;
+}
 .article-head h1 {
+  font-family: var(--font-arabic);
   font-size: var(--text-3xl);
-  line-height: 1.35;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.40;
+  overflow-wrap: break-word;
   max-width: 20em;
 }
 html[lang="en"] .article-head h1 {
-  line-height: 1.15;
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.25;
   max-width: 22em;
 }
 .dek {
   color: var(--ink-2);
   font-size: var(--text-md);
-  line-height: 1.85;
+  line-height: 1.75;
   max-width: 64ch;
 }
 .meta {
@@ -90,6 +105,9 @@ html[lang="en"] .article-head h1 {
   gap: 4px 10px;
   color: var(--ink-3);
   font-size: var(--text-sm);
+  line-height: 1.7;
+}
+html[lang="en"] .meta {
   line-height: 1.6;
 }
 .meta span {
@@ -123,8 +141,11 @@ html[lang="en"] .article-head h1 {
 .answer p {
   color: var(--ink-2);
   font-size: var(--text-md);
-  line-height: 1.85;
-  max-width: 72ch;
+  line-height: 1.75;
+  max-width: 64ch;
+}
+html[lang="en"] .answer p {
+  line-height: 1.70;
 }
 .answer a {
   font-weight: 600;
@@ -140,8 +161,18 @@ html[lang="en"] .article-head h1 {
 }
 .toc h2 {
   margin-bottom: 8px;
+  font-family: var(--font-arabic);
   font-size: var(--text-md);
-  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.40;
+  overflow-wrap: break-word;
+}
+html[lang="en"] .toc h2 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.30;
 }
 .toc ol {
   display: grid;
@@ -175,6 +206,7 @@ html[lang="en"] .article-head h1 {
   display: grid;
   gap: 16px;
   padding-block: 10px;
+  overflow-wrap: break-word;
 }
 .prose > p,
 .prose > ul,
@@ -182,30 +214,48 @@ html[lang="en"] .article-head h1 {
 .prose > blockquote,
 .prose > .callout,
 .prose > .verdict {
-  max-width: 72ch;
+  max-width: 64ch;
 }
 .prose h2 {
   margin-top: 20px;
   font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1.45;
+  overflow-wrap: break-word;
   max-width: 30ch;
+}
+html[lang="en"] .prose h2 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.30;
 }
 .prose h3 {
   margin-top: 10px;
   font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1.5;
+  overflow-wrap: break-word;
   max-width: 36ch;
+}
+html[lang="en"] .prose h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.30;
 }
 .prose p,
 .prose li {
   color: var(--ink-2);
   font-size: var(--text-md);
-  line-height: 1.9;
+  line-height: 1.75;
 }
 html[lang="en"] .prose p,
 html[lang="en"] .prose li {
   font-size: var(--text-md);
-  line-height: 1.78;
+  line-height: 1.70;
 }
 .prose strong,
 .prose b {
@@ -226,7 +276,8 @@ html[lang="en"] .prose li {
   text-underline-offset: 3px;
 }
 .prose blockquote {
-  padding: 4px 0 4px 18px;
+  padding: 4px 0;
+  padding-inline-start: 18px;
   border-inline-start: 3px solid var(--line-strong);
   color: var(--ink-2);
 }
@@ -240,7 +291,7 @@ html[lang="en"] .prose li {
   padding: 1px 5px;
   border-radius: var(--r-sm);
   background: var(--surface-2);
-  font-family: var(--font-word);
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
 }
 
@@ -263,6 +314,9 @@ html[lang="en"] .prose li {
   min-width: 680px;
   border-collapse: collapse;
   font-size: var(--text-sm);
+  line-height: 1.7;
+}
+html[lang="en"] .table-wrap table {
   line-height: 1.6;
 }
 .table-wrap table.table-simple {
@@ -323,10 +377,17 @@ html[lang="en"] .prose li {
   font-size: var(--text-md);
   line-height: 1.6;
 }
+html[lang="en"] .callout b {
+  line-height: 1.4;
+}
 .callout p,
 .callout li {
   font-size: var(--text-sm);
-  line-height: 1.8;
+  line-height: 1.75;
+}
+html[lang="en"] .callout p,
+html[lang="en"] .callout li {
+  line-height: 1.65;
 }
 .callout-note {
   border-color: var(--note-line);
@@ -356,7 +417,19 @@ html[lang="en"] .prose li {
 .verdict h2,
 .verdict h3 {
   margin: 0;
+  font-family: var(--font-arabic);
   font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.40;
+  overflow-wrap: break-word;
+}
+html[lang="en"] .verdict h2,
+html[lang="en"] .verdict h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.30;
 }
 .verdict p {
   max-width: 70ch;
@@ -381,12 +454,27 @@ html[lang="en"] .prose li {
   align-items: center;
   gap: 8px;
   margin: 0;
+  font-family: var(--font-arabic);
   font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.40;
+  overflow-wrap: break-word;
+}
+html[lang="en"] .app-card h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.30;
 }
 .app-card p,
 .app-card li {
   font-size: var(--text-sm);
-  line-height: 1.8;
+  line-height: 1.75;
+}
+html[lang="en"] .app-card p,
+html[lang="en"] .app-card li {
+  line-height: 1.65;
 }
 .app-card ul {
   display: grid;
@@ -427,13 +515,26 @@ html[lang="en"] .prose li {
 }
 .related h3 {
   margin: 0;
+  font-family: var(--font-arabic);
   font-size: var(--text-md);
-  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.40;
+  overflow-wrap: break-word;
+}
+html[lang="en"] .related h3 {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1.30;
 }
 .related p {
   color: var(--ink-2);
   font-size: var(--text-sm);
   line-height: 1.75;
+}
+html[lang="en"] .related p {
+  line-height: 1.65;
 }
 .related .more {
   margin-top: 2px;

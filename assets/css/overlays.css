@@ -35,7 +35,7 @@
   font-size: var(--text-2xs); font-weight: 700; letter-spacing: .08em;
   text-transform: uppercase; color: var(--ink-3); line-height: 1.2;
 }
-.install-nudge-title { font-family: var(--font-display); font-weight: 700; font-size: var(--text-md); line-height: 1.25; }
+.install-nudge-title { font-family: var(--font-body); font-weight: 600; font-size: var(--text-md); line-height: 1.25; }
 .install-nudge-text { margin-top: 8px; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; }
 .install-nudge-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: 12px; }
 .install-nudge-actions .btn { flex: 1 1 auto; }
@@ -66,7 +66,7 @@ body:has(.index-dialog[open]) .break-card { display: none; }
 .toast.has-action { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
   width: min(440px, calc(100vw - 32px)); padding-block: var(--s-1); padding-inline-end: var(--s-1); }
 .toast-action { min-height: var(--tap); padding: 0 var(--s-3); border: 0; border-radius: var(--r-sm); background: transparent;
-  color: var(--mark); font: inherit; font-weight: 700; cursor: pointer; }
+  color: var(--mark); font: inherit; font-weight: 600; cursor: pointer; }
 .toast-action:hover { background: rgb(255 255 255 / .08); }
 /* Phones and tablets both have the fixed tab bar: a toast sits above it,
    never over the tabs. */
@@ -99,6 +99,6 @@ body:has(.index-dialog[open]) .break-card { display: none; }
   position: sticky; bottom: 0; z-index: var(--z-base); display: flex; justify-content: flex-end;
   padding: var(--s-3) var(--s-5); background: var(--surface); border-top: 1px solid var(--line);
 }
-.sheet-head h2 { font-size: var(--text-lg); }
+.sheet-head h2 { font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
 .sheet-head .icon-btn { margin-inline-start: auto; }
 .sheet-body { padding: var(--s-4) var(--s-5) var(--s-5); display: grid; gap: var(--s-5); }

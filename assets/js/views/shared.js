@@ -49,7 +49,7 @@
     body.innerHTML = String(html`
       <div class="word-edit-wrap">
         <div class="word-edit-head">
-          <h2 id="wordCardTitle" tabindex="-1">Edit <span>“${VS.cap(w.word)}”</span></h2>
+          <h2 id="wordCardTitle" tabindex="-1">Edit <span lang="en">“${VS.cap(w.word)}”</span></h2>
           <p class="hint">Nothing changes until you press Save.</p>
         </div>
         <form class="word-edit" data-edit-id="${w.id}">
@@ -439,7 +439,7 @@
   VS.aiQuick = (w) => html`
     <div class="word-ai-wrap">
       <div class="word-edit-head">
-        <h2 id="wordCardTitle" tabindex="-1">Fill in <span>“${VS.cap(w.word)}”</span> with AI</h2>
+        <h2 id="wordCardTitle" tabindex="-1">Fill in <span lang="en">“${VS.cap(w.word)}”</span> with AI</h2>
         <p class="hint">Ask an AI, paste its answer, and this word updates. Nothing changes until you press Update.</p>
       </div>
       <div class="word-ai">
@@ -491,7 +491,7 @@
         <circle cx="18" cy="18" r="16"/><path d="M11 18.5l5 5 9-10"/>
       </svg>
       <span class="added-copy">
-        <b>${one ? html`Added <span class="added-word">${VS.cap(words[0].word)}</span>` : "Added " + words.length + " words"}</b>
+        <b>${one ? html`Added <span class="added-word" lang="en">${VS.cap(words[0].word)}</span>` : "Added " + words.length + " words"}</b>
         <small>${filling ? (one ? "Its meaning is filling in — then it's ready in Learn." : "Their meanings are filling in — then they're ready in Learn.")
           : one ? "It's waiting for you in Learn." : "They're waiting for you in Learn."}</small>
       </span>`);
@@ -1131,7 +1131,7 @@
     pop.tabIndex = -1;
     pop.innerHTML = String(html`
       <div class="word-pop-head">
-        <p class="word-pop-word">${word}</p>
+        <p class="word-pop-word" lang="en">${word}</p>
         ${VS.ui.speakButton(word, `Hear “${word}”`)}
       </div>
       <div class="word-pop-meaning" aria-live="polite"></div>
@@ -1560,7 +1560,7 @@
       const hit = VS.findIn(w, w.context, true);
       return html`
         <figure class="met ${cls || ""}">
-          <figcaption>${icon("book", "icon-sm")}<span>Where you met it${w.source ? html`, <span class="met-source">${w.source}</span>` : ""}</span></figcaption>
+          <figcaption>${icon("book", "icon-sm")}<span>Where you met it${w.source ? html`, <span class="met-source" ${VS.isArabicTyping(w.source) ? VS.raw('lang="ar" dir="rtl"') : ""}>${w.source}</span>` : ""}</span></figcaption>
           <blockquote dir="auto">${hit ? html`${hit.before}<mark class="mark">${hit.answer}</mark>${hit.after}` : w.context}</blockquote>
         </figure>`;
     },
@@ -1672,8 +1672,8 @@
             <i class="word-row-dot" aria-hidden="true"></i>
             <span class="word-row-text">
               <span class="word-row-head">
-                <b title="${w.word}">${VS.cap(w.word)}</b>
-                ${sense ? html`<span class="sr-only">, meaning </span><span class="sense" title="${sense}">${sense.toLowerCase()}</span>` : ""}
+                <b lang="en" title="${w.word}">${VS.cap(w.word)}</b>
+                ${sense ? html`<span class="sr-only">, meaning </span><span class="sense" title="${sense}">${sense.toLowerCase().replace(/\bi\b/g, "I")}</span>` : ""}
               </span>
               ${w.example ? html`<span class="word-row-ex" dir="auto" title="${w.example}">${w.example}</span>` : ""}
               <span class="word-row-meta">
@@ -1748,7 +1748,7 @@
               <div class="word-card-hero">
                 <div class="word-card-hero-main">
                   <div class="word-card-title-row">
-                    <h2 class="word-card-title" id="wordCardTitle"><span>${VS.cap(w.word)}</span>${sense ? html`<span class="sense">${sense.toLowerCase()}</span>` : ""}</h2>
+                    <h2 class="word-card-title" id="wordCardTitle"><span lang="en">${VS.cap(w.word)}</span>${sense ? html`<span class="sense">${sense.toLowerCase().replace(/\bi\b/g, "I")}</span>` : ""}</h2>
                     ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
                   </div>
                   ${w.ipa ? html`<div class="word-card-sound">${VS.ui.ipa(w)}</div>` : ""}
@@ -1944,7 +1944,7 @@
           ${moved && moved.length ? html`
             <div class="summary-moved">
               <h2 class="summary-sub">Moving forward</h2>
-              <ul>${moved.slice(0, 8).map((m) => html`<li><mark class="mark">${VS.cap(m.word)}</mark>${VS.ui.ruler(m.box, true)}<span>comes back ${m.when}</span></li>`)}</ul>
+              <ul>${moved.slice(0, 8).map((m) => html`<li><mark class="mark" lang="en">${VS.cap(m.word)}</mark>${VS.ui.ruler(m.box, true)}<span>comes back ${m.when}</span></li>`)}</ul>
               ${moved.length > 8 ? html`<p class="hint">and ${moved.length - 8} more</p>` : ""}
             </div>` : ""}
           <div class="summary-actions">

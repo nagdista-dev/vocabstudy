@@ -64,11 +64,10 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
   --r-md: 8px;
   --r-lg: 12px;
   --r-add: 16px;
-  --font-word: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-word: "Atkinson Hyperlegible Next", "IBM Plex Sans Arabic", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --font-body: var(--font-word);
-  --font-display: "Bricolage Grotesque", var(--font-word);
-  --font-arabic: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-ipa: "Charis SIL", "Doulos SIL", "Noto Serif", Georgia, serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Atkinson Hyperlegible Next", "Noto Sans Arabic", "Noto Naskh Arabic", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-ipa: "Noto Serif", Georgia, serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --fast: 140ms;
@@ -145,11 +144,10 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
   --r-md: 8px;
   --r-lg: 12px;
   --r-add: 16px;
-  --font-word: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --font-word: "Atkinson Hyperlegible Next", "IBM Plex Sans Arabic", "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --font-body: var(--font-word);
-  --font-display: "Bricolage Grotesque", var(--font-word);
-  --font-arabic: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-ipa: "Charis SIL", "Doulos SIL", "Noto Serif", Georgia, serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Atkinson Hyperlegible Next", "Noto Sans Arabic", "Noto Naskh Arabic", "SF Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-ipa: "Noto Serif", Georgia, serif;
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --fast: 140ms;
@@ -259,10 +257,10 @@ body {
   flex: none;
 }
 .brand-name {
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: 1.25rem;
-  font-weight: 700;
-  letter-spacing: -.015em;
+  font-weight: 600;
+  letter-spacing: 0;
   line-height: 1;
 }
 main {
@@ -286,11 +284,11 @@ main {
 h1 {
   margin: 0 0 1rem;
   color: var(--ink);
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(1.75rem, 6vw, 2.5rem);
-  font-weight: 700;
-  letter-spacing: -.015em;
-  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.25;
   text-wrap: balance;
 }
 .lede {
@@ -313,8 +311,9 @@ h1 {
   margin: 1.25rem 0 0;
   color: var(--ink-2);
   font-family: var(--font-arabic);
-  font-size: 1.125rem;
-  line-height: 1.8;
+  font-size: calc(1.0625rem * 1.12);
+  line-height: 1.7;
+  letter-spacing: 0;
 }
 .mark {
   background: linear-gradient(transparent 55%, var(--mark) 55%, var(--mark) 92%, transparent 92%);

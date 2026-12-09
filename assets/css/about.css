@@ -16,7 +16,7 @@ html {
 body {
   min-height: 100dvh;
   background: var(--paper); color: var(--ink);
-  font-family: var(--font-arabic); font-size: 1.125rem; line-height: 1.85;
+  font-family: var(--font-arabic); font-size: 1.125rem; line-height: 1.75;
   overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
 }
@@ -28,7 +28,7 @@ body {
 }
 h1, h2, h3 {
   font-family: var(--font-arabic);
-  line-height: 1.4; font-weight: 700; letter-spacing: 0;
+  line-height: 1.4; font-weight: 600; letter-spacing: 0;
   text-wrap: balance;
 }
 p { text-wrap: pretty; max-width: 68ch; }
@@ -78,7 +78,7 @@ main, .top-inner {
 }
 .brand {
   display: inline-flex; align-items: center; gap: 9px; flex: none;
-  font-family: var(--font-display); font-weight: 700; font-size: 1.15rem;
+  font-family: var(--font-body); font-weight: 600; letter-spacing: 0; font-size: 1.15rem;
   color: var(--ink); text-decoration: none; white-space: nowrap;
 }
 .brand:hover { color: var(--brand); }
@@ -121,7 +121,7 @@ main, .top-inner {
 .hero-copy { display: grid; align-content: center; gap: 16px; min-width: 0; }
 h1 {
   font-size: clamp(2rem, 1.45rem + 2.6vw, 3.25rem);
-  line-height: 1.38; max-width: 17em;
+  line-height: 1.40; max-width: 17em;
 }
 /* The highlighter is the page's one flourish: a solid marker, like the app. */
 mark {
@@ -131,7 +131,7 @@ mark {
 }
 .lead {
   font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem);
-  line-height: 1.9; color: var(--ink-2); max-width: 58ch;
+  line-height: 1.75; color: var(--ink-2); max-width: 58ch;
 }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 2px; }
 .fine { font-size: .95rem; line-height: 1.7; color: var(--ink-3); }
@@ -158,7 +158,7 @@ mark {
   padding: 10px 12px; border-bottom: 1px solid var(--line);
   background: var(--surface); font-size: 11px;
 }
-.mini-bar b { font-weight: 700; letter-spacing: -.01em; }
+.mini-bar b { font-weight: 700; letter-spacing: 0; }
 .mini-mark {
   width: 17px; height: 17px; flex: none; border-radius: 5px;
   background: var(--brand-fill); box-shadow: inset 0 -3px 0 var(--mark);
@@ -185,8 +185,8 @@ mark {
 }
 .mini-goal b { color: var(--ink); }
 .mini-head {
-  font-family: var(--font-display); font-size: 16px; font-weight: 700;
-  line-height: 1.2; letter-spacing: -.01em; max-width: none;
+  font-family: var(--font-body); font-size: 16px; font-weight: 600;
+  line-height: 1.25; letter-spacing: 0; max-width: none;
 }
 .mini-head mark { padding: 0 3px; border-radius: 3px; }
 .mini-line { font-size: 9.5px; line-height: 1.4; color: var(--ink-2); max-width: none; }
@@ -255,8 +255,8 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
   font-family: var(--font-word); font-size: 1rem; font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.steps h3 { font-size: 1.18rem; line-height: 1.5; }
-.steps p { color: var(--ink-2); font-size: 1rem; line-height: 1.85; }
+.steps h3 { font-size: 1.18rem; line-height: 1.40; }
+.steps p { color: var(--ink-2); font-size: 1rem; line-height: 1.75; }
 /* One column on phones; two plus a wide third on tablets, where three
    narrow Arabic columns would wrap every other word; three from 1000px. */
 @media (min-width: 760px) {
@@ -277,7 +277,7 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
 }
 .ruler-copy { display: grid; gap: 3px; }
 .ruler-copy b { font-size: 1.05rem; }
-.ruler-copy span { color: var(--ink-2); font-size: .98rem; line-height: 1.8; }
+.ruler-copy span { color: var(--ink-2); font-size: .98rem; line-height: 1.75; }
 .ruler {
   display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px;
   list-style: none; direction: ltr; font-family: var(--font-word);
@@ -299,7 +299,7 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
 /* ── The teacher: copy beside two specimen cards ──────────────── */
 .teacher { display: grid; gap: 24px; }
 .teacher-copy h2 { margin-bottom: 12px; }
-.teacher-copy p { color: var(--ink-2); font-size: 1.05rem; line-height: 1.9; }
+.teacher-copy p { color: var(--ink-2); font-size: 1.05rem; line-height: 1.75; }
 .teacher-copy p + p { margin-top: 10px; }
 .teacher-copy h3 { margin: 22px 0 8px; font-size: 1.2rem; }
 .teacher-demo { display: grid; align-content: start; gap: 10px; min-width: 0; }
@@ -346,8 +346,8 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
 .features { display: grid; }
 .features > div { display: grid; gap: 4px; padding: 16px 0; border-top: 1px solid var(--line); }
 .features > div:last-child { padding-bottom: 0; }
-.features dt { font-size: 1.1rem; font-weight: 700; line-height: 1.6; }
-.features dd { color: var(--ink-2); font-size: 1rem; line-height: 1.85; }
+.features dt { font-family: var(--font-arabic); font-size: 1.1rem; font-weight: 600; letter-spacing: 0; line-height: 1.50; }
+.features dd { color: var(--ink-2); font-size: 1rem; line-height: 1.75; }
 @media (min-width: 820px) {
   .features > div { grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 28px; padding: 18px 0; }
   .features > div:last-child { padding-bottom: 0; }
@@ -380,7 +380,7 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
 }
 .privacy-lead, .privacy-online { padding: clamp(22px, 3.5vw, 34px); }
 .privacy-lead h2 { margin-bottom: 10px; }
-.privacy-lead p { color: var(--ink-2); font-size: 1.02rem; line-height: 1.85; }
+.privacy-lead p { color: var(--ink-2); font-size: 1.02rem; line-height: 1.75; }
 .privacy-lead p + p { margin-top: 8px; }
 .backup-line {
   display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px;
@@ -393,12 +393,12 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
 }
 .privacy-online h3 { margin-bottom: 12px; font-size: 1.1rem; }
 .online-list { display: grid; gap: 12px; list-style: none; }
-.online-list li { position: relative; padding-inline-start: 14px; font-size: .98rem; line-height: 1.8; }
+.online-list li { position: relative; padding-inline-start: 14px; font-size: .98rem; line-height: 1.75; }
 .online-list li::before {
   content: ""; position: absolute; inset-inline-start: 0; top: .7em;
   width: 5px; height: 5px; border-radius: 50%; background: var(--brand-fill);
 }
-.online-list b { display: block; font-size: 1rem; line-height: 1.6; }
+.online-list b { display: block; font-size: 1rem; line-height: 1.7; }
 .online-list span { color: var(--ink-2); }
 .privacy-note { margin-top: 14px; font-size: .9rem; color: var(--ink-3); }
 @media (min-width: 860px) {
@@ -420,14 +420,14 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
   padding: 18px; border: 1px solid var(--line); border-radius: var(--r-lg);
   background: var(--surface);
 }
-.install dt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 1.08rem; font-weight: 700; }
+.install dt { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--font-arabic); font-size: 1.08rem; font-weight: 600; letter-spacing: 0; line-height: 1.50; }
 .plat {
   padding: 1px 8px; border-radius: var(--r-sm);
   background: var(--brand-soft); color: var(--brand);
   font-family: var(--font-word); font-size: .8125rem; line-height: 1.7;
   font-weight: 700; letter-spacing: .01em;
 }
-.install dd { color: var(--ink-2); font-size: 1rem; line-height: 1.85; }
+.install dd { color: var(--ink-2); font-size: 1rem; line-height: 1.75; }
 @media (min-width: 900px) { .install { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; } }
 
 /* ── FAQ: one quiet card, native details ──────────────────────── */
@@ -441,7 +441,7 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
   display: flex; align-items: center; gap: 12px;
   min-height: 56px; padding: 12px 22px;
   cursor: pointer; list-style: none;
-  font-size: 1.05rem; font-weight: 600; line-height: 1.6;
+  font-size: 1.05rem; font-weight: 600; letter-spacing: 0; line-height: 1.50;
 }
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after {
@@ -451,7 +451,7 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
 }
 .faq details[open] summary::after { content: "−"; color: var(--brand); }
 .faq summary:hover { background: var(--surface-2); }
-.faq details p { padding: 0 22px 22px; color: var(--ink-2); font-size: 1rem; line-height: 1.85; }
+.faq details p { padding: 0 22px 22px; color: var(--ink-2); font-size: 1rem; line-height: 1.75; }
 
 /* ── Final call: a tinted card, not a dark band ───────────────── */
 /* ── The community invitation ───────────────────────────────────
@@ -469,7 +469,7 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
 .community-mark svg {
   width: 22px; height: 22px; fill: currentColor; stroke: none;
 }
-.community-kicker { margin-bottom: 2px; color: var(--ink-3); font-size: .82rem; font-weight: 700; letter-spacing: .04em; }
+.community-kicker { margin-bottom: 2px; color: var(--ink-3); font-size: .82rem; font-weight: 700; letter-spacing: 0; }
 .community-copy h2 { font-size: clamp(1.25rem, 1.1rem + .7vw, 1.55rem); line-height: 1.5; }
 .community-copy p { margin-top: 4px; color: var(--ink-2); font-size: .98rem; line-height: 1.75; }
 .community-cta .btn { grid-column: 2; justify-self: start; }
@@ -486,7 +486,7 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
   border: 1px solid color-mix(in srgb, var(--brand) 14%, transparent);
   border-radius: calc(var(--r-lg) + 4px);
 }
-.final h2 { font-size: clamp(1.45rem, 1.2rem + 1.5vw, 2rem); line-height: 1.55; }
+.final h2 { font-size: clamp(1.45rem, 1.2rem + 1.5vw, 2rem); line-height: 1.50; }
 .final p { margin-top: 8px; color: var(--ink-2); font-size: 1.02rem; }
 .final .btn { justify-self: start; }
 @media (min-width: 820px) {

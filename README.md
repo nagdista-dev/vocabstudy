@@ -156,8 +156,8 @@ Read the complete machine-readable sources here:
 - **Backup & export**: one-file backup saved wherever you choose, restore by merge or replace, CSV.
 
 **Made for long study days**
-- Calm light design; **Atkinson Hyperlegible** so look-alike letters
-  (l I 1, rn m) are never confused.
+- Calm light design; **Atkinson Hyperlegible Next** — the one Latin face
+  for the whole UI — so look-alike letters (l I 1, rn m) are never confused.
 - Break reminders, real study time, daily goal, streak, text size, accent colour.
 - Full keyboard control; bottom navigation on phones.
 

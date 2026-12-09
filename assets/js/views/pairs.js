@@ -207,10 +207,10 @@
       <li class="pairs-item">
         <a class="pairs-card" href="#/pairs/${encodeURIComponent(p.id)}">
           <span class="pairs-card-words${longPair(p) ? " is-long" : ""}">
-            <span class="pairs-card-side is-a"><span class="pairs-tag" aria-hidden="true">A</span><span class="pairs-card-word">${VS.cap(p.a)}</span></span>
+            <span class="pairs-card-side is-a"><span class="pairs-tag" aria-hidden="true">A</span><span class="pairs-card-word" lang="en">${VS.cap(p.a)}</span></span>
             <span class="sr-only"> and </span>
             <span class="pairs-vs" aria-hidden="true">vs</span>
-            <span class="pairs-card-side is-b"><span class="pairs-tag" aria-hidden="true">B</span><span class="pairs-card-word">${VS.cap(p.b)}</span></span>
+            <span class="pairs-card-side is-b"><span class="pairs-tag" aria-hidden="true">B</span><span class="pairs-card-word" lang="en">${VS.cap(p.b)}</span></span>
           </span>
           <span class="pairs-card-diff" dir="auto">${lead(p)}</span>
           <span class="pairs-card-meta">
@@ -270,7 +270,7 @@
     return html`
       <section class="pairs-use is-${side}" aria-labelledby="pairsUse${isA ? "A" : "B"}">
         <div class="pairs-use-head">
-          <h2 id="pairsUse${isA ? "A" : "B"}">When to use “${VS.cap(word)}”</h2>
+          <h2 id="pairsUse${isA ? "A" : "B"}">When to use <span lang="en">“${VS.cap(word)}”</span></h2>
           ${VS.ui.speakButton(word, "Hear “" + word + "”")}
         </div>
         ${when ? html`<p dir="auto">${when}</p>` : ""}
@@ -317,13 +317,13 @@
           <h1 class="pairs-hero${longPair(p) ? " is-long" : ""}">
             <span class="pairs-hero-side is-a">
               <span class="pairs-tag" aria-hidden="true">A</span>
-              <span class="pairs-hero-word">${VS.cap(p.a)}</span>
+              <span class="pairs-hero-word" lang="en">${VS.cap(p.a)}</span>
             </span>
             <span class="sr-only"> and </span>
             <span class="pairs-vs" aria-hidden="true">vs</span>
             <span class="pairs-hero-side is-b">
               <span class="pairs-tag" aria-hidden="true">B</span>
-              <span class="pairs-hero-word">${VS.cap(p.b)}</span>
+              <span class="pairs-hero-word" lang="en">${VS.cap(p.b)}</span>
             </span>
           </h1>
 

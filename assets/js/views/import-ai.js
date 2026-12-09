@@ -91,14 +91,14 @@
               <details class="ai-row-details">
                 <summary class="ai-row-summary">
                   <span class="ai-row-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
-                  <span class="ai-row-title"><b>${VS.cap(r.word)}</b>
+                  <span class="ai-row-title"><b lang="en">${VS.cap(r.word)}</b>
                     ${r.sense ? html`<i class="ai-row-sense">${r.sense}</i>` : ""}
                     <span class="ai-row-meta">${aiRowMeta(r)}</span></span>
                   <span class="ai-row-status is-${info.kind}" data-ai-status>${icon(AI_STATUS_ICON[info.kind] || "info", "icon-sm")}${info.text}</span>
                   <span class="ai-row-chev" aria-hidden="true">${icon("chevron-right", "icon-sm")}</span>
                 </summary>
                 <div class="ai-row-body">
-                  ${r.context ? html`<p class="ai-row-context">${icon("book", "icon-sm")}<span dir="auto">${r.context}</span></p>` : ""}
+                  ${r.context ? html`<p class="ai-row-context">${icon("book", "icon-sm")}<span ${VS.isArabicTyping(r.context) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>${r.context}</span></p>` : ""}
                   <div class="ai-row-fields">
                     <label class="ai-field"><span>Arabic</span>
                       <input dir="rtl" lang="ar" data-ai-row="${i}" data-ai-k="arabic" value="${r.arabic || ""}" placeholder="المعنى بالعربية" aria-label="Arabic meaning of ${r.word}"></label>
@@ -275,13 +275,14 @@
   function aiStepHead(n, step) {
     const done = n < step;
     const id = "aiStepTitle" + n;
+    const receipt = aiReceipt(n);
     return html`
       <div class="ai-flow-head">
         <span class="ai-flow-n" aria-hidden="true">${done ? icon("check", "icon-sm") : n}</span>
         <div class="ai-flow-headtext">
           <h3 class="ai-flow-title" id="${id}" tabindex="-1">${aiStepTitle(n)}</h3>
           <p class="ai-flow-desc">${aiStepDesc(n)}</p>
-          <p class="ai-flow-receipt" data-ai-receipt="${n}">${aiReceipt(n)}</p>
+          <p class="ai-flow-receipt" data-ai-receipt="${n}" ${VS.isArabicTyping(receipt) ? VS.raw('lang="ar" dir="rtl"') : ""}>${receipt}</p>
         </div>
         ${n < 4 ? html`<button class="ai-flow-edit" type="button" data-action="ai-step" data-step="${n}"
           aria-label="Edit step ${n}: ${aiStepTitle(n)}">Edit</button>` : ""}
@@ -343,7 +344,12 @@
       const panel = li.querySelector(".ai-flow-panel");
       if (panel) panel.hidden = !current;
       const receipt = li.querySelector("[data-ai-receipt]");
-      if (receipt && i < n) receipt.textContent = aiReceipt(i);
+      if (receipt && i < n) {
+        const txt = aiReceipt(i);
+        receipt.textContent = txt;
+        if (VS.isArabicTyping(txt)) { receipt.setAttribute("lang", "ar"); receipt.setAttribute("dir", "rtl"); }
+        else { receipt.removeAttribute("lang"); receipt.removeAttribute("dir"); }
+      }
     });
     const live = VS.$("[data-ai-live]", root);
     if (live && n !== prev) {

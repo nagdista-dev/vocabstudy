@@ -125,16 +125,16 @@
      elegance of a book plate. Newsreader is the reading voice — the
      definition, the sense, the labels and the example. Caveat writes
      only the two asides a person would add by hand; Aref Ruqaa writes
-     the Arabic; Bricolage is the printed wordmark; Atkinson is kept for
-     the rubber postmark. */
+     the Arabic; Atkinson is the printed wordmark and the rubber
+     postmark. */
   const FACE = {
-    written: "'Instrument Serif', 'Newsreader', 'Charis SIL', Georgia, serif",
-    body: "'Newsreader', 'Charis SIL', 'Doulos SIL', Georgia, serif",
-    hand: "'Caveat', 'Instrument Serif', 'Charis SIL', cursive",
+    written: "'Instrument Serif', 'Newsreader', 'Noto Serif', Georgia, serif",
+    body: "'Newsreader', 'Noto Serif', 'Doulos SIL', Georgia, serif",
+    hand: "'Caveat', 'Instrument Serif', 'Noto Serif', cursive",
     arabic: "'Aref Ruqaa', 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif",
-    label: "'Newsreader', 'Charis SIL', Georgia, serif",
-    ipa: "'Charis SIL', 'Doulos SIL', 'Noto Serif', Georgia, serif",
-    display: "'Bricolage Grotesque', 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
+    label: "'Newsreader', 'Noto Serif', Georgia, serif",
+    ipa: "'Noto Serif', 'Doulos SIL', Georgia, serif",
+    display: "'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif",
     mark: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', 'Segoe UI', system-ui, sans-serif",
   };
 

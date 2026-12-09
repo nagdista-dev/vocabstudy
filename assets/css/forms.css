@@ -18,8 +18,21 @@
   color: var(--ink); font: inherit; font-size: var(--text-md); font-weight: 400;
 }
 /* Textareas never resize by hand (a dragged box breaks the layout); they grow with the text instead. */
-.form-field textarea { resize: none; field-sizing: content; min-height: 72px; max-height: 240px; line-height: 1.5; }
+.form-field textarea { resize: none; field-sizing: content; min-height: 72px; max-height: 240px; line-height: 1.6; }
 .form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--brand); }
+/* Arabic in a field: base.css [lang="ar"] (0,1,0) loses to the class rule
+   above (0,1,1), and font:inherit resets the face — so restate it here at
+   class+attribute specificity: Plex, scaled, lh 1.7, no tracking. */
+.form-field input[lang="ar"] {
+  font-family: var(--font-arabic);
+  font-size: calc(var(--text-md) * var(--arabic-scale));
+  line-height: 1.7; letter-spacing: 0;
+}
+/* The pronunciation field types IPA (import.js in the Type form and
+   import-ai.js in the AI review emit data-ai-k="ipa"), so it takes the
+   dictionary face, not the body face. Both wrappers give (0,2,1): the
+   Type form is .word-form > label.form-field > input. */
+.form-field input[data-ai-k="ipa"], .ai-row-fields input[data-ai-k="ipa"] { font-family: var(--font-ipa); font-weight: 400; }
 .check { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 34px; font-size: var(--text-sm); cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--brand-fill); }
 
@@ -36,13 +49,29 @@
   input, select, textarea, .note textarea { font-size: max(16px, 1em); }
   .speak-btn { width: 46px; height: 46px; }
   .badge { height: 26px; font-size: var(--text-badge); }
-  .hint { font-size: var(--text-xs); }
+}
+
+/* Dense fields on touch screens — the ONE coarse-pointer sizing mechanism
+   (the per-view list that was in import.css is gone). 17px stops the iOS
+   focus zoom in the dense review / paste / capture fields whose desktop
+   size is 15px. :not([lang="ar"]) raises specificity so these class-level
+   selectors beat the later-loading per-view 15px rules (forms.css loads
+   first), and excludes Arabic fields, which keep their scaled size from
+   their own [lang="ar"] rules. */
+@media (pointer: coarse) {
+  .ai-row-fields input:not([lang="ar"]),
+  .ai-row-fields textarea:not([lang="ar"]),
+  .ai-fill-input:not([lang="ar"]),
+  .wallet-keep-sentence textarea:not([lang="ar"]),
+  .ai-add-words textarea:not([lang="ar"]),
+  .ai-in input:not([lang="ar"]),
+  .ai-in select:not([lang="ar"]) { font-size: 17px; }
 }
 
 /* Goes with / Similar — one phrase per chip, never one dotted paragraph.
    The label stays quiet; the words are the thing to read. */
 .rel { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 6px 8px; max-width: 100%; min-width: 0; }
-.rel-label { flex: none; font-size: var(--text-xs); font-weight: 700; letter-spacing: .02em; color: var(--ink-3); }
+.rel-label { flex: none; font-size: var(--text-xs); font-weight: 600; letter-spacing: .02em; color: var(--ink-3); }
 .rel-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-width: 0; }
 .rel-chip {
   display: inline-flex; align-items: center; padding: 2px 9px;
@@ -119,7 +148,7 @@
 .word-pop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 32px; }
 .word-pop-word {
   margin: 0; min-width: 0; overflow-wrap: anywhere;
-  font-size: var(--text-lg); font-weight: 700; line-height: 1.2; letter-spacing: -.01em;
+  font-size: var(--text-lg); font-weight: 600; line-height: 1.25; letter-spacing: 0;
 }
 .word-pop-head .speak-btn { flex: none; margin: -6px -4px -6px 0; }
 
@@ -131,7 +160,7 @@
 .word-pop-ar {
   margin: 0; text-align: right; color: var(--ink); overflow-wrap: anywhere;
   font-family: var(--font-arabic); font-weight: 600;
-  font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: 1.5;
+  font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: 1.7;
 }
 /* Other meanings: one row per part of speech. The English label holds a
    fixed column on the left (the interface is English); the Arabic terms
@@ -184,7 +213,7 @@
 
 /* "Already in your library", while typing a new word */
 .dup-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin-top: var(--s-2);
-  font-size: var(--text-sm); color: var(--ink-2); }
+  font-size: var(--text-sm); font-weight: 500; color: var(--ink-2); }
 .dup-note .icon { color: var(--good); }
 .dup-note a { font-weight: 600; }
 .dup-note[hidden] { display: none; }

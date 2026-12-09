@@ -37,7 +37,7 @@
     const sense = VS.ui.senseOf(w);
     const name = side === "ar"
       ? w.arabic + ", Arabic meaning"
-      : VS.cap(w.word) + (sense ? " (" + sense.toLowerCase() + ")" : "") + ", English word";
+      : VS.cap(w.word) + (sense ? " (" + sense.toLowerCase().replace(/\bi\b/g, "I") + ")" : "") + ", English word";
     return name + (state === "done" ? ", matched" : state === "on" ? ", selected" : "");
   }
 
@@ -52,7 +52,7 @@
       <button class="tile tile-${side} ${done ? "is-done" : ""} ${fresh ? "just-matched" : ""} ${on ? "is-on" : ""} ${wrong ? "is-wrong" : ""}" type="button" data-action="pick" data-side="${side}" data-id="${w.id}"
               ${done ? "disabled" : ""} ${done ? "" : html`aria-pressed="${on}"`} aria-label="${tileLabel(w, side, state)}">
         ${side === "ar" ? html`<span class="tile-text"><span class="tile-artext" lang="ar" dir="rtl">${w.arabic}</span></span>`
-                        : html`<span class="tile-text"><span class="tile-word">${VS.cap(w.word)}</span>${VS.ui.senseOf(w) ? html`<span class="tile-sense">${VS.ui.senseOf(w).toLowerCase()}</span>` : ""}</span>`}
+                        : html`<span class="tile-text"><span class="tile-word" lang="en">${VS.cap(w.word)}</span>${VS.ui.senseOf(w) ? html`<span class="tile-sense">${VS.ui.senseOf(w).toLowerCase().replace(/\bi\b/g, "I")}</span>` : ""}</span>`}
         <span class="tile-mark" aria-hidden="true">${mark}</span>
       </button>`;
   }
@@ -77,16 +77,16 @@
     if (s.wrongPair) {
       const en = VS.byId[s.wrongPair.en], ar = VS.byId[s.wrongPair.ar];
       if (en && ar) return html`<span class="match-status-icon is-bad">${icon("x", "icon-sm")}</span>
-        <span><b class="match-status-bad">Not a pair.</b> ${VS.cap(en.word)} means <bdi lang="ar" dir="rtl">${en.arabic}</bdi> — you chose <bdi lang="ar" dir="rtl">${ar.arabic}</bdi>.</span>`;
+        <span><b class="match-status-bad">Not a pair.</b> <span lang="en">${VS.cap(en.word)}</span> means <bdi lang="ar" dir="rtl">${en.arabic}</bdi> — you chose <bdi lang="ar" dir="rtl">${ar.arabic}</bdi>.</span>`;
     }
     if (s.lastCorrect) {
       const en = VS.byId[s.lastCorrect.en];
       if (en) return html`<span class="match-status-icon is-good">${icon("check", "icon-sm")}</span>
-        <span><b>Correct.</b> ${VS.cap(en.word)} means <bdi lang="ar" dir="rtl">${en.arabic}</bdi>.</span>`;
+        <span><b>Correct.</b> <span lang="en">${VS.cap(en.word)}</span> means <bdi lang="ar" dir="rtl">${en.arabic}</bdi>.</span>`;
     }
     if (s.pick.en) {
       const en = VS.byId[s.pick.en];
-      if (en) return html`<span><b>${VS.cap(en.word)}</b> — now tap its meaning.</span>`;
+      if (en) return html`<span><b><span lang="en">${VS.cap(en.word)}</span></b> — now tap its meaning.</span>`;
     }
     if (s.pick.ar) {
       const ar = VS.byId[s.pick.ar];

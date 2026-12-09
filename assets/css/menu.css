@@ -52,8 +52,8 @@
   padding: var(--s-4) var(--s-5);
 }
 .index-head-copy { grid-area: copy; display: grid; gap: 2px; min-width: 0; }
-.index-head h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.1; letter-spacing: -.02em; }
-.index-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); line-height: 1.4; }
+.index-head h2 { margin: 0; font-family: var(--font-body); font-size: var(--text-xl); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
+.index-note { margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.4; }
 .index-close { grid-area: close; justify-self: end; align-self: start; }
 
 /* The one field in the map: paper inside the surface head, so it reads as
@@ -68,7 +68,7 @@
   display: inline-flex; align-items: center; height: 24px; padding: 0 6px;
   border: 1px solid var(--line); border-radius: var(--r-sm);
   background: var(--surface); color: var(--ink-3);
-  font: 600 var(--text-xs)/1 var(--font-body); letter-spacing: .01em;
+  font: 600 var(--text-xs)/1 var(--font-mono); letter-spacing: .01em;
   pointer-events: none; white-space: nowrap;
 }
 .index-search-clear {
@@ -115,8 +115,8 @@
   padding-bottom: var(--s-2); border-bottom: 1px solid var(--line);
 }
 .index-group-head h3 {
-  margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 700;
-  letter-spacing: .06em; text-transform: uppercase;
+  margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
+  letter-spacing: .06em; line-height: 1.30; text-transform: uppercase;
 }
 .index-links { display: grid; gap: 1px; padding-top: var(--s-2); }
 
@@ -135,14 +135,14 @@
 .index-link:hover .index-link-ico,
 .index-link[aria-current="page"] .index-link-ico { color: var(--brand); }
 .index-link-copy { display: grid; gap: 1px; min-width: 0; }
-.index-link-label { color: var(--ink); font-size: var(--text-sm); font-weight: 700; line-height: 1.25; }
+.index-link-label { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.25; }
 .index-link[aria-current="page"] .index-link-label { color: var(--brand); }
-.index-link-detail { color: var(--ink-3); font-size: var(--text-xs); line-height: 1.35; overflow-wrap: anywhere; }
+.index-link-detail { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.35; overflow-wrap: anywhere; }
 .index-link-end { display: flex; align-items: center; gap: var(--s-2); }
 .index-count {
   min-width: 22px; height: 22px; padding: 0 6px; border-radius: var(--r-sm);
   background: var(--mark); color: var(--on-mark);
-  font: 700 var(--text-badge)/22px var(--font-body); text-align: center;
+  font: 600 var(--text-badge)/22px var(--font-body); text-align: center;
   font-variant-numeric: tabular-nums;
 }
 .index-link-go { color: var(--ink-3); }
@@ -171,7 +171,7 @@
   grid-column: 1 / -1; grid-row: 2;
   display: flex; align-items: center; gap: var(--s-2); margin: 0;
   max-width: none; padding-top: var(--s-2); border-top: 1px solid var(--line);
-  color: var(--ink-3); font-size: var(--text-xs); line-height: 1.5;
+  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.5;
 }
 .index-promise .icon { flex: none; margin-top: 1px; }
 
@@ -249,7 +249,7 @@
   .index-jump button:hover { color: var(--ink); }
   /* No rule under the tabs: the current group is brand ink and a step
      heavier, which names it without drawing a line across the sheet. */
-  .index-jump button[aria-current="true"] { color: var(--brand); font-weight: 700; }
+  .index-jump button[aria-current="true"] { color: var(--brand); font-weight: 600; }
   .index-dialog[data-searching="true"] .index-jump { display: none; }
   .index-main, .index-rail { display: contents; }
   .index-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5); }
@@ -257,7 +257,7 @@
 }
 @media (max-width: 599px) {
   .index-dialog { width: 100%; max-height: 90dvh; }
-  .index-head h2 { font-size: var(--text-lg); }
+  .index-head h2 { font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
   /* No top padding: the sticky group head must meet the scrollport edge,
      or the row above it shows in the gap while the map scrolls. */
   .index-body { padding: 0 var(--gutter) var(--s-5); scroll-padding-top: 64px; }
@@ -292,7 +292,7 @@
     padding: var(--s-2) var(--gutter) var(--s-1);
   }
   .index-head-copy { gap: 0; }
-  .index-head h2 { font-size: var(--text-lg); }
+  .index-head h2 { font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
   .index-note { display: none; }
   .index-jump { margin-top: 0; }
   .index-body { padding-top: var(--s-3); }
@@ -337,7 +337,7 @@
   .confirm-foot .btn { flex: 1; }
 }
 .setting { display: grid; gap: var(--s-2); }
-.setting > b { font-size: var(--text-sm); }
+.setting > b { font-size: var(--text-sm); font-weight: 600; line-height: 1.4; }
 .setting .seg { width: fit-content; max-width: 100%; }
 .shortcuts summary { cursor: pointer; }
 .shortcuts dl { display: grid; gap: var(--s-2); margin-top: var(--s-2); }
@@ -346,9 +346,9 @@
 kbd {
   display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: var(--r-sm); text-align: center;
   border: 1px solid var(--line-strong); border-bottom-width: 2px; background: var(--surface);
-  font: 600 var(--text-xs)/1.5 var(--font-body); color: var(--ink-2);
+  font: 600 var(--text-xs)/1.5 var(--font-mono); color: var(--ink-2);
 }
-.sheet-group { font-size: var(--text-xs); color: var(--ink-3); font-weight: 600; letter-spacing: .02em;
+.sheet-group { font-size: var(--text-xs); color: var(--ink-3); font-weight: 600; letter-spacing: 0;
   padding-top: var(--s-3); border-top: 1px solid var(--line); margin-bottom: calc(var(--s-2) * -1); }
 .sheet-body > .sheet-group:first-child { border-top: 0; padding-top: 0; }
 /* Nine accents, all visible: a grid, not a scroller that hides the last
