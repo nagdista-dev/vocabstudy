@@ -151,6 +151,9 @@ corrupt.words = { x: null };
 eq("null progress unpacks to a fresh entry", db.toRecords(corrupt).progress,
   [{ id: "x", box: 0, due: "", right: 0, wrong: 0 }]);
 
+/* The database wears the current name; the legacy name is copy-migrated on open. */
+eq("db name is volish, legacy is vocabstudy", [db.DB_NAME, db.LEGACY_DB_NAME], ["volish", "vocabstudy"]);
+
 /* An acked meta row the state no longer carries is deleted on flush. */
 const ackedExtra = db.fingerprintMap(records);
 ackedExtra.meta.set("futureKey", '"v2"');

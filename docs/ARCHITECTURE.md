@@ -47,7 +47,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 
 ## The database (`core/db.js`, `core/store.js`)
 
-The learner's data lives in one IndexedDB database (`vocabstudy`, v1; internal name retained from the former brand) with
+The learner's data lives in one IndexedDB database (`volish`, v1; the pre-rebrand `vocabstudy` database is copy-migrated into an empty `volish` on first open — verified by counts and record fingerprints, re-checked against the legacy database before it is deleted; a bare rename would orphan learner data) with
 an object store per kind: `library` (the word fields plus a derived `_id`
 and the learner's own `seq` order), `progress` (box, due, right, wrong per
 word), `notes`, `wallet`, `walletFolders`, `pairs` (with its `pairKey`
@@ -59,8 +59,11 @@ Two layers, one job each. `store.js` keeps the whole state in memory and
 every screen reads and mutates it **synchronously**, exactly as before;
 `db.js` is only the storage engine — state→records, records→state, and a
 fingerprint diff so a flush writes just the records that changed, in one
-transaction. `save()` fires the change listeners immediately and queues
-the flush (150 ms debounce, coalescing rapid answers); `VS.store.flush()`
+transaction. `save()` fires the change listeners immediately and flushes
+at once (rapid answers coalesce through the in-flight flush loop, so a
+reload in the old debounce window can no longer lose the last answer —
+and a flush that would delete the whole library is refused unless Start
+over, delete, or import explicitly allowed it); `VS.store.flush()`
 awaits it where the truth matters: pair saves roll back if the write
 fails, and screens that reload after an edit, restore or transfer flush
 first. Loading is async — `VS.store.ready` gates the first render in
@@ -70,12 +73,17 @@ first. Loading is async — `VS.store.ready` gates the first render in
 
 If IndexedDB is unavailable (a `file://` page in a browser that refuses
 it an origin, a hard private mode), the app runs the session in memory
-and says so once — it never falls back to web storage. The one exception
-is history: on the first database boot, a blob left by the old
-localStorage app is read, written to IndexedDB, and deleted only after
-that transaction commits, so an upgrade loses nobody's library.
+and says so in a persistent dismissible bar — it never falls back to web
+storage. The one exception is history: on the first database boot, a blob
+left by the old localStorage app is read, written to IndexedDB, and
+deleted only after that transaction commits; on later boots a surviving
+blob (written by an old-code client) is merged into the live state and
+purged only after the merge is persisted, so an upgrade loses nobody's
+library. A saved state that cannot be normalized blocks all flushing
+instead of defaulting over the database.
 `tools/check.py` bans `localStorage.`/`sessionStorage.`/`indexedDB`
-outside `core/db.js` (the bridge is exactly two touches: read, purge) and
+outside `core/db.js` (the bridge is exactly two touches: read, purge, plus
+the theme mirror) and
 `tools/test_db.js` pins the record mapping and the diff.
 
 ## Load order (`tools/build.py → SCRIPTS`)
@@ -85,7 +93,7 @@ outside `core/db.js` (the bridge is exactly two touches: read, purge) and
 | `core/vs.js` | `VS`, `VS.addWords`, `VS.wordKey`, `VS.arKey`, `VS.wordId`, `VS.findWord`, `VS.findSameWord`, `VS.parseTags`, `VS.allTags`, `VS.html`, `VS.shuffle`, dates, toast |
 | `core/word-forms.js` | `VS.IRREGULAR`, `VS.STAND_INS` (brought ← bring, my ← your) |
 | `core/icons.js` | `VS.icon(name)`, `VS.brandMark` |
-| `core/db.js` | `VS.db` — the IndexedDB engine (`vocabstudy`, schema v1): stores `kv`, `meta`, `library`, `progress`, `notes`, `wallet`, `walletFolders`, `pairs`, `history`; state↔record mapping, the fingerprint diff a flush writes through, and the one-time migration from the old localStorage blob (read, written, verified, deleted) |
+| `core/db.js` | `VS.db` — the IndexedDB engine (`volish`, schema v1; the legacy `vocabstudy` database is fingerprint-verified copy-migrated into an empty target and deleted only if still unchanged): stores `kv`, `meta`, `library`, `progress`, `notes`, `wallet`, `walletFolders`, `pairs`, `history`; state↔record mapping, the fingerprint diff a flush writes through, and the migration from the old localStorage blob (read, written/merged, verified, deleted) |
 | `core/store.js` | `VS.store` — library, progress, spaced repetition, settings, wallet, backup; `ready` (the boot load), `flush()` (database caught up), `loaded()`, `storageMode()` |
 | `core/speech.js` | `VS.speech.say()` — browser voices |
 | `core/listen.js` | `VS.listen.hear()` — speech recognition for Speak |

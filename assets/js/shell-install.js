@@ -15,7 +15,15 @@
   const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
     (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));   // iPadOS reports a Mac
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js")
+      .then((reg) => reg.update().catch(() => {}))
+      .catch(() => {}));
+    // A long-lived tab checks again when it comes back, so a deploy is
+    // offered without waiting for the next cold load.
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState !== "visible") return;
+      navigator.serviceWorker.getRegistration().then((reg) => reg && reg.update().catch(() => {})).catch(() => {});
+    });
     // A new version was published: the new service worker takes over, and we
     // offer a reload instead of switching code under the learner's feet.
     const hadController = !!navigator.serviceWorker.controller;
@@ -25,7 +33,7 @@
          over the export buttons can only lose the sheet the learner
          is working on; the new version can wait for the next screen. */
       if (VS.app && VS.app.current && VS.app.current() === "image") return;
-      if (document.querySelector(".update-bar")) return;
+      if (document.querySelector(".update-bar:not(.storage-bar)")) return;
       const bar = document.createElement("div");
       bar.className = "update-bar";
       bar.setAttribute("role", "status");

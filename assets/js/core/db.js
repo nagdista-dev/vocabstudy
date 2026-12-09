@@ -28,17 +28,31 @@
    false and the app runs for the session in memory. It never falls
    back to web storage: there is exactly one place data lives.
 
-   The two localStorage lines at the bottom are not a backend. They
-   are the one-time bridge for learners whose words still sit in the
-   old blob: on the first IndexedDB boot the blob is read, written
-   here, verified by a committed transaction, and then deleted.
-   Delete readLegacy/purgeLegacy (and their call in store.js) once a
-   release on IndexedDB has shipped to everyone.                  */
+   The blob bridge at the bottom is not a backend. It serves
+   learners whose words still sit in the old localStorage blob: on
+   the first IndexedDB boot the blob is written here, verified by a
+   committed transaction, and then deleted; after that, store.js
+   still merges a surviving blob on every boot (an old-code client
+   may have written words the database never saw) and purges it only
+   once that merge is persisted. A blob that cannot be read is kept.
+
+   The database itself was renamed "vocabstudy" → "volish" at the
+   rebrand. That rename is a copy-migration, never a bare rename:
+   on open, an empty target is filled from the legacy database and
+   verified by per-store counts and record fingerprints (re-checked
+   against the legacy database immediately before deletion); a
+   non-empty target is never overwritten, and a failed migration
+   falls back to the legacy database only while the target is
+   still completely empty.                                        */
 (function () {
   "use strict";
 
-  /* Internal storage name retained from former brand; renaming orphans learner data. */
-  const DB_NAME = "vocabstudy";
+  /* "volish" is the database name now; "vocabstudy" was the pre-rebrand
+     name. Renaming bare would orphan every learner's data, so the legacy
+     database is copy-migrated into an empty target on first open (see
+     migrateLegacyIfNeeded below) and only then deleted. */
+  const DB_NAME = "volish";
+  const LEGACY_DB_NAME = "vocabstudy";
   const DB_VERSION = 1;
 
   /* Store → { keyPath, indexes: { name: [fields, unique] } } */
@@ -215,30 +229,6 @@
 
   let dbPromise = null;
 
-  function openDB() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
-      if (typeof indexedDB === "undefined") { reject(new Error("IndexedDB is not available")); return; }
-      let req;
-      try { req = indexedDB.open(DB_NAME, DB_VERSION); }
-      catch (e) { reject(e); return; }
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        STORES.forEach((name) => {
-          if (db.objectStoreNames.contains(name)) return;
-          const store = db.createObjectStore(name, { keyPath: SCHEMA[name].keyPath });
-          (SCHEMA[name].indexes || []).forEach(([indexName, fields]) => {
-            store.createIndex(indexName, fields);
-          });
-        });
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error || new Error("could not open the database"));
-      req.onblocked = () => reject(new Error("the database is blocked by another tab"));
-    });
-    return dbPromise;
-  }
-
   const request = (req) => new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
@@ -249,6 +239,178 @@
     tx.onerror = () => reject(tx.error);
     tx.onabort = () => reject(tx.error || new Error("the database transaction was aborted"));
   });
+
+  /* Open one database by name, creating the schema on first creation.
+     An existing database at this version keeps its stores untouched. */
+  function openNamed(name) {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === "undefined") { reject(new Error("IndexedDB is not available")); return; }
+      let req;
+      try { req = indexedDB.open(name, DB_VERSION); }
+      catch (e) { reject(e); return; }
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        STORES.forEach((storeName) => {
+          if (db.objectStoreNames.contains(storeName)) return;
+          const store = db.createObjectStore(storeName, { keyPath: SCHEMA[storeName].keyPath });
+          (SCHEMA[storeName].indexes || []).forEach(([indexName, fields]) => {
+            store.createIndex(indexName, fields);
+          });
+        });
+      };
+      req.onsuccess = () => {
+        const db = req.result;
+        // Another tab asked to upgrade or delete: close so we never block it.
+        try {
+          db.onversionchange = () => { try { db.close(); } catch (e) { /* already closed */ } };
+        } catch (e) { /* a handle that refuses handlers still works */ }
+        resolve(db);
+      };
+      req.onerror = () => reject(req.error || new Error("could not open the database"));
+      req.onblocked = () => reject(new Error("the database is blocked by another tab"));
+    });
+  }
+
+  async function readAllStores(dbHandle) {
+    const tx = dbHandle.transaction(STORES, "readonly");
+    const done = txDone(tx);
+    const rowsPromise = Promise.all(STORES.map((storeName) =>
+      request(tx.objectStore(storeName).getAll()).then((rows) => [storeName, rows])))
+      .then((pairs) => Object.fromEntries(pairs));
+    rowsPromise.catch(() => {});   // the transaction's verdict above is the authority
+    await done;
+    return rowsPromise;
+  }
+
+  /* Per-store row counts, plus the settings sentinel loadAll keys on. */
+  function storeCounts(records) {
+    const counts = {};
+    STORES.forEach((storeName) => { counts[storeName] = (records[storeName] || []).length; });
+    counts.hasSentinel = (records.meta || []).some((r) => r.key === "settings");
+    return counts;
+  }
+
+  /* Row counts only (store.count(), no getAll): the cheap emptiness
+     probe the migration keys on, in one readonly transaction. */
+  async function countStores(dbHandle) {
+    const tx = dbHandle.transaction(STORES, "readonly");
+    const done = txDone(tx);
+    const countsPromise = Promise.all(STORES.map((storeName) =>
+      request(tx.objectStore(storeName).count()).then((n) => [storeName, n])))
+      .then((pairs) => Object.fromEntries(pairs));
+    countsPromise.catch(() => {});   // the transaction's verdict above is the authority
+    await done;
+    return countsPromise;
+  }
+
+  const anyRows = (counts) => STORES.some((storeName) => counts[storeName] > 0);
+
+  /* Two fingerprint maps name the same records? (Sizes equal and every
+     key's fingerprint equal, per diff store.) */
+  function fingerprintsEqual(a, b) {
+    return DIFF_STORES.every((storeName) => {
+      const ma = a[storeName], mb = b[storeName];
+      if (!ma || !mb || ma.size !== mb.size) return false;
+      let same = true;
+      ma.forEach((value, key) => { if (mb.get(key) !== value) same = false; });
+      return same;
+    });
+  }
+
+  /* Copy-migration "vocabstudy" → "volish". The contract:
+     • probe the target FIRST, counts only: a non-empty target is
+       returned as-is and the legacy database is not even opened;
+     • copy ONLY into a completely empty target (no meta rows, no
+       library rows, nothing in any store), and ONLY when the legacy
+       database holds at least one row;
+     • write every legacy row in one readwrite transaction across
+       all stores, then verify per-store counts AND record
+       fingerprints against the legacy snapshot;
+     • re-read the legacy database immediately before deleting it,
+       and delete only if its fingerprints still match that verified
+       snapshot (a legacy still being written by an old-code tab is
+       left alone); a blocked delete is ignored — the verified copy
+       is already the home of record;
+     • any failure throws with the legacy database intact; openDB
+       then re-counts the target and keeps it whenever it holds rows. */
+  async function migrateLegacyIfNeeded(targetDb) {
+    let legacyDb = null;
+    try {
+      if (anyRows(await countStores(targetDb))) return targetDb;
+      // Target is empty: does a legacy database exist? Ask the browser
+      // where it can; elsewhere open by name (an empty database created
+      // that way has zero rows everywhere and is treated as absent).
+      if (indexedDB.databases) {
+        let listed = null;
+        try { listed = await indexedDB.databases(); } catch (e) { listed = null; }
+        if (listed && !listed.some((d) => d && d.name === LEGACY_DB_NAME)) return targetDb;
+      }
+      legacyDb = await openNamed(LEGACY_DB_NAME);
+      const legacyRecords = await readAllStores(legacyDb);
+      const legacyCounts = storeCounts(legacyRecords);
+      if (!anyRows(legacyCounts)) {
+        try { legacyDb.close(); } catch (e) { /* already closed */ }
+        return targetDb;
+      }
+      const legacyFingerprints = fingerprintMap(legacyRecords);
+      const tx = targetDb.transaction(STORES, "readwrite");
+      const done = txDone(tx);
+      STORES.forEach((storeName) => {
+        const store = tx.objectStore(storeName);
+        (legacyRecords[storeName] || []).forEach((row) => store.put(row));
+      });
+      await done;
+      const targetRecords = await readAllStores(targetDb);
+      const verifyCounts = storeCounts(targetRecords);
+      if (!STORES.every((storeName) => verifyCounts[storeName] === legacyCounts[storeName]) ||
+          !fingerprintsEqual(fingerprintMap(targetRecords), legacyFingerprints)) {
+        throw new Error("legacy database migration did not copy every row");
+      }
+      // The legacy database may have moved while we copied (an old-code
+      // tab still writing it): delete it only if it is still exactly
+      // the snapshot we verified against.
+      const legacyAgain = await readAllStores(legacyDb);
+      if (!fingerprintsEqual(fingerprintMap(legacyAgain), legacyFingerprints)) {
+        try { legacyDb.close(); } catch (e) { /* already closed */ }
+        return targetDb;
+      }
+      try { legacyDb.close(); } catch (e) { /* already closed */ }
+      legacyDb = null;
+      // Best effort, deliberately not awaited: a tab holding the legacy
+      // database blocks the deletion, and waiting would hang the boot.
+      try {
+        const del = indexedDB.deleteDatabase(LEGACY_DB_NAME);
+        if (del) { del.onsuccess = () => {}; del.onerror = () => {}; del.onblocked = () => {}; }
+      } catch (e) { /* best effort */ }
+      return targetDb;
+    } catch (e) {
+      if (legacyDb) { try { legacyDb.close(); } catch (ignore) { /* already closed */ } }
+      throw e;
+    }
+  }
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = (async () => {
+      if (typeof indexedDB === "undefined") throw new Error("IndexedDB is not available");
+      const targetDb = await openNamed(DB_NAME);
+      try {
+        return await migrateLegacyIfNeeded(targetDb);
+      } catch (e) {
+        // Migration failed with the legacy database intact. Keep the
+        // target whenever it holds rows (even a verified copy whose
+        // delete/verify step failed); run on the legacy database only
+        // while the target is still completely empty. A non-empty
+        // target is never closed to fall back.
+        let targetCounts = null;
+        try { targetCounts = await countStores(targetDb); } catch (ignore) { targetCounts = null; }
+        if (targetCounts && anyRows(targetCounts)) return targetDb;
+        try { targetDb.close(); } catch (ignore) { /* already closed */ }
+        return openNamed(LEGACY_DB_NAME);
+      }
+    })();
+    return dbPromise;
+  }
 
   async function withDb(mode, stores, run) {
     const db = await openDB();
@@ -335,15 +497,17 @@
     })(),
     loadAll, applyDiff, kvGet, kvSet, kvDel,
     toRecords, toState, fingerprintMap, emptyFingerprints, diffRecords,
-    META_KEYS, STORES, DIFF_STORES,
+    META_KEYS, STORES, DIFF_STORES, DB_NAME, LEGACY_DB_NAME,
   };
 
-  /* ── The one-time legacy bridge ─────────────────────────────────
-     The pre-IndexedDB app kept everything under this key. Read once
-     on the first database boot, written to IndexedDB by store.js,
-     and removed only after that write commits. With the theme mirror
-     below these are the only web-storage touches in the shipped app;
-     check.py permits them nowhere else. */
+  /* ── The legacy blob bridge ─────────────────────────────────────
+     The pre-IndexedDB app kept everything under this key. On the
+     first database boot it is written to IndexedDB by store.js and
+     removed only after that write commits; on later boots a
+     surviving blob (written by an old-code client) is merged by
+     store.js and removed only after the merge is persisted. With
+     the theme mirror below these are the only web-storage touches
+     in the shipped app; check.py permits them nowhere else. */
   const LEGACY_KEY = "vocabstudy";
   VS.db.readLegacy = () => {
     try { return localStorage.getItem(LEGACY_KEY); } catch (e) { return null; }

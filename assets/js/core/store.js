@@ -69,6 +69,12 @@
      learner can rename either, make more, and move slips between them. The
      id never changes, so a link keeps working after a rename. */
   function normalizeSaved(saved) {
+    /* Fail safe, never default: a caller that gets null keeps the
+       database (and any legacy blob) untouched instead of flushing
+       session defaults over real words. Missing or throwing split-file
+       normalizers are exactly the failure this guards against. */
+    if (!VS.store || typeof VS.store._normalizeWallet !== "function" ||
+        typeof VS.store._normalizePairs !== "function") return null;
     try {
       const st = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), saved, {
         settings: Object.assign({}, DEFAULTS.settings, saved && saved.settings),
@@ -99,7 +105,7 @@
       if (g && ![20, 50, 100, 200].includes(g)) st.settings.dailyGoal = g < 75 ? 50 : g < 150 ? 100 : g <= 150 ? 100 : 200;
       return st;
     } catch (e) {
-      return JSON.parse(JSON.stringify(DEFAULTS));
+      return null;
     }
   }
 
@@ -123,8 +129,9 @@
      state for the session and resolves true: memory is the mode,
      announced at boot, not a silent fallback. */
   let acked = null;                    // fingerprints the database last confirmed
-  let persistTimer = 0;
   let persistDirty = false;
+  let persistSeq = 0;                  // monotonic: incremented on every schedulePersist()
+  let destructiveSeq = 0;              // sequence from which a whole-library delete is permitted (0 = none, see _allowDestructiveFlush)
   let flushing = null;                 // the in-flight flush promise, if any
   let loadedFlag = false;
   let persistBlocked = false;          // the database could not be read at boot: session only, DB untouched
@@ -135,22 +142,25 @@
   }
 
   function schedulePersist() {
+    /* Flush now, not after a debounce: a reload inside the old 150 ms
+       window lost the last answer. Rapid saves still coalesce through
+       the in-flight flush loop below (it re-reads state while dirty). */
+    persistSeq++;
     persistDirty = true;
-    clearTimeout(persistTimer);
-    persistTimer = setTimeout(() => { flushPersist(); }, 150);
+    flushPersist();
   }
 
   function flushPersist() {
     if (flushing) return flushing;
     flushing = (async () => {
-      clearTimeout(persistTimer);
       if (!loadedFlag) return true;   // pre-boot: never write the default state over the database
       if (!VS.db.available || persistBlocked) { persistDirty = false; return true; }
       let ok = true;
       while (persistDirty) {
         persistDirty = false;
-        let records, diff;
+        let records, diff, seqAtClone;
         try {
+          seqAtClone = persistSeq;
           const snap = JSON.parse(JSON.stringify(state));
           records = VS.db.toRecords(snap);
           diff = VS.db.diffRecords(records, acked);
@@ -160,13 +170,32 @@
           notifyPersistError(e);
           break;
         }
-        if (diff.empty) continue;
+        /* Last line of defence against a bad state emptying the library
+           (see normalizeSaved): only an explicit, sequence-tagged
+           permission from Start over / delete / import may delete every
+           word. The permission covers the next scheduled flush
+           iteration and is spent by it — on an empty diff or a
+           successful write — but never by a failed write, so a retry
+           of the same deliberate delete stays permitted. */
+        const eligible = destructiveSeq !== 0 && seqAtClone >= destructiveSeq;
+        if (diff.empty) {
+          if (eligible) destructiveSeq = 0;
+          continue;
+        }
+        if (!eligible && acked && acked.library && acked.library.size > 0 &&
+            records.library.length === 0 && (diff.deletes.library || []).length > 0) {
+          ok = false;
+          persistDirty = true;         // retry on the next save/flush
+          notifyPersistError(new Error("refusing to delete the whole library"));
+          break;
+        }
         try {
           await VS.db.applyDiff(diff);
           acked = VS.db.fingerprintMap(records);
+          if (eligible) destructiveSeq = 0;
         } catch (e) {
           ok = false;
-          persistDirty = true;         // retry on the next save/flush
+          persistDirty = true;         // retry on the next save/flush (permission kept)
           notifyPersistError(e);
           break;
         }
@@ -177,10 +206,10 @@
     return flushing;
   }
 
-  /* Closing the tab must not strand the last answer: flush now
-     instead of waiting out the debounce. Best effort only — a
-     transaction started here may still lose the race with unload,
-     which is why the debounce stays short. */
+  /* Closing the tab must not strand the last answer: flush again on
+     hide/unload. Saves already flush immediately (no debounce window
+     for a reload to slip through); this is belt and braces, and still
+     best effort — a transaction started here may lose the race. */
   window.addEventListener("pagehide", () => { flushPersist(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) flushPersist(); });
 
@@ -483,6 +512,7 @@
       state = JSON.parse(JSON.stringify(DEFAULTS));
       lastUndo = null;
       VS.removeWords(ids);
+      destructiveSeq = persistSeq + 1; // Start over is the deliberate whole-library delete (next scheduled flush)
       save();
       return ids.length;
     },
@@ -514,6 +544,7 @@
   VS.store._setState = (v) => { state = v; };
   VS.store._clearUndo = () => { lastUndo = null; };
   VS.store._flush = flushPersist;
+  VS.store._allowDestructiveFlush = () => { destructiveSeq = persistSeq + 1; };
   VS.store._DEFAULTS = DEFAULTS;
   VS.store._save = save;
   VS.store._plain = plain;
@@ -525,18 +556,42 @@
 
   /* ── Boot: the state loads (async) before any screen draws ────
      Priority: the IndexedDB database, then the old localStorage
-     blob (migrated once, below, then deleted), then a fresh start.
-     If the database opens but cannot be read, this visit runs in
-     memory and the database is left untouched — overwriting it with
-     defaults would be the one unforgivable outcome. */
+     blob (migrated on first database boot, and merged on every boot
+     while it survives, below), then a fresh start.
+     If the database opens but cannot be read — or its saved state
+     cannot be normalized — this visit runs in memory and the
+     database is left untouched: overwriting it with defaults would
+     be the one unforgivable outcome. */
   VS.store.ready = (async () => {
+    /* The wallet/pairs normalizers live in split files loaded after
+       this one. Database reads are async, so boot can reach the
+       normalize step before those files have run; wait briefly for
+       them (they normally arrive within a tick or two) rather than
+       normalizing blind. After the timeout, proceed regardless —
+       normalizeSaved fails safe (null) when they are absent. */
+    const normalizersDeadline = Date.now() + 3000;
+    while (Date.now() < normalizersDeadline) {
+      if (VS.store && typeof VS.store._normalizeWallet === "function" &&
+          typeof VS.store._normalizePairs === "function") break;
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    }
     await VS.db.ready;
     let migratedUnpurged = false;
+    let mergedUnpurged = false;
     if (VS.db.available) {
       const loaded = await VS.db.loadAll().catch(() => null);
       if (loaded && loaded.hasData) {
-        state = normalizeSaved(loaded.state);
+        const normalized = normalizeSaved(loaded.state);
         acked = VS.db.fingerprintMap(loaded.records);
+        if (normalized) {
+          state = normalized;
+        } else {
+          // Saved words exist but could not be read safely: keep the
+          // fingerprints (for the record) but block every flush, so
+          // session defaults can never be written over the database.
+          persistBlocked = true;
+          notifyPersistError(new Error("saved data could not be read safely"));
+        }
       } else if (loaded) {
         acked = VS.db.emptyFingerprints();
         // First database boot. A learner upgrading from the old
@@ -576,9 +631,54 @@
     Object.keys(state.notes).forEach((id) => { if (!VS.byId[id]) delete state.notes[id]; });
     delete state.settings.showSample;
 
+    /* Loaded from here on: the legacy merge below saves through the
+       real flush queue, so the purge chained at the end of boot waits
+       for the merged state to actually reach the database. */
     loadedFlag = true;
+
+    /* Legacy merge-always bridge: a blob left by an old-code client can
+       hold words the database never saw (once IndexedDB has data the
+       blob used to be ignored forever). Merge it into the live state
+       on every boot while it exists, and purge it only once the merged
+       state is persisted below. A blob that cannot be read or
+       normalized is kept untouched for the next attempt. On a first
+       database boot the migration above already wrote + purged the
+       blob, so readLegacy() is empty here and this step no-ops. */
+    try {
+      const legacyBlob = typeof VS.db.readLegacy === "function" ? VS.db.readLegacy() : null;
+      if (legacyBlob) {
+        let legacyState = null;
+        try { legacyState = normalizeSaved(JSON.parse(legacyBlob)); } catch (e) { legacyState = null; }
+        if (legacyState) {
+          if (!state.settings.level && legacyState.settings && legacyState.settings.level) {
+            state.settings.level = legacyState.settings.level;
+          }
+          if (!state.settings.dialect && legacyState.settings && legacyState.settings.dialect) {
+            state.settings.dialect = legacyState.settings.dialect;
+          }
+          const payload = {
+            app: "volish",
+            words: legacyState.words, library: legacyState.library, notes: legacyState.notes,
+            history: legacyState.history, done: legacyState.done, streak: legacyState.streak,
+            pairs: legacyState.pairs, wallet: legacyState.wallet, walletFolders: legacyState.walletFolders,
+            readArticles: legacyState.readArticles, savedArticles: legacyState.savedArticles,
+          };
+          try {
+            if (typeof VS.store.mergeJSON === "function" &&
+                VS.store.mergeJSON(JSON.stringify(payload))) mergedUnpurged = true;
+          } catch (e) { /* a failed merge must not break boot; the blob stays */ }
+        }
+      }
+    } catch (e) { /* the legacy bridge must not break boot */ }
+
     schedulePersist();   // first-visit sentinel + migration/normalization cleanup
-    if (migratedUnpurged) flushPersist().then((ok) => { if (ok) VS.db.purgeLegacy(); });
+    if (migratedUnpurged || mergedUnpurged) {
+      flushPersist().then((ok) => {
+        // A blocked/memory flush reports true without writing anything:
+        // purging then would delete the only copy. Purge only on a real write.
+        if (ok && VS.db.available && !persistBlocked) VS.db.purgeLegacy();
+      });
+    }
     return true;
   })();
 })();

@@ -145,6 +145,7 @@
       delete VS.store._state().app; delete VS.store._state().version; delete VS.store._state().exported;
       VS.store._normalizeWallet(VS.store._state());
       VS.store._normalizePairs(VS.store._state());
+      VS.store._allowDestructiveFlush();   // replacing the state may legitimately empty the library
       VS.store._save();
       return true;
     },
@@ -450,6 +451,7 @@
       VS.store._state().library = VS.store._state().library.filter((x) => !gone.has(VS.idOf(x)));
       gone.forEach((id) => { delete VS.store._state().words[id]; delete VS.store._state().notes[id]; });
       VS.removeWords([...gone]);
+      VS.store._allowDestructiveFlush();   // deleting the last word(s) is a deliberate library emptying
       VS.store._save();
       return gone.size;
     },

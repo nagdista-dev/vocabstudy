@@ -971,8 +971,27 @@
     setTimeout(() => { if (VS.loadArticles) VS.loadArticles(); }, 0);
     readShare();
     window.addEventListener("hashchange", go);
-    if (VS.store.storageMode() === "memory") {
-      VS.toast("This browser couldn't open its database, so words won't be saved after you close this tab. Use Backup & export to keep a copy.");
+    /* Storage notices persist until dismissed (a 2-second toast is too
+       easy to miss when the warning is "words won't be saved"). Memory
+       mode wins over the separate-copy notice; at most one bar shows. */
+    const memoryMode = VS.store.storageMode() === "memory";
+    const host = location.hostname || "";
+    const nonCanonical = !memoryMode && host !== "vocabstudy.nagdista.com" &&
+      (location.protocol === "file:" || host === "localhost" || host === "127.0.0.1" || host.endsWith(".github.io"));
+    if (memoryMode || nonCanonical) {
+      const bar = document.createElement("div");
+      bar.className = "update-bar storage-bar";
+      bar.setAttribute("role", "status");
+      bar.innerHTML = String(memoryMode
+        ? html`<span>This browser couldn't open its database, so words won't be saved after you close this tab. Use Backup & export to keep a copy.</span>`
+        : html`<span>This copy keeps its own separate library. Open <a href="https://vocabstudy.nagdista.com">https://vocabstudy.nagdista.com</a> for your main library.</span>`);
+      const dismiss = document.createElement("button");
+      dismiss.type = "button";
+      dismiss.className = "btn btn-primary";
+      dismiss.textContent = "Dismiss";
+      dismiss.addEventListener("click", () => bar.remove());
+      bar.appendChild(dismiss);
+      document.body.appendChild(bar);
     }
     go();
   }).catch(() => {

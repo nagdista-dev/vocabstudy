@@ -61,10 +61,13 @@ async function networkFirst(req) {
 }
 
 async function cacheFirst(req) {
-  const hit = await caches.match(req);
+  /* Look only in the current cache: caches.match would also hit a stale
+     cache from a previous version that activate has not deleted yet. */
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(req);
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok) (await caches.open(CACHE)).put(req, res.clone());
+  if (res.ok) cache.put(req, res.clone());
   return res;
 }
 
