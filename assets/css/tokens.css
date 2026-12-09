@@ -19,6 +19,7 @@
   --paper:      #f3f5f9;   /* page background */
   --surface:    #ffffff;   /* cards, panels */
   --surface-2:  #eaeef5;   /* quiet fills: inputs, tracks, chips */
+  --surface-3:  #eaeef5;   /* raised panels (night toast); day = surface-2 */
   --paper-card: color-mix(in srgb, var(--mark-soft) 38%, var(--surface)); /* cream paper: study cards, word dialog, reading room */
   --scrim:      rgb(10 14 25 / .45); /* dialog and sheet backdrop */
   --line:       #d9dfe9;   /* borders and dividers */
@@ -82,6 +83,7 @@
   --font-display: "Bricolage Grotesque", var(--font-word);
   --font-arabic:  "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
   --font-ipa:     "Charis SIL", "Doulos SIL", "Noto Serif", Georgia, serif;
+  --font-mono:    ui-monospace, "Cascadia Mono", Consolas, monospace; /* file types, reset counts, lost paths */
   --arabic-scale: 1.12;    /* Arabic text is drawn this much larger */
 
   /* Type scale — tuned for reading on a phone first.
@@ -95,6 +97,11 @@
   --text-xl:  1.5rem;      /* 24px */
   --text-2xl: 1.875rem;    /* 30px: page titles on phones */
   --text-3xl: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+  /* The word being learned, and its Arabic prompt: ONE size on every study
+     face (Learn, Recall, Quiz, Spell, Speak, Use it). Before this each
+     activity invented its own clamp and the same word changed size. */
+  --text-word:    clamp(2rem, 1.4rem + 3vw, 3.3rem);
+  --text-word-ar: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
 
   /* Space — 4px grid */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;
@@ -102,11 +109,14 @@
   --gutter: clamp(16px, 5vw, 32px);   /* 16px at 320, ~20px at 390, 32px at desktop */
 
   /* Shape — one rectangular scale for a desk of paper and index cards.
-     6px tags, 8px controls, 12px surfaces. --r-pill is for true circles
-     only (the microphone, accent swatches, rings), never text shapes. */
+     2px hairlines (tracks, the highlighter's own corners), 6px tags,
+     8px controls, 12px surfaces. --r-pill is for true circles only
+     (the microphone, accent swatches, rings), never text shapes. */
+  --r-xs: 2px;
   --r-sm: 6px;
   --r-md: 8px;
   --r-lg: 12px;
+  --r-add: 16px;          /* the raised Add tab: the one documented exception */
   --r-pill: 999px;
 
   /* Depth — two levels only */
@@ -124,6 +134,15 @@
   /* Layout */
   --content-max: 1120px;
   --activity-max: 720px;
+  --activity-wide: 860px;  /* Match and Pairs: two columns need the wider desk */
+  --card-max: 660px;       /* every study card and its answer bar share this edge */
+  --card-pad: clamp(20px, 4vw, 36px); /* one padding for every study face */
+  --reading-max: 900px;    /* the reading room column */
+  --narrow-max: 700px;     /* reset, first-run tablet page, empty library */
+  --word-dialog-max: 760px;
+  --print-max: 1320px;     /* print controls beside their sheet */
+  --form-narrow: 440px;    /* the Spell answer form, centred in its card */
+  --state-max: 560px;      /* system states (404, load failure) */
   --bar-h: 64px;
   --tab-h: 65px;        /* the phone tab bar: 56px links + 12px padding + 1px line */
   --tab-clear: calc(var(--tab-h) + 29px);   /* page offset: the bar, the raised Add and 10px */
@@ -169,6 +188,7 @@
     --paper:      #0f1420;
     --surface:    #171d2b;
     --surface-2:  #212a3b;
+    --surface-3:  #2a3346;  /* the raised toast / update panel at night */
     --surface-hover: #1c2333;
     --line:       #2c3546;
     --line-strong:#47526a;
@@ -223,7 +243,7 @@
   /* Messages and the update bar are a raised dark panel at night, not a
      bright block in a dark room. */
   :root[data-theme="night"] .toast,
-  :root[data-theme="night"] .update-bar { background: #2a3346; color: var(--ink); border: 1px solid var(--line-strong); }
+  :root[data-theme="night"] .update-bar { background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong); }
   :root[data-theme="night"] .update-bar .icon-btn { color: var(--ink-2); }
 
   /* The highlighter at night: a full band behind the word with dark text —

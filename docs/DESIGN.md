@@ -42,6 +42,11 @@ Everything serves long, focused sessions:
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
 | `--photo-frame` / `-line` / `--photo-ink` / `--photo-ink-2` | `#ffffff` / `#e1e5ec` / `#141b2d` / `#465066` | a photograph's paper frame and caption; fixed in both themes, like a real print |
 | `--paper-card` | mark-soft 38% over surface (night: surface-2) | cream paper of study cards, the word dialog and the reading room — defined once in tokens.css |
+| `--surface-3` | `#eaeef5` (night `#2a3346`) | raised panels: the night toast and update bar |
+| `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding |
+| `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / the reading room / reset + first-run tablet page |
+| `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word dialog / print controls + sheet / the Spell form / system states |
+| `--font-mono` | `ui-monospace, "Cascadia Mono", Consolas, monospace` | file types, reset counts, lost paths — the one mono stack, never spelled out again |
 | `--scrim` | `rgb(10 14 25 / .45)` | sheet and dialog backdrop |
 ## The system (`assets/css/system.css`, v10 V3)
 
@@ -66,13 +71,16 @@ and install card float above the action bar, never over a primary button.
 The one exception is a number inside a badge (`--text-badge` = .75rem).
 Reading text is 15–17px; a definition longer than a line is left-aligned.
 
-**Shape (v20):** one rectangular family, three sizes — **6px** (`--r-sm`) for
+**Shape (v20):** one rectangular family — **2px** (`--r-xs`) hairlines only:
+tracks and the highlighter's own corners; **6px** (`--r-sm`) for
 tags, counts, badges and chips; **8px** (`--r-md`) for controls: buttons,
 fields, segmented controls, speaker squares, tab highlights, the toast;
 **12px** (`--r-lg`) for surfaces: cards, sheets, dialogs, the wallet pocket.
 `--r-pill` is only for true circles — the microphone, accent swatches and
 rings. Nothing that carries text is a pill; the Add action is a 16px rounded
-square. The desk is paper and index cards, not bubbles.
+square (`--r-add`, the one documented exception). The desk is paper and
+index cards, not bubbles. No literal radius values in view CSS — the token
+is the value.
 
 **Touch:** every control is ≥ 44×44 (`--tap`) on every screen, phone or
 desktop. Small inline links (#tags, rail links) keep their look and
@@ -155,6 +163,14 @@ untouched.
 Scale: tuned for phones — 13 / 15 / 17 / 20 / 24 / 30 / 32–48px (12px only for numbers in badges).
 Settings → Text size multiplies everything (`--text-scale`: Normal, Large 1.12,
 Larger 1.25).
+
+**The word being learned has one size everywhere:** `--text-word` (English)
+and `--text-word-ar` (the Arabic prompt), in `tokens.css`, on every study
+face — Learn, Recall, Quiz, Spell, Speak, Use it, and the word dialog's
+title. No activity invents its own clamp; before this rule the same word
+measured 2.6rem in Use it, 2.8rem in Recall and 3.3rem in Learn. Bricolage
+(`--font-display`) is for headings at `--text-lg` and up, never for labels,
+tags or numbers at 13–15px.
 ## Sound traps and the keyboard note
 
 Advice, not errors: `.traps` is quiet ink on a soft fill (never red/green);
@@ -216,9 +232,13 @@ width is measured in `views/library.js`) — you are marking the word to keep.
 (cards, recall, quiz feedback) and draws itself in (`motion.css → mark-draw`).
 ## Layout
 
-- Content max 1120px; activities max 720px — one task, centred. The study
-  card and its answer bar cap at 660px so the activity header, the card and
-  the bar share one edge.
+- Content max 1120px (`--content-max`); activities max 720px
+  (`--activity-max`) — one task, centred. The study card and its answer bar
+  cap at 660px (`--card-max`) so the activity header, the card and the bar
+  share one edge. Every other width is a named token in `tokens.css`
+  (`--activity-wide`, `--reading-max`, `--narrow-max`, `--word-dialog-max`,
+  `--print-max`, `--form-narrow`, `--state-max`); a literal width in a view
+  stylesheet is a bug.
 - 4px spacing grid (`--s-1` … `--s-8`).
 - App bar: 56px on phones, 64px from 600px; opaque paper with a 1px line
   (under Glass: blurred glass). On a computer the bar carries the same five
@@ -306,7 +326,13 @@ exception says so in its own comment where it happens.
   progress), one card, one answer bar. Bars hide at ≤1023px while work is
   live and return on empty/results states, so no screen is a dead end.
 - Every study face (front, back, Meet) shares the cream `--paper-card` and
-  one edge, composed like a notebook page. No notes, traps or tips sit on the
+  one edge, composed like a notebook page. The surface is one shared class,
+  `.study-surface` (`paper-card`, `--line-strong`, `--r-lg`, `--shadow-1`,
+  padding `--card-pad`, width `--card-max`): Learn's flip face, Quiz's
+  question, Match's board, and the Recall / Spell / Speak / Use-it cards all
+  wear it. A study face never wears the white `.card` — that was the split
+  that made Recall feel like a different app. Match alone opts out of the
+  660px cap through `--activity-wide` (860px) on its wrapper. No notes, traps or tips sit on the
   card face itself — teaching lives in the feedback after the answer. Foot
   copy is never under 13px, and the fixed phone answer bar never covers the
   card's foot.

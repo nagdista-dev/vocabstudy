@@ -2,7 +2,7 @@
    Deliberately quieter than the rest of the app: one reading column, a
    plain ledger, and no decoration on the destructive step. */
 
-.reset-page { max-width: 700px; display: grid; gap: var(--s-5); align-content: start; }
+.reset-page { max-width: var(--narrow-max); display: grid; gap: var(--s-5); align-content: start; }
 .reset-head { display: block; }
 .reset-lede { margin-top: var(--s-2); color: var(--ink-2); font-size: var(--text-md); max-width: 58ch; }
 
@@ -45,7 +45,7 @@
 .reset-backup-status .icon { color: var(--brand); }
 .reset-backup-done { color: var(--ink); font-weight: 600; }
 .reset-file-name {
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: var(--text-xs); color: var(--ink-3); overflow-wrap: anywhere;
 }
 .reset-state { color: var(--ink-3); }
@@ -56,7 +56,7 @@
   padding-inline-start: calc(36px + var(--s-3));
 }
 .reset-label { color: var(--ink-2); font-size: var(--text-sm); }
-.reset-label b { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .09em; color: var(--ink); }
+.reset-label b { font-family: var(--font-mono); letter-spacing: .09em; color: var(--ink); }
 .reset-word {
   width: min(220px, 100%); min-height: 46px; padding: 0 12px;
   border: 1px solid var(--line-strong); border-radius: var(--r-md);
@@ -73,15 +73,12 @@
 }
 .reset-actions .btn-danger { margin-inline-start: auto; }
 /* The safe way out is a full button on a phone, not a floating word. */
-.reset-cancel { background: transparent; border-color: transparent; color: var(--ink-2); }
-.reset-cancel:hover { background: var(--surface-2); color: var(--ink); }
-
 @media (max-width: 599px) {
   .reset-ledger { padding: var(--s-4); }
   .reset-panel { padding: 0 var(--s-4); }
   .reset-step { padding: var(--s-4) 0; }
   .reset-backup, .reset-confirm, .reset-hint, .reset-actions { padding-inline-start: 0; }
-  .reset-cancel { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+  .reset-page .btn-quiet { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
 }
 @media (max-width: 599px) {
   .reset-actions .btn { flex: 1 1 160px; }

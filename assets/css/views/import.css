@@ -107,7 +107,7 @@
 .add-mode-head { display: grid; gap: var(--s-1); }
 .add-mode-head h2 { font-size: var(--text-xl); scroll-margin-top: calc(var(--bar-h) + var(--s-3)); }
 .add-mode-head h2:focus { outline: none; }
-.add-mode-head h2:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
+.add-mode-head h2:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: var(--r-sm); }
 .add-mode-head .hint { margin: 0; }
 
 /* ── From text: the learner marks words in a paragraph ──────────── */
@@ -116,7 +116,7 @@
   font-family: var(--font-word); font-size: var(--text-lg); line-height: 2.1; overflow-wrap: anywhere;
 }
 .tok {
-  font: inherit; color: inherit; line-height: inherit; padding: 1px 2px; margin: 0 -2px; border: 0; border-radius: 4px;
+  font: inherit; color: inherit; line-height: inherit; padding: 1px 2px; margin: 0 -2px; border: 0; border-radius: var(--r-sm);
   background: transparent; cursor: pointer; transition: background-color var(--fast) var(--ease);
 }
 .tok:hover { background: var(--surface-2); }
@@ -231,7 +231,7 @@
   color: var(--ink); scroll-margin-top: calc(var(--bar-h) + var(--s-3));
 }
 .ai-flow-title:focus { outline: none; }   /* a heading is announced, not operated */
-.ai-flow-title:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 4px; }
+.ai-flow-title:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: var(--r-sm); }
 .ai-flow-step.is-next .ai-flow-title { color: var(--ink-2); font-weight: 600; }
 .ai-flow-desc { margin: 0; font-size: var(--text-xs); line-height: 1.5; color: var(--ink-3); }
 .ai-flow-step.is-done .ai-flow-desc, .ai-flow-step.is-next .ai-flow-desc { display: none; }
@@ -401,7 +401,7 @@
 /* iOS zooms the page when a field under 16px takes focus. */
 @media (pointer: coarse), (max-width: 599px) {
   .ai-row-fields input:not([lang="ar"]), .ai-row-fields textarea,
-  .ai-in input, .ai-in select, .ai-fill-input, .ai-add-words textarea { font-size: 16px; }
+  .ai-in input, .ai-in select, .ai-fill-input, .ai-add-words textarea { font-size: var(--text-md); }
 }
 
 @media (max-width: 599px) {

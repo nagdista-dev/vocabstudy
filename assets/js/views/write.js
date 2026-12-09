@@ -130,7 +130,7 @@
         <div class="activity">
           ${VS.ui.activityHead({ back: s.scope.back, title: "Use it", sub: s.scope.title, index: s.index, total: s.words.length })}
           <div class="activity-stage stage-center">
-          <section class="write card">
+          <section class="write study-surface">
             <div class="write-word">
               <p class="write-headword"><span class="mark">${VS.cap(w.word)}</span></p>
               <div class="row">${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
@@ -194,7 +194,7 @@
       const next = VS.$("#writeNext");
       if (next) next.focus({ preventScroll: true });
       const fb = VS.$(".write-check, .write-ok");
-      if (fb && innerWidth <= 640) fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (fb && innerWidth <= 599) fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
     },
 
     actions: {

@@ -176,8 +176,8 @@
   font-family: var(--font-body); font-size: var(--text-lg); font-weight: 700; line-height: 1.25; letter-spacing: -.01em;
   color: var(--ink);
 }
-.wallet-slip-head .speak-btn { width: 36px; height: 36px; min-width: 36px; margin-inline-start: auto; }
-@media (pointer: coarse) { .wallet-slip-head .speak-btn { width: var(--tap); height: var(--tap); min-width: var(--tap); } }
+/* The slip's speaker is the shared .speak-btn at the shared 44px size. */
+.wallet-slip-head .speak-btn { margin-inline-start: auto; }
 /* The meaning is labelled, so an Arabic line never floats unexplained. */
 .wallet-translation { display: grid; gap: 3px; margin-top: 2px; }
 .wallet-ar-label {
@@ -220,7 +220,7 @@
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-2);
   margin-top: 2px;
 }
-.wallet-actions .btn { min-height: 40px; gap: var(--s-2); font-size: var(--text-sm); white-space: nowrap; }
+.wallet-actions .btn { gap: var(--s-2); font-size: var(--text-sm); white-space: nowrap; }
 .wallet-actions .btn .icon { width: 15px; height: 15px; }
 .wallet-ai, .wallet-add { min-width: 0; }
 /* The slip's folder, and the door to move it. A quiet text control in the
@@ -273,9 +273,8 @@
   gap: var(--s-3) var(--s-4); margin-top: var(--s-2);
 }
 .wallet-end .hint { margin: 0; font-size: var(--text-xs); }
-.wallet-clear { min-height: 40px; gap: 6px; font-size: var(--text-sm); }
+.wallet-clear { gap: 6px; font-size: var(--text-sm); }   /* height: the shared .btn --tap */
 .wallet-clear .icon { width: 15px; height: 15px; }
-@media (pointer: coarse) { .wallet-clear { min-height: var(--tap); } }
 
 /* ── The folder sheet ─────────────────────────────────────────────
    Create, rename and delete in one place. It lives in the body, not in

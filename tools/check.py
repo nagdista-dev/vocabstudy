@@ -74,11 +74,75 @@ def check_styles(errors: list[str]) -> None:
                     errors.append(f"{src.relative_to(ROOT)}: class “{cls}” has no CSS rule")
 
 
+# Tokens the self-contained system pages copy inline from tokens.css. Their
+# values must stay in step with tokens.css (see check_system_pages).
+SYSTEM_PAGE_TOKENS = (
+    "--paper", "--surface", "--surface-2", "--surface-3", "--line", "--line-strong",
+    "--ink", "--ink-2", "--ink-3", "--brand", "--brand-hover", "--brand-soft", "--on-brand",
+    "--mark", "--mark-soft", "--on-mark", "--on-mark-soft",
+    "--good", "--good-soft", "--bad", "--bad-soft",
+    "--note", "--note-soft", "--note-line", "--note-ink",
+    "--r-xs", "--r-sm", "--r-md", "--r-lg", "--r-add",
+    "--font-word", "--font-body", "--font-display", "--font-arabic", "--font-ipa", "--font-mono",
+)
+
+
+def _css_block_body(text: str, open_brace: int) -> str:
+    """Body of the {…} block starting at open_brace (brace-counted)."""
+    depth = 0
+    for i in range(open_brace, len(text)):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return text[open_brace + 1:i]
+    return text[open_brace + 1:]
+
+
+def _css_custom_properties(body: str) -> tuple[dict[str, str], list[str]]:
+    """--name: value; declarations in a block, whitespace-normalised.
+    Returns the values (last declaration wins) and any duplicated names."""
+    values: dict[str, str] = {}
+    duplicates: list[str] = []
+    for name, value in re.findall(r"(--[a-z0-9-]+)\s*:\s*([^;]+);", body):
+        if name in values:
+            duplicates.append(name)
+        values[name] = " ".join(value.split())
+    return values, duplicates
+
+
+def _first_css_block(text: str, pattern: str) -> str:
+    match = re.search(pattern, text)
+    return _css_block_body(text, match.end() - 1) if match else ""
+
+
 def check_system_pages(errors: list[str]) -> None:
     """404.html + offline.html: the pages a learner meets when something is
     wrong must ship with the site, stay out of the index (noindex), carry one
     heading, and never depend on an external script — they answer exactly
-    when the usual machinery may be the thing that failed."""
+    when the usual machinery may be the thing that failed. They are
+    hand-synced (build.py only copies them into _site/), so their inline
+    design tokens are checked against assets/css/tokens.css here."""
+    tokens_light: dict[str, str] = {}
+    tokens_night: dict[str, str] = {}
+    tokens_path = ROOT / "assets" / "css" / "tokens.css"
+    if not tokens_path.exists():
+        errors.append("assets/css/tokens.css is missing — cannot check 404/offline token sync")
+    else:
+        tokens_css = re.sub(r"/\*.*?\*/", "", tokens_path.read_text(encoding="utf-8"), flags=re.S)
+        tokens_light, _ = _css_custom_properties(_first_css_block(tokens_css, r":root\s*\{"))
+        # Generic night blocks only (not the per-accent ones, which these
+        # pages never take): the main night block plus the later block that
+        # sets --brand-hover/--brand-soft for every night accent.
+        for match in re.finditer(
+            r':root\[data-theme="night"\](?:\s*,\s*:root\[data-theme="night"\]\[data-accent\])?\s*\{',
+            tokens_css,
+        ):
+            block, _ = _css_custom_properties(_css_block_body(tokens_css, match.end() - 1))
+            tokens_night.update(block)
+        if not tokens_light or not tokens_night:
+            errors.append("assets/css/tokens.css: could not parse its light/night token blocks")
     for name in ("404.html", "offline.html"):
         page = ROOT / name
         if not page.exists():
@@ -93,6 +157,31 @@ def check_system_pages(errors: list[str]) -> None:
             errors.append(f"{name}: must not load an external script")
         if 'href="/"' not in text:
             errors.append(f"{name}: no absolute link home (it is served at any depth)")
+        if tokens_light:
+            stripped = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
+            inline_blocks = {
+                "light": _first_css_block(stripped, r":root\s*\{"),
+                "night": _first_css_block(
+                    stripped, r"@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{"),
+            }
+            for label, reference in (("light", tokens_light), ("night", tokens_night)):
+                if not inline_blocks[label]:
+                    errors.append(f"{name}: inline {label} :root token block not found")
+                    continue
+                inline, duplicates = _css_custom_properties(inline_blocks[label])
+                for token in sorted(set(duplicates)):
+                    errors.append(
+                        f"{name}: token {token} is declared more than once in the inline {label} block "
+                        "(dead declaration) — remove the overridden copy")
+                for token in sorted(set(inline) & set(reference)):
+                    if inline[token] != reference[token]:
+                        errors.append(
+                            f"{name}: token {token} drifted from tokens.css ({label}): "
+                            f"inline {inline[token]!r} != tokens.css {reference[token]!r}")
+                for token in SYSTEM_PAGE_TOKENS:
+                    if (label == "light" or token in reference) and token not in inline:
+                        errors.append(
+                            f"{name}: missing inline token {token} ({label}) — copy it from tokens.css")
 
 
 def check_traps(errors: list[str]) -> None:

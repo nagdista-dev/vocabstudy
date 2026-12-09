@@ -127,7 +127,7 @@
 .profile-levels b, .profile-dialects b { font-size: var(--text-md); }
 /* Arabic keeps its own face and size, even though the button resets the
    font: the dialect names are the one place Arabic is the content. */
-.profile-dialects button { font-family: var(--font-arabic); font-size: calc(1rem * var(--arabic-scale)); }
+.profile-dialects button { font-family: var(--font-arabic); font-size: calc(var(--text-md) * var(--arabic-scale)); }
 .profile-levels small, .profile-dialects small { font-size: var(--text-xs); color: var(--ink-3); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .profile-levels button:hover, .profile-dialects button:hover { border-color: var(--line-strong); }
 .profile-levels button[aria-pressed="true"], .profile-dialects button[aria-pressed="true"] {
@@ -151,7 +151,7 @@
 .remind-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .remind-week button { min-width: 0; min-height: var(--tap); padding: 0; border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--surface); color: var(--ink-2); font: inherit; font-size: var(--text-sm); font-weight: 700; cursor: pointer; }
-.remind-week button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.remind-week button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
 .remind-sum { display: flex; align-items: center; gap: var(--s-2); margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-md);
   background: var(--brand-soft); color: var(--ink); font-size: var(--text-sm); }
 .remind-sum .icon { color: var(--brand); flex: none; }

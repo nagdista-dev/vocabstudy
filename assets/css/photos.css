@@ -42,7 +42,7 @@
 .desk-photo figcaption b { color: var(--photo-ink); font-weight: 700; }
 .desk-photo figcaption .mark {
   padding: 0 .18em;
-  border-radius: 2px;
+  border-radius: var(--r-xs);
   background: linear-gradient(transparent 54%, var(--mark) 54%, var(--mark) 92%, transparent 92%);
   color: var(--photo-ink);
 }

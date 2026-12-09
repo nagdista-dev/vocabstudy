@@ -59,7 +59,7 @@
 .article-feature-facts { display: grid; gap: var(--s-3); }
 .article-feature-folio {
   display: none; color: color-mix(in srgb, var(--ink-3) 35%, transparent);
-  font-family: var(--font-display); font-size: 3rem; font-weight: 700;
+  font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 700;
   line-height: 1; letter-spacing: -.04em;
 }
 /* A feature well, not a stretched card: headline and deck on the left,
@@ -177,7 +177,7 @@
 .article-card-title {
   margin: 0; max-width: 34ch;
   font-family: var(--font-display);
-  font-size: 1.375rem; font-weight: 700;
+  font-size: var(--text-xl); font-weight: 700;
   line-height: 1.22; letter-spacing: -.015em; text-wrap: balance;
 }
 .article-card-link { color: inherit; text-decoration: none; }
@@ -283,7 +283,7 @@
   /* Charis is the reading face here, not only the IPA face. It is the one
      book face the app ships, and it is what makes the sheet read as paper. */
   --read-face: var(--font-ipa);
-  width: 100%; max-width: 900px; margin-inline: auto;
+  width: 100%; max-width: var(--reading-max); margin-inline: auto;
   /* The tab bar is gone on this screen, so the sheet itself clears the
      home indicator on a phone. */
   padding: 0 var(--gutter) calc(var(--s-8) + env(safe-area-inset-bottom));
@@ -325,7 +325,7 @@
 }
 .reading-aa:hover { border-color: var(--line); background: var(--surface); color: var(--ink); }
 .reading-aa-mark {
-  font-family: var(--font-display); font-size: 1.05rem; font-weight: 700;
+  font-family: var(--font-display); font-size: var(--text-md); font-weight: 700;
   line-height: 1; letter-spacing: -.03em; color: var(--ink);
 }
 .reading-aa-label { font-weight: 500; }
@@ -551,10 +551,10 @@ body[data-mode="read"] .tab-bar { display: none; }
    gets a small lift on a phone; the learner's own Larger/Huge choices
    are left untouched. */
 @media (max-width: 599px) {
-  .articles-masthead h1 { font-size: 2.25rem; }
+  .articles-masthead h1 { font-size: var(--text-2xl); }
   .articles-deck { font-size: var(--text-sm); line-height: 1.6; }
   .article-feature { padding: var(--s-4); }
-  .article-feature-title { max-width: none; font-size: 1.75rem; line-height: 1.12; }
+  .article-feature-title { max-width: none; font-size: var(--text-2xl); line-height: 1.12; }
   .article-feature-deck {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
     overflow: hidden; font-size: var(--text-sm); line-height: 1.6;
@@ -562,9 +562,9 @@ body[data-mode="read"] .tab-bar { display: none; }
   .article-feature-open { flex: 1 1 auto; }
   .article-card { grid-template-columns: 32px minmax(0, 1fr); gap: var(--s-2); padding: var(--s-4) 0; }
   .article-folio { padding-top: 1px; }
-  .article-card-title { font-size: 1.25rem; line-height: 1.26; }
+  .article-card-title { font-size: var(--text-lg); line-height: 1.26; }
   .article-card-deck { font-size: var(--text-sm); line-height: 1.55; }
-  .article-meta { font-size: 12px; line-height: 1.5; }
+  .article-meta { font-size: var(--text-2xs); line-height: 1.5; }
   .article-card-foot { flex-wrap: wrap; }
   .article-card-cue { font-size: var(--text-sm); }
   .articles-source { font-size: var(--text-xs); }
@@ -577,7 +577,7 @@ body[data-mode="read"] .tab-bar { display: none; }
     padding-inline: var(--gutter);
   }
   .reading-head { padding-top: var(--s-4); }
-  .reading-title { max-width: none; font-size: 1.75rem; line-height: 1.15; }
+  .reading-title { max-width: none; font-size: var(--text-2xl); line-height: 1.15; }
   .reading-deck { font-size: var(--text-md); line-height: 1.55; }
   .reading-byline { font-size: var(--text-xs); line-height: 1.6; }
   .reading-hint { font-size: var(--text-xs); }

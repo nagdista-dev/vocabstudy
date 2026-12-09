@@ -344,7 +344,7 @@
 .shortcuts dl div { display: grid; grid-template-columns: 96px 1fr; gap: var(--s-3); font-size: var(--text-sm); }
 .shortcuts dd { color: var(--ink-2); }
 kbd {
-  display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: 5px; text-align: center;
+  display: inline-block; min-width: 22px; padding: 1px 6px; border-radius: var(--r-sm); text-align: center;
   border: 1px solid var(--line-strong); border-bottom-width: 2px; background: var(--surface);
   font: 600 var(--text-xs)/1.5 var(--font-body); color: var(--ink-2);
 }

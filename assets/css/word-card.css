@@ -14,7 +14,7 @@ html.word-card-open body { overflow: hidden; }
 
 .word-card {
   margin: auto;
-  width: min(760px, calc(100vw - 40px));
+  width: min(var(--word-dialog-max), calc(100vw - 40px));
   max-width: none;
   max-height: none;
   padding: 0;
@@ -88,7 +88,7 @@ html.word-card-open body { overflow: hidden; }
 .word-card-title {
   flex: 0 1 auto; min-width: 0;
   font-family: var(--font-word); font-weight: 700;
-  font-size: clamp(2.1rem, 1.6rem + 1.7vw, 2.7rem);
+  font-size: var(--text-word);
   line-height: 1.06;
   letter-spacing: -.025em;
   overflow-wrap: anywhere;
@@ -103,7 +103,7 @@ html.word-card-open body { overflow: hidden; }
 }
 :root[data-theme="night"] .word-card-title > span:first-child {
   background-image: none; background-color: var(--mark); color: var(--on-mark);
-  border-radius: 4px;
+  border-radius: var(--r-sm);
 }
 /* The sense is the word's subtitle: under the headword, never a bracket
    fighting the title for width. Long senses wrap and the full meaning lives
@@ -116,7 +116,7 @@ html.word-card-open body { overflow: hidden; }
 }
 .word-card-title-row .speak-btn { margin-top: .18em; }
 .word-card-sound { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin-top: 5px; }
-.word-card-sound .ipa { font-size: 1.05rem; }
+.word-card-sound .ipa { font-size: var(--text-md); }
 /* Type, level and frequency in one quiet line — a dot between facts, not a
    chip for every one. */
 .word-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; margin-top: 10px; }
@@ -139,7 +139,7 @@ html.word-card-open body { overflow: hidden; }
 .word-card-ar-dot { color: var(--line-strong); }
 .word-card-ar p {
   max-width: none; margin: 0;
-  color: var(--ink-2); font-size: 1.32rem; font-weight: 500; line-height: 1.5;
+  color: var(--ink-2); font-size: var(--text-xl); font-weight: 500; line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .word-card-ar-empty {
@@ -207,7 +207,7 @@ html.word-card-open body { overflow: hidden; }
 /* At night the message is a raised dark panel, not a bright block (same as
    the global toast); the yellow action keeps its contrast on the dark fill. */
 :root[data-theme="night"] .word-card-toast {
-  background: #2a3346; color: var(--ink); border: 1px solid var(--line-strong);
+  background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong);
 }
 
 /* ── Chapters: one hairline between them, nothing else ──────────── */
@@ -219,7 +219,7 @@ html.word-card-open body { overflow: hidden; }
 .word-card-sec-title {
   display: flex; align-items: baseline; gap: 0;
   margin: 0;
-  font-family: var(--font-display); font-size: 1.15rem; font-weight: 700;
+  font-family: var(--font-display); font-size: var(--text-lg); font-weight: 700;
   letter-spacing: -.015em; color: var(--ink);
 }
 .word-card-sec-en { min-width: 0; }
@@ -229,7 +229,7 @@ html.word-card-open body { overflow: hidden; }
 }
 /* The same chapter, named again in Arabic: a small bilingual margin. */
 .word-card-sec-ar {
-  font-family: var(--font-arabic); font-size: .92rem; font-weight: 500;
+  font-family: var(--font-arabic); font-size: var(--text-sm); font-weight: 500;
   letter-spacing: 0; color: var(--ink-3);
 }
 .word-card-sec .word-check { margin: 0; }
@@ -248,7 +248,7 @@ html.word-card-open body { overflow: hidden; }
 .word-card .word-example { display: block; }
 .word-card .word-example blockquote {
   flex: none; min-width: 0; margin: 0; padding: 0; border: 0;
-  font-family: var(--font-ipa); font-size: 1.1rem; font-style: italic;
+  font-family: var(--font-ipa); font-size: var(--text-md); font-style: italic;
   line-height: 1.6; color: var(--ink); text-wrap: balance;
 }
 /* One quiet row under the quote: listen, then more examples. */
@@ -261,7 +261,7 @@ html.word-card-open body { overflow: hidden; }
 }
 .word-card .word-hear .icon { width: 14px; height: 14px; }
 .word-card .word-hear:hover { background: none; color: var(--brand); }
-.word-card .word-hear.is-speaking { background: var(--brand-soft); color: var(--brand); border-radius: 6px; }
+.word-card .word-hear.is-speaking { background: var(--brand-soft); color: var(--brand); border-radius: var(--r-sm); }
 .word-card .word-ex-tools .more-ex .link-btn {
   min-height: var(--tap); padding: 0; color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 600;
@@ -439,9 +439,9 @@ html.word-card-open body { overflow: hidden; }
     padding: var(--s-4) var(--gutter) var(--s-4);
   }
   .word-card-ar { padding-top: 0; }
-  .word-card-ar p { font-size: 1.24rem; }
+  .word-card-ar p { font-size: var(--text-lg); }
   .word-card-ar-empty { font-size: var(--text-sm); }
-  .word-card-title { font-size: clamp(1.95rem, 1.4rem + 3vw, 2.25rem); }
+  .word-card-title { font-size: var(--text-word); }
   .word-card-sec { padding: var(--s-4) var(--gutter); }
   .word-card .word-memory { padding: var(--s-3); }
   .word-card .word-memory .ruler-mini li { width: 34px; min-height: 34px; height: 34px; }

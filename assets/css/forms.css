@@ -29,15 +29,14 @@
    ~13px; and form fields use 16px+, or iPhone zooms the page on focus. */
 @media (pointer: coarse), (max-width: 599px) {
   .btn, .seg button, .icon-btn { min-height: var(--tap); }
-  .speak-btn { width: var(--tap); height: var(--tap); }
   .more-ex-items .speak-btn { width: 44px; height: 44px; }
   .brand { min-height: var(--tap); }
   .check { min-height: var(--tap); }
   .check input { width: 22px; height: 22px; }
   input, select, textarea, .note textarea { font-size: max(16px, 1em); }
   .speak-btn { width: 46px; height: 46px; }
-  .badge { height: 26px; font-size: .8rem; }
-  .hint { font-size: max(.85rem, 13.5px); }
+  .badge { height: 26px; font-size: var(--text-badge); }
+  .hint { font-size: var(--text-xs); }
 }
 
 /* Goes with / Similar — one phrase per chip, never one dotted paragraph.
@@ -64,7 +63,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 .tap-word:hover, .tap-word:focus-visible {
-  background: var(--brand-soft); text-decoration-color: var(--brand); border-radius: 3px;
+  background: var(--brand-soft); text-decoration-color: var(--brand); border-radius: var(--r-sm);
 }
 .tap-word.is-kept { color: var(--brand); text-decoration-color: var(--brand-soft); }
 /* A tapped word's card: the word, its Arabic, and one choice (Keep in
@@ -74,7 +73,7 @@
    The Arabic sits in the app's --note panel: this is the app speaking,
    not the learner's memory, so no highlighter yellow until it is kept. */
 .tap-word[aria-expanded="true"] {
-  background: var(--brand-soft); color: var(--ink); border-radius: 4px;
+  background: var(--brand-soft); color: var(--ink); border-radius: var(--r-sm);
   box-shadow: 0 0 0 2px var(--brand-soft);
 }
 /* The focus moment: the page dims (no blur, per Motion), the word rides
@@ -87,7 +86,7 @@
 .word-pop-spot {
   position: fixed; z-index: var(--z-sheet); box-sizing: content-box;
   display: grid; place-items: center; margin: -2px 0 0 -5px; padding: 2px 5px;
-  border-radius: 6px; background: var(--surface); color: var(--ink);
+  border-radius: var(--r-sm); background: var(--surface); color: var(--ink);
   box-shadow: 0 0 0 2px var(--brand), 0 6px 16px -6px rgb(var(--shadow-rgb) / .45);
   white-space: nowrap; pointer-events: none;
   animation: fade-in var(--fast) var(--ease) both;
@@ -112,7 +111,7 @@
 .word-pop::before {
   content: ""; position: absolute; top: -6px; left: calc(var(--pop-x) - 6px);
   width: 11px; height: 11px; background: var(--surface);
-  border: 1px solid var(--line); border-right: 0; border-bottom: 0; border-top-left-radius: 3px;
+  border: 1px solid var(--line); border-right: 0; border-bottom: 0; border-top-left-radius: var(--r-sm);
   transform: rotate(45deg);
 }
 .word-pop.is-above::before { top: auto; bottom: -6px; transform: rotate(225deg); }
@@ -163,7 +162,7 @@
 .word-pop-retry { font-size: var(--text-sm); }
 /* Waiting: two still bars where the Arabic will be, right-aligned like it. No loop. */
 .word-pop-skel { display: grid; gap: 8px; justify-items: end; }
-.word-pop-skel i { display: block; height: 14px; width: 46%; border-radius: 7px; background: var(--note-line); opacity: .7; }
+.word-pop-skel i { display: block; height: 14px; width: 46%; border-radius: var(--r-sm); background: var(--note-line); opacity: .7; }
 .word-pop-skel i + i { width: 72%; height: 10px; opacity: .45; }
 .word-pop-meaning.is-found { animation: fade-in var(--fast) var(--ease) both; }
 

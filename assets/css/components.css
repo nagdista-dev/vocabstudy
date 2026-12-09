@@ -50,7 +50,7 @@
 .choice:hover, .sense-opt:hover, .ar-pick-opt:hover { border-color: var(--brand); }
 .choice[aria-pressed="true"], .sense-opt[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); }
 .btn kbd {
-  font: 600 var(--text-xs)/1 var(--font-body); padding: 3px 6px; border-radius: 5px; min-width: 0;
+  font: 600 var(--text-xs)/1 var(--font-body); padding: 3px 6px; border-radius: var(--r-sm); min-width: 0;
   color: inherit; border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
   background: color-mix(in srgb, currentColor 12%, transparent);
 }
@@ -84,6 +84,15 @@
   border-radius: var(--r-lg);
   box-shadow: var(--shadow-1);
 }
+/* The one study surface: every face a learner reads a word on — Learn,
+   Recall, Quiz, Spell, Match, Speak, Use it — is the same cream paper
+   with the same edge and shadow. A study face never wears .card. */
+.study-surface {
+  background: var(--paper-card);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-1);
+}
 
 /* ── Small parts ───────────────────────────────────────────────── */
 .badge {
@@ -98,7 +107,7 @@
 .badge.is-known { background: var(--good-soft); color: var(--good); }
 
 .progress {
-  height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden;
+  height: 8px; border-radius: var(--r-sm); background: var(--surface-2); overflow: hidden;
 }
 .progress > i {
   display: block; height: 100%; width: var(--value, 0%);
@@ -113,7 +122,7 @@
 .mark {
   background: linear-gradient(transparent 55%, var(--mark) 55%, var(--mark) 92%, transparent 92%);
   padding: 0 .08em;
-  border-radius: 2px;
+  border-radius: var(--r-xs);
   color: inherit;
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
@@ -121,7 +130,7 @@
 /* Your note on a word (VS.ui.noteBox) */
 .note { display: grid; gap: var(--s-2); }
 .note-label { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
-.note-label .icon { color: var(--on-mark-soft); background: var(--mark-soft); border-radius: 6px; padding: 2px; width: 22px; height: 22px; }
+.note-label .icon { color: var(--on-mark-soft); background: var(--mark-soft); border-radius: var(--r-sm); padding: 2px; width: 22px; height: 22px; }
 .note textarea {
   width: 100%; min-height: 64px; max-height: 240px; resize: none; field-sizing: content;
   padding: var(--s-2) var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);
@@ -184,14 +193,15 @@
 
 .field {
   display: flex; align-items: center; gap: var(--s-2);
+  /* A field never grows past its container, whatever the text size: an
+     input's natural width must not widen the page. */
+  min-width: 0; max-width: 100%;
   min-height: 46px; padding: 0 var(--s-3);
   border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
   color: var(--ink-3);
 }
 .field:focus-within { border-color: var(--brand); }   /* the ring itself: system.css, one line */
 .field input { flex: 1; width: 100%; min-width: 0; border: 0; outline: 0; background: none; height: 46px; color: var(--ink); }
-/* A field never grows past its container, whatever the text size: an input's natural width must not widen the page. */
-.field { min-width: 0; max-width: 100%; }
 
 /* Activity header: one exit, a short title with its scope, step counter and
    a clear progress line. The title never repeats the scope with a dot. */
@@ -221,9 +231,12 @@
   .activity-head .combo-word { display: none; }
 }
 
-/* Sticky answer bar: on phones the main action sits under the thumb */
+/* Sticky answer bar: on phones the main action sits under the thumb.
+   On wider screens it caps at the study card's edge (--card-max), centred
+   in the activity, so header, card and bar share one column. */
 .action-bar {
   display: flex; gap: var(--s-3); margin-top: var(--s-5);
+  width: 100%; max-width: var(--card-max); margin-inline: auto;
 }
 /* Tablet and desktop: the answers sit right under the card — on a tall screen a
    bar pinned to the bottom edge left a gap the mouse had to cross every time. */
@@ -250,7 +263,7 @@
   .meet-bar kbd { display: none; }
 
   .action-bar {
-    position: fixed; z-index: var(--z-sticky); left: 0; right: 0; bottom: 0; margin: 0;
+    position: fixed; z-index: var(--z-sticky); left: 0; right: 0; bottom: 0; margin: 0; margin-inline: auto;
     padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
     background: var(--paper);
     border-top: 1px solid var(--line);
@@ -287,7 +300,7 @@
    a screen that could not load, a boot that failed. The code is decoration
    (the heading carries the meaning), so it stays out of the accessibility
    tree; the actions always offer a way home. */
-.system-state { max-width: 560px; margin-inline: auto; }
+.system-state { max-width: var(--state-max); margin-inline: auto; }
 .system-code {
   font-family: var(--font-display); font-weight: 700; line-height: 1;
   font-size: clamp(2.4rem, 1.9rem + 2.4vw, 3.4rem); color: var(--ink);

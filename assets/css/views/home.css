@@ -34,13 +34,13 @@
 .today-copy { display: grid; gap: 4px; min-width: 0; }
 .today-copy h1 {
   color: var(--ink);
-  font-size: clamp(1.6rem, 1.2rem + 1.6vw, 1.95rem);
+  font-size: var(--text-2xl);
   line-height: 1.15; letter-spacing: -.02em; text-wrap: pretty;
 }
 /* The highlighter is a solid marker behind the count, on paper or on the tint. */
 .today-hero .mark {
   background: var(--mark); color: var(--on-mark);
-  padding: 0 .12em; border-radius: 4px;
+  padding: 0 .12em; border-radius: var(--r-sm);
   -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 .today-line { color: var(--ink-2); font-size: var(--text-sm); line-height: 1.45; max-width: 46ch; }
@@ -55,7 +55,7 @@
 .today-goal-sep { color: var(--ink-3); opacity: .6; }
 .today-goal-extra { color: var(--ink-3); }
 .today-goal-unit { color: var(--ink-3); }   /* "150" alone said nothing: answers, not minutes or words */
-.today-goal-track { width: 52px; height: 4px; border-radius: 2px; background: var(--hairline); overflow: hidden; flex: none; }
+.today-goal-track { width: 52px; height: 4px; border-radius: var(--r-xs); background: var(--hairline); overflow: hidden; flex: none; }
 .today-goal-track i { display: block; height: 100%; border-radius: inherit; background: var(--brand); box-shadow: inset 0 0 0 1px rgb(var(--shadow-rgb) / .12); transition: width 420ms var(--ease); }
 .today-goal.is-done .today-goal-label,
 .today-goal.is-done .today-goal-label b,
@@ -93,7 +93,7 @@
 .today-steps b {
   font-variant-numeric: tabular-nums; font-size: var(--text-badge); line-height: 18px;
   /* A count of new words is not the memory mark: neutral. Yellow stays for what is due. */
-  color: var(--ink); background: var(--surface-2); padding: 0 6px; border-radius: 4px;
+  color: var(--ink); background: var(--surface-2); padding: 0 6px; border-radius: var(--r-sm);
 }
 .today-steps a:hover { background: var(--surface); border-color: color-mix(in srgb, var(--brand) 30%, var(--line)); color: var(--ink); }
 .today-steps .is-done a {
@@ -131,7 +131,7 @@
    The highlighter still draws under what you type; the bar stays a
    utility, not the first screen. */
 .quick-add { display: grid; gap: 6px; margin: var(--s-4) 0 0; max-width: none; }
-.quick-add .hint { font-size: max(.82rem, 13px); line-height: 1.5; }
+.quick-add .hint { font-size: var(--text-2xs); line-height: 1.5; }
 .quick-add .hint a { font-weight: 600; white-space: nowrap; }
 .add-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); align-items: stretch; }
 .add-line .field { min-width: 0; }
@@ -141,7 +141,7 @@
 /* The band is sized to the typed word in JS (--mark-w, views/library.js). */
 .quick-add .field-xl input {
   font-family: var(--font-word); font-weight: 500; text-align: start; letter-spacing: 0;
-  font-size: 1rem;
+  font-size: var(--text-md);
   background: linear-gradient(transparent 60%, var(--mark) 60%, var(--mark) 88%, transparent 88%) no-repeat;
   background-size: var(--mark-w, 0px) 100%;
   transition: background-size 260ms var(--ease);
@@ -158,7 +158,7 @@
 .quick-wallet {
   display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-3);
   margin: 1px 0 0; color: var(--ink-3);
-  font-size: max(.82rem, 13px); line-height: 1.5;
+  font-size: var(--text-2xs); line-height: 1.5;
 }
 .quick-wallet a {
   display: inline-flex; align-items: center; gap: 4px;
@@ -264,7 +264,7 @@
    recovery door: someone deleted every word, or opened Today directly.
    One compact card, two ways back in — no marketing lesson. */
 .empty-home {
-  max-width: 640px;
+  max-width: var(--narrow-max);
   margin: var(--s-6) auto 0;
   padding: clamp(28px, 5vw, 44px) var(--s-5);
   border: 1px solid var(--line);
@@ -279,7 +279,7 @@
   border-radius: 50%;
   background: var(--brand-soft); color: var(--brand);
 }
-.empty-home h1 { font-size: clamp(1.7rem, 1.4rem + 1vw, 2rem); line-height: 1.15; }
+.empty-home h1 { font-size: var(--text-2xl); line-height: 1.15; }
 .empty-home .empty-actions { margin-top: var(--s-3); }
 .empty-home .empty-actions .btn { margin-top: 0; }
 .empty-home .hint { margin-top: var(--s-3); }
@@ -288,7 +288,7 @@
    On a phone the status chips already carry the counts, so the extra
    stats line stays on the desktop where it has room. */
 .lib-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-6); }
-.lib-head h2 { font-size: 1.4rem; line-height: 1.2; letter-spacing: -.015em; }
+.lib-head h2 { font-size: var(--text-xl); line-height: 1.2; letter-spacing: -.015em; }
 /* The word list inside the merged home: its title, then the tools. */
 .lib-section .lib-head { margin-bottom: var(--s-5); flex-wrap: wrap; align-items: center; }   /* room before the search box */
 .words-title { display: grid; gap: 2px; min-width: 0; }
@@ -312,7 +312,7 @@
   .today-copy { grid-area: copy; }
   .today-cta { grid-area: cta; align-self: center; }
   .today-steps { grid-area: steps; grid-column: 1 / -1; }
-  .today-copy h1 { font-size: 2rem; }
+  .today-copy h1 { font-size: var(--text-2xl); }
   .quick-add.is-compact { max-width: none; margin-top: var(--s-4); }
   .lib-head { margin-top: var(--s-6); }
   .lib-head h2 { font-size: var(--text-xl); }
@@ -337,16 +337,16 @@
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
 }
 .rail-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
-.rail-head h2 { font-family: var(--font-display); font-size: var(--text-sm); font-weight: 700; letter-spacing: -.01em; }
+.rail-head h2 { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 700; letter-spacing: -.01em; }
 .rail-head a { display: inline-flex; align-items: center; gap: 2px; color: var(--ink-3); font-size: var(--text-2xs); font-weight: 600; text-decoration: none; }
 .rail-head a:hover { color: var(--brand); }
 .rail-days { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0; margin: 0; }
 .rail-days li { display: grid; justify-items: center; gap: 6px; min-width: 0; }
 .rail-bar {
   display: flex; align-items: end; width: 100%; height: 48px;
-  border-radius: 4px; background: var(--surface-2); overflow: hidden;
+  border-radius: var(--r-sm); background: var(--surface-2); overflow: hidden;
 }
-.rail-bar i { display: block; width: 100%; border-radius: 4px 4px 0 0; background: var(--brand); }
+.rail-bar i { display: block; width: 100%; border-radius: var(--r-sm) var(--r-sm) 0 0; background: var(--brand); }
 .rail-days .is-today .rail-bar { background: var(--brand-soft); }
 .rail-days .is-today .rail-bar i { background: var(--mark); }
 .rail-days .is-future .rail-bar { background: transparent; border: 1px dashed var(--line); }
@@ -367,14 +367,14 @@
   border-radius: var(--r-sm); background: var(--brand-soft); color: var(--brand);
 }
 .rail-quick-copy { display: grid; gap: 1px; flex: 1; min-width: 0; }
-.rail-quick-copy b { font-family: var(--font-display); font-size: var(--text-sm); }
+.rail-quick-copy b { font-family: var(--font-body); font-size: var(--text-sm); }
 .rail-quick-copy small { color: var(--on-mark-soft); font-size: var(--text-2xs); line-height: 1.4; }
 .rail-quick > .icon { color: var(--on-mark-soft); flex: none; }
 .rail-stats { display: grid; gap: var(--s-2); margin: 0; }
 .rail-stats > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); padding-top: var(--s-2); border-top: 1px solid var(--line); }
 .rail-stats > div:first-child { padding-top: 0; border-top: 0; }
 .rail-stats dt { color: var(--ink-3); font-size: var(--text-2xs); }
-.rail-stats dd { margin: 0; font-family: var(--font-display); font-size: var(--text-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.rail-stats dd { margin: 0; font-family: var(--font-body); font-size: var(--text-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
 /* Not enough answers yet: a quiet countdown, not a bold sentence squeezed into a number's place. */
 .rail-stats .rail-later { font-family: var(--font-body); font-size: var(--text-2xs); font-weight: 500; color: var(--ink-3); white-space: nowrap; }
 

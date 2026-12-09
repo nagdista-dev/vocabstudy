@@ -28,7 +28,7 @@
 }
 .bar {
   display: block; width: 100%; max-width: 26px; min-height: 0;
-  background: var(--brand); border-radius: 4px 4px 0 0;
+  background: var(--brand); border-radius: var(--r-sm) var(--r-sm) 0 0;
   transform-origin: bottom; animation: rise var(--draw) var(--ease) both;
 }
 .bar-col small {
@@ -71,8 +71,8 @@
 .fc-bars li { display: grid; justify-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .fc-bars b { font-size: var(--text-sm); min-height: 1.2em; }
 .fc-bars small { color: var(--ink-3); font-size: var(--text-2xs); white-space: nowrap; }
-.fc-bar { display: flex; align-items: end; width: 100%; max-width: 44px; height: 72px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
-.fc-bar i { display: block; width: 100%; background: var(--brand); border-radius: 6px 6px 0 0; transform-origin: bottom; animation: rise var(--draw) var(--ease) both; }
+.fc-bar { display: flex; align-items: end; width: 100%; max-width: 44px; height: 72px; border-radius: var(--r-sm); background: var(--surface-2); overflow: hidden; }
+.fc-bar i { display: block; width: 100%; background: var(--brand); border-radius: var(--r-sm) var(--r-sm) 0 0; transform-origin: bottom; animation: rise var(--draw) var(--ease) both; }
 .fc-bars .is-today .fc-bar i { background: var(--mark); }
 .fc-bars .is-today small { color: var(--ink); font-weight: 600; }
 
@@ -96,7 +96,7 @@
 /* ── Your week (Saturday → Friday) ─────────────────────────────── */
 .wk-range { margin: 0 0 var(--s-3); }
 .wk-card { display: grid; gap: var(--s-5); padding: clamp(20px, 4vw, 32px); }
-.wk-headline { font-family: var(--font-display); font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
+.wk-headline { font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.2; letter-spacing: -0.02em; text-wrap: balance; }
 
 .wk-days { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--s-1); }
 .wk-days li { display: grid; justify-items: center; gap: var(--s-1); }
@@ -135,7 +135,7 @@
 .wk-milestone p { display: flex; gap: var(--s-2); align-items: baseline; font-size: var(--text-sm); color: var(--ink-2); }
 .wk-milestone .icon { flex: none; color: var(--on-mark-soft); transform: translateY(2px); }
 .wk-milestone b { color: var(--ink); }
-.wk-track { height: 10px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.wk-track { height: 10px; border-radius: var(--r-sm); background: var(--surface-2); overflow: hidden; }
 .wk-track i { display: block; height: 100%; background: var(--mark); border-radius: inherit; }
 
 .wk-best { margin-top: calc(var(--s-2) * -1); }

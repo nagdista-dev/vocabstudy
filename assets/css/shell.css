@@ -134,7 +134,7 @@
 }
 .brand {
   display: inline-flex; align-items: center; gap: var(--s-2);
-  font-family: var(--font-display); font-weight: 700; font-size: 1.1rem;
+  font-family: var(--font-display); font-weight: 700; font-size: var(--text-md);
   color: var(--ink); text-decoration: none; white-space: nowrap; letter-spacing: -.015em;
 }
 .brand-mark { width: 30px; height: 30px; flex: none; }
@@ -154,9 +154,9 @@
 .bar-country-stamp {
   display: inline-grid; place-items: center; flex: none;
   min-width: 27px; height: 21px; padding: 0 5px;
-  border: 1px solid var(--on-mark-soft); border-radius: 5px;
+  border: 1px solid var(--on-mark-soft); border-radius: var(--r-sm);
   background: var(--mark-soft); color: var(--on-mark-soft);
-  font-family: var(--font-display); font-size: 10px; font-weight: 700;
+  font-family: var(--font-display); font-size: var(--text-badge); font-weight: 700;
   letter-spacing: .06em; line-height: 1; transform: rotate(-2deg);
 }
 .bar-country > .icon { width: 13px; height: 13px; color: var(--ink-3); }
@@ -164,7 +164,7 @@
 @media (max-width: 599px) {
   :root { --bar-h: 56px; }
   .app-bar-inner { gap: var(--s-2); padding-inline: var(--gutter); }
-  .brand { font-size: 1rem; gap: 8px; }
+  .brand { font-size: var(--text-md); gap: 8px; }
   .brand-mark { width: 28px; height: 28px; }
   .bar-actions { gap: 4px; }
   /* On a phone the stamp is the whole country marker; the name and the
@@ -239,7 +239,7 @@
   .tab-add { gap: 1px; color: var(--ink-3); }
   .tab-add .tab-label { visibility: hidden; }
   .tab-add .tab-ico {
-    width: 54px; height: 54px; margin-top: -25px; border-radius: 16px;
+    width: 54px; height: 54px; margin-top: -25px; border-radius: var(--r-add);
     background: var(--brand); color: var(--on-brand);
     box-shadow: 0 0 0 4px var(--surface), 0 12px 22px -14px rgb(var(--shadow-rgb) / .65);
   }

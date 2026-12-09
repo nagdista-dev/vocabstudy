@@ -32,7 +32,7 @@
 .lib-section { scroll-margin-top: calc(var(--bar-h) + var(--s-3)); }
 .lib-search-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); align-items: stretch; }
 .lib-search-row .field { min-height: 46px; }
-.lib-search-row input { font-size: 1rem; }
+.lib-search-row input { font-size: var(--text-md); }
 .lib-filter-btn { gap: 6px; min-width: 46px; padding: 0 12px; }
 .lib-filter-btn .pill { flex: none; }
 /* ── Filter sheet ───────────────────────────────────────────────
@@ -92,13 +92,13 @@
 .lib-actions .lib-practise { gap: var(--s-2); padding: 0 var(--s-3) 0 6px; border: 0; border-radius: var(--r-md);
   background: var(--brand-soft); color: var(--brand); font-weight: 700; }
 .lib-actions .lib-practise:hover { filter: brightness(.97); }
-.lib-play { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--brand); color: #fff; }
-.lib-play .icon { width: 14px; height: 14px; color: #fff; margin-inline-start: 2px; }
+.lib-play { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--brand); color: var(--on-brand); }
+.lib-play .icon { width: 14px; height: 14px; color: var(--on-brand); margin-inline-start: 2px; }
 .lib-chev { transform: rotate(90deg); }
 .lib-more[open] > summary .lib-chev { transform: rotate(-90deg); }
 /* Manage: a quiet outlined button with a label on a computer, ⋯ on a phone. */
-.lib-actions .lib-more-btn { gap: 6px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink-2); font-weight: 600; }
-.lib-actions .lib-more-btn:hover { border-color: var(--line-strong); color: var(--ink); }
+.lib-actions .lib-more-btn { gap: 6px; color: var(--ink-2); }
+.lib-actions .lib-more-btn:hover { color: var(--ink); }
 .lib-menu-head { margin: 0; padding: var(--s-2) var(--s-2) 6px; font-size: var(--text-xs); font-weight: 700; color: var(--ink-3); }
 .lib-menu-sep { margin: 4px var(--s-2); border: 0; border-top: 1px solid var(--line); }
 /* The ways to practise: tiles, each saying what it asks of you. */
@@ -289,7 +289,7 @@
 .word-ex-tools .more-ex-list { flex: 1 1 100%; min-width: 0; }
 .word-ex-tools .more-ex-list:empty { display: none; }
 .word-ex-tools .more-ex-items { margin-top: 4px; padding-inline-start: 14px; border-inline-start: 1px solid var(--line); }
-.word-ex-tools .more-ex .link-btn { min-height: 32px; padding: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 600; }
+.word-ex-tools .more-ex .link-btn { padding: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 600; }
 .word-ex-tools .more-ex .link-btn:hover { color: var(--brand); }
 .word-no-ex .link-btn { display: inline-flex; align-items: center; min-height: var(--tap); }
 
@@ -323,7 +323,7 @@
 
 @media (max-width: 1023px) {
   .word-row-open { padding-inline-start: 14px; column-gap: 6px; }
-  .word-row-head b { font-size: 1rem; line-height: 1.35; }
+  .word-row-head b { font-size: var(--text-sm); line-height: 1.35; }
   .word-row-meta { font-size: var(--text-2xs); line-height: 1.35; }
   .word-row-freq { white-space: nowrap; }
   .word-row-note { display: none; }

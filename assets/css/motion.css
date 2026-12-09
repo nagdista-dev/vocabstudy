@@ -137,7 +137,7 @@
 /* One celebration for a perfect round: highlighter strips falling. */
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: calc(var(--z-dialog) + 10); overflow: hidden; }
 .confetti i {
-  position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px;
+  position: absolute; top: -20px; width: 10px; height: 16px; border-radius: var(--r-xs);
   background: var(--mark); opacity: .9;
   animation: fall 1400ms cubic-bezier(.3, .6, .4, 1) forwards;
 }

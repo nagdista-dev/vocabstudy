@@ -1,15 +1,20 @@
 /* views/activities.css — Study cards, Recall, Quiz, Spell, Match and the results screen.
    They share one rhythm: header with progress → one main card → answers → action bar. */
 
-.activity-wide { max-width: 860px; }
+.activity-wide { max-width: var(--activity-wide); }
+
+/* Every study face caps at the one card edge and centres in the activity;
+   Match opts out via .activity-wide on its wrapper. */
+.flash, .recall, .spell, .write, .speak, .question {
+  width: 100%; max-width: var(--card-max); margin-inline: auto;
+}
 
 /* ── Study: flip card ──────────────────────────────────────────────
    One anatomy on every face: a quiet meta band, a reading body, and a
    foot with the next small action. The bands give a three-line card the
    same page-like shape as a full Meet card. */
 .flash {
-  --card-pad: clamp(18px, 3.4vw, 32px);
-  position: relative; display: grid; width: 100%; max-width: 620px; justify-self: center;
+  position: relative; display: grid; justify-self: center;
   min-height: clamp(380px, 54dvh, 520px);
   perspective: 1400px; cursor: pointer; border-radius: var(--r-lg);
 }
@@ -69,7 +74,7 @@
 
 .flash-word {
   font-family: var(--font-word); font-weight: 700; letter-spacing: .005em;
-  font-size: clamp(2.2rem, 1.5rem + 3.2vw, 3.3rem); line-height: 1.12;
+  font-size: var(--text-word); line-height: 1.12;
   overflow-wrap: anywhere;
 }
 .flash-sense { color: var(--ink-3); font-size: var(--text-lg); margin-top: calc(var(--s-2) * -1); }
@@ -78,7 +83,7 @@
   display: inline-flex; align-items: center; gap: var(--s-2);
   min-height: var(--tap);
 }
-.flash-sound .ipa { font-size: 1.15rem; color: var(--ink-2); }
+.flash-sound .ipa { font-size: var(--text-md); color: var(--ink-2); }
 .flash-sound.is-bare { min-height: 0; padding: 0; border: 0; background: none; }
 .flash-tip {
   display: flex; align-items: center; justify-content: flex-start; gap: 6px;
@@ -87,7 +92,7 @@
 .flash-tip .icon { flex: none; }
 .flash-ar {
   justify-self: start; max-width: 100%; text-align: start;
-  font-size: clamp(2rem, 1.5rem + 1.9vw, 2.55rem); font-weight: 600; line-height: 1.45;
+  font-size: var(--text-word-ar); font-weight: 600; line-height: 1.45;
   margin: 0; overflow-wrap: anywhere;
 }
 .flash-def {
@@ -110,14 +115,14 @@
 .flash-example-line { display: flex; align-items: center; gap: var(--s-3); min-width: 0; }
 .flash-example p {
   flex: 1; min-width: 0; overflow-wrap: anywhere;
-  font-family: var(--font-ipa); font-style: italic; font-size: 1.06rem; line-height: 1.6; color: var(--ink);
+  font-family: var(--font-ipa); font-style: italic; font-size: var(--text-md); line-height: 1.6; color: var(--ink);
 }
 .flash-related { width: 100%; max-width: 52ch; }
 .flash .met { max-width: 50ch; }
 
 /* Meet: the card opens flat — no flip, everything on one face (views/cards.js).
    It reads like a dictionary entry: left-aligned, one column, clear groups. */
-.flash.flash-teach { cursor: default; min-height: 0; perspective: none; max-width: 660px; }
+.flash.flash-teach { cursor: default; min-height: 0; perspective: none; }
 .flash-teach .flash-open {
   transform: none; backface-visibility: visible; -webkit-backface-visibility: visible;
 }
@@ -136,19 +141,19 @@
 .flash-teach .flash-example { max-width: 54ch; }
 
 /* ── Recall ────────────────────────────────────────────────────── */
-.recall { display: grid; min-width: 0; gap: var(--s-3); padding: clamp(20px, 4vw, 36px); }
+.recall { display: grid; min-width: 0; gap: var(--s-3); padding: var(--card-pad); }
 .recall-badges { gap: var(--s-2); }
 .recall-from { margin-inline-start: auto; overflow-wrap: anywhere; }
-.recall-ar { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.3rem); font-weight: 600; line-height: 1.5; margin-top: var(--s-2); overflow-wrap: anywhere; }
+.recall-ar { font-size: var(--text-word-ar); font-weight: 600; line-height: 1.5; margin-top: var(--s-2); overflow-wrap: anywhere; }
 .recall-gap { font-size: var(--text-xl); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 .recall-def { font-size: var(--text-lg); color: var(--ink-2); overflow-wrap: anywhere; }
 .recall-form { margin-top: var(--s-3); }
-.recall-form .field input { font-size: 1.1rem; }
+.recall-form .field input { font-size: var(--text-md); }
 .recall-answer {
   display: grid; gap: var(--s-2); margin-top: var(--s-3); padding-top: var(--s-4);
   border-top: 1px dashed var(--line-strong);
 }
-.recall-word { font-family: var(--font-word); font-size: clamp(1.9rem, 1.4rem + 2.4vw, 2.8rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.recall-word { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
 .recall-example { color: var(--ink-2); font-style: italic; overflow-wrap: anywhere; }
 .verdict { font-weight: 600; font-size: var(--text-sm); }
 .verdict.is-right { color: var(--good); }
@@ -158,17 +163,15 @@
 /* The question sits on the study card's cream paper — a worksheet on
    the desk (flash card, Match board), not a floating white card. */
 .question {
-  padding: clamp(20px, 4vw, 32px); display: grid; gap: var(--s-3);
-  background: var(--paper-card); border: 1px solid var(--line-strong);
-  border-radius: var(--r-lg); box-shadow: var(--shadow-1);
+  padding: var(--card-pad); display: grid; gap: var(--s-3);
 }
 /* One board, like Match: the answers sit inside the sheet, under the
    prompt — not as separate white cards floating on the page. */
 .question .options { margin-top: 0; }
 .q-label { color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; }
 .q-def, .q-sentence { font-size: var(--text-xl); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
-.q-ar { font-size: clamp(1.6rem, 1.2rem + 2vw, 2.2rem); font-weight: 600; overflow-wrap: anywhere; }
-.q-word { font-family: var(--font-word); font-size: var(--text-2xl); font-weight: 700; overflow-wrap: anywhere; }
+.q-ar { font-size: var(--text-word-ar); font-weight: 600; overflow-wrap: anywhere; }
+.q-word { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; overflow-wrap: anywhere; }
 .q-word-row { gap: var(--s-3); align-items: flex-start; }
 /* The word and its sense: two lines, like a dictionary entry — the sense
    never inflates to the word's size (it did on phones). */
@@ -192,7 +195,7 @@
   gap: var(--s-3); text-align: start;
   min-height: 62px; padding: 11px var(--s-4);
   background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r-md);
-  font-size: 1.02rem; font-weight: 500;
+  font-size: var(--text-md); font-weight: 500;
   transition: border-color var(--fast), background var(--fast), transform var(--fast);
 }
 .option:hover:not(:disabled) { border-color: var(--brand); transform: translateY(-1px); }
@@ -244,7 +247,7 @@
 .feedback.is-note { border-color: var(--note-line); background: var(--note-soft); }
 .feedback.is-note .feedback-title { color: var(--note-ink); }
 .feedback-word { font-family: var(--font-word); font-size: var(--text-lg); font-weight: 700; overflow-wrap: anywhere; }
-.feedback-ar { font-size: 1.15rem; }
+.feedback-ar { font-size: var(--text-md); }
 .feedback-example { color: var(--ink-2); font-style: italic; }
 
 /* Quiz feedback: a teacher's margin note ruled across the desk — no
@@ -271,7 +274,7 @@
 /* The example as a margin quote, the study card's recipe. */
 .feedback-quiz .feedback-example {
   border-inline-start: 2px solid var(--mark); padding-inline-start: var(--s-3);
-  font-family: var(--font-ipa); font-style: italic; font-size: 1.06rem; line-height: 1.6;
+  font-family: var(--font-ipa); font-style: italic; font-size: var(--text-md); line-height: 1.6;
 }
 .feedback-quiz .usage-trap { background: none; border-radius: 0; border-top: 1px solid var(--line); padding: var(--s-3) 0 0; }
 
@@ -279,28 +282,27 @@
   .activity-stage { padding-bottom: var(--s-5); }
 }
 /* ── Spell ─────────────────────────────────────────────────────── */
-.spell { display: grid; gap: var(--s-3); padding: clamp(20px, 4vw, 36px); justify-items: center; text-align: center; }
+.spell { display: grid; gap: var(--s-3); padding: var(--card-pad); justify-items: center; text-align: center; }
 .spell-listen { display: flex; align-items: center; gap: var(--s-3); }
 .speak-xl { width: 76px; height: 76px; }
-.spell-ar { font-size: clamp(1.5rem, 1.2rem + 1.6vw, 2rem); font-weight: 600; overflow-wrap: anywhere; }
+.spell-ar { font-size: var(--text-word-ar); font-weight: 600; overflow-wrap: anywhere; }
 .spell-hint b { font-family: var(--font-word); letter-spacing: .12em; }
-.spell form { width: 100%; max-width: 440px; }
-.field-xl input { height: 60px; font-size: 1.5rem; text-align: center; letter-spacing: .06em; font-family: var(--font-word); }
+.spell form { width: 100%; max-width: var(--form-narrow); }
+.field-xl input { height: 60px; font-size: var(--text-xl); text-align: center; letter-spacing: .06em; font-family: var(--font-word); }
 .field.is-right { border-color: var(--good); background: var(--good-soft); }
 .field.is-wrong { border-color: var(--bad); background: var(--surface); }   /* a red edge, not a red box */
 .spell .feedback { width: 100%; text-align: start; }
 .spell-line { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2) var(--s-3); }
 .spell-line .hint { min-width: 72px; }
-.spell-diff { font-family: var(--font-word); font-size: 1.4rem; letter-spacing: .08em; }
-.spell-typed { font-family: var(--font-word); font-size: 1.15rem; overflow-wrap: anywhere; }
+.spell-typed { font-family: var(--font-word); font-size: var(--text-md); overflow-wrap: anywhere; }
 /* One span per letter has no break opportunity between the spans: a 22-letter
    word would push the whole card past the screen. Let it break when needed. */
-.spell-diff { font-size: 1.6rem; font-weight: 700; letter-spacing: .06em; overflow-wrap: anywhere; }
+.spell-diff { font-family: var(--font-word); font-size: var(--text-xl); font-weight: 700; letter-spacing: .06em; overflow-wrap: anywhere; }
 /* The right spelling is never red (critique v10): it is what the learner must
    keep. The letters they had stay in ink; the ones to learn wear the
    highlighter — memory, not failure. */
 .ch-ok { color: var(--ink); }
-.ch-bad { color: var(--on-mark-soft); background: var(--mark-soft); border-radius: 3px; box-shadow: inset 0 -3px 0 var(--mark); padding: 0 .04em; }
+.ch-bad { color: var(--on-mark-soft); background: var(--mark-soft); border-radius: var(--r-xs); box-shadow: inset 0 -3px 0 var(--mark); padding: 0 .04em; }
 .ch-space { display: inline-block; width: .45em; }
 .spell-legend .ch-bad { font-weight: 700; }
 
@@ -313,8 +315,6 @@
 .match-board {
   display: grid; gap: var(--s-4); min-width: 0;
   padding: clamp(var(--s-3), 3vw, var(--s-5));
-  background: var(--paper-card); border: 1px solid var(--line-strong);
-  border-radius: var(--r-lg); box-shadow: var(--shadow-1);
 }
 .match-bar {
   display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
@@ -399,7 +399,7 @@
    on the page rather than three floating boxes. */
 .summary {
   display: grid; gap: var(--s-5); text-align: start; justify-items: start;
-  width: 100%; max-width: 720px; margin-inline: auto; padding-top: var(--s-6);
+  width: 100%; max-width: var(--activity-max); margin-inline: auto; padding-top: var(--s-6);
 }
 .summary-head { display: grid; gap: var(--s-2); justify-items: start; }
 .summary-kicker {
@@ -421,7 +421,7 @@
 }
 .summary-stat + .summary-stat { padding-inline-start: var(--s-4); border-inline-start: 1px solid var(--line); }
 .summary-stat b {
-  font-family: var(--font-display); font-size: clamp(1.45rem, 1.1rem + 1vw, 1.9rem);
+  font-family: var(--font-display); font-size: var(--text-xl);
   line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap;
 }
 .summary-stat span {
@@ -443,8 +443,8 @@
 /* ── Phones ────────────────────────────────────────────────────── */
 @media (max-width: 599px) {
   .options { grid-template-columns: 1fr; gap: 8px; }
-  .option { min-height: 56px; padding: 10px 12px; gap: 10px; font-size: 1rem; border-width: 1px; grid-template-columns: 30px minmax(0, 1fr) 18px; }
-  .option kbd.opt-key { width: 30px; height: 30px; border-radius: 8px; background: var(--paper); }
+  .option { min-height: 56px; padding: 10px 12px; gap: 10px; border-width: 1px; grid-template-columns: 30px minmax(0, 1fr) 18px; }
+  .option kbd.opt-key { width: 30px; height: 30px; border-radius: var(--r-md); background: var(--paper); }
   .opt-num { display: none; }
   .opt-letter { display: inline; }
   /* Once answered, the two rows that carry meaning (your pick, the right
@@ -453,8 +453,6 @@
   .q-def, .q-sentence { font-size: var(--text-lg); }
   .flash { min-height: min(58dvh, 520px); }
   .flash-main { gap: 14px; }
-  .flash-word { font-size: clamp(2rem, 1.4rem + 3.2vw, 2.6rem); }
-  .flash-ar { font-size: clamp(1.85rem, 1.4rem + 2.2vw, 2.25rem); }
   .match-board { padding: var(--s-3); gap: var(--s-3); }
   .match-status { flex-basis: 200px; min-height: calc(1.45em * 3); }   /* a long Arabic correction wraps further here; the count keeps the first line */
   .match-grid { gap: var(--s-2); grid-template-rows: repeat(var(--match-rows, 6), minmax(58px, auto)); }
@@ -468,7 +466,7 @@
   .summary-lead { font-size: var(--text-md); }
   .summary-stat { padding: 12px var(--s-2) 12px 0; }
   .summary-stat + .summary-stat { padding-inline-start: var(--s-2); }
-  .summary-stat b { font-size: 1.35rem; }
+  .summary-stat b { font-size: var(--text-lg); }
   .summary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .summary-actions > .btn:first-child { grid-column: 1 / -1; }
   .summary-actions > .btn:last-child:nth-child(2),
@@ -478,12 +476,12 @@
 }
 
 /* ── Speak: say the word, the app listens ─────────────────────── */
-.speak { display: grid; justify-items: center; gap: var(--s-3); padding: clamp(24px, 5vw, 44px) var(--s-5); text-align: center; }
-.speak-ar { font-size: 1.35rem; font-weight: 600; color: var(--ink-2); }
-.speak-word { font-family: var(--font-word); font-weight: 700; font-size: clamp(2.1rem, 1.4rem + 3.4vw, 3.3rem); line-height: 1.15; overflow-wrap: anywhere; }
+.speak { display: grid; justify-items: center; gap: var(--s-3); padding: var(--card-pad); text-align: center; }
+.speak-ar { font-size: calc(var(--text-md) * var(--arabic-scale)); font-weight: 600; color: var(--ink-2); }
+.speak-word { font-family: var(--font-word); font-weight: 700; font-size: var(--text-word); line-height: 1.15; overflow-wrap: anywhere; }
 .speak-word .mark { animation: mark-draw var(--draw) var(--ease) var(--fast) both; background-repeat: no-repeat; }
 .speak-sound { justify-content: center; }
-.speak-sound .ipa { font-size: 1.15rem; }
+.speak-sound .ipa { font-size: var(--text-md); }
 .speak .traps { padding: var(--s-2) var(--s-3); border-radius: var(--r-md); background: var(--surface-2); }
 .mic {
   display: grid; place-items: center; width: 84px; height: 84px; margin-top: var(--s-3); border-radius: 50%;
@@ -499,7 +497,7 @@
 
 /* ── Recall: hints, "almost", the suggested grade, undo ───────────── */
 .recall-hint { display: grid; gap: var(--s-2); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--note-soft); }
-.recall-hint-letters { font-family: var(--font-word); font-size: 1.5rem; letter-spacing: .14em; color: var(--note-ink); }
+.recall-hint-letters { font-family: var(--font-word); font-size: var(--text-xl); letter-spacing: .14em; color: var(--note-ink); }
 .recall-hint-letters b { font-weight: 700; }
 .hint-blank { color: color-mix(in srgb, var(--note-ink) 45%, transparent); margin-inline: .08em; }
 .hint-space { display: inline-block; width: .6em; }
@@ -531,10 +529,10 @@
 .feedback-usage { margin-top: var(--s-2); }
 
 /* ── Use it: write your own sentence ───────────────────────────── */
-.write { display: grid; min-width: 0; gap: var(--s-4); padding: clamp(20px, 4vw, 32px); }
+.write { display: grid; min-width: 0; gap: var(--s-4); padding: var(--card-pad); }
 .write-word { display: grid; min-width: 0; gap: var(--s-2); }
-.write-headword { font-family: var(--font-word); font-size: clamp(1.9rem, 1.4rem + 2.4vw, 2.6rem); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
-.write-ar { font-size: 1.3rem; font-weight: 600; overflow-wrap: anywhere; }
+.write-headword { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.write-ar { font-size: calc(var(--text-md) * var(--arabic-scale)); font-weight: 600; overflow-wrap: anywhere; }
 .write-def { color: var(--ink-2); }
 .write-example summary { cursor: pointer; font-weight: 600; color: var(--brand); min-height: var(--tap); display: flex; align-items: center; }
 .write-example[open] { display: grid; gap: var(--s-2); }
@@ -571,7 +569,7 @@
 
 /* Spell: after a miss, type it once more (V2.10). The placeholder shows the length, one dot a letter. */
 .spell-retype { margin-top: var(--s-3); }
-.spell-retype input { font-size: 1.3rem; letter-spacing: .04em; text-align: start; }
+.spell-retype input { font-size: var(--text-lg); letter-spacing: .04em; text-align: start; }
 .spell-retype input.is-right { border-color: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
 #spellInput::placeholder { text-align: start; }
 /* (Match styles live in the Match section above; its rows stay aligned
@@ -617,7 +615,7 @@
 }
 .flash-extra .met figcaption { color: var(--ink-3); }
 .flash-extra .met blockquote {
-  font-family: var(--font-ipa); font-style: italic; font-size: 1.06rem; line-height: 1.6;
+  font-family: var(--font-ipa); font-style: italic; font-size: var(--text-md); line-height: 1.6;
 }
 .flash-extra .rel { display: grid; grid-template-columns: 5.75rem minmax(0, 1fr); align-items: baseline; gap: 0 var(--s-3); justify-content: stretch; }
 .flash-extra .rel-label { padding-top: 4px; line-height: 1.4; }
@@ -640,7 +638,7 @@
 }
 .flash-teach .flash-headrow .flash-ar {
   margin: 0; justify-self: end; text-align: right; max-width: 16ch;
-  font-size: clamp(1.3rem, 1.1rem + .9vw, 1.65rem); line-height: 1.4; color: var(--ink);
+  font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: 1.4; color: var(--ink);
 }
 .flash-teach .flash-def { max-width: 54ch; font-size: var(--text-lg); color: var(--ink-2); }
 @media (max-width: 599px) {
