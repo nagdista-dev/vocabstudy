@@ -1,34 +1,43 @@
-/* views/start.js — the first screen: your country, then your level.
+/* views/start.js — the first screen: one word, two choices.
    ------------------------------------------------------------------
-   A new learner should not meet a marketing page or an empty library.
-   This screen asks two questions in order — where they learn from, then
-   the English they are working at — and keeps a learner card beside the
-   questions that fills itself in as they choose. The defaults (Egypt,
-   A2) are already in place, so the primary button works on the first tap.
+   A new learner should not meet a marketing page or an empty library,
+   and should not be asked to name a CEFR level before seeing a single
+   word. This screen shows one real starter word first — the word, its
+   pronunciation, its definition, and an example (it swaps per level) —
+   and asks the only two questions the app needs, on one screen:
 
-   Country is asked first because it sets the Arabic dialect the app uses
-   when it writes new meanings. The words themselves come from
-   assets/data/starters.js: five complete cards for every level, saved
-   offline, so the first lesson works with no network and no AI call.
+     1. Your country          → the dialect for future meanings
+        (settings.dialect), named in the line under the select.
+     2. Your English level?  → how new words are pitched
+        (settings.level; the preview word changes with the choice).
 
-   Nothing is saved until the last tap. Closing the tab while choosing
-   leaves the learner on this screen next time, not in an empty app. */
+   Both answers have sensible defaults (Egypt, A2), so the primary
+   button works on the first tap. Nothing is written to Settings until
+   that tap; an unfinished choice survives a tab restore or duplicate
+   as a session draft in this file only (see the check.py exception) —
+   sessionStorage does not survive a fresh tab. Finishing
+   seeds five complete starter cards for the chosen level, saved
+   offline — the first lesson works with no network and no AI call.
+
+   Country and level changes patch the page in place (preview word,
+   dialect line, button label) instead of re-rendering it, so focus
+   never moves and the word simply settles into its new shape. */
 (function () {
   "use strict";
   const { html, icon } = VS;
 
   const LEVELS = [
-    ["A1", "Beginner", "Everyday words for food, home and people."],
-    ["A2", "Elementary", "Simple ideas and everyday situations."],
-    ["B1", "Intermediate", "Work, travel and opinions."],
-    ["B2", "Upper-mid", "News, study and abstract ideas."],
-    ["C1", "Advanced", "Nuance, argument and professional writing."],
-    ["C2", "Proficient", "Precise, formal and idiomatic English."],
+    ["A1", "Beginner", "Everyday words: food, home, family."],
+    ["A2", "Elementary", "Simple sentences about things you know."],
+    ["B1", "Intermediate", "Work and travel. Say what you think."],
+    ["B2", "Upper-intermediate", "News and study. Harder ideas, in longer texts."],
+    ["C1", "Advanced", "Long, serious writing for work and study."],
+    ["C2", "Proficient", "Almost perfect English."],
   ];
 
   /* The country list is built from VS.DIALECTS — the one source for the
-     Arabic the app writes in. These are the two extra pieces the learner
-     card needs: an ISO stamp and an English name for the country and the
+     Arabic the app writes in. These are the two extra pieces each entry
+     needs: an ISO stamp and an English name for the country and the
      dialect. Egypt is first because it is the default. */
   const COUNTRY_META = {
     eg: ["EG", "Egypt", "Egyptian Arabic"],
@@ -49,10 +58,10 @@
     tn: ["TN", "Tunisia", "Tunisian Arabic"],
     dz: ["DZ", "Algeria", "Algerian Arabic"],
     ma: ["MA", "Morocco", "Moroccan Arabic"],
-    mr: ["MR", "Mauritania", "Hassaniya Arabic"],
-    so: ["SO", "Somalia", "Arabic in Somalia"],
-    dj: ["DJ", "Djibouti", "Arabic in Djibouti"],
-    km: ["KM", "Comoros", "Arabic in Comoros"],
+    mr: ["MR", "Mauritania", "Mauritanian Arabic"],
+    so: ["SO", "Somalia", "Somali Arabic"],
+    dj: ["DJ", "Djibouti", "Djiboutian Arabic"],
+    km: ["KM", "Comoros", "Comorian Arabic"],
     msa: ["AR", "Clear Arabic", "Modern Standard Arabic"],
   };
   const COUNTRY_ORDER = [
@@ -66,18 +75,19 @@
         const d = VS.DIALECTS.find((x) => x[0] === value);
         if (!d) return null;
         const meta = COUNTRY_META[value] ||
-          [value.slice(0, 2).toUpperCase(), d[2], d[1].replace(/\s*\(.*$/, "")];
+          [value.slice(0, 2).toUpperCase(), d[0].toUpperCase(), d[1].replace(/\s*\(.*$/, "")];
         return { value, iso: meta[0], name: meta[1], dialect: meta[2], ar: d[2], ai: d[1] };
       })
       .filter(Boolean);
     /* If a dialect is added to VS.DIALECTS later, it still appears here
-       before its card metadata is written; the Arabic label is enough. */
+       before its card metadata is written; the code is enough (the page
+       is English only, so the fallback name is never Arabic script). */
     VS.DIALECTS.forEach((d) => {
       if (list.some((c) => c.value === d[0])) return;
       list.push({
         value: d[0],
         iso: d[0].slice(0, 2).toUpperCase(),
-        name: d[2],
+        name: d[0].toUpperCase(),
         dialect: d[1].replace(/\s*\(.*$/, ""),
         ar: d[2],
         ai: d[1],
@@ -86,21 +96,20 @@
     return list;
   })();
 
-  /* The same country card data feeds the small stamp beside the wordmark,
+  /* The same country data feeds the small stamp beside the wordmark,
      so the code and the English name never drift from first run. */
   VS.countryInfo = (value) => COUNTRIES.find((c) => c.value === value) || null;
 
-  let step = 1;          // 1 = country, 2 = level
   let country = "eg";
   let level = "A2";
-  let dir = 0;           // 1 = forward, -1 = back: how the next step enters
-  let pulse = "";        // "country" | "level": the card field that just changed
 
   const hasWords = () => VS.allWords().length > 0;
   const countryOf = () => COUNTRIES.find((c) => c.value === country) || COUNTRIES[0];
   const levelOf = () => LEVELS.find((l) => l[0] === level) || LEVELS[1];
+  const validCountry = (v) => COUNTRIES.some((c) => c.value === v);
+  const validLevel = (v) => LEVELS.some((l) => l[0] === v);
 
-  /** A fresh copy of the five cards for a level: the data must never be mutated. */
+  /** A fresh copy of a level's starter cards: the data is never mutated. */
   function startersFor(lv) {
     const list = (window.VS_STARTERS || {})[lv] || [];
     return JSON.parse(JSON.stringify(list));
@@ -113,242 +122,315 @@
     return VS.store.saveUserWords(words);
   };
 
-  const countryOptions = () => COUNTRIES.filter((c) => c.value !== "msa");
-  const msaOption = () => COUNTRIES.find((c) => c.value === "msa");
+  /** The preview is the level's first real card — the word the learner
+      will meet first, shown honestly before they commit to anything. */
+  const previewWord = () => startersFor(level)[0] || null;
 
-  function countryOption(c) {
-    return html`<option value="${c.value}" ${country === c.value ? VS.raw("selected") : ""}>${c.name} — ${c.dialect} · ${c.ar}</option>`;
+  /* ── The unfinished-choice draft ────────────────────────────────
+     Settings stay untouched until the last tap (writing them early
+     would mark the profile set and strand a returning learner in an
+     empty library). The two answers themselves ride in session
+     storage instead — the one sanctioned exception in tools/check.py,
+     adjacent to the theme/motto mirrors — so restoring or duplicating
+     the tab mid-flow keeps the choices (sessionStorage does not
+     survive a fresh tab), and finishing clears them. */
+  function readDraft() {
+    try {
+      const d = JSON.parse(sessionStorage.getItem("volish-start-draft") || "null");
+      return d && typeof d === "object" ? d : null;
+    } catch (e) { return null; }
+  }
+  function saveDraft() {
+    try { sessionStorage.setItem("volish-start-draft", JSON.stringify({ country, level })); } catch (e) { /* private mode: the defaults still carry the learner */ }
+  }
+  function clearDraft() {
+    try { sessionStorage.removeItem("volish-start-draft"); } catch (e) { /* nothing to clear */ }
   }
 
-  function railMarkup() {
-    const steps = [["1", "Country"], ["2", "Level"]];
-    return html`
-      <ol class="start-rail" aria-label="Setup steps">
-        ${steps.map(([n, label], i) => {
-          const num = i + 1;
-          const current = step === num, done = step > num;
-          return html`
-            <li class="start-rail-item ${current ? "is-current" : ""} ${done ? "is-done" : ""}">
-              <button class="start-rail-btn" type="button" data-action="start-step" data-value="${num}" ${current ? VS.raw('aria-current="step"') : ""}>
-                <span class="start-rail-n" aria-hidden="true">${done ? icon("check", "icon-sm") : n}</span>
-                <span class="start-rail-label">${label}</span>
-              </button>
-            </li>`;
-        })}
-      </ol>`;
+  /* ── Copy helpers ─────────────────────────────────────────────── */
+
+  /** What the country choice does, in one plain sentence. The page is
+      English only; the dialect itself shows up later, in the meanings. */
+  function dialectLine(c) {
+    return c.value === "msa"
+      ? "New words you add later will be explained in simple Arabic."
+      : `New words you add later will be explained in ${c.dialect}.`;
   }
 
-  function countryStep() {
-    const c = countryOf();
+  function levelHint(lv) {
+    const first = startersFor(lv[0])[0];
+    return html`<b>Level ${lv[0]} (${lv[1]})</b> — first word: <b>${first.word}</b>. You can change it later.`;
+  }
+
+  function ctaLabel(known) {
+    return known ? "Save and go to Library" : `Start with 5 words for level ${level}`;
+  }
+
+  /* ── Markup ───────────────────────────────────────────────────── */
+
+  function heroMarkup(known) {
     return html`
-      <div class="start-answer">
-        <div class="start-country">
-          <label class="start-field-label" for="startCountry">Country</label>
-          <div class="start-country-field">
-            <span class="start-country-stamp" aria-hidden="true">${c.iso}</span>
-            <span class="start-country-copy" aria-hidden="true">
-              <span class="start-country-name">${c.name}</span>
-              <span class="start-country-sub"><bdi lang="ar" dir="rtl">${c.ar}</bdi> · ${c.dialect}</span>
-            </span>
-            <span class="start-country-chevron" aria-hidden="true">${icon("chevron-down")}</span>
-            <select id="startCountry" aria-describedby="startCountryNote">
-              <optgroup label="Countries">${countryOptions().map(countryOption)}</optgroup>
-              ${msaOption() ? html`<optgroup label="Everywhere">${countryOption(msaOption())}</optgroup>` : ""}
-            </select>
-          </div>
-          <p class="start-field-note" id="startCountryNote">Sets the Arabic for new meanings. You can change it later in Settings.</p>
-        </div>
+      <div class="start-hero">
+        <h1 class="start-hero-title">English words you'll remember.</h1>
+        <p class="start-hero-lede">${known ? "Change your country or your English level. Your words will not change." : "Tell us your country and your English level. We'll give you five words to learn first."}</p>
       </div>`;
   }
 
-  function levelStep() {
+  function countryField(c) {
     return html`
-      <div class="start-answer">
-        <div class="start-levels" role="group" aria-label="English level">
+      <fieldset class="start-field">
+        <legend class="start-legend">Your country</legend>
+        <div class="start-selectwrap">
+          <select id="startCountry" name="dialect" aria-label="Your country" aria-describedby="startDialectNote">
+            ${COUNTRIES.map((o) => html`<option value="${o.value}" ${country === o.value ? VS.raw("selected") : ""}>${o.name}</option>`)}
+          </select>
+          <span class="start-select-chev" aria-hidden="true">${icon("chevron-down")}</span>
+        </div>
+        <p class="start-hint" id="startDialectNote" aria-live="polite"><span data-dialect-line>${dialectLine(c)}</span> <span class="start-hint-tail">You can change your country in Settings.</span></p>
+      </fieldset>`;
+  }
+
+  function levelField() {
+    return html`
+      <fieldset class="start-field">
+        <legend class="start-legend">Your English level</legend>
+        <p class="start-hint start-hint-tip">Not sure? Choose the easier level — A1 easiest, C2 hardest. Tap a level to see its word.</p>
+        <div class="start-levels">
           ${LEVELS.map(([code, name, note]) => html`
-            <button class="start-level" type="button" data-action="start-level" data-value="${code}" aria-pressed="${level === code}">
-              <span class="start-level-top">
-                <span class="start-level-code">${code}</span>
-                <span class="start-level-name">${name}</span>
-              </span>
-              <span class="start-level-note">${note}</span>
-              ${level === code ? html`<span class="start-level-tick" aria-hidden="true">${icon("check", "icon-sm")}</span>` : ""}
-            </button>`)}
+              <span class="start-level-opt">
+                <input class="sr-only start-level-input" type="radio" name="level" id="lvl-${code}" value="${code}" ${level === code ? VS.raw("checked") : ""}>
+                <label class="start-level-card" for="lvl-${code}">
+                  <span class="start-level-top">
+                    <span class="start-level-code">${code}</span>
+                    <span class="start-level-name">${name}</span>
+                    <span class="start-level-check" aria-hidden="true">${icon("check", "icon-sm")}</span>
+                  </span>
+                  <span class="start-level-note">${note}</span>
+                </label>
+              </span>`)}
         </div>
-        <p class="start-level-hint"><b>${levelOf()[0]} ${levelOf()[1]}</b> — ${levelOf()[2]}</p>
-      </div>`;
+        <p class="start-hint" aria-live="polite"><span data-level-note>${levelHint(levelOf())}</span></p>
+      </fieldset>`;
   }
 
-  function cardMarkup(pulseNow, known) {
-    const c = countryOf(), lv = levelOf();
+  /* First-five words as nowrap clusters, so a dot never orphans at a line
+     start: every word but the last carries its " ·" inside its own span. */
+  function firstFiveMarkup(lv) {
+    const words = startersFor(lv);
+    return html`${words.map((x, i) => (i === words.length - 1
+      ? html`<span class="start-preview-words-item">${x.word}</span>`
+      : html`<span class="start-preview-words-item">${x.word} ·</span> `))}`;
+  }
+
+  function previewMarkup(known) {
+    const w = previewWord();
+    const lv = levelOf();
     return html`
-      <aside class="start-aside" aria-label="Your learner card">
-        <div class="start-card">
-          <header class="start-card-head">
-            <span class="start-card-brand">${VS.brandMark}<span>VOLISH</span></span>
-            <span class="start-card-kind">Learner card</span>
-            <span class="start-card-head-no" aria-hidden="true">No. 001</span>
-          </header>
-          <div class="start-card-body">
-            <div class="start-card-row ${pulseNow === "country" ? "is-changed" : ""}">
-              <p class="start-card-label">${c.value === "msa" ? "Arabic" : "Country"}</p>
-              <div class="start-card-value">
-                <span class="start-card-stamp" aria-hidden="true">${c.iso}</span>
-                <div class="start-card-copy">
-                  <p class="start-card-name">${c.name}</p>
-                  <p class="start-card-sub"><bdi lang="ar" dir="rtl">${c.ar}</bdi><span class="start-card-dialect">${c.dialect}</span></p>
-                </div>
-              </div>
-            </div>
-            <div class="start-card-row ${pulseNow === "level" ? "is-changed" : ""}">
-              <p class="start-card-label">English level</p>
-              <div class="start-card-value">
-                <span class="start-card-stamp start-card-stamp-level ${VS.levelGroup(lv[0])}" aria-hidden="true">${lv[0]}</span>
-                <div class="start-card-copy">
-                  <p class="start-card-name">${lv[1]}</p>
-                  <p class="start-card-sub">CEFR ${lv[0]}<span class="start-card-note"> · ${lv[2]}</span></p>
-                </div>
-              </div>
-            </div>
+      <aside class="start-preview" aria-label="${known ? "A preview of a word at your level" : "A preview of your first word"}">
+        <div class="start-wordcard study-surface">
+          <div class="start-wordcard-top">
+            <span class="start-wordcard-kind">${known ? "An example at your level" : "Your first word"}</span>
+            <span class="badge ${VS.levelGroup(lv[0])} start-wordcard-badge" data-spec-badge>Level ${lv[0]}</span>
           </div>
-          <footer class="start-card-foot">
-            <p class="start-card-promise">${known
-              ? html`Your level and dialect are saved when you start.`
-              : html`Your first <mark class="mark start-card-mark">five words</mark> are added when you start.`}</p>
-            <p class="start-card-serial"><span>${c.iso} / ${lv[0]}</span><span class="start-card-no">No. 001</span></p>
-          </footer>
+          <div class="start-wordcard-body" data-spec-body>
+            <div class="start-wordcard-wordrow">
+              <p class="start-wordcard-word">
+                <span class="mark" data-spec-word>${w ? w.word : ""}</span>
+                <span class="sr-only">Pronunciation </span><span class="start-wordcard-ipa" data-spec-ipa>${w ? w.ipa : ""}</span>
+              </p>
+              ${w ? html`<button class="speak-btn start-wordcard-speak" type="button" data-action="speak" data-say="${w.word}" aria-label="Hear ${w.word}">${icon("volume", "icon-sm")}</button>` : ""}
+            </div>
+            <p class="start-wordcard-def" data-spec-def>${w ? w.definition : ""}</p>
+            ${w ? html`<p class="start-wordcard-ex" data-spec-ex>“${w.example}”</p>` : ""}
+          </div>
         </div>
+        <p class="start-preview-words">${known ? "Your new words at this level will look like this."
+          : html`Your first five words: <span class="start-preview-words-list" data-first-words>${firstFiveMarkup(level)}</span>`}</p>
       </aside>`;
   }
 
+  /* ── In-place patches (no re-render, no focus loss) ───────────── */
+
+  function restart(el, cls) {
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;   // restart the animation
+    el.classList.add(cls);
+  }
+
+  function patchCountry(root) {
+    const el = root.querySelector("[data-dialect-line]");
+    if (!el) return;
+    el.textContent = dialectLine(countryOf());
+    restart(el.closest(".start-hint") || el, "is-swapping");
+  }
+
+  function patchLevel(root) {
+    const w = previewWord();
+    const lv = levelOf();
+    const put = (sel, text) => { const el = root.querySelector(sel); if (el) el.textContent = text; };
+    put("[data-spec-word]", w ? w.word : "");
+    put("[data-spec-ipa]", w ? w.ipa : "");
+    put("[data-spec-def]", w ? w.definition : "");
+    const ex = root.querySelector("[data-spec-ex]");
+    if (ex) ex.textContent = w ? "“" + w.example + "”" : "";
+    const speak = root.querySelector(".start-wordcard-speak");
+    if (speak && w) { speak.dataset.say = w.word; speak.setAttribute("aria-label", "Hear " + w.word); }
+    const firstWords = root.querySelector("[data-first-words]");
+    if (firstWords) firstWords.innerHTML = String(firstFiveMarkup(level));
+    const badge = root.querySelector("[data-spec-badge]");
+    if (badge) {
+      badge.textContent = `Level ${lv[0]}`;
+      badge.className = "badge start-wordcard-badge " + VS.levelGroup(lv[0]);
+    }
+    const note = root.querySelector("[data-level-note]");
+    if (note) note.innerHTML = String(levelHint(lv));
+    restart(note ? note.closest(".start-hint") : null, "is-swapping");
+    restart(root.querySelector("[data-spec-body]"), "is-swapping");
+  }
+
+  function finish() {
+    /* Seed first, save second: if the words cannot be added, stay here
+       and say so — never land a new learner in an empty library in
+       silence. (The starter data is completeness-checked by
+       tools/check.py, so this is a guard, not an expected path.) */
+    if (!hasWords()) {
+      let result = null;
+      try {
+        result = VS.seedStarters(level);
+      } catch (e) {
+        result = null;
+      }
+      if (!result || !result.added || !result.added.length) {
+        VS.toast("We could not save your five words. Please try again.");
+        return;
+      }
+      // seedStarters → saveUserWords → VS.addWords returns normalized
+      // word objects (id/word/arabic) — the same shape import.js
+      // save() passes to celebrateAdded (views/shared.js).
+      if (VS.celebrateAdded) VS.celebrateAdded(result.added);
+      else VS.toast(`${result.added.length} words are ready. Start with the first one.`);
+    }
+    VS.store.setSetting("level", level);
+    VS.store.setSetting("dialect", country);
+    clearDraft();
+    location.hash = "#/";
+  }
+
   VS.views.start = {
-    title: () => "Set up your learning",
+    title: () => "Choose your country and level",
 
     start() {
-      step = 1;
-      dir = 0;
-      pulse = "";
       const savedLevel = VS.myLevel();
-      level = LEVELS.some((l) => l[0] === savedLevel) ? savedLevel : "A2";
+      level = validLevel(savedLevel) ? savedLevel : "A2";
       const savedCountry = VS.store.settings().dialect;
-      country = COUNTRIES.some((c) => c.value === savedCountry) ? savedCountry : "eg";
+      country = validCountry(savedCountry) ? savedCountry : "eg";
+      /* Country precedence: a valid saved setting, then this session's
+         unfinished draft (only when the saved setting was invalid),
+         then the browser language's region, then Egypt. An unfinished
+         choice from this session fills each field whose saved setting
+         was invalid: restoring or duplicating the tab mid-flow must
+         not silently reset the learner (a fresh tab starts from the
+         defaults, and a saved setting always wins). */
+      const draft = readDraft();
+      if (draft) {
+        if (!validLevel(savedLevel) && validLevel(draft.level)) level = draft.level;
+        if (!validCountry(savedCountry) && validCountry(draft.country)) country = draft.country;
+      }
+      if (!validCountry(savedCountry) && !(draft && validCountry(draft.country))) {
+        try {
+          const langs = (Array.isArray(navigator.languages) && navigator.languages.length ? navigator.languages.slice() : [])
+            .concat(navigator.language ? [navigator.language] : []);
+          for (const lang of langs) {
+            let region = null;
+            try { region = new Intl.Locale(lang).region; } catch (e) { /* fall through to the regex */ }
+            if (!region) {
+              const m = String(lang).match(/[-_]([A-Za-z]{2})$/);
+              region = m ? m[1] : null;
+            }
+            if (region && validCountry(region.toLowerCase())) { country = region.toLowerCase(); break; }
+          }
+        } catch (e) { /* no language to read: Egypt, the default, stands */ }
+      }
     },
 
     render() {
-      /* The animation flags are consumed by this render. They stay in the
-         markup, but the next re-render starts clean. */
-      const dirNow = dir, pulseNow = pulse;
-      dir = 0; pulse = "";
-      const stepClass = dirNow === 1 ? "is-next" : dirNow === -1 ? "is-back" : "";
-      /* A learner with words is not seeded again; the words stay theirs. */
       const known = hasWords();
-
+      const c = countryOf();
       return html`
         <div class="page start-page view-enter">
           <header class="start-top">
-            <a class="start-brand" href="#/" aria-label="VOLISH">${VS.brandMark}<span class="start-brand-name">VOLISH</span></a>
+            ${known
+              ? html`<a class="start-brand" href="#/" aria-label="VOLISH — Library">${VS.brandMark}<span class="start-brand-name">VOLISH</span></a>`
+              : html`<span class="start-brand">${VS.brandMark}<span class="start-brand-name">VOLISH</span></span>`}
             ${known
               ? html`<a class="start-exit" href="#/">${icon("arrow-left", "icon-sm")} Back to Library</a>`
-              : html`<p class="start-top-note">${icon("lock", "icon-sm")} On this device only</p>`}
+              : ""}
           </header>
 
-          <div class="start-layout">
-            <section class="start-flow" aria-labelledby="startQuestion">
-              ${railMarkup()}
-              <div class="start-step ${stepClass}">
-                <h1 class="start-question" id="startQuestion" tabindex="-1">${step === 1 ? "Where are you from?" : "How good is your English?"}</h1>
-                <p class="start-sub">${step === 1
-                  ? "It sets the Arabic dialect we use for the meanings written for you."
-                  : known
-                    ? "This sets the level for new words. Your library and progress stay as they are."
-                    : "We'll prepare five complete words at the level you choose. If you're between levels, take the lower one."}</p>
-                ${step === 1 ? countryStep() : levelStep()}
-                <div class="start-actions">
-                  <button class="btn btn-primary btn-lg start-next" type="button" data-action="${step === 1 ? "start-next" : "start-go"}">
-                    <span>${step === 1 ? "Next: your English level" : known ? "Save and go to Library" : "Add 5 words and start"}</span>
-                    ${icon("arrow-right", "icon-sm")}
-                  </button>
-                  ${step === 2 ? html`<button class="btn btn-quiet start-back" type="button" data-action="start-back">${icon("arrow-left", "icon-sm")}<span>Back to country</span></button>` : ""}
-                </div>
-                <p class="start-reassure">${step === 1
-                  ? "Both answers can be changed later in Settings."
-                  : known ? "Your library is untouched." : "Five complete cards, saved on this device."}</p>
-              </div>
-            </section>
+          <div class="start-grid">
+            ${heroMarkup(known)}
 
-            ${cardMarkup(pulseNow, known)}
+            ${previewMarkup(known)}
+
+            <form class="start-form" id="startForm" novalidate aria-label="Choose your country and level">
+              ${countryField(c)}
+              ${levelField()}
+              <div class="start-actions">
+                <button class="btn btn-primary btn-lg start-cta" type="submit">
+                  <span data-cta-label>${ctaLabel(known)}</span>
+                  ${icon("arrow-right", "icon-sm")}
+                </button>
+                <p class="start-reassure">${icon("lock", "icon-sm")}<span>
+                  ${known ? "Your words will not change. You can change both answers later in Settings."
+                    : "Five full words, saved on your phone or computer. No account needed."}
+                </span></p>
+              </div>
+            </form>
           </div>
 
           <footer class="start-foot">
-            <p class="start-foot-line">${icon("lock", "icon-sm")} No account, no server. Your words stay on this device.</p>
             <p class="start-foot-credit">Made by ${VS.credit.link()}.</p>
-            <a class="start-foot-about" href="about.html" hreflang="ar" lang="ar" dir="rtl">اقرأ عن التطبيق بالعربي</a>
           </footer>
         </div>`;
     },
 
     mount(root) {
-      const sel = VS.$("#startCountry", root);
-      if (sel) sel.addEventListener("change", () => {
-        if (!COUNTRIES.some((c) => c.value === sel.value)) return;
-        country = sel.value;
-        pulse = "country";
-        VS.app.render();
+      /* The shell carries one crawlable sr-only h1 (tools/templates/page.html);
+         this screen has its own visible h1, so the shell one is hidden from
+         assistive tech while the start screen is up (see leave()). */
+      const shellH1 = document.querySelector("body > h1.sr-only");
+      if (shellH1) shellH1.setAttribute("aria-hidden", "true");
+      const form = VS.$("#startForm", root);
+      if (!form) return;
+      form.addEventListener("change", (e) => {
+        const t = e.target;
+        if (t.id === "startCountry") {
+          if (!validCountry(t.value)) return;
+          country = t.value;
+          patchCountry(root);
+          saveDraft();
+        } else if (t.name === "level" && validLevel(t.value)) {
+          level = t.value;
+          patchLevel(root);
+          const cta = root.querySelector("[data-cta-label]");
+          if (cta) cta.textContent = ctaLabel(hasWords());
+          saveDraft();
+        }
       });
-
-      /* A step change is a new question: move the reading point to it.
-         Country and level changes keep focus on their own control instead
-         (app.js restores it after the re-render). */
-      const stepEl = root.querySelector(".start-step");
-      if (stepEl && (stepEl.classList.contains("is-next") || stepEl.classList.contains("is-back"))) {
-        const q = root.querySelector("#startQuestion");
-        if (q) q.focus({ preventScroll: true });
-      }
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const sel = VS.$("#startCountry", root);
+        if (sel && validCountry(sel.value)) country = sel.value;
+        const radio = root.querySelector("input[name=level]:checked");
+        if (radio && validLevel(radio.value)) level = radio.value;
+        finish();
+      });
     },
 
-    actions: {
-      "start-step"(el) {
-        const next = Number(el.dataset.value);
-        if ((next !== 1 && next !== 2) || next === step) return;
-        dir = next > step ? 1 : -1;
-        step = next;
-        VS.app.render();
-      },
-      "start-next"() {
-        if (step !== 1) return;
-        dir = 1;
-        step = 2;
-        VS.app.render();
-      },
-      "start-back"() {
-        if (step !== 2) return;
-        dir = -1;
-        step = 1;
-        VS.app.render();
-      },
-      "start-level"(el) {
-        const code = el.dataset.value;
-        if (!LEVELS.some((l) => l[0] === code) || code === level) return;
-        level = code;
-        pulse = "level";
-        VS.app.render();
-      },
-      "start-go"() {
-        if (step !== 2) return;
-        VS.store.setSetting("level", level);
-        VS.store.setSetting("dialect", country);
-        if (!hasWords()) {
-          const result = VS.seedStarters(level);
-          if (result && result.added.length) {
-            // seedStarters → saveUserWords → VS.addWords returns normalized
-            // word objects (id/word/arabic) — the same shape import.js
-            // save() passes to celebrateAdded (views/shared.js).
-            if (VS.celebrateAdded) VS.celebrateAdded(result.added);
-            else VS.toast(`${result.added.length} words are ready. Start with the first one.`);
-          }
-        }
-        location.hash = "#/";
-      },
+    leave() {
+      const shellH1 = document.querySelector("body > h1.sr-only");
+      if (shellH1) shellH1.removeAttribute("aria-hidden");
     },
   };
 })();

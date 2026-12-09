@@ -35,7 +35,7 @@ STYLES = [
     "assets/css/ai-bits.css",           # Fill-it-in-with-AI pieces
     "assets/css/desktop.css",           # the wordmark + desktop bar line
     "assets/css/views/home.css",
-    "assets/css/views/start.css",   # the first run: country, level, learner card
+    "assets/css/views/start.css",   # the first run: country, level, first-word preview
     "assets/css/views/library.css",
     "assets/css/views/articles.css",  # the reading room and the reader
     "assets/css/views/activities.css",

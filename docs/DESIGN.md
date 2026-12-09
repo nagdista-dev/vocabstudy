@@ -260,22 +260,34 @@ The gate is `firstRun()` in `app.js`: no profile, no words and no wallet.
 Opening `#/` then replaces the entry with `#/start` (an empty Today is never
 a place to go back to), and all chrome hides (`body[data-mode="start"]`).
 
-- **Two questions, in order** — country first (23 dialects + Clear Arabic in
-  `VS.DIALECTS`, one native select over a document field), then level (six
-  cards) — with a two-step rail, focus moving to each question, and defaults
-  Egypt/A2 so the primary button works on the first tap.
-- **The learner card is the object**: a passport-like panel (ISO + CEFR
-  stamps, both names, the dialect, the promise, a serial) that fills itself
-  in as choices change and previews no words.
-- **Nothing is saved until the last tap.** "Add 5 words and start" writes both
-  settings and seeds the five complete starters (`assets/data/starters.js`,
-  offline, completeness verified by `tools/check.py`) only if the library is
-  empty.
-- **Returning learners** opening `#/start` keep their settings ("Save and go
-  to Library", a Back to Library link); the library is never seeded twice. An
-  emptied library later shows one compact recovery card — Add a word, or
-  "Get 5 starter words" — not a marketing lesson.
-- Reduced motion removes every entrance; the highlighter draws once.
+- **One English-only screen** — hero line, a live preview of the first
+  starter word, country first, then level, and one primary action.
+  Defaults Egypt/A2, so the button works on the first tap.
+- **The preview is a real first word**: on the cream study surface —
+  word, IPA, definition and example, with the speak button and the level
+  badge — it swaps in place when the level changes, with no re-render
+  and no focus loss.
+- **Country is a visible native select** (English options); the hint
+  names the dialect future meanings will use, and points to Settings to
+  change it.
+- **Level is native radio cards** (code, name and note): a tip above the
+  grid (choose the easier level if unsure) and a live hint below naming the
+  level and its first word (`aria-live`).
+- **Nothing is saved until submit.** An unfinished choice rides in the
+  session draft (`volish-start-draft`, the sanctioned exception in
+  `tools/check.py`), which survives a tab restore/duplicate — not a
+  fresh tab. Submit seeds the five complete starters
+  (`assets/data/starters.js`, offline, completeness verified by
+  `tools/check.py`) only if the library is empty; on failure it stays
+  here with a toast. Returning learners get "Save and go to Library"
+  with no seeding. An emptied library later shows one compact recovery
+  card — Add a word, or "Get 5 starter words" — not a marketing lesson.
+- On desktop the preview sits centered beside the form, and at laptop
+  height (≤820px) the reassurance sits beside the CTA; at ≤1023px the
+  CTA alone docks sticky at the form's foot while the reassurance flows
+  after it at the scroll's end (no large bottom void). Reduced motion
+  removes every entrance; the preview word's mark draws on landing and
+  on a level swap, and the level cards rise in a short stagger.
 
 ## The About page (`about.html`)
 
@@ -478,7 +490,7 @@ with its `prefers-reduced-transparency` fallback, the studio veil).
 | --- | --- |
 | A new screen | one 320ms lift (`.view-enter`, opacity floored at .4) — or, where the View Transitions API is available, a root crossfade with a 16px directional drift (`forward`/`backward` types from the hash history; never wrapped around lazy loads, dialogs or re-renders, and suppressed under reduced motion). Re-rendering the same screen drops the class first, so typing, filtering and answering never replay it |
 | Home on arrival | streak chip pops, goal track fills; the chips are already still. Crossing the daily goal or moving the streak pops once (`.is-just-done` / `.is-fresh`, compared against the previous strip) |
-| First run | the learner card settles and its "five words" highlighter draws; changing an answer presses the stamp and settles the changed row; steps slide directionally. Finishing seeds the five words through the same `celebrateAdded` payoff as every other add |
+| First run | view-enter lift only; preview word settles 240ms on level change |
 | A new quiz question | question and options settle in together (`q-fresh`, the `.view-enter` lift) |
 | A new spelling or recall card | card settles in (`spell-fresh`, `recall-fresh`); in Recall the next card enters from the side just answered (good/easy from the right, again from the left). Match's next board and Speak's next word enter the same way, once |
 | Learn card flip | 320ms (`--slow`) on the one easing |

@@ -102,6 +102,6 @@
      carries where it came from and nothing about the learner. */
   VS.credit = {
     url: "https://nagdista.com/?utm_source=volish&utm_medium=app&utm_campaign=credit",
-    link: () => VS.raw('<a class="credit-link" href="https://nagdista.com/?utm_source=volish&amp;utm_medium=app&amp;utm_campaign=credit" target="_blank" rel="noopener">Nagdista</a>'),
+    link: () => VS.raw('<a class="credit-link" href="https://nagdista.com/?utm_source=volish&amp;utm_medium=app&amp;utm_campaign=credit" target="_blank" rel="noopener" aria-label="Nagdista (opens in a new tab)">Nagdista</a>'),
   };
 })();

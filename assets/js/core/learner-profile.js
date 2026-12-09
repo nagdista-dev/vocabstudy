@@ -44,7 +44,7 @@
   VS.myDialect = () => VS.DIALECTS.find((d) => d[0] === VS.store.settings().dialect) || null;
   const dialectLabel = (d) => d[0] === "msa" ? d[2] : d[3];
   VS.profileSet = () => !!(VS.myLevel() && VS.myDialect());
-  const LEVEL_NAMES = { A1: "Beginner", A2: "Elementary", B1: "Intermediate", B2: "Upper-mid", C1: "Advanced", C2: "Proficient" };
+  const LEVEL_NAMES = { A1: "Beginner", A2: "Elementary", B1: "Intermediate", B2: "Upper-intermediate", C1: "Advanced", C2: "Proficient" };
   /* What "at my level" means, in numbers an AI can count. The level sentence
      alone ("so a B1 learner understands it easily") changes almost nothing:
      the model still writes C1 definitions for an A1 learner. So each level

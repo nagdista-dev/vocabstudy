@@ -66,7 +66,7 @@
   --on-bad:    #ffffff;   /* label on a solid --bad fill (danger button, count badge) */
 
   /* CEFR level badges — three calm steps, information only */
-  --lvl-a: #0f7a6d;  --lvl-a-soft: #d9f2ee;
+  --lvl-a: #0c665b;  --lvl-a-soft: #d9f2ee;
   --lvl-b: #2b48d6;  --lvl-b-soft: #e5eaff; /* fixed in both themes: a level is information, not the action colour */
   --lvl-c: #7a3fb8;  --lvl-c-soft: #f0e6fa;
 

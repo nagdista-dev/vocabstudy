@@ -333,6 +333,15 @@ def check_storage(errors: list[str]) -> None:
             # read-only mirror keys: theme and motto. Writes stay in db.js.
             if ("volish-theme" in line or "volish-motto" in line) and "localStorage.getItem" in line:
                 continue
+            # The first-run draft (views/start.js): the two unfinished
+            # choices ride in sessionStorage so restoring/duplicating
+            # the tab mid-flow keeps them (a fresh tab does not),
+            # without writing Settings early (which would strand the
+            # learner in an empty library). Session-scoped, cleared on
+            # finish, and both the literal key and sessionStorage must
+            # be on the line.
+            if f == ROOT / "assets" / "js" / "views" / "start.js" and "volish-start-draft" in line and "sessionStorage" in line:
+                continue
             for token in ("localStorage.", "localStorage[", "sessionStorage.", "sessionStorage[", "indexedDB"):
                 if token in line:
                     errors.append(f"{f.relative_to(ROOT)}:{n}: '{token}' — persistence lives in core/db.js (VS.db / VS.store)")
