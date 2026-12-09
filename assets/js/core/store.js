@@ -49,6 +49,7 @@
     lastBackup: "",                                // date of the last full backup download
     backupNudgeIgnored: "",                        // date the learner hid the weekly backup reminder
     communityHiddenAt: "",                         // date the learner hid the community invitation
+    storageBarHiddenAt: "",                        // date the learner snoozed the storage notice (7 days)
     wallet: [],                                    // words met in an example, kept for later: [{ id, word, sentence, source, added, folder }]
     walletFolders: BUILTIN_FOLDERS.map((f) => ({ ...f })),   // General and Shared are built in; the rest are the learner's
     pairs: [],                                     // two words the learner mixes up, with the AI's comparison (views/pairs.js)
@@ -144,9 +145,13 @@
   let loadedFlag = false;
   let persistBlocked = false;          // the database could not be read at boot: session only, DB untouched
   const persistErrorListeners = [];
+  const persistSuccessListeners = [];
 
   function notifyPersistError(e) {
     persistErrorListeners.forEach((fn) => { try { fn(e); } catch (ignore) { /* a listener must not break saving */ } });
+  }
+  function notifyPersistSuccess() {
+    persistSuccessListeners.forEach((fn) => { try { fn(); } catch (ignore) { /* a listener must not break saving */ } });
   }
 
   function schedulePersist() {
@@ -208,6 +213,7 @@
           break;
         }
       }
+      if (ok) notifyPersistSuccess();
       return ok;
     })();
     flushing.then(() => { flushing = null; }, () => { flushing = null; });
@@ -298,6 +304,7 @@
     storageMode: () => (VS.db.available && !persistBlocked ? "db" : "memory"),
     flush: () => flushPersist(),
     onPersistError(fn) { persistErrorListeners.push(fn); },
+    onPersisted(fn) { persistSuccessListeners.push(fn); },
 
     word: entry,
     status: (id) => statusOf(entry(id)),

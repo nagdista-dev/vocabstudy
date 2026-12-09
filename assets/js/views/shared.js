@@ -581,12 +581,12 @@
     });
     if (!changes.word || !changes.arabic) { VS.toast("The word and its Arabic meaning are needed."); return; }
     const result = VS.store.editUserWord(el.dataset.id, changes);
-    if (result.error === "duplicate") { VS.toast("“" + result.word.word + "” with that Arabic meaning is already in your library."); return; }
-    if (result.error === "needsArabic") { VS.toast("“" + result.word.word + "” is already in your library — add this meaning's Arabic to keep a second word."); return; }
-    if (result.error) { VS.toast("That word is no longer in your library."); return; }
+    if (result.error === "duplicate") { VS.cardNote("“" + result.word.word + "” with that Arabic meaning is already in your library.") || VS.toast("“" + result.word.word + "” with that Arabic meaning is already in your library."); return; }
+    if (result.error === "needsArabic") { VS.cardNote("“" + result.word.word + "” is already in your library — add this meaning's Arabic to keep a second word.") || VS.toast("“" + result.word.word + "” is already in your library — add this meaning's Arabic to keep a second word."); return; }
+    if (result.error) { VS.cardNote("That word is no longer in your library.") || VS.toast("That word is no longer in your library."); return; }
     VS.store.flush().then((ok) => {   // rebuild every list with the new version
-      if (!ok) VS.toast("Couldn't save that change on this device.");
-      setTimeout(() => location.reload(), ok ? 0 : 1500);
+      if (!ok) VS.cardNote("Couldn't save that change on this device.") || VS.toast("Couldn't save that change on this device.");
+      setTimeout(() => location.reload(), ok ? 0 : 6000);
     });
   };
   // Cancel goes back to the word card, with the keyboard on Edit where it was.
@@ -628,8 +628,8 @@
     if (result.error) { VS.cardNote("That word is no longer in your library."); return; }
     if (result.id !== w.id) {
       VS.store.flush().then((ok) => {
-        if (!ok) VS.toast("Couldn't save that change on this device.");
-        setTimeout(() => location.reload(), ok ? 0 : 1500);
+        if (!ok) VS.cardNote("Couldn't save that change on this device.") || VS.toast("Couldn't save that change on this device.");
+        setTimeout(() => location.reload(), ok ? 0 : 6000);
       });
       return;
     }
@@ -660,7 +660,7 @@
     const snap = VS.store.snapshot([id]);
     VS.store.replaceSentence(id, i, fixed);
     refreshWord(id);
-    VS.toast("Sentence fixed — it can come back in Recall now.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } });
+    VS.cardNote("Sentence fixed — it can come back in Recall now.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } }) || VS.toast("Sentence fixed — it can come back in Recall now.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } });
   };
   /* More examples: one word in several real sentences builds more ways back to it.
      Tatoeba (tatoeba.org, free, no account) is a collection of sentences written
@@ -717,7 +717,7 @@
     const snap = VS.store.snapshot([id]);
     VS.store.removeSentence(id, Number(el.dataset.index));
     refreshWord(id);
-    VS.toast("Sentence removed.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } });
+    VS.cardNote("Sentence removed.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } }) || VS.toast("Sentence removed.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } });
   };
 
   /* Other meanings: a word has many senses, and the dictionary's first one may
@@ -832,7 +832,7 @@
     const snap = VS.store.snapshot([id]);
     VS.store.applySense(id, m);
     refreshWord(id, ".word-definition");
-    VS.toast("Meaning changed.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } });
+    VS.cardNote("Meaning changed.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } }) || VS.toast("Meaning changed.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } });
   };
   /* ── The word card: a word's whole page, over the list ───────────
      A native <dialog> gives the card its own focus trap, Esc handling,

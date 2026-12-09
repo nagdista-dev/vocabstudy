@@ -360,77 +360,704 @@
     return loadingStyles[href];
   };
 
-  let toastTimer;
-  let toastCap;            // the hard limit: a hovered or focused toast still goes away
-  let undos = [];          // what "Undo" will take back, newest last (several changes in a row add up)
-  /** Put the toast away completely: no invisible button left behind, nothing left to undo. */
-  function hideToast() {
-    const el = VS.$("#toast");
+  /* ── Toasts, notifications, queue, freeze and seam-hold ─────────────
+     VS.toast(message, action?) — legacy short message, signature unchanged.
+     VS.notify({...}) — the rich card:
+       { kind:"success|info|warning|error", title, body,
+         action:{label,run} | {label,href}, secondary:{label,run},
+         id, sticky, duration, aria, onDismiss(reason) }
+     Returns a dismiss function for that notice only; pass a reason string
+     ("recovered", "dismissed", "action") to tag the dismissal for onDismiss.
+     All caller strings go in with textContent only (icon SVG blobs are
+     internal constants from VS.icon).
+
+     One visible slot. A new notice NEVER replaces a visible Undo or sticky
+     (it queues); a transient may be replaced by a higher-or-equal priority
+     transient (latest wins). Waiting queue cap 3, priority
+     error>undo>warning>success>info, FIFO within a priority; overflow drops
+     the lowest-priority oldest waiting entry (an incoming strictly-lowest
+     entry is dropped instead; error-vs-full-of-errors drops the oldest
+     error). Dedupe by id replaces the queued entry, or mutates the visible
+     card's text spans in place (focus node identity preserved).
+
+     Freeze-all: while a dialog is open or the tab is hidden, the running
+     item freezes (remaining time preserved), new notices queue unstarted
+     and unannounced, and nothing expires or promotes. Expiry runs on
+     ≤250ms slices so a dialog opening mid-run freezes within one slice.
+     Stale handling uses wall enqueue time: queued success/info/Undo older
+     than 30s are dropped at promotion; error/warning/sticky never stale.
+
+     Pause sources {hover, focus, touch, dialog, hidden} — resume only when
+     the set is empty, with remaining-time bookkeeping. Hover alone for
+     >10s wall drops the hover source (rejoin needs a new pointerenter).
+     Expiry never fires under a pause source or focus inside the card.
+
+     Seam-hold: while body[data-mode="activity"], success notices are
+     dropped silently and info notices wait (seam-held); a mode flip flushes
+     them (age>60s dropped). Legacy Undo joins a visible Undo instead of
+     queueing. Ctrl+Z only ever reaches the newest VISIBLE Undo.
+
+     Announcing happens at promotion only, into the template's two
+     screen-reader announcers (#notifyLive / #notifyAlert); the card itself
+     (#toast, role=region) is not a live region. Undo has no stamp element:
+     the Undo button already carries that signal, a stamp would duplicate it. */
+  let toastTimer = 0;
+  let hoverCeilingTimer = 0;
+  let undos = [];          // runs of the VISIBLE Undo ("Undo" label only), newest last
+  let toastCurrent = null; // {kind,id,sticky,isUndo,duration,remaining,deadline,token,fingerprint,spec,dom}
+  let toastShowSeq = 0;
+  let toastQueue = [];     // waiting specs (cap 3), each with enqueuedAt (wall ms)
+  const pauseSources = new Set();
+  let deferredCloseWired = false;
+  let seamObserverWired = false;
+  const TOAST_KINDS = { success: 1, info: 1, warning: 1, error: 1 };
+  const TOAST_ICONS = { success: "check", info: "info", warning: "alert", error: "alert", undo: "undo" };
+  const TOAST_RANK = { error: 5, undo: 4, warning: 3, success: 2, info: 1 };
+  const STAMP_WORDS = { success: "DONE", info: "NOTE", warning: "WARNING", error: "ERROR" };
+
+  function toastEl() {
+    try { return VS.$("#toast"); } catch (e) { return null; }
+  }
+  /* Word count for durations: plain whitespace words, plus 1 extra per quoted
+     segment ("…" or “…” — a quoted UI label counts a little double). Titles,
+     bodies and action labels all count. */
+  function toastWordCount(parts) {
+    let n = 0;
+    (parts || []).forEach((part) => {
+      const s = String(part == null ? "" : part).trim();
+      if (!s) return;
+      n += s.split(/\s+/).filter(Boolean).length;
+      const quoted = s.match(/"[^"]+"|“[^”]+”/g);
+      if (quoted) n += quoted.length;
+    });
+    return n;
+  }
+  /* Flat QA durations (running time while unpaused; the clamp IS the cap —
+     there is no separate wall-clock kill timer). Trivial ≤2-word notices
+     without body/action run at the 2200ms floor unless the formula passes it. */
+  function flatDurationMs(words, hasAction, hasBody) {
+    const w = Math.max(0, words || 0);
+    if (hasAction) return Math.min(12000, Math.max(6000, 4200 + 275 * w));
+    if (w <= 2 && !hasBody) return Math.min(9000, Math.max(2200, 1800 + 275 * w));
+    return Math.min(9000, Math.max(2800, 1800 + 275 * w));
+  }
+  /* Guessed kinds are warning/success/info ONLY — never "error" (error is the
+     sticky data-loss class, claimable only by an explicit VS.notify). */
+  function toastGuessKind(message) {
+    const head = String(message || "").trim().slice(0, 48).toLowerCase();
+    if (/^(couldn'?t|could not|can'?t|cannot|failed|error|not saved|won'?t)\b/.test(head)) return "warning";
+    if (/\b(saved|copied)\b/.test(head) || /^(added|created|updated|restored|merged|removed|deleted|renamed|moved|hidden|kept|done)\b/.test(head)) return "success";
+    return "info";
+  }
+  function toastTitleOk(sentence) {
+    const t = String(sentence || "").trim();
+    if (t.length < 15 || t.length > 44) return false;
+    if (/[?!]$/.test(t)) return false;
+    const words = t.split(/\s+/).filter(Boolean);
+    if (words.length < 3) return false;
+    const first = words[0].replace(/[^A-Za-z]/g, "").toLowerCase();
+    return ["it", "that", "this", "they", "he", "she"].indexOf(first) < 0;
+  }
+  /* Legacy auto-split: a guarded first sentence becomes the title; anything
+     else multi-sentence (or one long sentence) is a body-only card with no
+     title element. Short single sentences stay compact. */
+  function toastSplitLegacy(message) {
+    const s = String(message || "").trim();
+    const first = s.match(/^[^.!?]+[.!?]+/);
+    const sentences = (s.match(/[.!?]+/g) || []).length;
+    if (first && sentences >= 2) {
+      const firstText = first[0].trim();
+      const rest = s.slice(first[0].length).trim();
+      if (rest && toastTitleOk(firstText)) return { title: firstText, body: rest, rich: true };
+      return { title: "", body: s, rich: true };
+    }
+    if (s.length > 44) return { title: "", body: s, rich: true };
+    return { title: s, body: "", rich: false };
+  }
+  function toastFingerprint(spec) {
+    const a = spec.action || {}, b = spec.secondary || {};
+    return [spec.kind, spec.title || "", spec.body || "", a.label || "", a.href || "", b.label || "", b.href || ""].join("|");
+  }
+  function rankOf(spec) { return TOAST_RANK[spec.kind] || 1; }
+  function openDialogEl() {
+    try { return document.querySelector ? document.querySelector("dialog[open]") : null; } catch (e) { return null; }
+  }
+  function activityMode() {
+    try { return !!(document.body && document.body.dataset && document.body.dataset.mode === "activity"); } catch (e) { return false; }
+  }
+  function syncBlockSources() {
+    if (openDialogEl()) pauseSources.add("dialog"); else pauseSources.delete("dialog");
+    if (document.hidden) pauseSources.add("hidden"); else pauseSources.delete("hidden");
+  }
+  function blockedNow() { return !!(openDialogEl() || document.hidden); }
+  function syncBodyClasses() {
+    if (!document.body || !document.body.classList) return;
+    document.body.classList.toggle("has-undo", !!(toastCurrent && toastCurrent.isUndo));
+    document.body.classList.toggle("has-notice", !!(toastCurrent && (toastCurrent.sticky || toastCurrent.kind === "error")));
+  }
+  function announce(spec) {
+    let el = null;
+    try { el = VS.$(spec.kind === "error" ? "#notifyAlert" : "#notifyLive"); } catch (e) { el = null; }
+    if (!el) return;   // stale shell without announcers: degrade silent
+    const prefix = spec.kind === "error" ? "Error: " : (spec.kind === "warning" && !spec.guessed) ? "Warning: " : "";
+    const parts = [];
+    if (spec.title) parts.push(prefix + spec.title);
+    else if (prefix && spec.body) parts.push(prefix.trim());
+    if (spec.body) parts.push(spec.body);
+    const text = parts.join(" ");
+    if (!text.trim()) return;
+    try { el.textContent = ""; } catch (e) { /* announcer gone */ }
+    setTimeout(() => { try { el.textContent = text; } catch (e) { /* announcer gone */ } }, 0);
+  }
+  /** Put the visible toast away completely, then promote the next in queue. */
+  function hideToast(reason) {
+    const el = toastEl();
     clearTimeout(toastTimer);
-    clearTimeout(toastCap);
+    clearTimeout(hoverCeilingTimer);
+    const done = toastCurrent;
     undos = [];
-    document.body.classList.remove("has-undo");
-    if (!el) return;
-    el.classList.remove("is-on", "has-action");
-    const b = el.querySelector(".toast-action");
-    if (b) b.remove();
+    toastCurrent = null;
+    pauseSources.delete("focus");
+    pauseSources.delete("touch");
+    syncBodyClasses();
+    const manual = reason === "dismissed";
+    let hadFocus = false;
+    if (el) {
+      hadFocus = !!(document.activeElement && el.contains && el.contains(document.activeElement));
+      el.classList.remove("is-on", "has-action", "has-dismiss", "is-compact");
+      el.removeAttribute("data-kind");
+      el.textContent = "";
+      if (!manual && hadFocus && document.activeElement === document.body) {
+        try { const v = VS.$("#view"); if (v && v.focus) v.focus({ preventScroll: true }); } catch (e) { /* no view */ }
+      }
+    }
+    if (done && done.spec && typeof done.spec.onDismiss === "function") {
+      try { done.spec.onDismiss(reason || "expired"); } catch (e) { /* listener isolation */ }
+    }
+    tryPromote();
+    if (manual && hadFocus) {
+      // Manual dismiss with focus inside: land on the promoted card's first
+      // button (focusin then pauses it), else back to the view.
+      let target = null;
+      try {
+        target = el && el.querySelector
+          ? (el.querySelector(".toast-action") || el.querySelector(".toast-close") || el.querySelector(".toast-dismiss"))
+          : null;
+      } catch (e) { target = null; }
+      if (target && target.focus) {
+        try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) { /* best-effort */ } }
+      } else if (document.activeElement === document.body || !el.contains(document.activeElement)) {
+        try { const v = VS.$("#view"); if (v && v.focus) v.focus({ preventScroll: true }); } catch (e) { /* no view */ }
+      }
+    }
   }
   function undoAll() {
     const list = undos.slice().reverse();
-    hideToast();
-    list.forEach((run) => run());
-    // The Undo button that held focus has just been removed. If nothing else
-    // claimed focus, return the keyboard to the screen instead of <body>.
+    hideToast("action");
+    list.forEach((run) => { try { run(); } catch (e) { /* one bad undo must not block the rest */ } });
     if (document.activeElement === document.body) {
       const view = VS.$("#view");
       if (view) view.focus({ preventScroll: true });
     }
   }
+  function freezeRemaining() {
+    clearTimeout(toastTimer);
+    if (toastCurrent && toastCurrent.deadline != null) {
+      toastCurrent.remaining = Math.max(0, toastCurrent.deadline - Date.now());
+      toastCurrent.deadline = null;
+    }
+  }
+  function armSlice() {
+    clearTimeout(toastTimer);
+    if (!toastCurrent || toastCurrent.sticky || pauseSources.size) return;
+    toastCurrent.deadline = Date.now() + toastCurrent.remaining;
+    toastTimer = setTimeout(onSlice, Math.min(250, Math.max(0, toastCurrent.remaining)));
+  }
+  function onSlice() {
+    if (!toastCurrent) return;
+    syncBlockSources();
+    const el = toastEl();
+    const focusInside = !!(el && document.activeElement && el.contains && el.contains(document.activeElement));
+    if (pauseSources.size || focusInside) { freezeRemaining(); return; }   // re-check at fire: never expire under a source
+    const now = Date.now();
+    if (toastCurrent.deadline != null && now >= toastCurrent.deadline) { hideToast("expired"); return; }
+    if (toastCurrent.deadline != null) toastCurrent.remaining = Math.max(0, toastCurrent.deadline - now);
+    armSlice();
+  }
+  function recalcPause() {
+    syncBlockSources();
+    if (!toastCurrent || toastCurrent.sticky) return;
+    if (pauseSources.size) freezeRemaining();
+    else if (toastCurrent.deadline == null) {
+      if (toastCurrent.remaining == null) toastCurrent.remaining = toastCurrent.duration || 4000;
+      armSlice();
+    }
+  }
+  function addSource(name) {
+    pauseSources.add(name);
+    if (name === "hover") armHoverCeiling();
+    recalcPause();
+  }
+  function removeSource(name) {
+    pauseSources.delete(name);
+    if (name === "hover") clearTimeout(hoverCeilingTimer);
+    recalcPause();
+  }
+  function armHoverCeiling() {
+    clearTimeout(hoverCeilingTimer);
+    if (!pauseSources.has("hover")) return;
+    hoverCeilingTimer = setTimeout(() => {
+      if (pauseSources.has("hover") && pauseSources.size === 1) {
+        pauseSources.delete("hover");   // sole source >10s wall: drop hover only
+        recalcPause();
+      }
+    }, 10000);
+  }
+  function dismissFor(token) {
+    return function (reason) {
+      if (token != null && toastCurrent && toastCurrent.token === token) hideToast(reason || "dismissed");
+    };
+  }
+  function dismissQueued(spec) {
+    return function (reason) {
+      const i = toastQueue.indexOf(spec);
+      if (i >= 0) toastQueue.splice(i, 1);
+      if (typeof spec.onDismiss === "function") {
+        try { spec.onDismiss(reason || "dismissed"); } catch (e) { /* listener isolation */ }
+      }
+    };
+  }
+  function buildToastAction(actionSpec, primary, spec) {
+    if (!actionSpec) return null;
+    const label = String(actionSpec.label || (primary ? "Undo" : ""));
+    if (!label) return null;
+    const cls = "toast-action " + (primary ? "toast-action-primary" : "toast-action-secondary");
+    if (actionSpec.href) {
+      const a = document.createElement("a");
+      a.href = String(actionSpec.href);
+      a.className = cls;
+      a.textContent = label;
+      a.addEventListener("click", () => hideToast("action"));
+      return a;
+    }
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = cls;
+    b.textContent = label;
+    b.addEventListener("click", () => {
+      if (spec && spec.isUndo) { undoAll(); return; }
+      const tk = toastCurrent ? toastCurrent.token : null;
+      try { if (actionSpec.run) actionSpec.run(); }
+      catch (e) { /* a throwing action still dismisses its own notice */ }
+      finally { if (toastCurrent && toastCurrent.token === tk) hideToast("action"); }
+    });
+    return b;
+  }
+  function iconSvg(name) {
+    try { return typeof VS.icon === "function" ? String(VS.icon(name)) : ""; } catch (e) { return ""; }
+  }
+  function makeStamp(spec, effectiveWords) {
+    const word = STAMP_WORDS[spec.kind];
+    if (!word || spec.kind === "undo") return null;   // Undo: no stamp (see header)
+    if (spec.compact && effectiveWords <= 2) return null;
+    const s = document.createElement("span");
+    s.className = "toast-stamp";   // readable by SR browse (no focusables inside); kept out of the announcer string
+    s.textContent = word;
+    return s;
+  }
+  function renderToast(spec) {
+    const el = toastEl();
+    if (!el) return null;
+    const hadFocus = !!(document.activeElement && el.contains && el.contains(document.activeElement));
+    if (hadFocus) pauseSources.delete("focus");   // the focused node is about to be destroyed; refocus re-adds via focusin
+    clearTimeout(toastTimer);
+    undos = spec.isUndo ? (spec.runs ? spec.runs.slice() : []) : [];
+    el.textContent = "";
+    el.setAttribute("data-kind", spec.kind);
+    if (spec.aria) el.setAttribute("aria-label", String(spec.aria));   // else keep the template's permanent region name
+    el.classList.toggle("has-action", !!(spec.action || spec.secondary));
+    el.classList.toggle("has-dismiss", !!spec.dismiss);
+    el.classList.toggle("is-compact", !!spec.compact);
+    const effectiveWords = spec.effectiveWords != null ? spec.effectiveWords
+      : toastWordCount([spec.title, spec.body, spec.action && spec.action.label, spec.secondary && spec.secondary.label]);
+
+    const copy = document.createElement("div");
+    copy.className = "toast-copy";
+    copy.setAttribute("dir", "auto");
+    /* Head row: glyph + flexible title + dismiss. Body sits BELOW the head
+       at full card width (Gate 1: no dismiss reserve squeezed over the body). */
+    const head = document.createElement("div");
+    head.className = "toast-head";
+    const compactStamp = spec.compact ? makeStamp(spec, effectiveWords) : null;
+    if (compactStamp) head.appendChild(compactStamp);
+    const glyph = document.createElement("span");
+    glyph.className = "toast-glyph";
+    glyph.setAttribute("aria-hidden", "true");
+    glyph.innerHTML = iconSvg(TOAST_ICONS[spec.kind] || "info");
+    head.appendChild(glyph);
+    let titleEl = null, titleTextEl = null, bodyEl = null, dismissEl = null;
+    if (spec.title) {
+      titleEl = document.createElement("p");
+      titleEl.className = "toast-title";
+      titleTextEl = document.createElement("span");
+      titleTextEl.className = "toast-title-text";
+      titleTextEl.textContent = spec.title;
+      titleEl.appendChild(titleTextEl);
+      head.appendChild(titleEl);
+    }
+    if (spec.dismiss) {
+      dismissEl = document.createElement("button");
+      dismissEl.type = "button";
+      dismissEl.className = "toast-dismiss";
+      dismissEl.setAttribute("aria-label", "Dismiss notification");
+      dismissEl.innerHTML = iconSvg("x");
+      dismissEl.addEventListener("click", () => hideToast("dismissed"));
+      head.appendChild(dismissEl);
+    }
+    copy.appendChild(head);
+    if (spec.body) {
+      bodyEl = document.createElement("p");
+      bodyEl.className = "toast-body";
+      bodyEl.textContent = spec.body;
+      copy.appendChild(bodyEl);
+    }
+    el.appendChild(copy);
+
+    let primaryEl = null, closeEl = null;
+    const footStamp = spec.compact ? null : makeStamp(spec, effectiveWords);
+    const footClose = spec.kind === "error" && spec.sticky;   // sticky-error only: taught text dismiss
+    if (spec.action || spec.secondary || footStamp || footClose) {
+      const foot = document.createElement("div");
+      foot.className = "toast-foot";
+      if (spec.action || spec.secondary) {
+        const actions = document.createElement("div");
+        actions.className = "toast-actions";
+        const p = buildToastAction(spec.action, true, spec);
+        const s = buildToastAction(spec.secondary, false, spec);
+        if (p) { actions.appendChild(p); if (!primaryEl) primaryEl = p; }
+        if (s) actions.appendChild(s);
+        foot.appendChild(actions);
+      }
+      if (footClose) {
+        // Intentional redundancy (dismiss ruling): sticky errors also get a
+        // visible-text Close in the foot row; the head × does the same thing.
+        closeEl = document.createElement("button");
+        closeEl.type = "button";
+        closeEl.className = "toast-close";
+        closeEl.setAttribute("aria-label", "Close notification");
+        closeEl.innerHTML = iconSvg("x");
+        const closeLabel = document.createElement("span");
+        closeLabel.textContent = "Close";
+        closeEl.appendChild(closeLabel);
+        closeEl.addEventListener("click", () => hideToast("dismissed"));
+        foot.appendChild(closeEl);
+      }
+      if (footStamp) foot.appendChild(footStamp);
+      el.appendChild(foot);
+    }
+
+    spec.fingerprint = toastFingerprint(spec);
+    const token = ++toastShowSeq;
+    toastCurrent = {
+      kind: spec.kind, id: spec.id || null, sticky: !!spec.sticky, isUndo: !!spec.isUndo,
+      duration: spec.sticky ? null : spec.duration, remaining: spec.sticky ? null : spec.duration,
+      deadline: null, token, fingerprint: spec.fingerprint, spec,
+      dom: { titleEl, titleTextEl, bodyEl, headEl: head, copyEl: copy, dismissEl, glyphEl: glyph, stampEl: footStamp || compactStamp },
+    };
+    syncBodyClasses();
+    el.classList.add("is-on");
+    announce(spec);   // promotion only — queued notices never reach here
+    if (!spec.sticky && spec.duration != null) armSlice();
+    if (pauseSources.has("hover")) armHoverCeiling();
+    if (hadFocus) {
+      const target = primaryEl || closeEl || dismissEl;
+      if (target && target.focus) {
+        try { target.focus({ preventScroll: true }); } catch (e) { try { target.focus(); } catch (e2) { /* best-effort */ } }
+      } else {
+        try { const v = VS.$("#view"); if (v && v.focus) v.focus({ preventScroll: true }); } catch (e) { /* no view */ }
+      }
+    }
+    return token;
+  }
+  /* Dedupe/coalesce in place: mutate text spans only, never rebuild the
+     subtree, so a focused button inside keeps its node identity. */
+  function mutateVisible(spec) {
+    const cur = toastCurrent;
+    if (!cur) return false;
+    spec.fingerprint = toastFingerprint(spec);
+    const changed = cur.fingerprint !== spec.fingerprint;
+    const dom = cur.dom || {};
+    const el = toastEl();
+    cur.spec = Object.assign({}, cur.spec, spec, { enqueuedAt: cur.spec.enqueuedAt });
+    cur.kind = spec.kind;
+    cur.sticky = !!spec.sticky;
+    cur.isUndo = !!spec.isUndo;
+    cur.duration = spec.sticky ? null : spec.duration;
+    cur.remaining = spec.sticky ? null : spec.duration;
+    cur.deadline = null;
+    cur.fingerprint = spec.fingerprint;
+    if (el) el.setAttribute("data-kind", spec.kind);
+    if (dom.titleTextEl) dom.titleTextEl.textContent = spec.title || "";
+    if (!dom.titleTextEl && spec.title && dom.headEl) {
+      const t = document.createElement("p");
+      t.className = "toast-title";
+      const s = document.createElement("span");
+      s.className = "toast-title-text";
+      s.textContent = spec.title;
+      t.appendChild(s);
+      if (dom.headEl.insertBefore) dom.headEl.insertBefore(t, dom.dismissEl || null);
+      else dom.headEl.appendChild(t);
+      cur.dom.titleEl = t;
+      cur.dom.titleTextEl = s;
+    }
+    if (dom.bodyEl) dom.bodyEl.textContent = spec.body || "";
+    if (!dom.bodyEl && spec.body && dom.copyEl) {
+      const b = document.createElement("p");
+      b.className = "toast-body";
+      b.textContent = spec.body;
+      dom.copyEl.appendChild(b);
+      cur.dom.bodyEl = b;
+    }
+    if (dom.stampEl) dom.stampEl.textContent = STAMP_WORDS[spec.kind] || "";
+    syncBodyClasses();
+    clearTimeout(toastTimer);
+    if (!spec.sticky && spec.duration != null) armSlice();
+    if (changed) announce(spec);
+    return true;
+  }
+  function dropStaleQueued() {
+    const now = Date.now();
+    toastQueue = toastQueue.filter((e) => {
+      if (e.seamHeld) return true;   // seam age rule (>60s) applies at seam flush
+      const age = now - (e.enqueuedAt || now);
+      if ((e.kind === "success" || e.kind === "info" || e.isUndo) && age > 30000) return false;
+      return true;
+    });
+  }
+  function flushSeam() {
+    if (activityMode()) return;   // seam hold persists while an activity is active (incl. dialog-close flushes)
+    const now = Date.now();
+    for (let i = toastQueue.length - 1; i >= 0; i--) {
+      const e = toastQueue[i];
+      if (!e.seamHeld) continue;
+      toastQueue.splice(i, 1);
+      if (now - (e.enqueuedAt || now) <= 60000) {
+        e.seamHeld = false;
+        toastQueue.splice(i, 0, e);
+      }
+    }
+    if (!activityMode()) tryPromote();
+  }
+  function tryPromote() {
+    if (toastCurrent) return;
+    syncBlockSources();
+    if (pauseSources.has("dialog") || pauseSources.has("hidden") || blockedNow()) return;
+    dropStaleQueued();
+    const inActivity = activityMode();
+    let best = null, bestIdx = -1;
+    toastQueue.forEach((e, i) => {
+      if (e.seamHeld && inActivity) return;
+      if (!best || rankOf(e) > rankOf(best)) { best = e; bestIdx = i; }
+    });
+    if (!best) return;
+    toastQueue.splice(bestIdx, 1);
+    renderToast(best);
+  }
+  function enqueue(spec) {
+    spec.enqueuedAt = spec.enqueuedAt || Date.now();
+    if (toastQueue.length >= 3) {
+      let lowIdx = 0;
+      toastQueue.forEach((e, i) => {
+        const low = toastQueue[lowIdx];
+        if (rankOf(e) < rankOf(low) || (rankOf(e) === rankOf(low) && (e.enqueuedAt || 0) < (low.enqueuedAt || 0))) lowIdx = i;
+      });
+      if (rankOf(spec) < rankOf(toastQueue[lowIdx])) return false;   // incoming strictly lowest: dropped
+      toastQueue.splice(lowIdx, 1);                                  // evict lowest-priority oldest
+    }
+    toastQueue.push(spec);
+    return true;
+  }
+  function enterSpec(spec) {
+    const el = toastEl();
+    if (!el) return function () {};
+    spec.enqueuedAt = Date.now();
+    spec.fingerprint = toastFingerprint(spec);
+    spec.effectiveWords = toastWordCount([spec.title, spec.body, spec.action && spec.action.label, spec.secondary && spec.secondary.label]);
+    if (activityMode()) {
+      if (spec.kind === "success" && !spec.isUndo) return function () {};   // seam: success dropped silently
+      if (spec.kind === "info" && !spec.sticky) spec.seamHeld = true;
+    }
+    if (spec.id && toastCurrent && !toastCurrent.isUndo && toastCurrent.id === spec.id) {
+      if (!(spec.sticky && toastCurrent.fingerprint === spec.fingerprint)) mutateVisible(spec);
+      return dismissFor(toastCurrent.token);
+    }
+    const qi = spec.id ? toastQueue.findIndex((e) => e.id === spec.id) : -1;
+    if (qi >= 0) {
+      const old = toastQueue[qi];
+      spec.enqueuedAt = old.enqueuedAt;
+      spec.seamHeld = old.seamHeld || spec.seamHeld;
+      toastQueue[qi] = spec;
+      return dismissQueued(spec);
+    }
+    syncBlockSources();
+    const blocked = pauseSources.has("dialog") || pauseSources.has("hidden") || blockedNow();
+    if (spec.seamHeld || blocked) { enqueue(spec); return dismissQueued(spec); }
+    if (!toastCurrent) return dismissFor(renderToast(spec));
+    const vis = toastCurrent;
+    if (!vis.isUndo && !vis.sticky && rankOf(spec) >= rankOf(vis.spec)) {
+      return dismissFor(renderToast(spec));
+    }
+    enqueue(spec);
+    return dismissQueued(spec);
+  }
+  function flushDeferredNotify(e) {
+    syncBlockSources();
+    recalcPause();
+    flushSeam();
+    tryPromote();
+    void e;
+  }
+  function wireDeferredClose() {
+    if (deferredCloseWired || !document.addEventListener) return;
+    deferredCloseWired = true;
+    document.addEventListener("close", flushDeferredNotify, true);
+  }
+  function wireSeamObserver() {
+    if (seamObserverWired) return;
+    seamObserverWired = true;
+    try {
+      if (typeof MutationObserver === "function" && document.body) {
+        const mo = new MutationObserver(() => { if (!activityMode()) flushSeam(); });
+        mo.observe(document.body, { attributes: true, attributeFilter: ["data-mode"] });
+      }
+    } catch (e) { /* seam flush still happens on dialog close / next promotion chance */ }
+  }
+  document.addEventListener("visibilitychange", () => {
+    syncBlockSources();
+    recalcPause();
+    if (!document.hidden) tryPromote();
+  });
   /**
-   * A short message at the bottom. With `action` ({ label, run }) it carries one
-   * "Undo" button and stays 6 seconds — paused while a finger or the keyboard
-   * is on it, but never past 10 seconds, so a resting pointer cannot leave it
-   * on screen forever. A second change before then joins the first ("2
-   * changes"): Undo takes back both, so nothing is lost silently. Ctrl/Cmd+Z
-   * works too.
+   * The rich notification card. Returns a dismiss function for this notice
+   * (visible, queued, or a no-op for a seam-dropped success).
+   */
+  VS.notify = function (opts) {
+    opts = opts || {};
+    const kind = TOAST_KINDS[opts.kind] ? opts.kind : "info";
+    let title = String(opts.title || "");
+    let body = String(opts.body || "");
+    if (!title && body) { title = body; body = ""; }
+    const action = opts.action || null;
+    const secondary = opts.secondary || null;
+    const sticky = !!opts.sticky || kind === "error" || (kind === "warning" && !!(action && action.href));
+    const words = toastWordCount([title, body, action && action.label, secondary && secondary.label]);
+    let duration = null;
+    if (!sticky) {
+      duration = (typeof opts.duration === "number" && isFinite(opts.duration) && opts.duration >= 0)
+        ? opts.duration
+        : flatDurationMs(words, !!(action || secondary), !!body);
+    }
+    return enterSpec({
+      kind, title, body, action, secondary,
+      id: opts.id ? String(opts.id) : null, sticky, duration,
+      compact: false, dismiss: true, isUndo: false, aria: opts.aria || null,
+      onDismiss: typeof opts.onDismiss === "function" ? opts.onDismiss : null,
+    });
+  };
+  /**
+   * A short message at the bottom (legacy, unchanged signature). Plain
+   * strings auto-split (guarded) into a title/body or body-only card, or stay
+   * compact. With action {label, run}: the "Undo" label coalesces into the
+   * visible Undo (6s-ish running time by the flat action formula, Ctrl/Cmd+Z
+   * works); any OTHER defined label (e.g. import's "Study") is its own
+   * notice — it never coalesces and is never Ctrl+Z-eligible, because it is
+   * not an undoable change.
    */
   VS.toast = function (message, action) {
-    const el = VS.$("#toast");
+    const el = toastEl();
     if (!el) return;
-    const wasOn = el.classList.contains("is-on");   // a repeat while visible restarts the rise below
-    const hadUndoFocus = el.contains(document.activeElement);   // textContent below destroys the button: refocus its replacement
-    if (!action) hideToast();
-    if (action) undos.push(action.run);
-    el.textContent = action && undos.length > 1 ? message + " · " + undos.length + " changes" : message;
-    el.classList.toggle("has-action", !!action);
-    document.body.classList.toggle("has-undo", !!action);
+    const msg = String(message || "");
     if (action) {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "toast-action";
-      b.textContent = action.label || "Undo";
-      b.addEventListener("click", undoAll, { once: true });
-      el.append(" ", b);
-      if (hadUndoFocus) b.focus({ preventScroll: true });
+      const label = action.label || "Undo";
+      if (label !== "Undo") {
+        const split = toastSplitLegacy(msg);
+        const words = toastWordCount([msg, label]);
+        enterSpec({
+          kind: toastGuessKind(msg), guessed: true, title: split.title, body: split.body,
+          compact: !split.rich, dismiss: true,
+          action: { label, run: action.run }, secondary: null, id: null,
+          sticky: false, duration: flatDurationMs(words, true, !!split.body),
+          isUndo: false, aria: null, onDismiss: null,
+        });
+        return;
+      }
+      if (toastCurrent && toastCurrent.isUndo) {
+        undos.push(action.run);
+        const base = toastCurrent.spec.baseTitle || toastCurrent.spec.title || msg;
+        const title = undos.length > 1 ? base + " · " + undos.length + " changes" : base;
+        const spec = Object.assign({}, toastCurrent.spec, {
+          title,
+          duration: flatDurationMs(toastWordCount([title, label]), true, false),
+        });
+        mutateVisible(spec);
+        return;
+      }
+      const queuedUndo = toastQueue.find((e) => e.isUndo);
+      if (queuedUndo) {
+        queuedUndo.runs.push(action.run);
+        queuedUndo.title = queuedUndo.runs.length > 1
+          ? queuedUndo.baseTitle + " · " + queuedUndo.runs.length + " changes" : queuedUndo.baseTitle;
+        queuedUndo.duration = flatDurationMs(toastWordCount([queuedUndo.title, label]), true, false);
+        queuedUndo.fingerprint = toastFingerprint(queuedUndo);
+        return;
+      }
+      enterSpec({
+        kind: "undo", title: msg, body: "", baseTitle: msg, runs: [action.run],
+        compact: false, dismiss: true,
+        action: { label: "Undo", run: undoAll }, secondary: null, id: null,
+        sticky: false, duration: flatDurationMs(toastWordCount([msg, label]), true, false),
+        isUndo: true, aria: null, onDismiss: null,
+      });
+      return;
     }
-    if (wasOn) { el.classList.remove("is-on"); void el.offsetWidth; }   // forced reflow: the rise replays
-    el.classList.add("is-on");
-    clearTimeout(toastTimer);
-    clearTimeout(toastCap);
-    toastTimer = setTimeout(hideToast, action ? 6000 : 2200);
-    if (action) toastCap = setTimeout(hideToast, 10000);
+    const split = toastSplitLegacy(msg);
+    enterSpec({
+      kind: toastGuessKind(msg), guessed: true, title: split.title, body: split.body,
+      compact: !split.rich, dismiss: split.rich,
+      action: null, secondary: null, id: null, sticky: false,
+      duration: flatDurationMs(toastWordCount([msg]), false, !!split.body),
+      isUndo: false, aria: null, onDismiss: null,
+    });
   };
   document.addEventListener("DOMContentLoaded", () => {
+    wireDeferredClose();
+    wireSeamObserver();
     const el = VS.$("#toast");
     if (!el) return;
-    const pause = () => { if (undos.length) clearTimeout(toastTimer); };
-    const resume = () => { if (undos.length) { clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 4000); } };
-    el.addEventListener("pointerenter", pause);
-    el.addEventListener("focusin", pause);
-    el.addEventListener("pointerleave", resume);
-    el.addEventListener("focusout", resume);
+    syncBlockSources();
+    el.addEventListener("pointerenter", (e) => {
+      if (e && e.pointerType === "touch") return;   // hover is mouse/pen only (undefined = legacy hover)
+      addSource("hover");
+    });
+    el.addEventListener("pointerleave", () => removeSource("hover"));
+    el.addEventListener("pointerdown", (e) => { if (e && e.pointerType === "touch") addSource("touch"); });
+    el.addEventListener("pointerup", (e) => { if (e && e.pointerType === "touch") removeSource("touch"); });
+    el.addEventListener("pointercancel", (e) => { if (e && e.pointerType === "touch") removeSource("touch"); });
+    el.addEventListener("focusin", () => addSource("focus"));
+    el.addEventListener("focusout", (e) => {
+      if (e && e.relatedTarget && el.contains && el.contains(e.relatedTarget)) return;
+      removeSource("focus");
+    });
+    el.addEventListener("keydown", (e) => {
+      if (!e || e.key !== "Escape") return;
+      if (openDialogEl()) return;   // dialogs/splash keep their own Escape
+      if (!(document.activeElement && el.contains && el.contains(document.activeElement))) return;
+      hideToast("dismissed");
+    });
+    tryPromote();
   });
-  // Ctrl/Cmd+Z takes back the last change while its Undo is on screen (not inside a text field).
+  // Ctrl/Cmd+Z takes back the last change while its Undo is VISIBLE (a queued
+  // Undo has no entry in undos[] yet, so it is ineligible). Not in text fields.
   document.addEventListener("keydown", (e) => {
     if (!undos.length || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== "z" || e.shiftKey) return;
     if (/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName)) return;

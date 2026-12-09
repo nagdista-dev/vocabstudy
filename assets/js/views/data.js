@@ -163,7 +163,7 @@
         const rows = parsed
           .filter((r) => r.word && !r.issues.some((i) => i.kind === "error"))
           .map((r) => { const w = Object.assign({}, r); delete w.issues; delete w.line; return w; });
-        if (!rows.length) { VS.toast("No words found — the file needs a word column."); return; }
+        if (!rows.length) { VS.notify({kind:"warning", title:"No words added", body:"Add a word column first."}); return; }
         const result = VS.saveWords(rows);
         const added = result.added.length;
         const dupes = result.skipped.length;
@@ -207,7 +207,7 @@
           // that is coherent, and the toast says the restore didn't stick.
           VS.store.flush().then((ok) => {
             if (!ok) VS.toast("Couldn't save on this device — that restore didn't stick. Try again.");
-            setTimeout(() => location.reload(), ok ? 0 : 1500);
+            setTimeout(() => location.reload(), ok ? 0 : 6000);
           });
         });
       }));

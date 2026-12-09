@@ -42,35 +42,94 @@
 .install-nudge-actions .btn-primary { flex-grow: 1.4; }
 @media (max-width: 599px) { .install-nudge { padding: 12px 14px 14px; } }
 
+/* Toast / notification card (core/vs.js VS.toast + VS.notify): the study-desk
+   card. #toast itself is the card (role=region, NOT a live region — the
+   template's #notifyLive/#notifyAlert announcers carry announcements);
+   JS builds glyph/copy/actions/stamp/dismiss inside it. No accent edge, no
+   icon chip, no green: success signs with --brand, warning with --note. */
 .toast {
   position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom));
   transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-  padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
-  background: var(--ink); color: var(--paper); font-weight: 500; font-size: var(--text-sm);
+  width: min(440px, calc(100vw - 32px));
+  max-block-size: 80dvh; overflow-y: auto;
+  padding: var(--s-3) var(--s-4) var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface); color: var(--ink);
   box-shadow: var(--shadow-2); transition: opacity var(--fast), transform var(--slow) var(--ease);
-  max-width: calc(100vw - 32px);
 }
-.toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+.toast.is-on { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
 .toast.has-action.is-on { pointer-events: auto; }
+.toast.is-compact { width: max-content; max-width: min(440px, calc(100vw - 32px)); padding-block: var(--s-2); }
+.toast-head { display: flex; align-items: flex-start; gap: var(--s-2); min-width: 0; }
+.toast.is-compact .toast-head { align-items: center; }
+.toast-glyph { width: 20px; height: 20px; flex: none; display: grid; place-items: center; color: var(--note); margin-top: 1px; }
+.toast.is-compact .toast-glyph { margin-top: 0; }
+.toast[data-kind="success"] .toast-glyph { color: var(--brand); }
+.toast[data-kind="info"] .toast-glyph { color: var(--note); }
+.toast[data-kind="warning"] .toast-glyph { color: var(--note); }
+.toast[data-kind="error"] .toast-glyph { color: var(--bad); }
+.toast[data-kind="undo"] .toast-glyph { color: var(--brand); }
+.toast-title { flex: 1 1 auto; min-width: 0; font-size: var(--text-md); font-weight: 600; color: var(--ink); line-height: 1.25; }
+.toast.is-compact .toast-title { font-size: var(--text-sm); font-weight: 500; line-height: 1.4; }
+.toast-body { margin-top: var(--s-1); font-size: var(--text-sm); color: var(--ink-2); line-height: 1.5; }
+.toast-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
+.toast-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.toast-action { min-height: var(--tap); min-width: var(--tap); display: inline-flex; align-items: center; justify-content: center;
+  padding: 0 var(--s-4); border-radius: var(--r-md); font: inherit; font-size: var(--text-sm); font-weight: 600; line-height: 1.2;
+  text-decoration: none; cursor: pointer; transition: background-color var(--fast), border-color var(--fast), color var(--fast); }
+.toast-action-primary { background: var(--brand-fill); border: 1px solid var(--brand-fill); color: var(--on-brand); }
+.toast-action-primary:hover { background: var(--brand-fill-hover); border-color: var(--brand-fill-hover); }
+.toast-action-secondary { background: transparent; border: 1px solid var(--line-strong); color: var(--brand); }
+.toast-action-secondary:hover { background: var(--surface-2); }
+.toast-action:focus-visible, .toast-dismiss:focus-visible, .toast-close:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+/* Stamp: the kind word pressed onto the card (foot row inline-end; compact:
+   inline-start prefix). Static -4deg tilt; press-in on promotion. */
+.toast-stamp { margin-inline-start: auto; flex: none; padding: var(--s-1) var(--s-2);
+  font-size: var(--text-2xs); font-weight: 700; letter-spacing: .04em; line-height: 1.2;
+  border-radius: var(--r-sm); transform: rotate(-4deg);
+  animation: toast-stamp var(--fast) var(--ease) var(--base) backwards; }
+.toast-head > .toast-stamp { margin-inline-start: 0; }
+.toast[data-kind="success"] .toast-stamp { color: var(--brand); background: var(--brand-soft); border: 2px solid var(--brand); }
+.toast[data-kind="info"] .toast-stamp { color: var(--note-ink); background: var(--note-soft); border: 2px solid var(--note); }
+.toast[data-kind="warning"] .toast-stamp { color: var(--note-ink); background: var(--note-soft); border: 2px dashed var(--note); }
+.toast[data-kind="error"] .toast-stamp { color: var(--bad); background: var(--bad-soft); border: 3px double var(--bad); }
+@keyframes toast-stamp { from { transform: scale(1.12) rotate(-4deg); opacity: .4; } to { transform: scale(1) rotate(-4deg); opacity: 1; } }
+.toast-dismiss { flex: none; margin-inline-start: auto;
+  width: var(--tap); height: var(--tap); min-width: var(--tap); min-height: var(--tap);
+  display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: var(--r-md);
+  background: transparent; color: var(--ink-2); cursor: pointer;
+  transition: background-color var(--fast), color var(--fast); }
+.toast-dismiss:hover { background: var(--surface-hover); color: var(--ink); }
+/* Sticky-error only: the taught visible-text Close beside the actions. */
+.toast-close { min-height: var(--tap); display: inline-flex; align-items: center; justify-content: center; gap: var(--s-1);
+  padding: 0 var(--s-3); border: 1px solid var(--line); border-radius: var(--r-md);
+  background: transparent; color: var(--ink-2); cursor: pointer;
+  font: inherit; font-size: var(--text-sm); font-weight: 600;
+  transition: background-color var(--fast), color var(--fast); }
+.toast-close:hover { background: var(--surface-hover); color: var(--ink); }
 body.has-undo .update-bar { visibility: hidden; }
+body.has-notice .update-bar { visibility: hidden; }
 /* In an activity the answers are the primary actions: the update waits for the round to end. */
-body:has(.activity) .update-bar { display: none; }       /* one bar at a time at the bottom: the Undo wins for 10 s */
-/* The card studio ends in a file. An update bar over the export buttons
-   can only invite a reload that loses the sheet; it waits for a screen
-   where nothing is in progress. */
+body:has(.activity) .update-bar { display: none; }       /* one bar at a time at the bottom: the Undo wins */
 body:has(.studio-canvas) .update-bar { display: none; }
-/* The Menu is a modal map: a notice behind it can wait until it closes. */
 body:has(.index-dialog[open]) .update-bar,
 body:has(.index-dialog[open]) .install-nudge,
 body:has(.index-dialog[open]) .break-card { display: none; }
-.toast.has-action { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
-  width: min(440px, calc(100vw - 32px)); padding-block: var(--s-1); padding-inline-end: var(--s-1); }
-.toast-action { min-height: var(--tap); padding: 0 var(--s-3); border: 0; border-radius: var(--r-sm); background: transparent;
-  color: var(--mark); font: inherit; font-weight: 600; cursor: pointer; }
-.toast-action:hover { background: rgb(255 255 255 / .08); }
 /* Phones and tablets both have the fixed tab bar: a toast sits above it,
    never over the tabs. */
 @media (max-width: 1023px) { .toast { bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom)); } }
+/* Cold Ctrl+P (before the lazily-loaded print.css ever arrives) must not
+   print the card; print.css keeps its own entry too — belt and braces. */
+@media print { .toast { display: none !important; } }
+/* Activity anchoring at the stacked-bar tier: the tab bar is hidden in
+   activities (shell.css) but the ≤374px answer bar stacks ~121px tall
+   (measured live), overrunning the tab-clearance offset. Sit above the
+   same 150px reserve components.css gives .activity padding. */
+@media (max-width: 374px) {
+  body[data-mode="activity"] .toast { bottom: calc(150px + var(--s-2) + env(safe-area-inset-bottom)); }
+}
 
 .sheet {
   /* base.css zeroes every margin; a modal <dialog> needs margin:auto to centre. */

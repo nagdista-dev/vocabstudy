@@ -605,7 +605,7 @@
           { partial: googleDown });
         if (googleDown && !toldBusy) {
           toldBusy = true;
-          VS.toast("Saved. The dictionary is busy — the meaning will fill in by itself in a few minutes.");
+          VS.notify({kind:"info", title:"Word saved", body:"We will add the meaning later. You do not need to do anything."});
         }
       } catch (e) {
         VS.store.fillUserWord(now, {}, "todo");

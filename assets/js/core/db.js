@@ -73,7 +73,7 @@
   const META_KEYS = [
     "settings", "streak", "today", "done", "best",
     "readArticles", "savedArticles",
-    "lastBackup", "backupNudgeIgnored", "communityHiddenAt",
+    "lastBackup", "backupNudgeIgnored", "communityHiddenAt", "storageBarHiddenAt",
     "reminder", "weekSeen", "milestone", "celebrated",
   ];
 

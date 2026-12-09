@@ -45,7 +45,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 /* ── Less motion means no entrance at all ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .view-enter, .enter, .flash, .summary, .toast, .sheet, .index-dialog, .word-card-shell { animation: none !important; transition: none !important; }
+  .view-enter, .enter, .flash, .summary, .toast, .toast-stamp, .sheet, .index-dialog, .word-card-shell { animation: none !important; transition: none !important; }
   .word-card[open]::backdrop, .index-dialog[open]::backdrop { animation: none !important; }
 }
 
@@ -74,6 +74,11 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .tab-add .tab-ico .icon { color: ButtonText; }
   .tab-add[aria-current="page"] .tab-ico { background: Highlight; color: HighlightText; }
   .tab-add[aria-current="page"] .tab-ico .icon { color: HighlightText; }
+  /* The toast card keeps a visible edge and a readable primary action when
+     the system repaints every fill (mirrors the raised-Add pattern above). */
+  .toast { border: 1px solid CanvasText; }
+  .toast-stamp { border-color: CanvasText; }
+  .toast-action-primary { forced-color-adjust: none; background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
   /* The Menu keeps its doors visible when the system flattens the paper:
      the current place uses the system highlight. */
   .bar-index, .bar-country {

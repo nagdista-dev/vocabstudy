@@ -36,6 +36,8 @@
     backupNudgeIgnored: () => VS.store._state().backupNudgeIgnored,
     communityHiddenAt: () => VS.store._state().communityHiddenAt || "",
     hideCommunity() { VS.store._state().communityHiddenAt = VS.todayKey(); VS.store._save(); },
+    storageBarHiddenAt: () => VS.store._state().storageBarHiddenAt || "",
+    hideStorageBar() { VS.store._state().storageBarHiddenAt = VS.todayKey(); VS.store._save(); },
     reminder: () => VS.store._state().reminder || "",
     setReminder(at) { VS.store._state().reminder = at; VS.store._save(); },
     weekSeen: () => VS.store._state().weekSeen || "",

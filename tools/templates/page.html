@@ -255,7 +255,9 @@ window.__volishEndSplashListen = function () {
 <nav class="tab-bar" id="tabBar" aria-label="Main"></nav>
 <dialog class="sheet" id="settings" aria-labelledby="settingsTitle"></dialog>
 <dialog class="index-dialog" id="indexDialog" closedby="any" aria-labelledby="indexTitle" aria-describedby="indexNote"></dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="sr-only" id="notifyLive" dir="auto" aria-live="polite" aria-atomic="true"></div>
+<div class="sr-only" id="notifyAlert" dir="auto" role="alert" aria-atomic="true"></div>
+<div class="toast" id="toast" role="region" aria-label="Notifications"></div>
 
 <!-- App core, the screens, then app.js boots it all. -->
 {{SCRIPTS}}

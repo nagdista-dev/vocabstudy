@@ -1011,12 +1011,37 @@
   if (indexBtnEl) indexBtnEl.disabled = true;   // until the state loads: the menu reads totals
   // A database that refuses a write says so once, not on every answer:
   // the words still live in this session, and a backup keeps them for good.
+  // State machine: persist error -> sticky "persist" card. A successful
+  // flush (VS.store.onPersisted) dismisses it as "recovered" and clears any
+  // cooldown. A manual Dismiss ("dismissed") sets a 10-minute memory-only
+  // cooldown during which errors stay silent. Following the Backup & export
+  // link dismisses as "action": navigation is not recovery, sets no cooldown.
+  // The 60s throttle is the floor in every case.
   let persistToastAt = 0;
+  let persistCooldownUntil = 0;
+  let persistDismiss = null;
+  VS.store.onPersisted(() => {
+    persistCooldownUntil = 0;
+    if (persistDismiss) { const dismiss = persistDismiss; persistDismiss = null; dismiss("recovered"); }
+  });
   VS.store.onPersistError(() => {
     const now = Date.now();
+    if (now < persistCooldownUntil) return;
     if (now - persistToastAt < 60000) return;
+    if (persistDismiss) return;
     persistToastAt = now;
-    VS.toast("Couldn't save on this device just now. Your words are still here this session — use Backup & export to keep a copy.");
+    const dismiss = VS.notify({
+      kind: "error", sticky: true, id: "persist",
+      title: "Words not saved",
+      body: "Your words are here now. Close the app and they are gone.",
+      action: { label: "Open Backup & export", href: "#/data" },
+      onDismiss: (reason) => {
+        if (persistDismiss === dismiss) persistDismiss = null;
+        if (reason === "dismissed") persistCooldownUntil = Date.now() + 10 * 60 * 1000;
+        if (reason === "recovered") persistCooldownUntil = 0;
+      },
+    });
+    persistDismiss = dismiss;
   });
   /* The learner's state loads from IndexedDB (core/store.js): the first
      screen, the settings look, offline fills and a shared-to-the-app
@@ -1082,7 +1107,10 @@
     const host = location.hostname || "";
     const nonCanonical = !memoryMode && host !== "vocabstudy.nagdista.com" &&
       (location.protocol === "file:" || host === "localhost" || host === "127.0.0.1" || host.endsWith(".github.io"));
-    if (memoryMode || nonCanonical) {
+    const barHiddenAt = VS.store.storageBarHiddenAt ? VS.store.storageBarHiddenAt() : "";
+    const barHiddenMs = barHiddenAt ? new Date(barHiddenAt + "T00:00:00").getTime() : 0;
+    const barSnoozed = !!barHiddenMs && !isNaN(barHiddenMs) && (Date.now() - barHiddenMs) < 7 * 864e5;
+    if ((memoryMode || nonCanonical) && !barSnoozed) {
       const bar = document.createElement("div");
       bar.className = "update-bar storage-bar";
       bar.setAttribute("role", "status");
@@ -1093,7 +1121,7 @@
       dismiss.type = "button";
       dismiss.className = "btn btn-primary";
       dismiss.textContent = "Dismiss";
-      dismiss.addEventListener("click", () => bar.remove());
+      dismiss.addEventListener("click", () => { if (VS.store.hideStorageBar) VS.store.hideStorageBar(); bar.remove(); });
       bar.appendChild(dismiss);
       document.body.appendChild(bar);
     }

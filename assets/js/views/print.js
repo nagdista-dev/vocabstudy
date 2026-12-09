@@ -476,7 +476,7 @@
         VS.toast("PDF saved to your downloads.");
       }
     } catch (e) {
-      VS.toast("Couldn't make the PDF. Try Print → Save as PDF.");
+      VS.notify({kind:"warning", title:"PDF not made", body:"Your words did not change.", action:{label:"Try again", run: () => { downloadPdf(button); }}, secondary:{label:"Print", run: () => window.print()}});
     } finally {
       if (wrap) wrap.remove();
       VS.app.render();                                 // restore the untouched preview and button

@@ -80,7 +80,10 @@
     VS.store.addStudyTime(TICK);
     sinceBreak += TICK;
     const every = VS.store.settings().breakEvery;
-    if (every && sinceBreak >= every * 60 && (VS.$("#breakCard") || { hidden: true }).hidden) {
+    const noticeBlocked = document.querySelector("dialog[open]")
+      || (document.body && document.body.dataset && document.body.dataset.mode === "activity")
+      || document.querySelector('.toast.is-on[data-kind="error"]');
+    if (every && sinceBreak >= every * 60 && !noticeBlocked && (VS.$("#breakCard") || { hidden: true }).hidden) {
       offerBreak(Math.round(sinceBreak / 60));
     }
   }, TICK * 1000);

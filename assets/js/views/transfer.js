@@ -301,7 +301,7 @@
         VS.toast("Merged. Your words are on this device now.");
         VS.store.flush().then((ok) => {
           if (!ok) VS.toast("Couldn't save on this device — that merge didn't stick. Try again.");
-          setTimeout(() => location.reload(), ok ? 0 : 1500);
+          setTimeout(() => location.reload(), ok ? 0 : 6000);
         });
       },
       "qr-replace": async () => {
@@ -316,7 +316,7 @@
         VS.toast("Replaced. This device now matches the other one.");
         VS.store.flush().then((ok) => {
           if (!ok) VS.toast("Couldn't save on this device — that replacement didn't stick. Try again.");
-          setTimeout(() => location.reload(), ok ? 0 : 1500);
+          setTimeout(() => location.reload(), ok ? 0 : 6000);
         });
       },
     },

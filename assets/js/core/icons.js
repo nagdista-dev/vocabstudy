@@ -43,6 +43,7 @@
     translate: '<path d="M4 5h8M8 3v2M5.5 5c.8 3 3 5.5 6 7M10.5 5c-.7 2.8-2.8 5.6-6 7.5"/><path d="m13 21 4-9 4 9M14.4 18h5.2"/>',
     link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
     info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    alert: '<path d="M12 3.5 21 20H3Z"/><path d="M12 10v4M12 17.2h.01"/>',
     chat: '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>',
     /* Brand marks for sharing the app: filled shapes, each in its own colour
        in the share sheet. They are plain links; no script is loaded from them. */

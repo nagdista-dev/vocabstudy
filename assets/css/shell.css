@@ -287,7 +287,6 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   /* The circle, not the wide cell, is the focus target. */
   .tab-add:focus-visible { outline: none; }
   .tab-add:focus-visible .tab-ico { outline: 3px solid var(--brand); outline-offset: 3px; }
-  .toast { bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom)); }
   .break-card { bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom)); }
 }
 .bar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--s-1); }
