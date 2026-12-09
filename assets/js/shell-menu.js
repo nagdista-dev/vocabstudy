@@ -1,0 +1,107 @@
+/* shell-menu.js — the Menu panel's data: which group, which link, what is
+   current. Extracted from app.js in the 2026-12-09 reorganization; the
+   panel rendering and open/close behaviour stay in app.js, which calls
+   VS.indexGroups() when the Menu opens. The current route is read through
+   VS.app.current()/params() (app.js owns the router state). */
+(function () {
+  "use strict";
+
+  function indexOn() {
+    const p = VS.app.params();
+    return {
+      library: VS.app.current() === "library",
+      recall: VS.app.current() === "recall" && p.scope !== "quick",
+      quick: VS.app.current() === "recall" && p.scope === "quick",
+      learn: VS.app.current() === "cards" && p.scope === "new",
+      cards: VS.app.current() === "cards" && p.scope !== "new",
+      quiz: VS.app.current() === "quiz",
+      spell: VS.app.current() === "spell",
+      match: VS.app.current() === "match",
+      speak: VS.app.current() === "speak",
+      write: VS.app.current() === "write",
+      add: VS.app.current() === "import",
+      wallet: VS.app.current() === "wallet",
+      pairs: VS.app.current() === "pairs",
+      articles: VS.app.current() === "articles" || VS.app.current() === "article",
+      print: VS.app.current() === "print",
+      progress: VS.app.current() === "progress",
+      share: VS.app.current() === "share",
+      shared: VS.app.current() === "shared",
+      data: VS.app.current() === "data",
+      transfer: VS.app.current() === "transfer",
+    };
+  }
+
+  function indexGroups() {
+    const t = VS.store.totals();
+    const kept = VS.store.wallet().length;
+    const pairsKept = VS.store.pairs().length;
+    const newCount = VS.store.newWords().length;
+    const perDay = VS.store.settings().newPerDay || 10;
+    const learnCount = Math.min(newCount, perDay);
+    const articles = Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES.length : 0;
+    const on = indexOn();
+    // Practise today's words once there are some; otherwise the library is
+    // still a useful deck. Match needs two words, Speak needs a listening
+    // browser with Speak practice on, so the list tells the truth instead
+    // of offering a dead end.
+    const practiceScope = t.learnedToday.length ? "today" : "all";
+    const practiceCount = practiceScope === "today" ? t.learnedToday.length : t.words;
+    const practice = [
+      { id: "cards", label: "Cards", detail: "Flip, then recall", icon: "cards", href: `#/${practiceScope}/cards`, on: on.cards, keywords: "cards flashcards flip recall practise practice review بطاقات" },
+      { id: "quiz", label: "Quiz", detail: "Pick the right answer", icon: "quiz", href: `#/${practiceScope}/quiz`, on: on.quiz, keywords: "quiz test multiple choice questions practise practice اختبار" },
+      { id: "spell", label: "Spelling", detail: "Hear it, then type it", icon: "spell", href: `#/${practiceScope}/spell`, on: on.spell, keywords: "spell spelling type hear dictation practise practice تهجئة إملاء" },
+      { id: "match", label: "Matching", detail: "Pair the words", icon: "match", href: `#/${practiceScope}/match`, on: on.match, keywords: "match matching pairs game practise practice مطابقة" },
+      { id: "write", label: "Use it", detail: "Write your own sentence", icon: "pen", href: `#/${practiceScope}/write`, on: on.write, keywords: "use it write sentence grammar practise practice جملة كتابة" },
+      { id: "speak", label: "Speaking", detail: "Say it out loud", icon: "mic", href: `#/${practiceScope}/speak`, on: on.speak, keywords: "speak speaking pronunciation microphone say aloud practise practice نطق تحدث" },
+    ].filter((link) =>
+      (link.id !== "match" || practiceCount > 1) &&
+      (link.id !== "speak" || VS.todaySteps().includes("speak")));
+    return [
+      {
+        id: "study", title: "Study",
+        links: [
+          { id: "library", label: "Library", detail: "Your plan, and every word", icon: "book", href: "#/", on: on.library, keywords: "library words home today plan start dashboard مكتبة اليوم" },
+          { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due now` : "Nothing due — come back tomorrow", icon: "review", href: "#/recall", on: on.recall, count: t.due, keywords: "recall review due spaced repetition revision مراجعة تذكر" },
+          { id: "quick", label: "5-minute review", detail: "The ten words that matter most", icon: "bolt", href: "#/quick", on: on.quick, keywords: "quick 5 five minute short review bolt مراجعة سريعة" },
+          { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready for today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards", href: "#/new/cards", on: on.learn, keywords: "learn new words cards study flashcard تعلم كلمات جديدة" },
+          { id: "articles", label: "Articles", detail: articles ? `${articles} articles, by topic` : "Real articles, by topic", icon: "read", href: "#/articles", on: on.articles, keywords: "articles read reading library texts مقالات قراءة" },
+        ],
+      },
+      ...(t.words ? [{
+        id: "practice", title: "Practice",
+        links: practice,
+      }] : []),
+      {
+        id: "library", title: "Library",
+        links: [
+          { id: "add", label: "Add words", detail: "Type a word, or bring a list", icon: "plus", href: "#/add", on: on.add, keywords: "add import paste upload file csv tsv excel إضافة كلمات" },
+          { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words saved from examples", icon: "wallet", href: "#/wallet", on: on.wallet, count: kept, keywords: "wallet saved keep examples محفظة" },
+          { id: "pairs", label: "Words you mix up", detail: pairsKept ? `${VS.plural(pairsKept, "pair")} saved with the difference` : "The difference, kept where you can find it", icon: "swap", href: "#/pairs", on: on.pairs, count: pairsKept, keywords: "confusing pairs words you mix up difference compare affect effect فرق كلمتين تلخبط بينهم تشابه مقارنة" },
+          { id: "print", label: "Print & PDF", detail: "A worksheet, test or list", icon: "print", href: "#/print/pick", on: on.print, keywords: "print pdf worksheet test list paper طباعة" },
+          { id: "share", label: "Share words", detail: "Send a list to a friend", icon: "share", href: "#/share", on: on.share, keywords: "share send link qr csv message friend مشاركة" },
+          { id: "shared", label: "Shared with you", detail: "Words a friend sent", icon: "folder", href: "#/shared", on: on.shared, keywords: "shared with you received friend مشاركة" },
+        ],
+      },
+      {
+        id: "progress", title: "Progress",
+        links: [
+          { id: "progress", label: "Progress", detail: "Your week, charts and memory boxes", icon: "chart", href: "#/progress", on: on.progress, keywords: "progress charts memory boxes streak statistics week weekly report saturday friday تقدم إحصائيات أسبوع تقرير" },
+        ],
+      },
+      {
+        id: "app", title: "The app",
+        links: [
+          { id: "settings", label: "Settings", detail: "Level, Arabic, sound, look", icon: "gear", action: "open-settings", keywords: "settings preferences options theme night accent level arabic sound look إعدادات" },
+          { id: "data", label: "Backup & export", detail: "Keep a copy of everything", icon: "download", href: "#/data", on: on.data, keywords: "backup export restore json csv data نسخ احتياطي تصدير" },
+          { id: "transfer", label: "Move to a device", detail: "By QR code, phone to phone", icon: "qr", href: "#/transfer", on: on.transfer, keywords: "transfer move another device qr phone new device نقل جهاز" },
+          { id: "share-app", label: "Share the app", detail: "Send VocabStudy to a friend", icon: "link", action: "share-app", keywords: "share app invite friend link شارك التطبيق" },
+          { id: "community", label: "Community", detail: "Updates and app talk", icon: "whatsapp", href: VS.COMMUNITY_URL, external: true, keywords: "community whatsapp group updates مجتمع واتساب" },
+          { id: "about", label: "About", detail: "What it does and why", icon: "info", href: "about.html", external: true, keywords: "about vocabstudy why open source nagdista حول عن" },
+        ],
+      },
+    ];
+  }
+
+  VS.indexGroups = indexGroups;
+})();

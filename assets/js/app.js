@@ -169,7 +169,7 @@
     const body = VS.$(".sheet-body", dlg);
     const top = body ? body.scrollTop : 0, dlgTop = dlg.scrollTop;
     const focused = focusKey(dlg);
-    dlg.innerHTML = String(settingsMarkup());
+    dlg.innerHTML = String(VS.settingsMarkup());
     const nextBody = VS.$(".sheet-body", dlg);
     if (nextBody) nextBody.scrollTop = top;
     dlg.scrollTop = dlgTop;
@@ -182,6 +182,7 @@
     params: () => current.params,
     current: () => current && current.name,
     bar: () => renderBar(),                  // the bar alone (the wallet count after a word is kept)
+    redrawSettings,                           // the settings sheet, redrawn in place by shell-settings.js status changes
   };
 
   /* ── The community: one door, on every screen ─────────────────────
@@ -347,103 +348,6 @@
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
 
-  function indexOn() {
-    const p = current.params;
-    return {
-      library: current.name === "library",
-      recall: current.name === "recall" && p.scope !== "quick",
-      quick: current.name === "recall" && p.scope === "quick",
-      learn: current.name === "cards" && p.scope === "new",
-      cards: current.name === "cards" && p.scope !== "new",
-      quiz: current.name === "quiz",
-      spell: current.name === "spell",
-      match: current.name === "match",
-      speak: current.name === "speak",
-      write: current.name === "write",
-      add: current.name === "import",
-      wallet: current.name === "wallet",
-      pairs: current.name === "pairs",
-      articles: current.name === "articles" || current.name === "article",
-      print: current.name === "print",
-      progress: current.name === "progress",
-      share: current.name === "share",
-      shared: current.name === "shared",
-      data: current.name === "data",
-      transfer: current.name === "transfer",
-    };
-  }
-
-  function indexGroups() {
-    const t = VS.store.totals();
-    const kept = VS.store.wallet().length;
-    const pairsKept = VS.store.pairs().length;
-    const newCount = VS.store.newWords().length;
-    const perDay = VS.store.settings().newPerDay || 10;
-    const learnCount = Math.min(newCount, perDay);
-    const articles = Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES.length : 0;
-    const on = indexOn();
-    // Practise today's words once there are some; otherwise the library is
-    // still a useful deck. Match needs two words, Speak needs a listening
-    // browser with Speak practice on, so the list tells the truth instead
-    // of offering a dead end.
-    const practiceScope = t.learnedToday.length ? "today" : "all";
-    const practiceCount = practiceScope === "today" ? t.learnedToday.length : t.words;
-    const practice = [
-      { id: "cards", label: "Cards", detail: "Flip, then recall", icon: "cards", href: `#/${practiceScope}/cards`, on: on.cards, keywords: "cards flashcards flip recall practise practice review بطاقات" },
-      { id: "quiz", label: "Quiz", detail: "Pick the right answer", icon: "quiz", href: `#/${practiceScope}/quiz`, on: on.quiz, keywords: "quiz test multiple choice questions practise practice اختبار" },
-      { id: "spell", label: "Spelling", detail: "Hear it, then type it", icon: "spell", href: `#/${practiceScope}/spell`, on: on.spell, keywords: "spell spelling type hear dictation practise practice تهجئة إملاء" },
-      { id: "match", label: "Matching", detail: "Pair the words", icon: "match", href: `#/${practiceScope}/match`, on: on.match, keywords: "match matching pairs game practise practice مطابقة" },
-      { id: "write", label: "Use it", detail: "Write your own sentence", icon: "pen", href: `#/${practiceScope}/write`, on: on.write, keywords: "use it write sentence grammar practise practice جملة كتابة" },
-      { id: "speak", label: "Speaking", detail: "Say it out loud", icon: "mic", href: `#/${practiceScope}/speak`, on: on.speak, keywords: "speak speaking pronunciation microphone say aloud practise practice نطق تحدث" },
-    ].filter((link) =>
-      (link.id !== "match" || practiceCount > 1) &&
-      (link.id !== "speak" || VS.todaySteps().includes("speak")));
-    return [
-      {
-        id: "study", title: "Study",
-        links: [
-          { id: "library", label: "Library", detail: "Your plan, and every word", icon: "book", href: "#/", on: on.library, keywords: "library words home today plan start dashboard مكتبة اليوم" },
-          { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due now` : "Nothing due — come back tomorrow", icon: "review", href: "#/recall", on: on.recall, count: t.due, keywords: "recall review due spaced repetition revision مراجعة تذكر" },
-          { id: "quick", label: "5-minute review", detail: "The ten words that matter most", icon: "bolt", href: "#/quick", on: on.quick, keywords: "quick 5 five minute short review bolt مراجعة سريعة" },
-          { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready for today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards", href: "#/new/cards", on: on.learn, keywords: "learn new words cards study flashcard تعلم كلمات جديدة" },
-          { id: "articles", label: "Articles", detail: articles ? `${articles} articles, by topic` : "Real articles, by topic", icon: "read", href: "#/articles", on: on.articles, keywords: "articles read reading library texts مقالات قراءة" },
-        ],
-      },
-      ...(t.words ? [{
-        id: "practice", title: "Practice",
-        links: practice,
-      }] : []),
-      {
-        id: "library", title: "Library",
-        links: [
-          { id: "add", label: "Add words", detail: "Type a word, or bring a list", icon: "plus", href: "#/add", on: on.add, keywords: "add import paste upload file csv tsv excel إضافة كلمات" },
-          { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words saved from examples", icon: "wallet", href: "#/wallet", on: on.wallet, count: kept, keywords: "wallet saved keep examples محفظة" },
-          { id: "pairs", label: "Words you mix up", detail: pairsKept ? `${VS.plural(pairsKept, "pair")} saved with the difference` : "The difference, kept where you can find it", icon: "swap", href: "#/pairs", on: on.pairs, count: pairsKept, keywords: "confusing pairs words you mix up difference compare affect effect فرق كلمتين تلخبط بينهم تشابه مقارنة" },
-          { id: "print", label: "Print & PDF", detail: "A worksheet, test or list", icon: "print", href: "#/print/pick", on: on.print, keywords: "print pdf worksheet test list paper طباعة" },
-          { id: "share", label: "Share words", detail: "Send a list to a friend", icon: "share", href: "#/share", on: on.share, keywords: "share send link qr csv message friend مشاركة" },
-          { id: "shared", label: "Shared with you", detail: "Words a friend sent", icon: "folder", href: "#/shared", on: on.shared, keywords: "shared with you received friend مشاركة" },
-        ],
-      },
-      {
-        id: "progress", title: "Progress",
-        links: [
-          { id: "progress", label: "Progress", detail: "Your week, charts and memory boxes", icon: "chart", href: "#/progress", on: on.progress, keywords: "progress charts memory boxes streak statistics week weekly report saturday friday تقدم إحصائيات أسبوع تقرير" },
-        ],
-      },
-      {
-        id: "app", title: "The app",
-        links: [
-          { id: "settings", label: "Settings", detail: "Level, Arabic, sound, look", icon: "gear", action: "open-settings", keywords: "settings preferences options theme night accent level arabic sound look إعدادات" },
-          { id: "data", label: "Backup & export", detail: "Keep a copy of everything", icon: "download", href: "#/data", on: on.data, keywords: "backup export restore json csv data نسخ احتياطي تصدير" },
-          { id: "transfer", label: "Move to a device", detail: "By QR code, phone to phone", icon: "qr", href: "#/transfer", on: on.transfer, keywords: "transfer move another device qr phone new device نقل جهاز" },
-          { id: "share-app", label: "Share the app", detail: "Send VocabStudy to a friend", icon: "link", action: "share-app", keywords: "share app invite friend link شارك التطبيق" },
-          { id: "community", label: "Community", detail: "Updates and app talk", icon: "whatsapp", href: VS.COMMUNITY_URL, external: true, keywords: "community whatsapp group updates مجتمع واتساب" },
-          { id: "about", label: "About", detail: "What it does and why", icon: "info", href: "about.html", external: true, keywords: "about vocabstudy why open source nagdista حول عن" },
-        ],
-      },
-    ];
-  }
-
   function indexLinkMarkup(link, groupTitle) {
     // The detail line already names the count; the badge is the visual echo,
     // not a second number to read aloud.
@@ -478,7 +382,7 @@
   const INDEX_MAIN = ["study", "practice", "library"];
 
   function indexMarkup() {
-    const groups = indexGroups();
+    const groups = VS.indexGroups();
     const t = VS.store.totals();
     const note = t.due ? `${VS.plural(t.due, "word")} due today`
       : t.words ? "Nothing due today" : "Your first word is waiting";
@@ -959,6 +863,7 @@
     if (meta) meta.content = night ? "#0f1420" : "#f3f5f9";
   }
   if (darkQuery && darkQuery.addEventListener) darkQuery.addEventListener("change", applyTheme);
+  VS.installMarkup = installMarkup;   // shell-settings.js builds the Settings sheet around it
 
   function applySettings() {
     const st = VS.store.settings();
@@ -967,125 +872,6 @@
     applyTheme();
   }
 
-  const QUIZ_TYPES = [["meaning", "Definition → word"], ["arabic", "Arabic → English"], ["english", "English → Arabic"],
-                      ["gap", "Fill the gap"], ["listen", "Listening"]];
-
-  /* Settings open on the four choices a new learner may want (accent, new
-     words a day, daily goal, text size) and their data. The other twenty
-     wait under "More settings" — open, they stay open while you change
-     things (the sheet redraws in place). */
-  let moreSettingsOpen = false;
-  document.addEventListener("toggle", (e) => {
-    if (e.target.classList && e.target.classList.contains("more-settings")) moreSettingsOpen = e.target.open;
-  }, true);
-
-  // Google paused or back (core/autofill.js): an open settings sheet says so at once.
-  VS.google.onStatus(() => { const dlg = VS.$("#settings"); if (dlg && dlg.open) redrawSettings(); });
-
-  function settingsMarkup() {
-    const st = VS.store.settings();
-    const choice = (name, value, label) =>
-      html`<button type="button" data-action="setting" data-name="${name}" data-value="${value}" aria-pressed="${String(st[name]) === String(value)}">${label}</button>`;
-    return html`
-      <div class="sheet-head"><h2 id="settingsTitle">Settings</h2>
-        <button class="icon-btn" type="button" data-action="close-settings" aria-label="Close">${icon("x")}</button></div>
-      <div class="sheet-body">
-        ${st.autofill !== false && VS.google.status() === "paused" ? html`<p class="setting-status" role="status">${icon("clock", "icon-sm")}
-          <span>Google Translate isn't answering right now. New words get what the other dictionaries have, and are
-          finished when it's back — in about ${Math.max(1, Math.round((VS.google.pausedUntil() - Date.now()) / 60000))} min.</span></p>` : ""}
-        <h3 class="sheet-group">Basics</h3>
-        <div class="setting"><b>Voice</b><div class="seg">${choice("voice", "us", "American")}${choice("voice", "uk", "British")}</div></div>
-        <div class="setting"><b>Your level &amp; Arabic</b>${VS.levelPick()}
-          <span class="hint">The AI writes meanings and examples for your level, with the Arabic in your own dialect.</span></div>
-        <div class="setting"><b>New words per day</b><div class="seg">${choice("newPerDay", 5, "5")}${choice("newPerDay", 10, "10")}${choice("newPerDay", 20, "20")}${choice("newPerDay", 30, "30")}</div>
-          <span class="hint">How many new words “Learn” brings each day. The rest wait for tomorrow.</span></div>
-        <div class="setting"><b>Daily goal</b><div class="seg">${choice("dailyGoal", 20, "20")}${choice("dailyGoal", 50, "50")}${choice("dailyGoal", 100, "100")}${choice("dailyGoal", 200, "200")}${choice("dailyGoal", 0, "Off")}</div><span class="hint">Answers per day across all activities (each new word you meet counts too). Progress shows on today's plan.</span></div>
-        <div class="setting"><b>Theme</b><div class="seg">${choice("theme", "light", "Light")}${choice("theme", "night", "Night")}${choice("theme", "auto", "Auto")}</div>
-          <span class="hint">Night is easier in a dark room. Auto follows your device. Printing and PDFs are always light.</span></div>
-        <div class="setting"><b>Text size</b><div class="seg">${choice("textScale", 1, "Normal")}${choice("textScale", 1.12, "Large")}${choice("textScale", 1.25, "Larger")}</div></div>
-
-        <h3 class="sheet-group">Help shape VocabStudy</h3>
-        <div class="setting"><b>Community</b>
-          <p class="hint">Updates, suggestions and app talk with other learners — one WhatsApp group.</p>
-          <div class="row"><a class="btn" href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener">${icon("whatsapp", "icon-sm")} Join the community</a></div></div>
-        <div class="setting feedback-setting"><b>Ideas, problems, anything</b>
-          <p class="hint">Something you'd add, change or remove — or something that isn't working? Send it on WhatsApp or by email; every message is read.</p>
-          <div class="row">${VS.feedback.buttons()}</div></div>
-
-        <h3 class="sheet-group">App &amp; data</h3>
-        ${VS.speech.supported ? "" : html`<p class="hint">This browser has no built-in voices, so words can't be read aloud.</p>`}
-        <div class="setting"><b>Install as an app</b>${installMarkup()}</div>
-        <div class="setting"><b>Your data</b>
-          <p class="hint">Saved in this browser only. Back it up, restore it on another device, or export your words.</p>
-          <div class="row"><a class="btn" href="#/data" data-action="close-settings">Backup &amp; export</a>
-          <a class="btn" href="#/transfer" data-action="close-settings">${icon("qr", "icon-sm")} Move to another device</a></div>
-        </div>
-        <div class="setting"><b>About VocabStudy</b><p class="hint">What it does and why, in Arabic — a page to share with a friend.</p>
-          <a class="btn" href="about.html">Read it in Arabic</a>
-          <p class="hint">Made by ${VS.credit.link()} — free and open source.</p></div>
-
-        <details class="more-settings" ${moreSettingsOpen ? VS.raw("open") : ""}>
-          <summary>${icon("settings", "icon-sm")} More settings <span class="hint">sound, study, look, reset</span></summary>
-          <div class="more-settings-body">
-          <h3 class="sheet-group">Sound</h3>
-        <div class="setting"><b>Pronunciation</b><div class="seg">${choice("sound", true, "On")}${choice("sound", false, "Off")}</div></div>
-        <div class="setting"><b>Recorded voice</b><div class="seg">${choice("recorded", false, "Off")}${choice("recorded", true, "On")}</div>
-          <span class="hint">Off by default. When on, a real person says the word from the dictionary while you're online. Offline — or for sentences — your browser's voice speaks.</span></div>
-        <div class="setting"><b>Say new words automatically</b><div class="seg">${choice("autoplay", true, "On")}${choice("autoplay", false, "Off")}</div></div>
-        <div class="setting"><b>Speaking speed</b><div class="seg">${choice("rate", 0.7, "Slow")}${choice("rate", 0.9, "Normal")}${choice("rate", 1.1, "Fast")}</div></div>
-        <div class="setting"><b>Sound effects</b><div class="seg">${choice("effects", true, "On")}${choice("effects", false, "Off")}</div></div>
-
-          <h3 class="sheet-group">Study</h3>
-        <div class="setting"><b>Study cards show first</b><div class="seg">${choice("cardFront", "en", "English word")}${choice("cardFront", "ar", "Arabic meaning")}</div>
-          <span class="hint">Arabic first makes you produce the English word — harder, and it sticks better.</span></div>
-        <div class="setting"><b>Quiz questions</b>
-          <div class="checks">${QUIZ_TYPES.map(([v, l]) => html`<label class="check"><input type="checkbox" data-quiz-type value="${v}" ${(st.quizTypes || []).includes(v) ? VS.raw("checked") : ""}><span>${l}</span></label>`)}</div></div>
-        <div class="setting"><b>Auto-fill new words</b><div class="seg">${choice("autofill", true, "On")}${choice("autofill", false, "Off")}</div>
-          <span class="hint">Fills in the Arabic, definition, example, pronunciation and the words it goes with, from free online dictionaries. Only the English word is sent. Off: no word leaves this device.</span></div>
-        <div class="setting"><b>Grammar check</b><div class="seg">${choice("grammarOnline", true, "On")}${choice("grammarOnline", false, "Off")}</div>
-          <span class="hint">In Use it, LanguageTool reads your sentence for grammar and spelling (“She don't”, “I didn't went”). Only that sentence is sent, when you press Check — and only after you say yes the first time.</span></div>
-        ${VS.listen.available ? html`<div class="setting"><b>Speak practice</b><div class="seg">${choice("speak", true, "On")}${choice("speak", false, "Off")}</div>
-          <span class="hint">Say words out loud and the app checks them. Your browser does the listening — Chrome and Edge use their online speech service.</span></div>` : ""}
-        <div class="setting"><b>Round size</b><div class="seg">${choice("roundSize", 10, "10")}${choice("roundSize", 20, "20")}${choice("roundSize", 30, "30")}</div></div>
-        <div class="setting"><b>Study reminder</b>
-          <div class="row"><button class="btn" type="button" data-action="daily-reminder">${icon("clock", "icon-sm")} ${VS.store.reminder() ? "Change the time or days" : "Choose a time and days"}</button></div>
-          <span class="hint">${VS.store.reminder() ? "In your calendar: " + VS.store.reminder() + ". A new choice adds a new event — delete the old one in your calendar." : "A calendar event on the days and at the time you choose — a small file you open once."}</span></div>
-        <div class="setting"><b>Break reminder</b><div class="seg">${choice("breakEvery", 25, "25 min")}${choice("breakEvery", 50, "50 min")}${choice("breakEvery", 0, "Off")}</div></div>
-
-          <h3 class="sheet-group">Look</h3>
-        <div class="setting"><b>Accent colour</b><div class="seg swatches">
-          ${[["blue", "Ink blue"], ["teal", "Teal"], ["sky", "Sky"], ["violet", "Violet"], ["plum", "Plum"], ["rose", "Rose"], ["cocoa", "Cocoa"], ["amber", "Amber"], ["graphite", "Graphite"], ["glass", "Glass"]].map(([v, l]) =>
-            html`<button type="button" data-action="setting" data-name="accent" data-value="${v}" aria-pressed="${st.accent === v}"><i class="swatch sw-${v}"></i>${l}</button>`)}
-          </div>
-          ${st.accent === "glass" ? html`<span class="hint">Liquid Glass is a material, not a tint: actions, bars and today's plan turn translucent while the text stays dark ink.</span>` : ""}
-        </div>
-        <details class="setting shortcuts">
-          <summary><b>Keyboard shortcuts</b></summary>
-          <dl>
-            <div><dt><kbd>Space</kbd></dt><dd>Flip the card · show the answer</dd></div>
-            <div><dt><kbd>1</kbd>–<kbd>4</kbd></dt><dd>Choose an answer · grade a card</dd></div>
-            <div><dt><kbd>Enter</kbd></dt><dd>Check · next question</dd></div>
-            <div><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>Still learning · I know it (cards)</dd></div>
-            <div><dt><kbd>H</kbd></dt><dd>A hint in recall</dd></div>
-            <div><dt><kbd>U</kbd></dt><dd>Undo the last answer (cards, recall)</dd></div>
-            <div><dt><kbd>/</kbd></dt><dd>Search words</dd></div>
-          </dl>
-        </details>
-
-          <h3 class="sheet-group">Start again</h3>
-        <div class="setting"><b>Reset progress only</b>
-          <p class="hint">Keep your words and settings. Clear the recall schedule, streak and scores.</p>
-          <button class="danger-link" type="button" data-action="reset-progress">Reset progress</button>
-        </div>
-        <div class="setting"><b>Start over</b>
-          <p class="hint">Delete every word, note and answer on this device and go back to the first day. You'll save a backup first.</p>
-          <a class="btn btn-danger-quiet" href="#/reset" data-action="close-settings">Start over…</a>
-        </div>
-          </div>
-        </details>
-      </div>
-      <div class="sheet-foot"><button class="btn btn-primary" type="button" data-action="close-settings">Done</button></div>`;
-  }
 
   /* ── Global actions (available on every screen) ─────────────────
      VS.actions is one registry: components loaded earlier (the word
@@ -1114,7 +900,7 @@
     "open-settings"() {
       closeIndex();
       const dlg = VS.$("#settings");
-      dlg.innerHTML = String(settingsMarkup());
+      dlg.innerHTML = String(VS.settingsMarkup());
       dlg.showModal();
       hideNudge();
     },
