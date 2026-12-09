@@ -406,7 +406,7 @@
                   </div>
                 </header>
 
-                ${s.total < EARLY && !f.q && !advanced() ? "" : html`<div class="lib-tools">
+                ${s.total < EARLY && !f.q && !advanced() && f.status === "all" ? "" : html`<div class="lib-tools">
                   <div class="lib-search-row">
                     <label class="field">
                       ${icon("search", "icon-sm")}

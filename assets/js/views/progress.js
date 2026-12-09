@@ -18,7 +18,8 @@
 
     start(p) {
       const raw = new URLSearchParams(p.query || "").get("start");
-      const valid = raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) && !Number.isNaN(new Date(raw + "T12:00:00").getTime());
+      const d = raw ? new Date(raw + "T12:00:00") : null;
+      const valid = d && /^\d{4}-\d{2}-\d{2}$/.test(raw) && !Number.isNaN(d.getTime()) && VS.dateKey(d) === raw;
       wkStart = VS.week.range(valid ? raw : undefined).start;
     },
 

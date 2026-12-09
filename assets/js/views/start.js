@@ -248,7 +248,7 @@
           <header class="start-top">
             <a class="start-brand" href="#/" aria-label="VocabStudy">${VS.brandMark}<span class="start-brand-name">VocabStudy</span></a>
             ${known
-              ? html`<a class="start-exit" href="#/">${icon("arrow-left", "icon-sm")} Back to Today</a>`
+              ? html`<a class="start-exit" href="#/">${icon("arrow-left", "icon-sm")} Back to Library</a>`
               : html`<p class="start-top-note">${icon("lock", "icon-sm")} On this device only</p>`}
           </header>
 
@@ -265,7 +265,7 @@
                 ${step === 1 ? countryStep() : levelStep()}
                 <div class="start-actions">
                   <button class="btn btn-primary btn-lg start-next" type="button" data-action="${step === 1 ? "start-next" : "start-go"}">
-                    <span>${step === 1 ? "Next: your English level" : known ? "Save and go to Today" : "Add 5 words and start"}</span>
+                    <span>${step === 1 ? "Next: your English level" : known ? "Save and go to Library" : "Add 5 words and start"}</span>
                     ${icon("arrow-right", "icon-sm")}
                   </button>
                   ${step === 2 ? html`<button class="btn btn-quiet start-back" type="button" data-action="start-back">${icon("arrow-left", "icon-sm")}<span>Back to country</span></button>` : ""}

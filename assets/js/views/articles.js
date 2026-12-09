@@ -351,7 +351,7 @@
       <div class="empty articles-empty">
         <h2>The reading room is empty</h2>
         <p>Articles arrive with the site build. If you are offline, the last copy still works once it has been downloaded.</p>
-        <a class="btn" href="#/">${icon("home", "icon-sm")} Back to Today</a>
+        <a class="btn" href="#/">${icon("home", "icon-sm")} Back to Library</a>
       </div>`;
   }
 

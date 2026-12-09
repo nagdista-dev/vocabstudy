@@ -77,7 +77,7 @@ square. The desk is paper and index cards, not bubbles.
 desktop. Small inline links (#tags, rail links) keep their look and
 get an invisible `::after` hit ring.
 
-**Focus:** one ring everywhere — `outline: 3px solid var(--brand)` with offset (fields draw it over their own border) — ≥ 3:1 on paper and surface. Never a soft shadow alone.
+**Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border). A few cramped view-local inputs keep a tighter 2px ring; never a soft shadow alone.
 
 **Buttons — four kinds and one icon button:**
 
@@ -89,7 +89,7 @@ get an invisible `::after` hit ring.
 | Danger | `.btn-danger` (cannot undo) / `.btn-danger-quiet` (a door to it) | loss |
 | Icon | `.icon-btn` | one size, `--tap` square, always with `aria-label` |
 
-`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's filled play-tile action; the summary undo). **Components live in `components.css`** — a component another screen uses (`.page-head`, `.chip`, `.pill`, `.card`, `.sheet`) is defined there, never in a view stylesheet; view CSS only styles that view's own layout.
+`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's filled play-tile action; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `menu.css`, `forms.css`, `word-bits.css`, `ai-bits.css`, `desktop.css`) — a component another screen uses (`.page-head`, `.chip`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout.
 **Choice cards** (`.choice`, `.sense-opt`, `.ar-pick-opt`) are rows you pick
 one of — one border, brand on hover, brand-soft when chosen.
 
@@ -263,7 +263,7 @@ a place to go back to), and all chrome hides (`body[data-mode="start"]`).
   offline, completeness verified by `tools/check.py`) only if the library is
   empty.
 - **Returning learners** opening `#/start` keep their settings ("Save and go
-  to Today", a Back to Today link); the library is never seeded twice. An
+  to Library", a Back to Library link); the library is never seeded twice. An
   emptied library later shows one compact recovery card — Add a word, or
   "Get 5 starter words" — not a marketing lesson.
 - Reduced motion removes every entrance; the highlighter draws once.
@@ -410,7 +410,8 @@ exception says so in its own comment where it happens.
 ### Confirmations, profile, reset, install
 
 - Loss asks in `.confirm`: the title names the exact scope, and destructive
-  reads red only at the final button.
+  reads red only at the final button. Never the browser's `confirm()`/
+  `alert()` — they block the page and cannot be styled.
 - The profile chip (level + dialect) opens one sheet from the bar stamp,
   Settings and first run alike — one place to change who the AI writes for.
 - Start over lives in Settings and Backup & export: backup first, then type
@@ -469,7 +470,7 @@ delay to 0 (`base.css`), so nothing is still waiting to start after the screen
 is already visible.
 ## Files
 
-`tokens.css` → `base.css` → `components.css` → `views/*.css` → `motion.css`
+`tokens.css` → `base.css` → `shell.css` → `components.css` → `overlays.css` → `menu.css` → `forms.css` → `word-bits.css` → `ai-bits.css` → `desktop.css` → `views/*.css` → `motion.css`
 → `system.css` → `glass.css`. Screens combine components; they never restyle them.
 `glass.css` is the one material layer: every rule is scoped to
 `[data-accent="glass"]`, so no other accent matches it.
