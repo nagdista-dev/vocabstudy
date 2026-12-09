@@ -357,12 +357,24 @@ exception says so in its own comment where it happens.
 
 ### System states: loading, offline, not found
 
-- Boot is a splash, not a blank page (`tools/templates/page.html` +
-  `.boot` in shell.css): brand mark, one status line, one indeterminate
-  bar. It loops only as a status and stops when the first screen lands;
-  reduced motion slows it instead of freezing it. A boot that throws, a
-  lazy screen that fails to load, and an unknown `#/…` address all land on
-  the same `.empty.system-state` anatomy: say what happened, reassure
+- Boot is a full-screen splash, not a blank page (`tools/templates/page.html` +
+  `.boot` in shell.css): while `body.splashing` is on, the app bar and the
+  tab bar are hidden and the splash fills the screen — brand mark and
+  wordmark, one random English motto from a list of 14, never the
+  previous cold open's: its last index is mirrored through
+  `VS.db.mirrorMotto` (the same pattern as the theme mirror) and read by
+  the inline script in `page.html`, the six-day ruler (1·3·7·14·30·60)
+  filling tick by tick, one status line and one indeterminate bar. It is
+  held for a minimum of ~4.1s from the navigation origin
+  (`performance.now()`, ~4 seconds visible at most after html/css load),
+  skippable at any moment by tapping anywhere or pressing Enter, Space or
+  Escape; with `prefers-reduced-motion` the minimum is zero, so only the
+  real load holds it. Its loops (the dots and the bar) are status only and stop
+  when the first screen lands; reduced motion slows the bar instead of
+  freezing it. A boot that throws cancels the splash gate immediately
+  and lands with the rest: a boot failure, a lazy screen that fails to
+  load, and an unknown `#/…` address all share the same
+  `.empty.system-state` anatomy: say what happened, reassure
   that words are safe, offer a way home — never a dead end.
 - Server-level misses are `404.html` (GitHub Pages serves it at any depth,
   so its links are absolute and its CSS is inline: it must render even if
@@ -509,6 +521,7 @@ animates layout: only opacity and transform move (the highlighter's
 | A word is deleted | the row fades out for 170ms before the list closes the gap |
 | The share sheet | the same bottom-edge arrival as every other sheet |
 | Charts and the progress ring | bars rise and the ring draws once from its base |
+| Boot splash | the brand mark pops and its letters settle; the motto rises once, the six-day ruler (1·3·7·14·30·60) fills tick by tick, and the skip hint fades in late |
 | A tab switch | the new current-tab block settles once (140ms, 0.84 → 1); a due or wallet count that changed pops once; no sliding indicator |
 | Presses | options and tiles sink 1.5% while held, nav icons 6%, the raised Add 8%; the hero arrow leans on hover |
 | Speak | the mic pulses only while it is listening — the app's one loop |

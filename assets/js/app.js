@@ -207,6 +207,7 @@
   function render() {
     const { view, params } = current;
     const focused = focusKey(viewRoot);
+    document.body.classList.remove("splashing");
     viewRoot.innerHTML = String(view.render(params));
     // A filter, an answer or a setting re-renders the same screen: it must
     // not fade in again (that reads as a flicker), so the entrance runs once.
@@ -950,8 +951,40 @@
      screen, the settings look, offline fills and a shared-to-the-app
      word all wait for VS.store.ready. A hash change during the load is
      not lost — go() re-reads the address when it runs. */
-  VS.store.ready.then(() => {
-    if (indexBtnEl) indexBtnEl.disabled = false;
+  /* Splash gate (VS.splashWait in core/vs.js): keep the boot splash up for
+     a minimum total of ~4.1s from the navigation origin — performance.now()
+     is already partway through by the time this runs, so 4100ms from the
+     origin keeps the visible splash at ~4 seconds after html/css load time.
+     That timeline is synced with the boot animations in motion.css (the
+     ruler's last tick completes ~2.9s in, and the skip hint appears ~2.6s).
+     Any tap, or Enter/Space/Escape, skips the wait; with
+     prefers-reduced-motion the minimum is zero and only the real load
+     holds the splash. */
+  const splashReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const splashGate = VS.splashWait(splashReduced ? 0 : Math.max(0, 4100 - performance.now()));
+  /* The first tap can land before app.js (the last script) loads: the page
+     inline script captures it there, and this flag is where app.js reads it. */
+  if (window.__volishSplashSkip) splashGate.skip();
+  /* Written now so the inline script reads it on the next open and the
+     motto never repeats: mirrorMotto is the theme-mirror pattern (db.js). */
+  if (VS.db && VS.db.mirrorMotto && typeof window.__volishMottoIdx === "number") VS.db.mirrorMotto(window.__volishMottoIdx);
+  const releaseSplash = () => splashGate.skip();
+  const splashKey = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key !== "Enter" && e.key !== " " && e.key !== "Escape") return;
+    e.preventDefault();
+    releaseSplash();
+  };
+  document.addEventListener("pointerdown", releaseSplash);
+  document.addEventListener("keydown", splashKey);
+  function endSplash() {
+    if (window.__volishEndSplashListen) window.__volishEndSplashListen();
+    document.removeEventListener("pointerdown", releaseSplash);
+    document.removeEventListener("keydown", splashKey);
+  }
+  VS.store.ready.then(async () => {
     applySettings();
     VS.store.onChange(() => current && renderBar());
     VS.autofill.resume();                          // words added offline get filled now
@@ -970,7 +1003,6 @@
     // screen, then the library re-renders so its reading row appears.
     setTimeout(() => { if (VS.loadArticles) VS.loadArticles(); }, 0);
     readShare();
-    window.addEventListener("hashchange", go);
     /* Storage notices persist until dismissed (a 2-second toast is too
        easy to miss when the warning is "words won't be saved"). Memory
        mode wins over the separate-copy notice; at most one bar shows. */
@@ -993,11 +1025,17 @@
       bar.appendChild(dismiss);
       document.body.appendChild(bar);
     }
+    const released = await splashGate.promise;
+    endSplash();
+    if (released === "cancelled") return;
+    if (indexBtnEl) indexBtnEl.disabled = false;
+    window.addEventListener("hashchange", go);
     go();
   }).catch(() => {
     // A boot that throws must not strand the learner on the splash: the same
     // system state as everywhere else, with a plain reload (no store flush —
     // the store is exactly what just failed).
+    splashGate.cancel(); endSplash(); document.body.classList.remove("splashing");
     viewRoot.innerHTML = String(html`<div class="page view-enter"><div class="empty system-state">
       <h1>Couldn't load your words</h1>
       <p>Something went wrong opening your library on this device. Your saved words were not changed.</p>

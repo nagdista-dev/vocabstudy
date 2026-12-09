@@ -148,27 +148,38 @@
 /* 8. Charts and meters: bars and the progress ring draw once from their base. */
 @keyframes rise { from { transform: scaleY(0); } }
 
-/* 8b. The boot bar (shell.css): the second loop, and also a status — it runs
-   only while IndexedDB loads and stops the moment the first screen lands.
-   The fill is a short brand segment travelling the track; `translate` uses
-   track units through the container percentage, never margins (RTL-safe). */
+/* 8b. The boot splash (shell.css): the boot bar is the second loop, and also
+   a status — it runs only while IndexedDB loads and stops the moment the
+   first screen lands. The fill is a short brand segment travelling the
+   track; `translate` uses track units through the container percentage,
+   never margins (RTL-safe).
+   The motto and the six-day ruler are the splash's arrived moment: the
+   motto rises once, the ruler line grows and its ticks pop in sequence
+   (the last tick completes ~2.9s in), and the skip hint appears ~2.6s
+   in — all timed to the ~4.1s minimum splash gate in app.js
+   (VS.splashWait), so any tap or Enter/Space/Escape can cut it short. */
 @keyframes boot-slide {
   from { translate: -105% 0; }
   to { translate: 270% 0; }
 }
 /* The splash's one arrived moment: the tile pops, its highlighter line
    draws under the V, the wordmark letters settle one by one, the status
-   dots chase each other, and the sketched rows shimmer. All once-or-status
-   motion, all paint (opacity, transform, background-position, dash). */
+   dots chase each other, and the motto and ruler fill in once. All
+   once-or-status motion, all paint (opacity, transform, dash). */
 @keyframes boot-draw { to { stroke-dashoffset: 0; } }
 @keyframes boot-letter { from { opacity: 0; transform: translateY(7px); } }
 @keyframes boot-dot { 0%, 62%, 100% { opacity: .22; } 31% { opacity: 1; } }
-@keyframes boot-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+@keyframes boot-motto-in { from { opacity: 0; transform: translateY(6px); } }
+.boot-motto { animation: boot-motto-in var(--slow) var(--ease) 520ms both; }
+.boot-ruler-line { animation: grow-x 2400ms var(--ease) 600ms both; }
+@keyframes boot-tick { from { opacity: 0; transform: scale(.4); } }
+.boot-tick { animation: boot-tick var(--base) var(--ease) both; animation-delay: calc(700ms + var(--i, 0) * 380ms); }
+.boot-skip { animation: fade-in var(--base) var(--ease) 2600ms both; }
 @media (prefers-reduced-motion: reduce) {
   /* base.css would crush these to 1ms: the infinite ones would strobe, so
      they stop outright (the status text still says "loading"); the bar is
      only slowed, so it keeps saying "working" to a motion-sensitive eye. */
-  .boot-dots i, .boot-skel-row { animation: none !important; }
+  .boot-dots i { animation: none !important; }
   .boot-progress::-webkit-progress-value,
   .boot-progress::-moz-progress-bar { animation-duration: 6s !important; }
 }

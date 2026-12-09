@@ -328,21 +328,24 @@ def check_storage(errors: list[str]) -> None:
         if f == db_js or not f.exists():
             continue
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-            # The one sanctioned read outside db.js: the pre-paint hint
-            # in <head> (page.html template). Read-only, two mirror keys.
-            if "volish-theme" in line and "localStorage.getItem" in line:
+            # The sanctioned reads outside db.js: the pre-paint hints in
+            # <head> and the splash motto script (page.html template),
+            # read-only mirror keys: theme and motto. Writes stay in db.js.
+            if ("volish-theme" in line or "volish-motto" in line) and "localStorage.getItem" in line:
                 continue
             for token in ("localStorage.", "localStorage[", "sessionStorage.", "sessionStorage[", "indexedDB"):
                 if token in line:
                     errors.append(f"{f.relative_to(ROOT)}:{n}: '{token}' — persistence lives in core/db.js (VS.db / VS.store)")
-    # db.js touches storage exactly four times: the legacy bridge
-    # (readLegacy + purgeLegacy) and the theme mirror (mirrorTheme x2,
-    # the pre-paint hint the <head> script reads). If that ever changes,
-    # change this count on purpose, in the same commit.
+    # db.js touches storage exactly five times: the legacy bridge
+    # (readLegacy + purgeLegacy = 2), the theme mirror (mirrorTheme x2,
+    # the pre-paint hint the <head> script reads) and the motto mirror
+    # (mirrorMotto x1, the index the splash script reads on the next
+    # open). If that ever changes, change this count on purpose, in the
+    # same commit.
     if db_js.exists():
         bridge = db_js.read_text(encoding="utf-8").count("localStorage.")
-        if bridge != 4:
-            errors.append(f"assets/js/core/db.js: has {bridge} localStorage touch(es), expected 4 (legacy bridge read+purge, theme mirror x2)")
+        if bridge != 5:
+            errors.append(f"assets/js/core/db.js: has {bridge} localStorage touch(es), expected 5 (legacy bridge read+purge, theme mirror x2, motto mirror x1)")
 
 
 def check_store(errors: list[str]) -> None:

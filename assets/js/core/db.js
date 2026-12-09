@@ -506,8 +506,8 @@
      removed only after that write commits; on later boots a
      surviving blob (written by an old-code client) is merged by
      store.js and removed only after the merge is persisted. With
-     the theme mirror below these are the only web-storage touches
-     in the shipped app; check.py permits them nowhere else. */
+     the theme and motto mirrors below these are the only web-storage
+     touches in the shipped app; check.py permits them nowhere else. */
   const LEGACY_KEY = "vocabstudy";
   VS.db.readLegacy = () => {
     try { return localStorage.getItem(LEGACY_KEY); } catch (e) { return null; }
@@ -522,5 +522,11 @@
   VS.db.mirrorTheme = (theme, accent) => {
     try { localStorage.setItem("volish-theme", theme); } catch (e) { /* private mode */ }
     try { localStorage.setItem("volish-accent", accent); } catch (e) { /* private mode */ }
+  };
+  /* The motto mirror: the index the splash inline script (page.html)
+     chose for this open, written by app.js at boot so the next open
+     picks a different line. A hint only, like the theme mirror. */
+  VS.db.mirrorMotto = (idx) => {
+    try { localStorage.setItem("volish-motto", String(idx)); } catch (e) { /* private mode */ }
   };
 })();

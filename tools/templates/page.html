@@ -127,7 +127,7 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 {{STYLES}}
 </head>
-<body{{BODY_ATTRS}}>
+<body class="splashing"{{BODY_ATTRS}}>
 <!-- {{GENERATED_NOTE}} -->
 <a class="skip-link" href="#view">Skip to content</a>
 <!-- One crawlable h1 for search and AI; the app screens have no visible footer. -->
@@ -151,10 +151,105 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
   <div class="page boot">
     <svg class="boot-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="var(--brand-fill)"/><path class="boot-mark-line" d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <p class="boot-word" aria-hidden="true"><span style="--i:0">V</span><span style="--i:1">O</span><span style="--i:2">L</span><span style="--i:3">I</span><span style="--i:4">S</span><span style="--i:5">H</span></p>
-    <p class="boot-status" role="status">Loading your words<span class="boot-dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span></p>
+    <p class="boot-motto" id="bootMotto" aria-hidden="true">Small steps every day add up.</p>
+    <div class="boot-ruler" aria-hidden="true"><span class="boot-ruler-line"></span><span class="boot-tick" style="--i:0"><i></i><em>1</em></span><span class="boot-tick" style="--i:1"><i></i><em>3</em></span><span class="boot-tick" style="--i:2"><i></i><em>7</em></span><span class="boot-tick" style="--i:3"><i></i><em>14</em></span><span class="boot-tick" style="--i:4"><i></i><em>30</em></span><span class="boot-tick" style="--i:5"><i></i><em>60</em></span></div>
     <progress class="boot-progress" aria-label="Loading your words"></progress>
-    <div class="boot-skel" aria-hidden="true"><i class="boot-skel-row" style="--w:100%"></i><i class="boot-skel-row" style="--w:68%"></i><i class="boot-skel-row" style="--w:84%"></i></div>
+    <p class="boot-status" role="status">Loading your words<span class="boot-dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span></p>
+    <p class="boot-skip" aria-hidden="true">Tap anywhere to continue</p>
   </div>
+<script>
+/* The splash motto: one random English line per cold open, never the
+   previous open's (the last index is mirrored by VS.db.mirrorMotto,
+   written by app.js at boot; read back here). 60 lines graded A1-C2,
+   10 per level: the splash is quiet English practice before the
+   first screen. Tap/Enter/Space/Escape skips the wait (see below). */
+(function(){try{
+var mottos=[
+/* A1 */
+"Say the word out loud, once.",
+"New word this morning.",
+"Say the word now.",
+"Read one short sentence.",
+"Write the word once.",
+"Hear the word again.",
+"Say the word to a friend.",
+"One word is enough.",
+"Try from memory first.",
+"Rest a little tonight.",
+/* A2 */
+"Small steps every day add up.",
+"Five minutes today. Five minutes tomorrow.",
+"Say it from memory — that's how it stays.",
+"Rest is part of remembering.",
+"Say the word aloud before you check it.",
+"Write it in a message to a friend.",
+"A hard word becomes easy with daily practice.",
+"Read the sentence again tomorrow morning before work.",
+"Five minutes today can build a real habit.",
+"Try to remember it first, then look back.",
+/* B1 */
+"Use each word in a sentence of your own.",
+"Forgot it? Meeting it again is the lesson.",
+"Your words come back to you on their day.",
+"Keep the sentence where you met the word.",
+"Come back tomorrow — your words will be here.",
+"Try to remember it before you look at the answer.",
+"Review on day one, day three, and day seven too.",
+"Use the word in a real message to a friend.",
+"Hard words need more meetings, not fear or shame.",
+"Rest tonight helps you remember what you reviewed today.",
+/* B2 */
+"English takes you further, one word at a time.",
+"Progress today shows up next month.",
+"Today again, on its day again — until it's yours for good.",
+"Recall first. Recognition follows.",
+"Common Arab learner errors become manageable once corrected and revisited.",
+"Short reading feeds tomorrow's vocabulary more reliably than cramming.",
+"Meaningful effort today becomes effortless recognition several weeks later.",
+"Small sessions add up because repetition compounds quietly over weeks.",
+"One personally meaningful sentence outweighs ten translations memorised in isolation.",
+"Saying a word aloud transforms your relationship with that word.",
+/* C1 */
+"Brief sessions, sustained over months, outperform weekend marathons.",
+"When recall feels effortful, the memory trace is being reinforced.",
+"Reviewing at widening intervals prevents forgetting more efficiently than cramming.",
+"Every error reveals information that success often conceals.",
+"A personal sentence anchors a new word in lived experience.",
+"Say the word aloud; the ear remembers what the eye overlooks.",
+"Rest allows the brain to consolidate what effort has encoded.",
+"Progress often builds invisibly long before confidence catches up.",
+"You begin to own a word when usage feels unforced and natural.",
+"In stories and articles, words meet you again in natural company.",
+/* C2 */
+"Beneath apparent stagnation, neural pathways quietly strengthen their connections.",
+"A word is owned not when recognised, but when summoned effortlessly.",
+"Reading returns words to their native habitat, where meaning breathes.",
+"Rarely does memory consolidate what practice merely hurried past.",
+"Spacing teaches through silence what cramming obscures through noise.",
+"Not intensity but recurrence lends a word its permanence.",
+"Mistakes, studied without shame, turn into directions for the next attempt.",
+"Only in sentences drawn from your life does vocabulary cease to sound borrowed.",
+"Before the eye finishes its journey, the inner voice has already pronounced the word.",
+"Rest, far from interrupting learning, completes the work that effort began.",
+];
+var last = -1;
+try { var raw = localStorage.getItem("volish-motto"); if (raw != null) { var p = parseInt(raw, 10); if (p >= 0 && p < mottos.length) last = p; } } catch (e) {}
+var idx = Math.floor(Math.random() * mottos.length);
+if (idx === last) idx = (idx + 1) % mottos.length;
+window.__volishMottoIdx = idx;
+var el=document.getElementById("bootMotto");
+if(el)el.textContent=mottos[idx];
+window.__volishSplashSkip = false;
+var skipMark = function () { window.__volishSplashSkip = true; };
+var skipKey = function (e) { if (e.key === "Enter" || e.key === " " || e.key === "Escape") window.__volishSplashSkip = true; };
+document.addEventListener("pointerdown", skipMark, { once: true });
+document.addEventListener("keydown", skipKey);
+window.__volishEndSplashListen = function () {
+  document.removeEventListener("pointerdown", skipMark);
+  document.removeEventListener("keydown", skipKey);
+};
+}catch(e){}})();
+</script>
   <noscript><div class="page boot"><div class="empty system-state"><h2>VOLISH needs JavaScript</h2><p>The app itself runs in your browser, word by word, so it needs JavaScript to open your library. You can still read about VOLISH:</p><div class="empty-actions"><a class="btn btn-primary" href="{{ROOT}}ar/">Read in Arabic</a><a class="btn btn-tonal" href="{{ROOT}}en/">Read in English</a></div></div></div></noscript>
 </main>
 <nav class="tab-bar" id="tabBar" aria-label="Main"></nav>
