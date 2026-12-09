@@ -506,13 +506,13 @@
     const w = VS.byId[el.dataset.id];
     if (!w) return;
     if (!VS.profileSet()) { VS.openProfile(true); return; }
-    VS.aiOpen(el.dataset.to, aiPrompt(w));
+    VS.aiOpen(el.dataset.to, VS.aiPrompt(w));
   };
   VS.actions["ai-copy"] = async (el) => {
     const w = VS.byId[el.dataset.id];
     if (!w) return;
     if (!VS.profileSet()) { VS.openProfile(true); return; }
-    await VS.copyWithFeedback(aiPrompt(w), el, "Your prompt");
+    await VS.copyWithFeedback(VS.aiPrompt(w), el, "Your prompt");
   };
   VS.actions["copy-close"] = () => {
     const dlg = document.getElementById("copySheet");

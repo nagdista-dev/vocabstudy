@@ -102,6 +102,8 @@ outside `core/db.js` (the bridge is exactly two touches: read, purge) and
 | `core/spelling.js` | `VS.spelling` — "Did you mean receive?" before a word is added: words outside the 30,000-word list are checked with Google's spelling correction, or offline by edit distance against that list; `confirm(text, el)` asks under the add box; `chooseEnglish(ar, el)` turns Arabic typed in an add box into English choices (Google, ar→en), each with its Arabic back-translation |
 | `core/grammar.js` | `VS.grammar.check(text)` — LanguageTool for Use it: grammar and spelling, online and optional; skipped quietly when offline |
 | `assets/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
+| `core/learner-profile.js` | `VS.myLevel()` / `VS.myDialect()` / `VS.levelProfile()` / `VS.levelPick()` — the learner's chosen level and Arabic dialect |
+| `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
 | `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
@@ -161,7 +163,7 @@ learner here, not in an empty library.
 
 `body[data-mode="start"]` hides the app bar, phone tab bar and site footer on
 this screen. The starter Arabic is clear Arabic for every learner. The chosen
-dialect shapes every AI prompt (`views/shared.js`); dictionary auto-fill
+dialect shapes every AI prompt (`core/learner-profile.js` + `core/ai-prompt.js`); dictionary auto-fill
 (`core/autofill.js`) deliberately stays in generic Arabic — it is Google
 Translate and a dictionary, and neither knows the learner's spoken variety.
 An existing
@@ -424,7 +426,7 @@ actions).
 Tags are stored on the word, shown in its open row, and edited in the same
 form as its other fields. A word can carry as many tags as the learner wants.
 
-## Adding words with AI (`views/import.js`, `views/shared.js`)
+## Adding words with AI (`views/import.js`, `core/ai-prompt.js`, `views/shared.js`)
 
 The "With AI" tab is a four-step checklist. `st.ai.step` (1–4) is the only
 state; each `li.ai-flow-step` gets `is-done`, `is-current` or `is-next`, only
@@ -450,7 +452,7 @@ or JSON. The learner can then edit each row — including its
 tags — untick one, or add "Tags for all", which merges into every added word.
 
 **The prompt is rebuilt at send time from the learner's saved level and
-dialect** (`cardLines()`/`answerShape()` in `views/shared.js`, called by every
+dialect** (`cardLines()`/`answerShape()` in `core/ai-prompt.js`, called by every
 builder on every click — never cached at page load, which once froze the
 first dialect a learner ever picked into every later prompt). Each CEFR level
 carries countable rules — definition and example word caps, allowed grammar,

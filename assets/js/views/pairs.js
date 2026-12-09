@@ -118,7 +118,7 @@
     const one = a || "<first word>";
     const two = b || "<second word>";
     /* Same learner line and spoken-dialect rule as every other prompt
-       (views/shared.js): the level caps ride inside the example lines, and
+       (core/ai-prompt.js): the level caps ride inside the example lines, and
        any Arabic explanation must sound like the learner, not a newsreader. */
     const arabic = VS.aiDialectLine ? VS.aiDialectLine() : "";
     const profile = VS.levelProfile ? VS.levelProfile() : null;

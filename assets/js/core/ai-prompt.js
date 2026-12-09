@@ -5,7 +5,7 @@
    pastes the answer back; the parsers keep only fields that pass the
    same checks as typing. Prompts are built fresh on every call so the
    level/dialect lines follow the learner's saved choices (core/
-   learner-profile.js). This file was views/shared.js lines 289-524
+   learner-profile.js). This file was views/shared.js lines 289-521
    before the 2026-12-09 split; the copy/paste UI stayed in shared.js.
    ------------------------------------------------------------------ */
 (function () {
@@ -178,7 +178,7 @@
     return words.join(" ").replace(/[^\w' -]+$/g, "").toLowerCase();
   };
   /* Hard ceiling for an example sentence, per learner level: the prompt asks
-     for stricter caps (LEVEL_PROFILE above); these are the prompt cap plus a
+     for stricter caps (LEVEL_PROFILE in core/learner-profile.js); these are the prompt cap plus a
      couple of words of slack, enforced when an AI answer is read back. */
   VS.exampleCaps = { A1: 10, A2: 12, B1: 16, B2: 18, C1: 22, C2: 26 };
   /** The AI's answer → { field: value } (only fields that look right). */

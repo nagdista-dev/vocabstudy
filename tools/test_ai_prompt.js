@@ -146,5 +146,24 @@ settings.dialect = "eg";
 ok(("https://chatgpt.com/?q=" + encodeURIComponent(VS.aiPrompt({ word: "deliver" }))).length < 6000,
   "single-word prompt encoded fits the chat URL limit");
 
-console.log(failed ? `ai-prompt FAILED: ${failed}/${cases}` : `ai-prompt OK (${cases} checks)`);
-process.exit(failed ? 1 : 0);
+// Split safety net: views/shared.js's AI actions call the prompt builders
+// in core/ai-prompt.js. A bare aiPrompt() call there once shipped dead
+// (ReferenceError) while this harness stayed green, because it never
+// loaded shared.js. Load it and invoke the ai-copy action for real.
+require(path.join(__dirname, "..", "assets", "js", "views", "shared.js"));
+VS.byId = { w1: { id: "w1", word: "deliver" } };
+(async () => {
+  let copied = "", opened = "";
+  VS.copyWithFeedback = async (text) => { copied = text; };
+  VS.aiOpen = (to, text) => { opened = text; };
+  try {
+    await VS.actions["ai-copy"]({ dataset: { id: "w1" } });
+    ok(copied.includes("deliver"), "ai-copy action builds its prompt via core/ai-prompt.js");
+  } catch (e) { ok(false, "ai-copy action builds its prompt via core/ai-prompt.js (" + e.message + ")"); }
+  try {
+    VS.actions["ai-fill-open"]({ dataset: { id: "w1", to: "chatgpt" } });
+    ok(opened.includes("deliver"), "ai-fill-open action builds its prompt via core/ai-prompt.js");
+  } catch (e) { ok(false, "ai-fill-open action builds its prompt via core/ai-prompt.js (" + e.message + ")"); }
+  console.log(failed ? `ai-prompt FAILED: ${failed}/${cases}` : `ai-prompt OK (${cases} checks)`);
+  process.exit(failed ? 1 : 0);
+})();

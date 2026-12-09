@@ -162,10 +162,11 @@ def write_service_worker() -> None:
     # The photographs are part of the offline promise, not a remote asset.
     files += ["assets/img/wallet-page.webp", "assets/img/library-aisle.webp"]
     stamp_src = "|".join(files)
-    for rel in ("assets/data/frequency.js", "assets/data/articles.js"):
-        data_file = ROOT / rel
-        if data_file.exists():
-            stamp_src += "|" + hashlib.sha1(data_file.read_bytes()).hexdigest()
+    for rel in files:  # unversioned entries: their bytes must move the stamp too
+        if "?" not in rel:
+            data_file = ROOT / rel
+            if data_file.exists():
+                stamp_src += "|" + rel + ":" + hashlib.sha1(data_file.read_bytes()).hexdigest()
     stamp = hashlib.sha1(stamp_src.encode()).hexdigest()[:10]
     sw = (ROOT / "tools" / "templates" / "sw.js").read_text(encoding="utf-8")
     sw = sw.replace("{{VERSION}}", stamp).replace("{{PRECACHE}}", json.dumps(files, indent=2))

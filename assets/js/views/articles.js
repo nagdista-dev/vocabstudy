@@ -58,6 +58,7 @@
      offline precache, so a returning learner gets it from the cache. */
   let dataPromise = null;
   let dataFailed = false;
+  let deferredRender = null;
   const articlesReady = () => Array.isArray(window.VS_ARTICLES);
   function ensureData() {
     if (articlesReady()) return Promise.resolve(true);
@@ -71,7 +72,18 @@
           const onReading = here === "articles" || here === "article";
           const busy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
           if (!busy && (onReading || (ok && here === "library"))) VS.app.render();
-          else if (onReading || here === "library") document.addEventListener("focusout", () => VS.app.render(), { once: true });
+          else if (busy && (onReading || (ok && here === "library")) && !deferredRender) {
+            deferredRender = () => {
+              const nowHere = VS.app && VS.app.current && VS.app.current();
+              const nowBusy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+              if (!nowBusy && (nowHere === "articles" || nowHere === "article" || nowHere === "library")) {
+                document.removeEventListener("focusout", deferredRender);
+                deferredRender = null;
+                VS.app.render();
+              }
+            };
+            document.addEventListener("focusout", deferredRender);
+          }
           return ok;
         });
     }
@@ -392,7 +404,7 @@
 
     render() {
       if (!articlesReady()) return dataFailed ? dataFailedPage() : dataLoading();
-      if (topic !== "saved" && topic !== "all" && !all().some((a) => a.category === topic)) topic = "all";
+      if (topic !== "saved" && topic !== "all" && !all().some((a) => a.category === topic)) { topic = "all"; leadId = null; }
       const list = all();
       if (!list.length) return html`<div class="page articles-page view-enter">${empty()}</div>`;
 
