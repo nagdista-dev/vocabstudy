@@ -34,6 +34,7 @@ UPDATED = "2026-12-01"
 OG_IMAGE = SITE + "/assets/icons/og.png"
 AUTHOR_URL = "https://nagdista.com/"
 GITHUB_URL = "https://github.com/nagdista-dev/volish"
+TIKTOK_URL = "https://www.tiktok.com/@vocabstudy.nagdista"
 
 PAGES = [
     {
@@ -353,6 +354,7 @@ def head_html(page: dict) -> str:
 <meta name="twitter:title" content="{esc(page["title"])}">
 <meta name="twitter:description" content="{esc(page["desc"])}">
 <meta name="twitter:image" content="{OG_IMAGE}">
+<meta name="twitter:image:alt" content="VOLISH — English vocabulary for Arabic speakers.">
 <link rel="icon" href="{{{{ROOT}}}}assets/favicon.svg" type="image/svg+xml">
 {css}
 <script type="application/ld+json">
@@ -400,8 +402,9 @@ def schema_graph(page: dict) -> dict:
             "alternateName": ["فوليش", "VocabStudy"],
             "disambiguatingDescription": disambiguation,
             "url": SITE + "/",
+            "logo": {"@type": "ImageObject", "url": OG_IMAGE},
             "founder": {"@id": person_id},
-            "sameAs": [GITHUB_URL],
+            "sameAs": [GITHUB_URL, TIKTOK_URL],
         },
         {
             "@type": "WebPage",

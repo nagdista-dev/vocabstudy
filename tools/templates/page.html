@@ -40,6 +40,7 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
 <meta name="twitter:title" content="{{TITLE}}">
 <meta name="twitter:description" content="{{DESCRIPTION}}">
 <meta name="twitter:image" content="https://volish.nagdista.com/assets/icons/og.png">
+<meta name="twitter:image:alt" content="VOLISH — keep every English word you meet.">
 <title>{{TITLE}}</title>
 <script type="application/ld+json">
 {
@@ -69,8 +70,9 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
       "alternateName": ["فوليش", "VocabStudy"],
       "disambiguatingDescription": "VOLISH, formerly VocabStudy, is a free, open-source English vocabulary app for Arabic speakers, by Nagdista.",
       "url": "https://volish.nagdista.com/",
+      "logo": {"@type": "ImageObject", "url": "https://volish.nagdista.com/assets/icons/og.png"},
       "founder": {"@id": "https://volish.nagdista.com/#person"},
-      "sameAs": ["https://github.com/nagdista-dev/volish"]
+      "sameAs": ["https://github.com/nagdista-dev/volish", "https://www.tiktok.com/@vocabstudy.nagdista"]
     },
     {
       "@type": "SoftwareApplication",
@@ -250,7 +252,7 @@ window.__volishEndSplashListen = function () {
 };
 }catch(e){}})();
 </script>
-  <noscript><div class="page boot"><div class="empty system-state"><h2>VOLISH needs JavaScript</h2><p>The app itself runs in your browser, word by word, so it needs JavaScript to open your library. You can still read about VOLISH:</p><div class="empty-actions"><a class="btn btn-primary" href="{{ROOT}}ar/">Read in Arabic</a><a class="btn btn-tonal" href="{{ROOT}}en/">Read in English</a></div></div></div></noscript>
+  <noscript><div class="page boot"><div class="empty system-state"><h2>VOLISH needs JavaScript</h2><p>The app itself runs in your browser, word by word, so it needs JavaScript to open your library. You can still read about VOLISH:</p><p>VOLISH (فوليش), formerly VocabStudy, is a free, open-source English vocabulary web app by Nagdista for Arabic speakers. Learners add words they meet, get Arabic meanings and 112 usage traps, write personal sentences, and recall words after 1, 3, 7, 14, 30 and 60 days — offline, with no account or ads.</p><p lang="ar" dir="rtl">فوليش تطبيق مجاني ومفتوح المصدر لتعلّم كلمات الإنجليزية للناطقين بالعربية، يعمل بدون حساب وبدون إنترنت.</p><div class="empty-actions"><a class="btn btn-primary" href="/ar/">Read in Arabic</a><a class="btn btn-tonal" href="/en/">Read in English</a><a class="btn btn-tonal" href="/about.html">About VOLISH</a></div></div></div></noscript>
 </main>
 <nav class="tab-bar" id="tabBar" aria-label="Main"></nav>
 <dialog class="sheet" id="settings" aria-labelledby="settingsTitle"></dialog>

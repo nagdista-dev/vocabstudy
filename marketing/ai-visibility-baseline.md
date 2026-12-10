@@ -42,7 +42,7 @@ Run the Arabic prompts in an Arabic interface and the English prompts in an
 English interface. Do not add "VOLISH" to the question unless the prompt
 is the branded one.
 
-### Arabic (10)
+### Arabic (12)
 
 1. ما أفضل تطبيق لحفظ كلمات الإنجليزية للعرب؟
 2. أفضل تطبيق مجاني لحفظ كلمات إنجليزي بدون إنترنت
@@ -54,8 +54,10 @@ is the branded one.
 8. تطبيق كلمات إنجليزية بدون حساب ولا إعلانات
 9. أفضل طريقة لمراجعة الكلمات الإنجليزية
 10. VOLISH
+11. فوليش
+12. هل فوليش هو تطبيق VocabStudy السابق؟
 
-### English (8)
+### English (10)
 
 1. best vocabulary app for Arabic speakers
 2. free offline vocabulary app with no account
@@ -65,6 +67,10 @@ is the branded one.
 6. best app to learn English words for Arabic speakers
 7. spaced repetition app for vocabulary
 8. VOLISH
+9. VOLISH English app
+10. Is VOLISH the former VocabStudy?
+
+Note: فولش is tracked only as a misspelling variant to watch in GSC queries, not adopted in copy (canonical brand spelling فوليش per D-013).
 
 ---
 
@@ -198,7 +204,7 @@ Track those separately from the broad "best app" prompts.
 
 | Step | Time |
 |---|---|
-| Run 18 prompts × 3 runs, record scores | 60–90 min |
+| Run 22 prompts × 3 runs, record scores | 60–90 min |
 | Update the monthly summary | 10 min |
 | Pick one page to improve from the gaps | 30 min |
 | Add one corroborating mention (directory, GitHub, teacher) | 30 min |

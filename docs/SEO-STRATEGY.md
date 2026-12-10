@@ -165,8 +165,14 @@ Arabic URLs use Latin slugs so they are stable, readable and easy to share.
 - [x] `tools/seo_check.py` — fails the build on missing/duplicate metadata,
       broken internal links, bad JSON-LD, missing hreflang, bidi controls
 - [x] IndexNow key + `tools/indexnow.py` for instant Bing/Yandex submission
-- [ ] Search Console + Bing Webmaster verification (after deploy)
-- [ ] Sitemap submission (after deploy)
+- [x] ~~Search Console + Bing Webmaster verification (after deploy)~~ —
+  verified 2026-12-10: GSC domain property `sc-domain:nagdista.com`
+  covers `volish.nagdista.com`; Bing property `nagdista.com` confirmed
+  the same day.
+- [x] ~~Sitemap submission (after deploy)~~ — `volish.nagdista.com/sitemap.xml`
+  submitted to GSC 2026-12-10 (Success, 14 pages) and to Bing Webmaster
+  2026-12-10 (Processing); homepage also submitted to Brave Search and
+  IndexNow-ready (run `--submit` only after deploy).
 
 No analytics script. The app promises no tracking; GSC and Bing provide
 query-level data without touching the learner.

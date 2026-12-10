@@ -1,6 +1,6 @@
 # Search Console, Bing and IndexNow — setup runbook
 
-**Status:** deployed on 2026-11-28; Search Console and Bing verification pending.
+**Status:** deployed on 2026-11-28; verified 2026-12-10 in GSC under domain property `sc-domain:nagdista.com` (covers `volish.nagdista.com`); Bing verification pending.
 **Canonical domain:** https://volish.nagdista.com/
 **Sitemap:** https://volish.nagdista.com/sitemap.xml
 **IndexNow key:** `76c5101da7d1c6ad4a579e18a35016d9`
@@ -249,6 +249,7 @@ mentions and citations; do not chase a single answer.
 | 2026-12-01 | Deployed commit `25f9793`; 14 URLs verified `200`; two offline-app guides added; IndexNow accepted (`api.indexnow.org` 200, Bing 200) | Nagdista |
 | 2026-12-01 | GitHub Pages was interrupted when the repository was made private; repository returned to public, Pages re-enabled and the custom domain re-saved. Site restored and verified `200` | Nagdista |
 | 2026-12-09 | Rebrand: display name VocabStudy → VOLISH in this rebrand; domain unchanged; slug `vocabstudy-vs-anki` → `volish-vs-anki` with redirect stubs at the old paths | Nagdista |
+| 2026-12-10 | D-016 domain migration `vocabstudy.nagdista.com` → `volish.nagdista.com`; sitemap `https://volish.nagdista.com/sitemap.xml` submitted in GSC 2026-12-10, status Success, 14 pages discovered; homepage Request Indexing submitted 2026-12-10 | Nagdista |
 
 Add a row whenever verification, sitemap submission, or a significant content
 change happens.

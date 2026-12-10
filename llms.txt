@@ -9,7 +9,7 @@
 > card images, word-list sharing, AI-assisted card creation, streak and
 > accuracy charts, hashtag-style tags, backup and transfer, themes, and a
 > WhatsApp community. No account, no ads, and it works offline after the first
-> visit.
+> visit. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026).
 >
 > Canonical domain: https://volish.nagdista.com/
 > Source: https://github.com/nagdista-dev/volish (MIT)

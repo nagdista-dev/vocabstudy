@@ -5,8 +5,8 @@
 
 ## The short answer
 
-VOLISH is free. There is no paid plan, no subscription, no trial, no
-advertising and no account.
+VOLISH is free for Arabic speakers learning English. There is no paid
+plan, no subscription, no trial, no advertising and no account.
 
 ## What is included for free
 

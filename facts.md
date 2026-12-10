@@ -9,7 +9,7 @@
 ## What it is
 
 VOLISH is a free, open-source English vocabulary workspace for Arabic
-speakers. The learner adds a word they actually met, and the app provides the
+speakers. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). The learner adds a word they actually met, and the app provides the
 Arabic meaning, an English definition, a real example and pronunciation. The
 learner writes a sentence from their own life, then recalls the word on spaced
 days.
