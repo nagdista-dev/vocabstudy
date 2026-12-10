@@ -1,10 +1,10 @@
 # Search Console, Bing and IndexNow — setup runbook
 
 **Status:** deployed on 2026-11-28; Search Console and Bing verification pending.
-**Canonical domain:** https://vocabstudy.nagdista.com/
-**Sitemap:** https://vocabstudy.nagdista.com/sitemap.xml
+**Canonical domain:** https://volish.nagdista.com/
+**Sitemap:** https://volish.nagdista.com/sitemap.xml
 **IndexNow key:** `76c5101da7d1c6ad4a579e18a35016d9`
-**Key file:** https://vocabstudy.nagdista.com/76c5101da7d1c6ad4a579e18a35016d9.txt
+**Key file:** https://volish.nagdista.com/76c5101da7d1c6ad4a579e18a35016d9.txt
 
 Everything below is free. None of it adds a script to the app, so the
 "no account, no tracking" promise stays intact.
@@ -16,32 +16,32 @@ Everything below is free. None of it adds a script to the app, so the
 The site must be live on the canonical domain, with HTTPS, and these URLs must
 return `200`:
 
-- https://vocabstudy.nagdista.com/
-- https://vocabstudy.nagdista.com/about.html
-- https://vocabstudy.nagdista.com/ar/
-- https://vocabstudy.nagdista.com/ar/best-vocabulary-apps/
-- https://vocabstudy.nagdista.com/ar/how-to-memorize-english-words/
-- https://vocabstudy.nagdista.com/ar/volish-vs-anki/
-- https://vocabstudy.nagdista.com/en/
-- https://vocabstudy.nagdista.com/en/best-vocabulary-apps/
-- https://vocabstudy.nagdista.com/en/how-to-memorize-english-words/
-- https://vocabstudy.nagdista.com/en/volish-vs-anki/
+- https://volish.nagdista.com/
+- https://volish.nagdista.com/about.html
+- https://volish.nagdista.com/ar/
+- https://volish.nagdista.com/ar/best-vocabulary-apps/
+- https://volish.nagdista.com/ar/how-to-memorize-english-words/
+- https://volish.nagdista.com/ar/volish-vs-anki/
+- https://volish.nagdista.com/en/
+- https://volish.nagdista.com/en/best-vocabulary-apps/
+- https://volish.nagdista.com/en/how-to-memorize-english-words/
+- https://volish.nagdista.com/en/volish-vs-anki/
 
 Quick check from a terminal:
 
 ```bash
 for path in / /about.html /ar/ /ar/best-vocabulary-apps/ /ar/how-to-memorize-english-words/ /ar/volish-vs-anki/ /en/ /en/best-vocabulary-apps/ /en/how-to-memorize-english-words/ /en/volish-vs-anki/; do
   printf '%s ' "$path"
-  curl -s -o /dev/null -w '%{http_code}\n' "https://vocabstudy.nagdista.com$path"
+  curl -s -o /dev/null -w '%{http_code}\n' "https://volish.nagdista.com$path"
 done
 ```
 
 Also confirm:
 
 ```bash
-curl -s https://vocabstudy.nagdista.com/robots.txt
-curl -s https://vocabstudy.nagdista.com/sitemap.xml | head
-curl -s https://vocabstudy.nagdista.com/76c5101da7d1c6ad4a579e18a35016d9.txt
+curl -s https://volish.nagdista.com/robots.txt
+curl -s https://volish.nagdista.com/sitemap.xml | head
+curl -s https://volish.nagdista.com/76c5101da7d1c6ad4a579e18a35016d9.txt
 ```
 
 The last one must print exactly:
@@ -59,7 +59,7 @@ The last one must print exactly:
 Go to <https://search.google.com/search-console/> and add a property.
 
 **Recommended: Domain property** for `nagdista.com` if you control its DNS.
-It covers `vocabstudy.nagdista.com` and every other subdomain, and it survives
+It covers `volish.nagdista.com` and every other subdomain, and it survives
 a change of host.
 
 - Choose **Domain**.
@@ -69,14 +69,14 @@ a change of host.
 - Wait for propagation (usually minutes), then click **Verify**.
 
 **Alternative: URL-prefix property** for
-`https://vocabstudy.nagdista.com/` if you prefer not to touch DNS. Use the
+`https://volish.nagdista.com/` if you prefer not to touch DNS. Use the
 HTML file method:
 
 1. Download the verification file, for example `google1234abcd.html`.
 2. Put it in the repo root.
 3. Add the file name to `SITE_FILES` in `tools/build.py`.
 4. Rebuild and deploy.
-5. Open `https://vocabstudy.nagdista.com/google1234abcd.html`; it must return
+5. Open `https://volish.nagdista.com/google1234abcd.html`; it must return
    the token, not the app shell.
 6. Click **Verify** in Search Console.
 
@@ -121,13 +121,13 @@ Go to <https://www.bing.com/webmasters/>.
 
 1. Sign in.
 2. Choose **Import from Google Search Console**.
-3. Authorize and import `vocabstudy.nagdista.com`.
+3. Authorize and import `volish.nagdista.com`.
 4. Confirm the sitemap is imported; if not, submit
-   `https://vocabstudy.nagdista.com/sitemap.xml` manually.
+   `https://volish.nagdista.com/sitemap.xml` manually.
 
 ### Alternative: add the site directly
 
-1. Add `https://vocabstudy.nagdista.com/`.
+1. Add `https://volish.nagdista.com/`.
 2. Verify with DNS, or with an XML file:
    - Download `BingSiteAuth.xml`.
    - Put it in the repo root.

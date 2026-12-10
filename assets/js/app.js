@@ -1181,7 +1181,7 @@
        mode wins over the separate-copy notice; at most one bar shows. */
     const memoryMode = VS.store.storageMode() === "memory";
     const host = location.hostname || "";
-    const nonCanonical = !memoryMode && host !== "vocabstudy.nagdista.com" &&
+    const nonCanonical = !memoryMode && host !== "volish.nagdista.com" &&
       (location.protocol === "file:" || host === "localhost" || host === "127.0.0.1" || host.endsWith(".github.io"));
     const barHiddenAt = VS.store.storageBarHiddenAt ? VS.store.storageBarHiddenAt() : "";
     const barHiddenMs = barHiddenAt ? new Date(barHiddenAt + "T00:00:00").getTime() : 0;
@@ -1192,7 +1192,7 @@
       bar.setAttribute("role", "status");
       bar.innerHTML = String(memoryMode
         ? html`<span>This browser couldn't open its database, so words won't be saved after you close this tab. Use Backup & export to keep a copy.</span>`
-        : html`<span>This copy keeps its own separate library. Open <a href="https://vocabstudy.nagdista.com">https://vocabstudy.nagdista.com</a> for your main library.</span>`);
+        : html`<span>This copy keeps its own separate library. Open <a href="https://volish.nagdista.com">https://volish.nagdista.com</a> for your main library.</span>`);
       const dismiss = document.createElement("button");
       dismiss.type = "button";
       dismiss.className = "btn btn-primary";

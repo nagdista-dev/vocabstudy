@@ -1,4 +1,4 @@
-# VOLISH — https://vocabstudy.nagdista.com/
+# VOLISH — https://volish.nagdista.com/
 # The app and its guides are meant to be read, indexed and cited.
 
 User-agent: *
@@ -29,4 +29,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://vocabstudy.nagdista.com/sitemap.xml
+Sitemap: https://volish.nagdista.com/sitemap.xml

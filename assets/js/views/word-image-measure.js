@@ -707,7 +707,7 @@
     if (longSub > textW) subSize = Math.max(11, Math.floor(subSize * textW / longSub));
     const subFont = `400 ${subSize}px ${FACE.body}`;
     const subLh = subSize * 1.4;
-    const domainText = "vocabstudy.nagdista.com";
+    const domainText = "volish.nagdista.com";
     const domainFont = `400 ${F.domainSize}px ${FACE.body}`;
     const domainH = F.domainSize * 1.35;
 

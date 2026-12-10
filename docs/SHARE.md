@@ -29,7 +29,7 @@
 
 ## The link
 
-`https://vocabstudy.nagdista.com/#/shared?d=<payload>`
+`https://volish.nagdista.com/#/shared?d=<payload>`
 
 - payload = base64url( deflate-raw( JSON ) ), JSON
   `{ v: 1, t: title, f: from, m: note, k: fields, w: [[word, …fields], …] }`

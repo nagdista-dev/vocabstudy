@@ -49,7 +49,7 @@
   };
 
   function shareUrl(payload) {
-    if (!/^https?:$/.test(location.protocol)) return "https://vocabstudy.nagdista.com/#/shared?d=" + payload;
+    if (!/^https?:$/.test(location.protocol)) return "https://volish.nagdista.com/#/shared?d=" + payload;
     const path = VS.cleanPath ? VS.cleanPath() : location.pathname;
     return location.origin + path + "#/shared?d=" + payload;
   }

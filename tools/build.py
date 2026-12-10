@@ -137,7 +137,7 @@ def render(root: str, title: str, description: str, body_attrs: str) -> str:
 
 
 # Everything the published site needs — and nothing else (no tools, no docs).
-# CNAME pins the GitHub Pages custom domain (vocabstudy.nagdista.com).
+# CNAME pins the GitHub Pages custom domain (volish.nagdista.com).
 SITE_FILES = [
     "index.html", "about.html", "404.html", "offline.html", "sw.js", "manifest.webmanifest", ".nojekyll", "CNAME",
     # Search and AI discovery

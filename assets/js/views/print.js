@@ -516,7 +516,7 @@
           width / 2, height - 5.5, { align: "center" });
       } else {
         // The maker's credit, small and grey; only "nagdista.com" is a link.
-        const made = "Made with VOLISH · vocabstudy.nagdista.com · by ";
+        const made = "Made with VOLISH · volish.nagdista.com · by ";
         pdf.text(made, 12, height - 5.5);
         pdf.textWithLink("nagdista.com", 12 + pdf.getTextWidth(made), height - 5.5, { url: VS.credit.url });
       }
@@ -675,7 +675,7 @@
               ${words.length
                 ? LAYOUT[opts.layout](words)
                 : html`<p class="p-empty-note">No words match these options. Choose other words or loosen a filter.</p>`}
-              <footer class="p-foot">Made with VOLISH · vocabstudy.nagdista.com · by nagdista.com</footer>
+              <footer class="p-foot">Made with VOLISH · volish.nagdista.com · by nagdista.com</footer>
             </article>
           </div>
         </div>`;

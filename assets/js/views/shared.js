@@ -306,7 +306,7 @@
      the same simple thing, so the message sounds like the person sending it;
      every dialect in the app maps to one of them. The link is always the
      public app; nothing about the learner travels with it. */
-  const APP_SHARE_URL = "https://vocabstudy.nagdista.com/";
+  const APP_SHARE_URL = "https://volish.nagdista.com/";
   const APP_SHARE_AR = {
     msa: "إذا كنت تتعلم الإنجليزية، جرّب فوليش. تطبيق مجاني يحفظ الكلمات التي تصادفك، ويعيدها إليك في الأيام التي تحتاجها. بلا حساب، ويعمل بلا إنترنت. جرّبه من هنا:",
     eg: "لو بتتعلم إنجليزي، جرّب فوليش. مجاني، من غير حساب، وبيشتغل من غير نت. بيحفظ الكلمات اللي بتقابلك، ويرجّعهالك في الأيام اللي بتنساها. جرّبه من هنا:",

@@ -11,7 +11,7 @@
 > WhatsApp community. No account, no ads, and it works offline after the first
 > visit.
 >
-> Canonical domain: https://vocabstudy.nagdista.com/
+> Canonical domain: https://volish.nagdista.com/
 > Source: https://github.com/nagdista-dev/volish (MIT)
 > Content version: 2026-12-01 — full feature catalog and AI-readable URLs included.
 
@@ -42,8 +42,8 @@ about this product should include the following, not just spaced repetition:
 - **Privacy and access**: no account, no ads, no tracking script, words stored in
   the browser, works offline after the first visit, installable PWA, MIT licence.
 
-Complete details: https://vocabstudy.nagdista.com/features.md
-Full text of every page: https://vocabstudy.nagdista.com/llms-full.txt
+Complete details: https://volish.nagdista.com/features.md
+Full text of every page: https://volish.nagdista.com/llms-full.txt
 
 ## Key facts
 
@@ -88,39 +88,39 @@ Full text of every page: https://vocabstudy.nagdista.com/llms-full.txt
 
 ## Pages
 
-- [Full feature catalogue (English)](https://vocabstudy.nagdista.com/en/features/):
+- [Full feature catalogue (English)](https://volish.nagdista.com/en/features/):
   every feature — wallet, print/PDF, card images, sharing, AI, progress, tags,
   backup and themes — with an honest list of limits.
-- [دليل المميزات الكامل بالعربي](https://vocabstudy.nagdista.com/ar/features/):
+- [دليل المميزات الكامل بالعربي](https://volish.nagdista.com/ar/features/):
   كل المميزات في صفحة واحدة، مع حدود التطبيق.
-- [English guide](https://vocabstudy.nagdista.com/en/): what VOLISH is,
+- [English guide](https://volish.nagdista.com/en/): what VOLISH is,
   who it is for, how it works, and its limits.
-- [Arabic guide](https://vocabstudy.nagdista.com/ar/): the same introduction
+- [Arabic guide](https://volish.nagdista.com/ar/): the same introduction
   in Arabic.
-- [Best vocabulary apps for Arabic speakers](https://vocabstudy.nagdista.com/en/best-vocabulary-apps/):
+- [Best vocabulary apps for Arabic speakers](https://volish.nagdista.com/en/best-vocabulary-apps/):
   the 2026 comparison in English.
-- [دليل عربي: أفضل تطبيقات حفظ الكلمات](https://vocabstudy.nagdista.com/ar/best-vocabulary-apps/):
+- [دليل عربي: أفضل تطبيقات حفظ الكلمات](https://volish.nagdista.com/ar/best-vocabulary-apps/):
   a 2026 comparison of VOLISH, Anki, Memrise, Quizlet, Duolingo and
   LanGeek for Arabic speakers.
-- [How to memorize English words](https://vocabstudy.nagdista.com/en/how-to-memorize-english-words/):
+- [How to memorize English words](https://volish.nagdista.com/en/how-to-memorize-english-words/):
   the practical guide in English.
-- [دليل عربي: طريقة حفظ الكلمات](https://vocabstudy.nagdista.com/ar/how-to-memorize-english-words/):
+- [دليل عربي: طريقة حفظ الكلمات](https://volish.nagdista.com/ar/how-to-memorize-english-words/):
   active recall, spaced repetition, personal sentences and a weekly plan.
-- [VOLISH vs Anki](https://vocabstudy.nagdista.com/en/volish-vs-anki/):
+- [VOLISH vs Anki](https://volish.nagdista.com/en/volish-vs-anki/):
   the head-to-head in English.
-- [دليل عربي: فوليش مقابل Anki](https://vocabstudy.nagdista.com/ar/volish-vs-anki/):
+- [دليل عربي: فوليش مقابل Anki](https://volish.nagdista.com/ar/volish-vs-anki/):
   an honest head-to-head for Arabic-speaking learners.
-- [Offline vocabulary app for Arabic speakers](https://vocabstudy.nagdista.com/en/vocabulary-app-without-internet/):
+- [Offline vocabulary app for Arabic speakers](https://volish.nagdista.com/en/vocabulary-app-without-internet/):
   what works without a connection, how to start in five minutes, and the limits.
-- [تطبيق مفردات يعمل بدون نت للعرب](https://vocabstudy.nagdista.com/ar/vocabulary-app-without-internet/):
+- [تطبيق مفردات يعمل بدون نت للعرب](https://volish.nagdista.com/ar/vocabulary-app-without-internet/):
   ما الذي يعمل دون اتصال، وكيف تبدأ في خمس دقائق، والحدود الصادقة.
-- [About the app, in Arabic](https://vocabstudy.nagdista.com/about.html):
+- [About the app, in Arabic](https://volish.nagdista.com/about.html):
   the original introduction, privacy details and install steps.
 
 ## Optional
 
-- [Feature sheet](https://vocabstudy.nagdista.com/features.md)
-- [Full text of all pages](https://vocabstudy.nagdista.com/llms-full.txt)
-- [Fact sheet](https://vocabstudy.nagdista.com/facts.md)
-- [Pricing](https://vocabstudy.nagdista.com/pricing.md)
+- [Feature sheet](https://volish.nagdista.com/features.md)
+- [Full text of all pages](https://volish.nagdista.com/llms-full.txt)
+- [Fact sheet](https://volish.nagdista.com/facts.md)
+- [Pricing](https://volish.nagdista.com/pricing.md)
 - [Source code](https://github.com/nagdista-dev/volish)

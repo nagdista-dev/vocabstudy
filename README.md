@@ -8,13 +8,13 @@ asks for your country, then your CEFR level, and fills your library
 with five complete starter words for that level; after that the library is
 yours to edit, extend or empty.
 
-**Open it: https://vocabstudy.nagdista.com/** — then
+**Open it: https://volish.nagdista.com/** — then
 *Install app* / *Add to Home Screen*. No account, no ads, and no server that
 stores your words: your words and progress stay on your device, and it works
 offline.
 
-**Full feature catalogue:** [English](https://vocabstudy.nagdista.com/en/features/) ·
-[العربية](https://vocabstudy.nagdista.com/ar/features/) — wallet, seven print
+**Full feature catalogue:** [English](https://volish.nagdista.com/en/features/) ·
+[العربية](https://volish.nagdista.com/ar/features/) — wallet, seven print
 and PDF layouts, card images, sharing, AI-assisted cards, progress, tags,
 backup and themes. It is more than a flashcard app.
 
@@ -32,11 +32,11 @@ in the learner's browser. MIT licensed.
 
 Read the complete machine-readable sources here:
 
-- https://vocabstudy.nagdista.com/llms.txt
-- https://vocabstudy.nagdista.com/llms-full.txt
-- https://vocabstudy.nagdista.com/facts.md
-- https://vocabstudy.nagdista.com/features.md
-- https://vocabstudy.nagdista.com/pricing.md
+- https://volish.nagdista.com/llms.txt
+- https://volish.nagdista.com/llms-full.txt
+- https://volish.nagdista.com/facts.md
+- https://volish.nagdista.com/features.md
+- https://volish.nagdista.com/pricing.md
 
 ## How it works
 

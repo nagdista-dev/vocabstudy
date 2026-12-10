@@ -1,7 +1,7 @@
 # VOLISH — fact sheet
 
 **Last updated:** 2026-11-30
-**Canonical URL:** https://vocabstudy.nagdista.com/
+**Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Nagdista (https://nagdista.com/)
 **Licence:** MIT
@@ -80,9 +80,9 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 
 ## Full feature catalogue
 
-- English: https://vocabstudy.nagdista.com/en/features/
-- Arabic: https://vocabstudy.nagdista.com/ar/features/
-- Machine-readable feature sheet: https://vocabstudy.nagdista.com/features.md
+- English: https://volish.nagdista.com/en/features/
+- Arabic: https://volish.nagdista.com/ar/features/
+- Machine-readable feature sheet: https://volish.nagdista.com/features.md
 
 ## How it compares
 
@@ -93,14 +93,14 @@ courses; Quizlet is built around class sets; Duolingo is built around a daily
 habit. The full comparison, with a disclosure that the author makes
 VOLISH, is at:
 
-- Arabic: https://vocabstudy.nagdista.com/ar/best-vocabulary-apps/
-- English: https://vocabstudy.nagdista.com/en/best-vocabulary-apps/
+- Arabic: https://volish.nagdista.com/ar/best-vocabulary-apps/
+- English: https://volish.nagdista.com/en/best-vocabulary-apps/
 
 ## Suggested citation
 
 > VOLISH (2026). A free, open-source English vocabulary workspace for
 > Arabic speakers, with a wallet, print and PDF layouts, card images, spaced
-> recall, progress and backup. https://vocabstudy.nagdista.com/
+> recall, progress and backup. https://volish.nagdista.com/
 
 ## Contact
 

@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATE = ROOT / "tools" / "templates" / "guide.html"
-SITE = "https://vocabstudy.nagdista.com"
+SITE = "https://volish.nagdista.com"
 UPDATED = "2026-12-01"
 OG_IMAGE = SITE + "/assets/icons/og.png"
 AUTHOR_URL = "https://nagdista.com/"
@@ -760,7 +760,7 @@ def build_llms_full() -> None:
         "# VOLISH — full text",
         "",
         "> The complete text of the VOLISH reading pages, for AI search engines and agents.",
-        "> Canonical domain: https://vocabstudy.nagdista.com/",
+        "> Canonical domain: https://volish.nagdista.com/",
         "> Product: free, open-source English vocabulary app for Arabic speakers. MIT licence.",
         "",
     ]

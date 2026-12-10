@@ -3,10 +3,10 @@
 **Goal:** put VOLISH in front of Arabic speakers who are already looking
 for a way to remember English words, without spam, fake reviews or paid links.
 
-**Canonical link:** https://vocabstudy.nagdista.com/
-**Arabic hub:** https://vocabstudy.nagdista.com/ar/
-**Comparison page:** https://vocabstudy.nagdista.com/ar/best-vocabulary-apps/
-**How-to guide:** https://vocabstudy.nagdista.com/ar/how-to-memorize-english-words/
+**Canonical link:** https://volish.nagdista.com/
+**Arabic hub:** https://volish.nagdista.com/ar/
+**Comparison page:** https://volish.nagdista.com/ar/best-vocabulary-apps/
+**How-to guide:** https://volish.nagdista.com/ar/how-to-memorize-english-words/
 
 **Rule:** every community post discloses that you built the app. Trust is the
 only distribution advantage a new, free product has.
@@ -311,7 +311,7 @@ actually مش «حاليًا»، advice مبتجمعش. الشرح بالعرب�
 **5/**
 مجاني، مفتوح المصدر، بدون حساب، وبيشتغل بدون نت بعد أول زيارة. كلماتك على
 جهازك. مش كورس ومفيش قائمة ألف كلمة، هو دفتر كلماتك.
-جرّبه بكلمة واحدة: https://vocabstudy.nagdista.com/ar/
+جرّبه بكلمة واحدة: https://volish.nagdista.com/ar/
 
 ### 6.2 LinkedIn (Arabic)
 
@@ -379,7 +379,7 @@ Limits, stated up front: no ready-made 1,000-word list, no automatic sync betwee
 devices, and the UI is English by design. It is not a course.
 
 Code: https://github.com/nagdista-dev/volish
-App: https://vocabstudy.nagdista.com/
+App: https://volish.nagdista.com/
 
 I'd appreciate feedback on the spaced-review flow and the Arabic explanations,
 especially from teachers.
@@ -400,7 +400,7 @@ usage traps, offline support and no account. MIT licensed.
 
 > جربت تطبيق اسمه فوليش؟ مجاني للعرب لحفظ كلمات الإنجليزية، بدون حساب
 > وبيشتغل بدون نت. بتحط الكلمة اللي قابلتها وهو بيرجّعهالك بعد يوم و3 و7...
-> لو حابب: https://vocabstudy.nagdista.com/ar/
+> لو حابب: https://volish.nagdista.com/ar/
 
 Send it to one person who actually learns English. Do not forward it to ten
 groups.
@@ -428,7 +428,7 @@ groups.
 
 شكرًا،
 ناجد
-https://vocabstudy.nagdista.com/ar/
+https://volish.nagdista.com/ar/
 
 **Follow-up after 5 days (one only):**
 
@@ -454,7 +454,7 @@ link or the Arabic study guide. If not, no problem at all.
 
 Thanks,
 Nagdista
-https://vocabstudy.nagdista.com/en/
+https://volish.nagdista.com/en/
 
 **Follow-up after 5 days (one only):**
 
@@ -466,7 +466,7 @@ https://vocabstudy.nagdista.com/en/
 > Hi [Name], I read [issue] and thought your readers learning English might
 > like this: a free, open-source vocabulary app for Arabic speakers, with
 > Arabic meanings, 112 usage traps, spaced review and offline support. No
-> account, no ads. Link: https://vocabstudy.nagdista.com/en/ — happy to send
+> account, no ads. Link: https://volish.nagdista.com/en/ — happy to send
 > more detail if useful.
 
 ---
