@@ -3,7 +3,7 @@
    load order preserved (see tools/build.py STYLES). */
 
 /* ── The Menu: every place, one page ─────────────────────────────
-   A floating panel on a computer, a bottom sheet below 1200px. The
+   A floating panel from 1024px, a bottom sheet below it. The
    three learning groups fill the panel; the app itself sits
    in a quieter band under them. A native modal gives focus, Escape and
    the dimmed page for free. One search field is the short way through
@@ -25,6 +25,16 @@
   box-shadow: var(--shadow-2);
   isolation: isolate; z-index: var(--z-dialog);
   transform-origin: top right;
+}
+/* Wide desktop (≥1200px): the panel lives inside the remaining column
+   beside the sidebar. Its right edge aligns with the page frame's right
+   edge (content-max centred in what the rail leaves); at 1200px that is
+   width 896 with the left edge at 272 (rail 240 + gutter). */
+@media (min-width: 1200px) {
+  .index-dialog {
+    --index-edge: max(var(--gutter), calc((100vw - var(--rail-w) - var(--content-max)) / 2 + var(--gutter)));
+    width: min(calc(var(--content-max) - var(--gutter) * 2), calc(100vw - var(--rail-w) - var(--gutter) * 2));
+  }
 }
 [dir="rtl"] .index-dialog { transform-origin: top left; }
 /* The flex layout above would otherwise out-rank the browser's own
@@ -104,7 +114,7 @@
   border: 1px solid var(--line); border-radius: var(--r-md);
   background: var(--paper);
 }
-@media (min-width: 1200px) {
+@media (min-width: 1024px) {
   /* Progress joined the Study group (Phase 2 dedupe), so the quiet band
      holds only The app group now — it spans the band instead of sitting
      in the second column beside a group that no longer exists. */
@@ -152,7 +162,7 @@
 /* In the rail the labels do the work: one quiet line each, so the app's
    utilities never compete with the learning places above them. The app
    group uses three short columns, which keeps the band one line tall. */
-@media (min-width: 1200px) {
+@media (min-width: 1024px) {
   .index-dialog:not([data-searching="true"]) .index-rail .index-group-head {
     padding-bottom: var(--s-1); border-bottom: 0;
   }
@@ -208,7 +218,7 @@
 .index-empty strong { color: var(--ink); }
 .index-empty .btn { margin-top: var(--s-2); }
 
-@media (max-width: 1199px) {
+@media (max-width: 1023px) {
   /* On a tablet or a phone the map is a sheet from the thumb; the rail
      folds into the one list, so every group reads in order. */
   .index-dialog {
@@ -280,7 +290,7 @@
 /* A phone on its side has height to spare for width, not for a stacked
    head. The map takes the whole screen: title, field and close share one
    row, the rail sits under them, and the body keeps the rest. */
-@media (min-width: 600px) and (max-width: 1199px) and (max-height: 540px) {
+@media (min-width: 600px) and (max-width: 1023px) and (max-height: 540px) {
   .index-dialog {
     inset-block: 0; height: 100dvh; max-height: 100dvh;
     width: 100%; border-radius: 0;

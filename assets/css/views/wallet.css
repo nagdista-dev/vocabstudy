@@ -357,7 +357,7 @@
 
 /* ── Wider screens: the pocket stays in reach, the slips have the desk ── */
 @media (min-width: 1024px) {
-  .wallet-grid { grid-template-columns: 340px minmax(0, 1fr); gap: var(--s-6); }
+  .wallet-grid { grid-template-columns: var(--wallet-rail-w) minmax(0, 1fr); gap: var(--s-6); }
   .wallet-pocket { position: sticky; top: calc(var(--bar-h) + var(--s-4)); }
   .wallet-slip { padding: var(--s-4) var(--s-5); }
 }

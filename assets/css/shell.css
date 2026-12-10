@@ -331,6 +331,38 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 .rail-link[aria-current="page"] .index-link-ico { color: var(--brand); }
 .rail-foot { margin-top: auto; padding-top: var(--s-2); border-top: 1px solid var(--rail-line); }
 
+/* ── The sidebar band (≥1200px) ────────────────────────────────────
+   The rail sits below the app bar (the brand never moves); the layout
+   offset rides on main#view so every screen inside it (.page, .activity,
+   .reading, .print-page) centres in the remaining column, and the bar's
+   inner frame shifts by the same offset to align with the page frame.
+   Splash and first-run hide the rail and force the offset back to 0. */
+@media (min-width: 1200px) {
+  .app-rail {
+    display: block; position: fixed; inset-inline-start: 0;
+    top: calc(var(--bar-h) + env(safe-area-inset-top)); bottom: 0;
+    width: var(--rail-w); z-index: var(--z-bar);
+    background: var(--rail-bg); border-inline-end: 1px solid var(--rail-line);
+  }
+  .rail-nav {
+    display: flex; flex-direction: column; height: 100%;
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--s-4) var(--s-3) var(--s-5);
+  }
+  /* Settings pinned: margin-top:auto grounds it on a tall screen, and
+     sticky keeps it at the foot (with its rule as the scroll cue) when
+     the rail itself overflows a short viewport. */
+  .rail-foot { position: sticky; bottom: 0; background: var(--rail-bg); }
+  main#view { padding-inline-start: var(--rail-offset); }
+  .app-bar-inner { margin-inline: var(--rail-offset) auto; }
+}
+body.splashing .app-rail,
+body[data-mode="start"] .app-rail { display: none; }
+@media (min-width: 1200px) {
+  body.splashing main#view,
+  body[data-mode="start"] main#view { padding-inline-start: 0; }
+}
+
 /* Tablet shortcuts (600–1023px): the top bar is filled while the tab bar
    stays the one primary nav — Practice jumps the Menu to its Practice
    group, Articles goes straight to the reading place. Text links in the

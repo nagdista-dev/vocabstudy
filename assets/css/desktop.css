@@ -28,3 +28,9 @@
   .bar-nav { margin-inline-start: var(--s-3); }
   .bar-link { padding-inline: 8px; }
 }
+/* Wide desktop (≥1200px): the sidebar replaces the top-bar destinations —
+   one "Main" landmark per band, never two (plan §5.1). The bar goes slim:
+   brand, country stamp and the Menu trigger only. */
+@media (min-width: 1200px) {
+  .bar-nav { display: none; }
+}

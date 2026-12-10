@@ -88,7 +88,7 @@
 @keyframes index-in { from { opacity: 0; transform: translateY(-8px); } }
 .index-dialog[open] { animation: index-in var(--base) var(--ease); }
 .index-dialog[open]::backdrop { animation: fade-in var(--fast) var(--ease); }
-@media (max-width: 1199px) { .index-dialog[open] { animation-name: sheet-up; } }
+@media (max-width: 1023px) { .index-dialog[open] { animation-name: sheet-up; } }
 
 .lib-more[open] .lib-more-menu {
   transform-origin: top center;

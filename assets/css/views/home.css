@@ -339,7 +339,7 @@
 
 @media (min-width: 1024px) {
   .home-grid {
-    display: grid; grid-template-columns: minmax(0, 1fr) 320px;
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--home-rail-w);
     gap: var(--s-6); align-items: start;
   }
   .home-rail { display: grid; gap: var(--s-3); position: sticky; top: calc(var(--bar-h) + var(--s-4)); }

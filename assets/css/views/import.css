@@ -450,7 +450,7 @@
 
 /* A computer: the slip and the shelf side by side, as on the desk. */
 @media (min-width: 1024px) {
-  .add-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: var(--s-6); }
+  .add-layout { grid-template-columns: minmax(0, 1fr) var(--add-shelf-w); gap: var(--s-6); }
   .add-slip, .add-mode-body { padding: var(--s-5); }
   .recent-list li:nth-child(n + 7) { display: none; }
 }

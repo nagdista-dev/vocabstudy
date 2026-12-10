@@ -617,18 +617,29 @@
      invalidate every signature, re-render the bars, and if focus sat in
      the nav that is about to hide, move it to #view in the same operation
      (never strand a keyboard user in a display:none subtree). */
+  /* Where focus last sat in a nav (focusin tracker): Chromium drops focus
+     to <body> the moment a resize hides the focused subtree — potentially
+     before this handler runs — so the live activeElement alone cannot be
+     trusted to say whether focus was in the nav that is about to hide. */
+  let lastNavFocus = null;
+  document.addEventListener("focusin", (e) => {
+    const box = e.target && e.target.closest && e.target.closest("#railNav, #barNav, #tabBar");
+    lastNavFocus = box ? box.id : null;
+  });
   function onBandChange() {
     if (!current) return;
     const ae = document.activeElement;
-    const railNav = VS.$("#railNav"), barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar");
-    const hasFocus = (box) => !!(box && ae && box.contains(ae));
-    const focusHides = !!ae && ae !== document.body && (
-      (mqWide.matches && (hasFocus(barNav) || hasFocus(tabBar))) ||
-      (mqDesktop.matches && !mqWide.matches && (hasFocus(railNav) || hasFocus(tabBar))) ||
-      (!mqDesktop.matches && (hasFocus(railNav) || hasFocus(barNav))));
+    const hides = (boxId) => !!boxId && (
+      (mqWide.matches && (boxId === "barNav" || boxId === "tabBar")) ||
+      (mqDesktop.matches && !mqWide.matches && (boxId === "railNav" || boxId === "tabBar")) ||
+      (!mqDesktop.matches && (boxId === "railNav" || boxId === "barNav")));
+    const liveBox = ae && ae.closest && ae.closest("#railNav, #barNav, #tabBar");
+    const focusHides = hides(liveBox && liveBox.id) || hides(lastNavFocus);
     lastBarSig = lastTabSig = lastRailSig = null;
     renderBar();
-    if (focusHides) viewRoot.focus({ preventScroll: true });
+    if (focusHides && (!ae || ae === document.body || hides(liveBox && liveBox.id))) {
+      viewRoot.focus({ preventScroll: true });
+    }
   }
   [mqDesktop, mqWide].forEach((mq) => {
     if (mq.addEventListener) mq.addEventListener("change", onBandChange);
@@ -639,7 +650,7 @@
      — practice, progress, sharing, printing, settings, the community —
      lives here, in one panel that stays legible as the app grows. A native
      dialog gives the focus trap, Escape and the dimmed page for free; the
-     same map is a floating panel from 1200px and a bottom sheet below it.
+     same map is a floating panel from 1024px and a bottom sheet below it.
      It is rebuilt on every open, so its counts are true at the moment it
      appears. One search field is the short way through the map. */
   const KEYHINT = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K";
@@ -766,7 +777,7 @@
     // A bottom sheet would shrink upward as results disappear, moving the
     // field out from under the thumb. Hold the height it opened with until
     // the search is cleared, so the panel stays put.
-    if (searching && matchMedia("(max-width: 1199px)").matches && !dlg.dataset.pinned) {
+    if (searching && matchMedia("(max-width: 1023px)").matches && !dlg.dataset.pinned) {
       dlg.style.height = `${openHeight}px`;
       dlg.dataset.pinned = "true";
     }
@@ -967,7 +978,7 @@
     // and no keyboard over the map.
     const search = dlg.querySelector("#indexSearch");
     const close = dlg.querySelector(".index-close");
-    if (search && matchMedia("(pointer: fine)").matches && matchMedia("(min-width: 1200px)").matches) {
+    if (search && matchMedia("(pointer: fine)").matches && matchMedia("(min-width: 1024px)").matches) {
       search.focus({ preventScroll: true });
     } else if (close) {
       close.focus({ preventScroll: true });

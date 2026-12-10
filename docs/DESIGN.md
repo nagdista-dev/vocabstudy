@@ -62,6 +62,9 @@ Everything serves long, focused sessions:
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word dialog / print controls + sheet / the Spell form / system states |
 | `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
 | `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
+| `--rail-w` / `--rail-offset` | `240px` / `0px` (→ `240px` at ≥1200px) | the ≥1200 sidebar's width and the layout shift it causes on `#view` and the app-bar frame; splash/start force the offset back to 0 |
+| `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--surface)` / `var(--line)` / `var(--surface-2)` / `var(--brand-soft)` | sidebar aliases over the surface ladder — night follows free |
+| `--home-rail-w` / `--add-shelf-w` / `--wallet-rail-w` / `--print-side-w` | `320px` / `380px` / `340px` / `340px` (≥1200px: `272px` / `300px` / `280px` / `280px`) | right-rail widths on two-column screens; defaults are today's values at every width, retuned only in the sidebar band |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
 | `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | Arabic teaching text (Atkinson after Plex covers Latin strays inside Arabic runs) |
 | `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
@@ -78,7 +81,7 @@ One rule per concern, written once. Screens use them; they never restate them.
 | phone | < 600px | `max-width: 599px` (narrow phones: `max-width: 374px`) |
 | tablet | 600–1023px | `min-width: 600px` / `max-width: 1023px` |
 | desktop | ≥ 1024px | `min-width: 1024px` |
-| desktop-wide | ≥ 1200px | `min-width: 1200px` (the Menu panel replaces the bottom sheet) |
+| desktop-wide | ≥ 1200px | `min-width: 1200px` (the labelled sidebar replaces the top-bar nav; the Menu is a floating panel from 1024px) |
 
 `about.html` is a marketing page with its own reading widths and is exempt. Older view CSS still carries one-off widths from before this rule; they retire when the file is touched — do not add new ones outside the three.
 
@@ -96,8 +99,10 @@ One rule per concern, written once. Screens use them; they never restate them.
   narrow-phone rule was `max-width: 380px`; screenshot-proved at 375px and
   corrected to the canonical `max-width: 374px` — no exception needed.)
 
-**Layers (`--z-*`):** base 1 · sticky 10 · bar 20 · float 30 · sheet 40 ·
-toast 50 · dialog 60. No raw z-index numbers anywhere. The toast, update bar
+**Layers (`--z-*`):** base 1 · sticky 10 · bar 20 (app bar, tab bar and the
+sidebar — the rail stacks with the bars, under sheets) · float 30 · sheet 40 ·
+toast 50 · dialog 60. No raw z-index numbers anywhere (the gate's one
+confetti allowlist aside). The toast, update bar
 and install card float above the action bar, never over a primary button.
 
 **Type floor:** nothing you read is under 13px (`--text-2xs` = .8125rem).
@@ -277,19 +282,20 @@ width is measured in `views/library.js`) — you are marking the word to keep.
   stylesheet is a bug.
 - 4px spacing grid (`--s-1` … `--s-8`).
 - App bar: 56px on phones, 64px from 600px; opaque paper with a 1px line.
-  On a computer the bar carries the same five
-  destinations as the phone tab bar — Library, Recall, Add, Wallet, Progress —
-  as plain text links; the Menu — a labelled ghost trigger ("Menu" beside its
-  icon from 600px) — stands alone on the right. Beside the wordmark sits the
-  country stamp: the ISO initials, then the country's name from 600px on a
-  bar wide enough for it (it collapses by container query on narrow tablet
-  bars), the Arabic chosen at the start. Phones keep the same five stops
-  (Add raised in the centre) with an icon-only Menu in the bar; tablets
-  (600–1023px) keep the tab bar and gain Practice and Articles shortcuts in
-  the top bar beside the labelled Menu. The Menu opens as a
-  bottom sheet below 1200px — phones, tablets and a narrow desktop window — and
-  as a floating panel under the bar above it, with a light blur on the page
-  behind. Every other screen lives in the Menu.
+  One primary nav per band (see "App bar, tabs and Menu" for the matrix):
+  phones and tablets keep the five-stop tab bar (Add raised in the centre);
+  1024–1199px the bar carries the same five destinations as plain text
+  links; from 1200px a 240px labelled sidebar below the bar replaces them
+  and the bar goes slim (wordmark, country stamp, Menu). The Menu trigger
+  is icon-only on phones and labelled ("Menu" beside its icon) from 600px.
+  Beside the wordmark sits the country stamp: the ISO initials, then the
+  country's name from 600px on a bar wide enough for it (it collapses by
+  container query on narrow tablet bars), the Arabic chosen at the start.
+  Tablets (600–1023px) gain Practice and Articles shortcuts in the top bar
+  beside the labelled Menu. The Menu opens as a bottom sheet below 1024px
+  and as a floating panel under the bar above it — beside the sidebar at
+  ≥1200px, its right edge aligned inside the remaining column — with a
+  light blur on the page behind. Every other screen lives in the Menu.
 - **One home: the Library** (#/). The plan hero, the wallet capture box
   (labelled "Save to wallet" — it parks words for later, unlike the Add page
   which starts the lesson), the reading row, then the whole library below:
@@ -301,7 +307,8 @@ width is measured in `views/library.js`) — you are marking the word to keep.
 - Phones (≤ 599px): answer buttons sit in a fixed opaque bar under the thumb;
   options stack. Print swaps that bar for Download PDF + an icon-only Print,
   fixed above the tab bar.
-- Add is two columns from 1024px: form left, a 380px Latest words column right.
+- Add is two columns from 1024px: form left, a Latest words column right
+  (`--add-shelf-w`, 380px; 300px in the ≥1200 sidebar band).
 - Touch targets ≥ 44px (`--tap`) everywhere — the touch-floor list in
   `system.css` sets it per control, so a new control joins that list rather
   than sizing itself.
@@ -457,20 +464,45 @@ exception says so in its own comment where it happens.
 
 ### App bar, tabs and Menu
 
-- Five destinations, identical on the desktop bar and the phone tab bar:
-  Library, Recall, Add, Wallet, Progress. Add is a page like its neighbours
-  on desktop and the raised centre tab on phones.
-- Articles is entered from the Library's reading row, the tablet bar shortcut
-  and the Menu — deliberately not a sixth tab. The Menu is a ghost trigger at
-  the right edge (icon-only on phones, the word "Menu" beside it from 600px);
-  its dot shows only while the current screen lives solely inside the Menu.
-  The country stamp beside the wordmark opens the same level-and-Arabic sheet
-  as the profile chip. There are no breadcrumbs: the highlighted tab and each
-  page's own title already say where you are.
-- The Menu opens as a bottom sheet below 1200px and as a floating panel under
-  the bar above it. Practice modes, Print, Share, Pairs, Backup & transfer
+One primary nav per band — exactly one exposed "Main" landmark and one
+`aria-current="page"` at every width and mode; hidden copies are
+`display:none` **and** rendered without `aria-current`:
+
+| Mode | <600 | 600–1023 | 1024–1199 | ≥1200 |
+| --- | --- | --- | --- | --- |
+| browse | tabs own current | tabs own; bar gains Practice/Articles shortcuts | top-bar links own | **sidebar owns**; bar slim, no top links |
+| activity | own head only | own head only | top links persist | **sidebar persists** beside the activity |
+| read/article | own head, tab bar hidden | bar persists, tab bar hidden | bar persists | **sidebar persists**, Articles current |
+| start / splash | all chrome hidden | all hidden | all hidden | all hidden, **no rail offset** |
+
+- The five bar destinations keep their relative order everywhere
+  (Library < Recall < Add < Wallet < Progress): the phone tab bar, the
+  1024–1199 top links, and as a subsequence of the sidebar. Add is a page
+  like its neighbours on desktop and the raised centre tab on phones.
+- The sidebar (≥1200px, below the app bar, brand stays in the bar) renders
+  from the Menu's own data (`VS.indexGroups()` + `rail` placement): Study
+  (Library, Recall, Learn new words, 5-minute review), Practice (scope
+  named in the dialog detail lines), Keep (Add words, Wallet, Words you
+  mix up), Explore (Articles), Progress as its own row, and Settings
+  pinned at the foot of its scroll region. It never rebuilds under focus
+  (capture/restore by `data-nav-id`); crossing a band with focus in the
+  hiding nav lands focus on `#view`. Resizing across 1024/1200 swaps the
+  current owner immediately (matchMedia listeners).
+- Articles is entered from the Library's reading row, the tablet bar
+  shortcut, the sidebar and the Menu — deliberately not a sixth tab. The
+  Menu is a ghost trigger at the right edge (icon-only on phones, the word
+  "Menu" beside it from 600px); its dot shows only while the current
+  screen lives solely inside the Menu (at ≥1200 "solely" means absent
+  from the sidebar, so Print/Share/Backup still dot, sidebar places do
+  not). The Menu dialog itself never carries `aria-current` — its current
+  row is visual only (`.is-current`). The country stamp beside the
+  wordmark opens the same level-and-Arabic sheet as the profile chip.
+  There are no breadcrumbs: the highlighted nav and each page's own title
+  already say where you are.
+- The Menu opens as a bottom sheet below 1024px and as a floating panel
+  from 1024px. Practice modes, Print, Share, Pairs, Backup & transfer
   and Settings live there — one entry each, over the current filter where
-  that applies.
+  that applies. Progress sits at the end of the dialog's Study group.
 
 ### Match and Quiz
 
