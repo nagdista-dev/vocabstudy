@@ -70,7 +70,7 @@
         ? { view: "pairs", mode: "one", id: parts[1], query }
         : { view: "pairs", mode: "list", query };
     }
-    // The reading room, and one article inside it (#/articles/<id>).
+    // Articles, and one article inside it (#/articles/<id>).
     if (parts[0] === "articles") {
       return parts[1]
         ? { view: "article", id: parts[1], query }
@@ -111,7 +111,7 @@
             ? html`<a class="btn btn-primary" href="#/start">Start with five words</a>`
             : html`<a class="btn btn-primary" href="#/">Go to your library</a>`}
           <a class="btn btn-tonal" href="#/add">Add a word</a>
-          <a class="btn btn-quiet" href="#/articles">Reading room</a>
+          <a class="btn btn-quiet" href="#/articles">Articles</a>
         </div>
       </div></div>`;
     },
@@ -268,6 +268,9 @@
     const el = document.activeElement;
     if (!el || el === root || !root.contains(el)) return null;
     if (el.id) return "#" + CSS.escape(el.id);
+    // Nav links carry a stable data-nav-id (bar and tabs alike): the twin
+    // after a rebuild is found by that id, whatever its counts changed to.
+    if (el.dataset && el.dataset.navId) return '[data-nav-id="' + CSS.escape(el.dataset.navId) + '"]';
     const parts = FOCUS_KEYS.filter((k) => el.dataset[k] !== undefined)
       .map((k) => `[data-${k}="${CSS.escape(el.dataset[k])}"]`);
     return parts.length ? el.tagName.toLowerCase() + parts.join("") : null;
@@ -279,11 +282,23 @@
     if (el && !el.disabled) el.focus({ preventScroll: true });
   }
 
+  /* The shell carries one sr-only h1 for no-JS/SEO first paint. The first
+     successful render only: if that view brings its own h1, the shell one
+     goes (one exposed h1 per view); a view without one keeps it, and the
+     choice is never revisited. */
+  let shellH1Handled = false;
   function render() {
     const { view, params } = current;
     const focused = focusKey(viewRoot);
     document.body.classList.remove("splashing");
     viewRoot.innerHTML = String(view.render(params));
+    if (!shellH1Handled) {
+      shellH1Handled = true;
+      if (viewRoot.querySelector("h1")) {
+        const shellTitle = document.getElementById("shellTitle");
+        if (shellTitle) shellTitle.remove();
+      }
+    }
     // A filter, an answer or a setting re-renders the same screen: it must
     // not fade in again (that reads as a flicker), so the entrance runs once.
     const page = viewRoot.firstElementChild;
@@ -398,7 +413,7 @@
       const on = navOn(n);
       const count = n.id === "recall" && due ? html`<span class="count">${due > 99 ? "99+" : due}</span>`
         : n.id === "wallet" && kept ? html`<span class="count">${kept > 99 ? "99+" : kept}</span>` : "";
-      return html`<a class="${cls}-link ${n.id === "add" && cls === "tab" ? cls + "-add" : ""}" data-id="${n.id}" href="${n.href()}" ${on ? VS.raw('aria-current="page"') : ""}
+      return html`<a class="${cls}-link ${n.id === "add" && cls === "tab" ? cls + "-add" : ""}" data-id="${n.id}" data-nav-id="${n.id}" href="${n.href()}" ${on ? VS.raw('aria-current="page"') : ""}
         ${n.id === "recall" ? VS.raw(`aria-label="Recall — ${due ? due + " words due" : "nothing due"}"`) : ""}
         ${n.id === "add" ? VS.raw('aria-label="Add words"') : ""}>
         ${cls === "tab" || n.id !== "add" ? html`<span class="${cls}-ico">${icon(n.icon)}${cls === "tab" ? count : ""}</span>` : ""}<span class="${cls}-label">${n.label}</span>${cls === "bar" ? count : ""}</a>`;
@@ -415,7 +430,7 @@
   }
 
   /* ── App bar ──────────────────────────────────────────────────── */
-  let lastTabId = null, lastTabSig = null, lastDue = null, lastKept = null;
+  let lastTabId = null, lastTabSig = null, lastBarSig = null, lastDue = null, lastKept = null;
   function renderBar() {
     const due = VS.store.totals().due;
     const kept = VS.store.wallet().length;
@@ -428,14 +443,29 @@
       : current.name === "article" ? "read"
       : ACTIVITIES.includes(current.name) && !resting ? "activity" : "browse";
     const barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar");
-    if (barNav) barNav.innerHTML = String(html`${navMarkup(due, kept, "bar")}`);
+    // Focus survival: a rebuild replaces the focused link itself, so focus
+    // would fall to <body> and a keyboard user loses their place in the nav.
+    // Capture the focused nav link by data-nav-id before either container
+    // rebuilds, restore its twin after. The signature guards below are only
+    // the optimisation (skip a rebuild that would change nothing); this
+    // capture/restore is the mechanism when a rebuild does happen.
+    const barFocusKey = barNav ? focusKey(barNav) : null;
+    const tabFocusKey = tabBar ? focusKey(tabBar) : null;
+    // One signature for both bars: place, scope, counts and the last-context
+    // hrefs (decision 10). The tab bar's guard, transferred to the bar.
+    const navSig = [current.name, current.params.scope || "", due, kept,
+      lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", "")].join("|");
+    if (barNav && navSig !== lastBarSig) {
+      barNav.innerHTML = String(html`${navMarkup(due, kept, "bar")}`);
+      lastBarSig = navSig;
+    }
+    if (barNav) restoreFocus(barFocusKey, barNav);
     if (tabBar) {
       // The bar changes only when the place, a count or a tab's last-context
       // href (decision 10: a filter typed in the library rewrites its own
       // tab href without leaving the screen) does. Anything else
       // (typing, a setting, a re-render) leaves the links — and focus — alone.
-      const sig = [current.name, current.params.scope || "", due, kept,
-        lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", "")].join("|");
+      const sig = navSig;
       if (sig !== lastTabSig) {
         tabBar.innerHTML = String(html`${navMarkup(due, kept, "tab")}`);
         // A tab switch is the one moment the bar moves. Re-renders that keep
@@ -454,14 +484,23 @@
         }
         lastTabSig = sig;
       }
+      restoreFocus(tabFocusKey, tabBar);
       lastDue = due;
       lastKept = kept;
     }
     const indexBtn = VS.$("#indexBtn");
     if (indexBtn) {
-      indexBtn.dataset.current = INDEX_PLACES.includes(current.name) ? "true" : "false";
+      // The dot is colour-only sighted information; the accessible name
+      // carries the same fact in words whenever it shows.
+      const inMenu = INDEX_PLACES.includes(current.name);
+      indexBtn.dataset.current = inMenu ? "true" : "false";
+      indexBtn.setAttribute("aria-label", inMenu
+        ? "Menu — every place. Current page is in the menu"
+        : "Menu — every place");
       indexBtn.setAttribute("aria-expanded", String(indexOpen()));
     }
+    const practiceBtn = VS.$("#practiceBtn");
+    if (practiceBtn) practiceBtn.setAttribute("aria-expanded", String(indexOpen()));
     // The country stamp beside the wordmark: the learner's own Arabic, shown
     // the way the app asked for it at the start. It opens the same sheet as
     // the profile chip, so changing country is always one tap away.
@@ -680,7 +719,7 @@
   function jumpIndex(dlg, target) {
     const section = dlg && target && dlg.querySelector("#" + target);
     const body = dlg && dlg.querySelector(".index-body");
-    if (!section || !body) return;
+    if (!section || !body) return false;
     const first = section.querySelector(".index-link");
     if (first) first.focus({ preventScroll: true });
     // Both boxes are read in viewport coordinates: `offsetTop` counts from
@@ -690,6 +729,7 @@
     const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
     body.scrollTo({ top: Math.max(0, top - 4), behavior: smooth ? "smooth" : "auto" });
     syncIndexJump(dlg);
+    return true;
   }
 
   function bindIndexDialog(dlg) {
@@ -762,6 +802,8 @@
       clearTimeout(indexStatusTimer);
       const btn = VS.$("#indexBtn");
       if (btn) btn.setAttribute("aria-expanded", "false");
+      const practiceBtn = VS.$("#practiceBtn");
+      if (practiceBtn) practiceBtn.setAttribute("aria-expanded", "false");
     });
     // A pinned search height is a pixel snapshot: let the sheet adapt when
     // the phone turns or the window changes shape.
@@ -790,7 +832,7 @@
     return dlg;
   }
 
-  function openIndex() {
+  function openIndex(target) {
     const dlg = ensureIndexDialog();
     dlg.innerHTML = String(indexMarkup());
     dlg.dataset.searching = "false";
@@ -801,6 +843,17 @@
     }
     const btn = VS.$("#indexBtn");
     if (btn) btn.setAttribute("aria-expanded", "true");
+    const practiceBtn = VS.$("#practiceBtn");
+    if (practiceBtn) practiceBtn.setAttribute("aria-expanded", "true");
+    // A targeted open (the tablet Practice shortcut) jumps last, after the
+    // dialog is modal and painted: showModal first, the normal focus block
+    // skipped, jumpIndex lands focus on the group's first row. When the
+    // group does not exist (Practice is absent with no words yet), fall
+    // through to today's focus choice with the dialog at its top.
+    if (target && jumpIndex(dlg, target)) {
+      VS.installNudgeHide();
+      return;
+    }
     // A computer can type straight away; a thumb gets a quiet close button
     // and no keyboard over the map.
     const search = dlg.querySelector("#indexSearch");
@@ -825,6 +878,8 @@
     if (dlg && dlg.open) dlg.close();
     const btn = VS.$("#indexBtn");
     if (btn) btn.setAttribute("aria-expanded", "false");
+    const practiceBtn = VS.$("#practiceBtn");
+    if (practiceBtn) practiceBtn.setAttribute("aria-expanded", "false");
   }
 
   function indexOpen() {
@@ -879,6 +934,9 @@
     "word-image"(el) { VS.openWordImage(el.dataset.id); },
     "share-app"() { closeIndex(); VS.openAppShare(); },
     "toggle-index"() { indexOpen() ? closeIndex() : openIndex(); },
+    // The tablet Practice shortcut: the Menu, jumped to Practice (with the
+    // dialog-at-top fallback inside openIndex when there are no words yet).
+    "open-practice"() { openIndex("index-group-practice"); },
     "close-index"() { closeIndex(); },
     "clear-index-search"() {
       const dlg = VS.$("#indexDialog");
@@ -1057,7 +1115,7 @@
   fill("brandLink", html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span>`, VS.homeHref);
   const brandLink = VS.$("#brandLink");
   if (brandLink) brandLink.setAttribute("aria-label", "VOLISH — Library");
-  fill("indexBtn", html`${icon("menu")}<span class="bar-index-dot" aria-hidden="true"></span>`);
+  fill("indexBtn", html`${icon("menu")}<span class="bar-index-label">Menu</span><span class="bar-index-dot" aria-hidden="true"></span>`);
   bindIndexDialog(VS.$("#indexDialog"));
   const indexBtnEl = VS.$("#indexBtn");
   if (indexBtnEl) indexBtnEl.disabled = true;   // until the state loads: the menu reads totals
@@ -1149,7 +1207,7 @@
       const busy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
       if (current && current.name === "library" && VS.frequency.ready && !busy) render();
     }), 0);
-    // The reading room's list (403 KB) follows the same way: after the first
+    // The Articles list (403 KB) follows the same way: after the first
     // screen, then the library re-renders so its reading row appears.
     setTimeout(() => { if (VS.loadArticles) VS.loadArticles(); }, 0);
     /* A share-target landing ("#/…?share-text=…" leaves the hash bare)

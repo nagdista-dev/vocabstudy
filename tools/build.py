@@ -37,7 +37,7 @@ STYLES = [
     "assets/css/views/home.css",
     "assets/css/views/start.css",   # the first run: country, level, first-word preview
     "assets/css/views/library.css",
-    "assets/css/views/articles.css",  # the reading room and the reader
+    "assets/css/views/articles.css",  # Articles and the reader
     "assets/css/views/activities.css",
     "assets/css/views/stats.css",
     "assets/css/views/import.css",
@@ -93,7 +93,7 @@ SCRIPTS = [
     "assets/js/views/speak.js",
     "assets/js/views/write.js",
     "assets/js/views/library.js",
-    "assets/js/views/articles.js",     # the reading room and one article at a time
+    "assets/js/views/articles.js",     # Articles and one article at a time
     "assets/js/views/stats.js",
     "assets/js/views/week.js",
     "assets/js/views/progress.js",     # Progress: week report + charts (stats/week land here)

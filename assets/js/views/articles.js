@@ -1,4 +1,4 @@
-/* views/articles.js — the reading room, and one article at a time.
+/* views/articles.js — Articles, and one article at a time.
    ------------------------------------------------------------------
    Real articles, not graded readers. The app does not write them: it
    collects them from The Conversation (CC BY-ND 4.0) at build time, with
@@ -102,7 +102,7 @@
     return html`<div class="page articles-page view-enter"><p class="page" role="status">Loading articles…</p></div>`;
   }
   function dataFailedPage() {
-    return html`<div class="page articles-page view-enter"><div class="empty articles-empty"><h2>The reading room couldn't load</h2><p>Articles need one connection to download. Check yours and try again.</p><button class="btn btn-primary" type="button" data-action="article-retry">Try again</button></div></div>`;
+    return html`<div class="page articles-page view-enter"><div class="empty articles-empty"><h2>Articles couldn't load</h2><p>Articles need one connection to download. Check yours and try again.</p><button class="btn btn-primary" type="button" data-action="article-retry">Try again</button></div></div>`;
   }
 
   /* Reading settings live in the same place as every other preference, so
@@ -407,7 +407,7 @@
   function empty() {
     return html`
       <div class="empty articles-empty">
-        <h2>The reading room is empty</h2>
+        <h2>Articles are empty</h2>
         <p>Articles arrive with the site build. If you are offline, the last copy still works once it has been downloaded.</p>
         <a class="btn" href="#/">${icon("home", "icon-sm")} Back to Library</a>
       </div>`;
@@ -493,7 +493,6 @@
       return html`
         <div class="page articles-page view-enter">
           <header class="articles-masthead">
-            <p class="articles-eyebrow">The reading room</p>
             <h1>Articles</h1>
             <p class="articles-deck">Real articles, word for word. Read at your pace, and keep the words you meet.</p>
           </header>

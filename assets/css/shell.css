@@ -155,6 +155,10 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   margin-inline: auto;
   padding-inline: var(--gutter);
   display: flex; align-items: center; gap: var(--s-3);
+  /* Content-driven country collapse (Phase 1a.3): the bar decides from its
+     own width, not the viewport — documented container exception in
+     DESIGN.md (420px word-entry + 680px app-bar). */
+  container-type: inline-size;
 }
 .brand {
   display: inline-flex; align-items: center; gap: var(--s-2);
@@ -187,6 +191,12 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 }
 .bar-country > .icon { width: 13px; height: 13px; color: var(--ink-3); }
 .bar-country-name { line-height: 1; }
+/* Narrow tablet bars: the stamp alone names the country (the aria-label
+   still carries the full name), leaving the bar's room for the shortcuts.
+   Container query, not a viewport width (see .app-bar-inner above). */
+@container (max-width: 680px) {
+  .bar-country-name, .bar-country > .icon { display: none; }
+}
 @media (max-width: 599px) {
   :root { --bar-h: 56px; }
   .app-bar-inner { gap: var(--s-2); padding-inline: var(--gutter); }
@@ -291,13 +301,31 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 }
 .bar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--s-1); }
 
+/* Tablet shortcuts (600–1023px): the top bar is filled while the tab bar
+   stays the one primary nav — Practice jumps the Menu to its Practice
+   group, Articles goes straight to the reading place. Text links in the
+   bar-nav voice; the visible words are the accessible names. */
+.bar-shortcut {
+  display: none; align-items: center; justify-content: center;
+  min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s-3);
+  border-radius: var(--r-md); color: var(--ink-2); text-decoration: none;
+  font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
+  transition: background var(--fast), color var(--fast);
+}
+.bar-shortcut:hover { background: var(--surface-2); color: var(--ink); }
+.bar-shortcut[aria-expanded="true"] { background: var(--brand-soft); color: var(--brand); }
+@media (min-width: 600px) and (max-width: 1023px) {
+  .bar-shortcut { display: inline-flex; }
+}
+
 /* Add has no rule of its own: on a computer it is one more destination,
    sharing the bar link's type and colour. Only the raised Add in the
    phone's tab bar stands apart. */
 
-/* The Menu trigger: a door at the end of the bar. The hamburger carries
-   the meaning alone on every screen; the dot says the current screen
-   lives inside the panel. */
+/* The Menu trigger: a door at the end of the bar. On a phone the hamburger
+   carries the meaning alone (the bar is genuinely tight); from 600px the
+   word "Menu" stands beside it — visible label first in the accessible
+   name (WCAG 2.5.3). The dot says the current screen lives inside. */
 .bar-index {
   position: relative;
   display: inline-grid; place-items: center;
@@ -306,6 +334,11 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   border: 0; border-radius: var(--r-md);
   background: transparent; color: var(--ink-2);
   cursor: pointer; transition: background var(--fast), color var(--fast);
+}
+.bar-index-label { display: none; }
+@media (min-width: 600px) {
+  .bar-index { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); width: auto; min-width: var(--tap); padding: 0 var(--s-3); font-size: var(--text-sm); font-weight: 500; }
+  .bar-index-label { display: inline; }
 }
 .bar-index > .icon { color: var(--ink-3); }
 .bar-index:hover { background: var(--surface-2); color: var(--ink); }

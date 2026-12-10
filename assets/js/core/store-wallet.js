@@ -165,7 +165,7 @@
         added: VS.todayKey(),
       };
       // Where it was met: a definition, a memory hook, a mistake, a friend,
-      // or an article in the reading room.
+      // or an article in Articles.
       if (kind === "meaning" || kind === "memory" || kind === "mistake" || kind === "shared" || kind === "article") entry.kind = kind;
       if (arabic) entry.arabic = String(arabic).slice(0, 120);   // the gloss the word card showed, if it had loaded
       list.push(entry);

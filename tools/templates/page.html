@@ -133,13 +133,15 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
 <!-- {{GENERATED_NOTE}} -->
 <a class="skip-link" href="#view">Skip to content</a>
 <!-- One crawlable h1 for search and AI; the app screens have no visible footer. -->
-<h1 class="sr-only">VOLISH — a free English vocabulary workspace for Arabic speakers</h1>
+<h1 class="sr-only" id="shellTitle">VOLISH — a free English vocabulary workspace for Arabic speakers</h1>
 <header class="app-bar">
   <div class="app-bar-inner">
     <a class="brand" id="brandLink" href="{{ROOT}}./"><span>VOLISH</span></a>
-    <button class="bar-country" id="barCountry" type="button" data-action="open-profile" aria-haspopup="dialog" hidden></button>
+    <button class="bar-country" id="barCountry" type="button" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile" hidden></button>
     <nav class="bar-nav" id="barNav" aria-label="Main"></nav>
     <div class="bar-actions">
+      <button class="bar-shortcut" id="practiceBtn" type="button" data-action="open-practice" aria-haspopup="dialog" aria-expanded="false" aria-controls="indexDialog">Practice</button>
+      <a class="bar-shortcut" href="#/articles">Articles</a>
       <button class="bar-index" id="indexBtn" type="button" data-action="toggle-index" aria-expanded="false" aria-controls="indexDialog" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Menu — every place" title="Menu"></button>
     </div>
   </div>
@@ -158,6 +160,7 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
     <progress class="boot-progress" aria-label="Loading your words"></progress>
     <p class="boot-status" role="status">Loading your words<span class="boot-dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span></p>
     <p class="boot-skip" aria-hidden="true">Tap anywhere to continue</p>
+    <p class="sr-only">Press Enter to skip the loading screen</p>
   </div>
 <script>
 /* The splash motto: one random English line per cold open, never the

@@ -194,7 +194,7 @@
 
     notesAll: () => VS.store._state().notes,
     /* ── Articles ─────────────────────────────────────────────────
-       The reading room keeps one small fact per article: the day it was
+       Articles keeps one small fact per article: the day it was
        finished. It is not a lesson and carries no schedule — it only lets
        the list say "Read" and pick something new to offer. */
   });

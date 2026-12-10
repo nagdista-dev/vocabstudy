@@ -136,7 +136,7 @@
   /** One quiet line where the AI is used: who it writes for, and Change. */
   VS.levelPick = () => {
     const d = VS.myDialect();
-    return html`<button type="button" class="me-chip ${VS.profileSet() ? "" : "is-unset"}" data-action="open-profile">
+    return html`<button type="button" class="me-chip ${VS.profileSet() ? "" : "is-unset"}" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile">
       ${VS.profileSet()
         ? html`<span class="me-chip-level" aria-hidden="true">${VS.myLevel()}</span><span class="me-chip-text">Written for <b>${LEVEL_NAMES[VS.myLevel()] || VS.myLevel()}</b> · <bdi lang="ar" dir="rtl">${dialectLabel(d)}</bdi></span><span class="me-chip-edit">Change</span>`
         : html`${icon("target", "icon-sm")}<span class="me-chip-text">Choose your level and Arabic first</span><span class="me-chip-edit">Choose</span>`}
@@ -168,6 +168,14 @@
         <button class="btn btn-primary profile-done" type="button" data-action="profile-done" ${lv && dv ? "" : VS.raw("disabled")}>${first ? "Start" : "Done"}</button>
       </div>`;
   }
+  /* Every opener of this sheet (the bar country stamp and each .me-chip)
+     toggles aria-expanded with it, like the Menu trigger — they can be on
+     screen together, so all of them move at once. */
+  const syncProfileExpanded = (open) => {
+    document.querySelectorAll("#barCountry, .me-chip").forEach((el) => {
+      el.setAttribute("aria-expanded", String(open));
+    });
+  };
   VS.openProfile = (first) => {
     let dlg = document.getElementById("profile");
     if (!dlg) {
@@ -177,11 +185,13 @@
       dlg.setAttribute("aria-labelledby", "profileTitle");
       // The first time, the two choices come before anything else (Esc doesn't skip them).
       dlg.addEventListener("cancel", (e) => { if (!VS.profileSet()) e.preventDefault(); });
+      dlg.addEventListener("close", () => syncProfileExpanded(false));
       document.body.appendChild(dlg);
     }
     dlg.dataset.first = first ? "1" : "";
     dlg.innerHTML = String(profileMarkup(first));
     if (!dlg.open) dlg.showModal();
+    syncProfileExpanded(true);
   };
   VS.actions["open-profile"] = () => {
     const s = document.getElementById("settings");

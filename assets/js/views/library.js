@@ -378,7 +378,7 @@
     return VS.store.wallet().filter((e) => !VS.findWord(e.word)).length;
   }
 
-  /* A door to real reading on Today: the reading room is one tap away, and
+  /* A door to real reading on Today: Articles is one tap away, and
      the next article is named so the door is a place, not a slogan. */
   function readingRow() {
     const list = Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES : [];

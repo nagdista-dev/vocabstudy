@@ -1,4 +1,4 @@
-/* views/articles.css — the reading room, and one page from it.
+/* views/articles.css — Articles, and one page from it.
    ------------------------------------------------------------------
    The list is a printed contents page: folios, hairlines and type, not a
    dashboard of cards. The reader is one sheet of paper with its tools
@@ -6,7 +6,7 @@
 
    Grayscale is the test: without hue the lead must still read as the lead,
    the current filter as current, and the way in as obvious. Colour is spent
-   at the threshold — the eyebrow, the lead's one action, the open link —
+   at the threshold — the lead's one action and the open link —
    and nowhere else. */
 
 /* ── The index ──────────────────────────────────────────────────── */
@@ -15,11 +15,6 @@
 .articles-masthead {
   padding-bottom: var(--s-4);
   border-bottom: 2px solid var(--ink);
-}
-.articles-eyebrow {
-  margin: 0 0 var(--s-2);
-  color: var(--brand); font-size: var(--text-xs); font-weight: 700;
-  letter-spacing: .12em; text-transform: uppercase;
 }
 .articles-masthead h1 {
   margin: 0;

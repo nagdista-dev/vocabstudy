@@ -20,7 +20,7 @@
   --surface:    #ffffff;   /* cards, panels */
   --surface-2:  #eaeef5;   /* quiet fills: inputs, tracks, chips */
   --surface-3:  #eaeef5;   /* raised panels (night toast); day = surface-2 */
-  --paper-card: color-mix(in srgb, var(--mark-soft) 38%, var(--surface)); /* cream paper: study cards, word dialog, reading room */
+  --paper-card: color-mix(in srgb, var(--mark-soft) 38%, var(--surface)); /* cream paper: study cards, word dialog, Articles */
   --scrim:      rgb(10 14 25 / .45); /* dialog and sheet backdrop */
   --line:       #d9dfe9;   /* borders and dividers */
   --line-strong:#b9c2d3;
@@ -146,7 +146,7 @@
   --activity-wide: 860px;  /* Match and Pairs: two columns need the wider desk */
   --card-max: 660px;       /* every study card and its answer bar share this edge */
   --card-pad: clamp(20px, 4vw, 36px); /* one padding for every study face */
-  --reading-max: 900px;    /* the reading room column */
+  --reading-max: 900px;    /* the Articles column */
   --narrow-max: 700px;     /* reset, first-run tablet page, empty library */
   --word-dialog-max: 760px;
   --print-max: 1320px;     /* print controls beside their sheet */

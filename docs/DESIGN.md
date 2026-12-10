@@ -55,10 +55,10 @@ Everything serves long, focused sessions:
 | `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
-| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards, the word dialog and the reading room — defined once in tokens.css |
+| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards, the word dialog and Articles — defined once in tokens.css |
 | `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding |
-| `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / the reading room / reset + first-run tablet page |
+| `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / Articles / reset + first-run tablet page |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word dialog / print controls + sheet / the Spell form / system states |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
 | `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | Arabic teaching text (Atkinson after Plex covers Latin strays inside Arabic runs) |
@@ -79,6 +79,18 @@ One rule per concern, written once. Screens use them; they never restate them.
 | desktop-wide | ≥ 1200px | `min-width: 1200px` (the Menu panel replaces the bottom sheet) |
 
 `about.html` is a marketing page with its own reading widths and is exempt. Older view CSS still carries one-off widths from before this rule; they retire when the file is touched — do not add new ones outside the three.
+
+**Documented breakpoint exceptions** (gated in `tools/check.py`):
+
+- Height queries, not widths: `menu.css` landscape sheet (`max-height: 540px`) and
+  the first-run laptop-height rules (`start.css`: `min-height: 821px` /
+  `max-height: 820px`) — the sheet and the reassurance are height problems.
+- Container queries, content-driven by definition: the word entry
+  (`library.css`: `@container word-entry (max-width: 420px)` — the ruler score
+  steps aside on a narrow card) and the app bar (`shell.css`:
+  `@container (max-width: 680px)` on `.app-bar-inner` — the country name and
+  chevron collapse on a narrow tablet bar, the stamp and its full aria-label
+  remain). No other container widths without a row here.
 
 **Layers (`--z-*`):** base 1 · sticky 10 · bar 20 · float 30 · sheet 40 ·
 toast 50 · dialog 60. No raw z-index numbers anywhere. The toast, update bar
@@ -141,6 +153,8 @@ right-answer streak (combo) is green.
 | New / Learning / Mastered | a word's status | Box 3, Level 2 |
 | Your words | the library | Deck, Collection |
 | Wallet | words kept from examples, waiting to be learned | Saved, Inbox, Queue |
+| Keep | the Menu group: Add words, Wallet, Words you mix up (and Print, Share, Shared with you) — what the learner keeps and sends | Library (the group; the Library page itself keeps its name) |
+| Articles | the reading place (`#/articles`) and the articles in it | Reading room, Read (as a place name) |
 | Where you met it | the learner's own sentence | Context, Source |
 | Checked by hand | a meaning from `overrides.js` | Verified, Official |
 | Backup file | the exported `.json` | Export, Dump |
@@ -252,11 +266,14 @@ width is measured in `views/library.js`) — you are marking the word to keep.
 - App bar: 56px on phones, 64px from 600px; opaque paper with a 1px line.
   On a computer the bar carries the same five
   destinations as the phone tab bar — Library, Recall, Add, Wallet, Progress —
-  as plain text links; the Menu — an icon-only ghost trigger — stands alone on
-  the right. Beside the wordmark sits the country stamp: the ISO initials, then
-  the country's name from 600px, the Arabic chosen at the start. Phones and
-  tablets keep the same five stops (Add raised in the centre) and show the
-  wordmark, the stamp and an icon-only Menu in the bar. The Menu opens as a
+  as plain text links; the Menu — a labelled ghost trigger ("Menu" beside its
+  icon from 600px) — stands alone on the right. Beside the wordmark sits the
+  country stamp: the ISO initials, then the country's name from 600px on a
+  bar wide enough for it (it collapses by container query on narrow tablet
+  bars), the Arabic chosen at the start. Phones keep the same five stops
+  (Add raised in the centre) with an icon-only Menu in the bar; tablets
+  (600–1023px) keep the tab bar and gain Practice and Articles shortcuts in
+  the top bar beside the labelled Menu. The Menu opens as a
   bottom sheet below 1200px — phones, tablets and a narrow desktop window — and
   as a floating panel under the bar above it, with a light blur on the page
   behind. Every other screen lives in the Menu.
@@ -430,8 +447,9 @@ exception says so in its own comment where it happens.
 - Five destinations, identical on the desktop bar and the phone tab bar:
   Library, Recall, Add, Wallet, Progress. Add is a page like its neighbours
   on desktop and the raised centre tab on phones.
-- Read is entered from the Library's reading row and the Menu — deliberately
-  not a sixth tab. The Menu is an icon-only ghost trigger at the right edge;
+- Articles is entered from the Library's reading row, the tablet bar shortcut
+  and the Menu — deliberately not a sixth tab. The Menu is a ghost trigger at
+  the right edge (icon-only on phones, the word "Menu" beside it from 600px);
   its dot shows only while the current screen lives solely inside the Menu.
   The country stamp beside the wordmark opens the same level-and-Arabic sheet
   as the profile chip. There are no breadcrumbs: the highlighted tab and each
@@ -458,7 +476,7 @@ exception says so in its own comment where it happens.
 - Share-the-app is its own sheet of brand-mark channels. The community door
   (one WhatsApp group) sits in the Library and Settings, never as a popup.
 
-### The reading room (`#/articles`)
+### Articles (`#/articles`)
 
 - A plain, left-aligned editorial column with generous leading and its tools
   pinned above the sheet. Word buttons are not tab stops — a novel-length

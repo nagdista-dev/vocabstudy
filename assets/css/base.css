@@ -8,6 +8,12 @@ html {
   /* The page never scrolls sideways, whatever a child does (clip, not hidden:
      sticky bars keep working). Wide things scroll inside their own box. */
   overflow-x: clip;
+  /* A focused element scrolled into view (Tab, arrows, find) must never land
+     under the sticky bar or the fixed tab/answer bars (WCAG 2.4.11).
+     Browse: the app bar above, a small foot reserve below. Mode-aware
+     rules follow; ≤1023px browse adds the tab-bar clearance. */
+  scroll-padding-top: calc(var(--bar-h) + env(safe-area-inset-top));
+  scroll-padding-bottom: calc(var(--s-6) + env(safe-area-inset-bottom));
   accent-color: var(--brand-fill);  /* native checks, radios and ranges take the action blue */
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
@@ -69,6 +75,26 @@ a { color: var(--brand); text-underline-offset: 3px; }
    Firefox reads scrollbar-width; Chrome, Edge, Brave and Safari read ::-webkit-scrollbar. */
 html, * { scrollbar-width: none; }
 ::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* Mode-aware scroll padding (≤1023px overlaps the bars):
+   browse keeps the tab bar's clearance at the foot; an activity raises the
+   top to its sticky head (~88px incl. margins) and the bottom to the phone
+   answer-bar reserve (96px, 150px when the bar stacks ≤374px — the same
+   reserves components.css gives .activity). */
+@media (max-width: 1023px) {
+  html:has(body[data-mode="browse"]) {
+    scroll-padding-bottom: calc(var(--tab-clear) + env(safe-area-inset-bottom));
+  }
+  html:has(body[data-mode="activity"]) {
+    scroll-padding-top: calc(88px + env(safe-area-inset-top));
+    scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 374px) {
+  html:has(body[data-mode="activity"]) {
+    scroll-padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+}
 
 ::selection { background: var(--mark); color: var(--on-mark); }
 /* Placeholders in the hint ink, never the browser grey (3.7:1 at night). */

@@ -58,7 +58,7 @@
         </figcaption>
         <div class="bars" style="--n:${items.length}" role="img" aria-label="${title}: ${items.map((d) => d.tip).join("; ")}">
           ${items.map((d, i) => html`
-            <div class="bar-col" tabindex="0" data-tip="${d.tip}">
+            <div class="bar-col" data-tip="${d.tip}">
               ${d === peak && d.value ? html`<b class="bar-peak">${d.value}${unit || ""}</b>` : ""}
               <span class="bar ${d.tone || ""}" style="--i:${i};height:${d.value ? Math.max(2, (d.value / max) * 100) : 0}%"></span>
               <small>${d.label}</small>
