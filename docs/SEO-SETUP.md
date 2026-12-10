@@ -1,6 +1,6 @@
 # Search Console, Bing and IndexNow — setup runbook
 
-**Status:** deployed on 2026-11-28; verified 2026-12-10 in GSC under domain property `sc-domain:nagdista.com` (covers `volish.nagdista.com`); Bing verification pending.
+**Status:** deployed on 2026-11-28; verified 2026-12-10 in GSC under domain property `sc-domain:nagdista.com` (covers `volish.nagdista.com`); Bing property `nagdista.com` verified 2026-12-10 and `volish.nagdista.com/sitemap.xml` submitted (Processing).
 **Canonical domain:** https://volish.nagdista.com/
 **Sitemap:** https://volish.nagdista.com/sitemap.xml
 **IndexNow key:** `76c5101da7d1c6ad4a579e18a35016d9`
