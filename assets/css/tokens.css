@@ -158,6 +158,23 @@
   --provider-claude: #bc5835;      --provider-claude-soft: #faebe4;
   --state-max: 560px;      /* system states (404, load failure) */
   --bar-h: 64px;
+  /* The expanded sidebar (≥1200px, Phase 2): aliases over the surface
+     ladder, so night follows for free. --rail-offset is the layout shift
+     the rail causes; it stays 0 until the wide band, and splash/start
+     force it back to 0 in shell.css. */
+  --rail-w: 240px;
+  --rail-offset: 0px;
+  --rail-bg: var(--surface);
+  --rail-line: var(--line);
+  --rail-hover: var(--surface-2);
+  --rail-current: var(--brand-soft);
+  /* Right-rail widths on two-column screens: :root defaults are today's
+     values at every width; the ≥1200 overrides below retune them once the
+     sidebar takes its 240px (main columns keep their measure). */
+  --home-rail-w: 320px;
+  --add-shelf-w: 380px;
+  --wallet-rail-w: 340px;
+  --print-side-w: 340px;
   --tab-h: 65px;        /* the phone tab bar: 56px links + 12px padding + 1px line */
   --tab-clear: calc(var(--tab-h) + 29px);   /* page offset: the bar, the raised Add and 10px */
   --tap: 44px;             /* minimum touch target */
@@ -170,6 +187,19 @@
   --z-sheet: 40;           /* side sheets that are not modal */
   --z-toast: 50;           /* toasts, the Undo — above every bar */
   --z-dialog: 60;          /* modal dialogs (they use the top layer anyway) */
+}
+
+/* Wide desktop (≥1200px): the sidebar owns the layout offset and the
+   right rails give back the width it takes (home 320→272, Add shelf
+   380→300, wallet/print 340→280). Tokenising must not retune 1024–1199. */
+@media (min-width: 1200px) {
+  :root {
+    --rail-offset: 240px;
+    --home-rail-w: 272px;
+    --add-shelf-w: 300px;
+    --wallet-rail-w: 280px;
+    --print-side-w: 280px;
+  }
 }
 
 /* Swatch dots in the picker read these, so the hexes live only here. */

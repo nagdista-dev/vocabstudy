@@ -577,9 +577,10 @@
       </section>`;
   }
 
-  /* The three learning groups fill the panel. Progress and the app sit in
-     a quieter band under them on a computer; on a sheet they join the
-     same list. */
+  /* The three learning groups fill the panel (Progress is the Study
+     group's last row since the Phase 2 dedupe). The app group sits in a
+     quieter band under them on a computer; on a sheet it joins the same
+     list. */
   const INDEX_MAIN = ["study", "practice", "library"];
 
   function indexMarkup() {
@@ -614,7 +615,7 @@
       <div class="index-body" id="indexResults">
         <div class="index-groups">
           <div class="index-main">${main.map(indexGroupMarkup)}</div>
-          <aside class="index-rail" aria-label="Progress and the app">
+          <aside class="index-rail" aria-label="The app">
             ${rail.map(indexGroupMarkup)}
             <p class="index-promise">${icon("lock", "icon-sm")}<span>Your words stay on this device. No account, no server, no tracking.</span></p>
           </aside>

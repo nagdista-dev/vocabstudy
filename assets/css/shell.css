@@ -301,6 +301,13 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 }
 .bar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--s-1); }
 
+/* The ≥1200 sidebar (Phase 2, rendered by app.js from VS.indexGroups()).
+   Hidden below its band — the element exists in the DOM but is never an
+   a11y-tree member there (display:none, not just visually off). Geometry
+   and styling land with the ≥1200 rules below in this file. */
+.app-rail { display: none; }
+.rail-nav { display: contents; }
+
 /* Tablet shortcuts (600–1023px): the top bar is filled while the tab bar
    stays the one primary nav — Practice jumps the Menu to its Practice
    group, Articles goes straight to the reading place. Text links in the

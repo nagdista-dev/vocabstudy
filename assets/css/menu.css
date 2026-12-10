@@ -4,7 +4,7 @@
 
 /* ── The Menu: every place, one page ─────────────────────────────
    A floating panel on a computer, a bottom sheet below 1200px. The
-   three learning groups fill the panel; progress and the app itself sit
+   three learning groups fill the panel; the app itself sits
    in a quieter band under them. A native modal gives focus, Escape and
    the dimmed page for free. One search field is the short way through
    the map. */
@@ -92,7 +92,7 @@
   display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--s-5); align-items: start;
 }
-/* The quieter band under the learning groups: progress and the app
+/* The quieter band under the learning groups: the app
    itself on paper, so the map's three doors keep the white surface and
    the eye knows where the utilities live. The promise closes the band
    on one line, as a note rather than a footer. */
@@ -105,8 +105,10 @@
   background: var(--paper);
 }
 @media (min-width: 1200px) {
-  .index-dialog:not([data-searching="true"]) #index-group-progress { grid-column: 1; grid-row: 1; }
-  .index-dialog:not([data-searching="true"]) #index-group-app { grid-column: 2; grid-row: 1; }
+  /* Progress joined the Study group (Phase 2 dedupe), so the quiet band
+     holds only The app group now — it spans the band instead of sitting
+     in the second column beside a group that no longer exists. */
+  .index-dialog:not([data-searching="true"]) #index-group-app { grid-column: 1 / -1; grid-row: 1; }
 }
 .index-group { min-width: 0; }
 .index-group[hidden], .index-link[hidden], .index-empty[hidden] { display: none; }
