@@ -170,7 +170,7 @@
     return html`
       <div class="lib-actions">
         <details class="lib-more">
-          <summary class="btn lib-practise"><span class="lib-play">${icon("play", "icon-sm")}</span>Practise ${icon("chevron-right", "icon-sm lib-chev")}</summary>
+          <summary class="btn lib-practise">${icon("play", "icon-sm")}Practise ${icon("chevron-right", "icon-sm lib-chev")}</summary>
           <div class="lib-more-menu lib-modes-menu">
             <p class="lib-menu-head">Practise ${n === 1 ? "this word" : "these " + n + " words"}</p>
             <div class="lib-modes">
@@ -180,7 +180,7 @@
           </div>
         </details>
         <details class="lib-more">
-          <summary class="btn lib-more-btn" aria-label="Manage this list">${icon("more")}<span class="lib-more-label">Manage</span></summary>
+          <summary class="btn lib-more-btn" aria-label="More actions for this list">${icon("more")}<span class="lib-more-label">More actions</span></summary>
           <div class="lib-more-menu">
             <p class="lib-menu-head">${VS.plural(n, "word")}</p>
             <a class="btn btn-quiet" href="#/share${query() ? "?" + query() : ""}">${icon("share", "icon-sm")} Share these words</a>
@@ -324,10 +324,12 @@
           <ol class="rail-days" aria-label="Answers each day this week">
             ${week.days.map((d) => {
               const n = d.row ? d.row.answered : 0;
-              const day = new Date(d.date + "T12:00:00").toLocaleDateString("en-GB", { weekday: "narrow" });
+              const dayDate = new Date(d.date + "T12:00:00");
+              const code = dayDate.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 2);
+              const dayLong = dayDate.toLocaleDateString("en-GB", { weekday: "long" });
               return html`<li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}" title="${n} answers">
                 <span class="rail-bar"><i style="height:${n ? Math.max(8, Math.round((n / max) * 100)) : 0}%"></i></span>
-                <small>${d.today ? "Today" : day}</small>
+                <small><span aria-hidden="true">${code}</span><span class="sr-only">${dayLong}: ${VS.plural(n, "answer")}${d.today ? ", today" : ""}</span></small>
               </li>`;
             })}
           </ol>
@@ -342,7 +344,6 @@
         <section class="rail-card">
           <div class="rail-head"><h2>Your progress</h2><a href="#/progress">Open ${icon("arrow-right", "icon-sm")}</a></div>
           <dl class="rail-stats">
-            <div><dt>Streak</dt><dd>${t.streak} ${t.streak === 1 ? "day" : "days"}</dd></div>
             <div><dt>Mastered</dt><dd>${t.mastered} / ${t.words}</dd></div>
             <div><dt>Accuracy</dt><dd>${VS.accuracyText(right, answered)}</dd></div>
           </dl>
@@ -469,8 +470,8 @@
                   </div>
                   <!-- Print & PDF in plain sight (it hid in the ⋯ menu): the words on screen, ready for paper. -->
                   <div class="words-head-actions">
-                    <a class="btn" href="#/share${query() ? "?" + query() : ""}">${icon("share", "icon-sm")} Share</a>
-                    <a class="btn" href="#/print/pick${query() ? "?" + query() : ""}">${icon("print", "icon-sm")} Print &amp; PDF</a>
+                    <a class="btn btn-quiet" href="#/share${query() ? "?" + query() : ""}">${icon("share", "icon-sm")} Share</a>
+                    <a class="btn btn-quiet" href="#/print/pick${query() ? "?" + query() : ""}">${icon("print", "icon-sm")} Print &amp; PDF</a>
                   </div>
                 </header>
 

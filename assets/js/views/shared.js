@@ -1885,6 +1885,7 @@
               </span>
             </span>
           </button>
+          ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
           <button class="icon-btn word-row-del" type="button" data-action="word-delete" data-id="${w.id}"
             aria-label="Delete “${w.word}”" title="Delete “${w.word}”">${icon("trash", "icon-sm")}</button>
         </div>`;

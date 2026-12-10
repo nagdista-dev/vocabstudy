@@ -145,7 +145,7 @@ width.
 | Danger | `.btn-danger` (cannot undo) / `.btn-danger-quiet` (a door to it) | loss |
 | Icon | `.icon-btn` | one size, `--tap` square, always with `aria-label` |
 
-`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's filled play-tile action; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `menu.css`, `forms.css`, `word-bits.css`, `ai-bits.css`, `desktop.css`) — a component another screen uses (`.page-head`, `.chip`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout.
+`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's single tonal-surface Practise action, play icon untiled; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `menu.css`, `forms.css`, `word-bits.css`, `ai-bits.css`, `desktop.css`) — a component another screen uses (`.page-head`, `.chip`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout.
 **Choice cards** (`.choice`, `.sense-opt`, `.ar-pick-opt`) are rows you pick
 one of — one border, brand on hover, brand-soft when chosen.
 
@@ -611,7 +611,7 @@ with its `prefers-reduced-transparency` fallback, the studio veil).
 | Streak of right answers | combo pill pulses |
 | Results | arrive with their screen; the title's highlighter draws and a milestone block pops. A perfect retrieval round of 8-19 gets sound and a block only (tier 1, no rain); rain (tier 2) is only for an exceptional perfect round of 20+, a first completed Learn session, a first mastered word, or mastered 25/50; tier 3 waves for mastered 100+. Match perfects never qualify; a mastery rain can still fire after a Match round because it rewards the mastery, not the Match. |
 | Sheets, menus, opened rows | sheet lifts from the bottom edge, a menu scales from its trigger, a row body fades down |
-| Practise / Manage opens | the page and the app bar dim behind one scrim; the menu is the only paper in the light |
+| Practise / More actions opens | the page and the app bar dim behind one scrim; the menu is the only paper in the light |
 | An AI answer arrives | its closed rows cascade 24ms apart; opening one fades its fields down |
 | A word is deleted | the row fades out for 170ms before the list closes the gap |
 | The share sheet | the same bottom-edge arrival as every other sheet |
@@ -623,7 +623,7 @@ with its `prefers-reduced-transparency` fallback, the studio veil).
 
 The screen entrance (`.view-enter`) runs `view-in` with no fill mode. `both`
 would leave the final transform on `.page`, create a stacking context and trap
-the fixed Practise / Manage scrim below the app bar and tab bar. A future
+the fixed Practise / More actions scrim below the app bar and tab bar. A future
 entrance that needs a fill uses `backwards`, never `both`. Where a View
 Transition runs instead, `.view-enter` is stripped for that render (the
 snapshots would otherwise freeze it) and the fallback path is unchanged.

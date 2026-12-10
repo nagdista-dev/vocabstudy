@@ -383,7 +383,7 @@ kbd {
 /* ── Entrance: one quiet fade when a screen changes ──────────────
    No fill mode: once the animation ends, the page must return to
    `transform: none`. A retained identity transform would create a stacking
-   context and trap the Manage scrim below the app bar and tab bar. */
+   context and trap the More actions scrim below the app bar and tab bar. */
 .view-enter { animation: view-in var(--slow) var(--ease); }
 
 /* "A new version is ready" (app.js, after a deploy) */

@@ -93,16 +93,14 @@
 .lib-more-menu .btn { justify-content: flex-start; }
 .lib-more-menu .icon { color: var(--ink-3); }
 
-/* Practise: the list's main action — a filled brand button with a play tile. */
+/* Practise: the list's main action — one tonal surface, play icon untiled. */
 .lib-actions { gap: var(--s-2); }
-.lib-actions .lib-practise { gap: var(--s-2); padding: 0 var(--s-3) 0 6px; border: 0; border-radius: var(--r-md);
+.lib-actions .lib-practise { gap: var(--s-2); padding: 0 var(--s-3); border: 0; border-radius: var(--r-md);
   background: var(--brand-soft); color: var(--brand); font-weight: 600; }
 .lib-actions .lib-practise:hover { filter: brightness(.97); }
-.lib-play { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-sm); background: var(--brand-fill); color: var(--on-brand); }
-.lib-play .icon { width: 14px; height: 14px; color: var(--on-brand); margin-inline-start: 2px; }
 .lib-chev { transform: rotate(90deg); }
 .lib-more[open] > summary .lib-chev { transform: rotate(-90deg); }
-/* Manage: a quiet outlined button with a label on a computer, ⋯ on a phone. */
+/* More actions: a quiet outlined button with a label on a computer, ⋯ on a phone. */
 .lib-actions .lib-more-btn { gap: 6px; color: var(--ink-2); }
 .lib-actions .lib-more-btn:hover { color: var(--ink); }
 .lib-menu-head { margin: 0; padding: var(--s-2) var(--s-2) 6px; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); }
@@ -148,7 +146,7 @@
 .word-list > .btn:hover { background: var(--surface-2); }
 
 .word-row {
-  display: grid; grid-template-columns: minmax(0, 1fr) 44px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 44px 44px;
   align-items: center;
   background: var(--surface); border: 0; border-top: 1px solid var(--line); border-radius: 0;
   transition: background var(--fast);
@@ -225,6 +223,9 @@
   font-style: italic; line-height: 1.5;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+/* Hear sits centred in its 44px column, beside delete — never inside the
+   row's open button, so the two actions never fight. */
+.word-row .speak-btn { justify-self: center; }
 /* Delete is visible without hovering: a row can be removed from the list. */
 .word-row-del {
   justify-self: center; width: 40px; height: 40px; min-width: 40px;
