@@ -592,10 +592,10 @@
           </header>
 
           <nav class="wallet-folders" aria-label="Wallet folders">
-            <a class="chip wallet-folder-chip" href="#/wallet" ${inAll ? VS.raw('aria-current="page"') : ""}>
+            <a class="chip wallet-folder-chip" href="#/wallet" ${inAll ? VS.raw('aria-current="true"') : ""}>
               <span class="wallet-folder-name">All</span><span class="chip-n">${counts.all}</span></a>
             ${folders().map((f) => html`
-              <a class="chip wallet-folder-chip" href="${folderHref(f.id)}" ${st.folder === f.id ? VS.raw('aria-current="page"') : ""}>
+              <a class="chip wallet-folder-chip" href="${folderHref(f.id)}" ${st.folder === f.id ? VS.raw('aria-current="true"') : ""}>
                 <span class="wallet-folder-name" ${arNameAttrs(f.name)}>${f.name}</span><span class="chip-n">${counts.by[f.id] || 0}</span></a>`)}
             <button class="chip wallet-folder-new" type="button" data-action="wallet-folders">
               ${icon("plus", "icon-sm")}<span>New folder</span></button>
@@ -735,7 +735,7 @@
           nav.classList.toggle("is-end", !over || nav.scrollLeft + nav.clientWidth >= nav.scrollWidth - 2);
         };
         const reveal = () => {
-          const current = nav.querySelector('[aria-current="page"]');
+          const current = nav.querySelector('[aria-current="true"]');
           if (!current || nav.scrollWidth <= nav.clientWidth + 1) return;
           const box = nav.getBoundingClientRect();
           const chip = current.getBoundingClientRect();

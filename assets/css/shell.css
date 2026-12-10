@@ -198,7 +198,7 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   .bar-country-name, .bar-country > .icon { display: none; }
 }
 /* Once the name shows, the ISO stamp beside it only repeats it. */
-@container (min-width: 681px) {
+@container (min-width: 680.01px) {
   .bar-country-stamp { display: none; }
 }
 @media (max-width: 599px) {

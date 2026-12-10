@@ -95,7 +95,7 @@ One rule per concern, written once. Screens use them; they never restate them.
   steps aside on a narrow card) and the app bar (`shell.css`:
   `@container (max-width: 680px)` on `.app-bar-inner` — the country name and
   chevron collapse on a narrow tablet bar, the stamp and its full aria-label
-  remain; `@container (min-width: 681px)` — once the name shows, the ISO stamp
+  remain; `@container (min-width: 680.01px)` — once the name shows, the ISO stamp
   beside it hides as a duplicate, the aria-label unchanged). No other
   container widths without a row here. (The first-run
   narrow-phone rule was `max-width: 380px`; screenshot-proved at 375px and
@@ -434,6 +434,10 @@ exception says so in its own comment where it happens.
 
 - A native dialog over the list, never a page route: opening and closing
   keep the learner's scroll place, and focus returns to the triggering row.
+  Browse scroll places are captured trailing-edge (`sessions.js`
+  `trailingCapture`, flushed on pagehide before the save debounce), so the
+  final position — the top included — is never dropped; a reload restores
+  the true last place.
 - One chapter per note kind (mistakes, grammar, related words, sounds);
   languages are separated by whitespace, not rules. Empty chapters keep one
   order: `No definition yet. Add a definition`, `Find a meaning`,

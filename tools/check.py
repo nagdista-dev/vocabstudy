@@ -549,7 +549,7 @@ DESIGN_TOKENS_WARN_ONLY = False
 # documented exceptions in DESIGN.md ("Documented breakpoint exceptions").
 _DESIGN_MEDIA_WIDTHS = {374, 599, 600, 1023, 1024, 1199, 1200}
 _DESIGN_MEDIA_HEIGHTS = {540, 820, 821}
-_DESIGN_CONTAINER_WIDTHS = {420, 680, 681}
+_DESIGN_CONTAINER_WIDTHS = {420, 680, 680.01}
 _DESIGN_LAZY_EXCLUDED = {
     "assets/css/views/print.css", "assets/css/views/word-image.css",
     "assets/css/views/share.css", "assets/css/views/pairs.css",
@@ -632,8 +632,8 @@ def check_design_tokens(errors: list[str]) -> None:
         # Breakpoints: query text before "{" only.
         for m in re.finditer(r"@(media|container)\b([^{]*)\{", text):
             kind, query = m.group(1), m.group(2)
-            for dim in re.finditer(r"(min|max)-(width|height)\s*:\s*(\d+)px", query):
-                edge, axis, width = dim.group(1), dim.group(2), int(dim.group(3))
+            for dim in re.finditer(r"(min|max)-(width|height)\s*:\s*(\d+(?:\.\d+)?)px", query):
+                edge, axis, width = dim.group(1), dim.group(2), float(dim.group(3))
                 if kind == "container":
                     allowed, what = _DESIGN_CONTAINER_WIDTHS, "container-query width"
                 elif axis == "height":
