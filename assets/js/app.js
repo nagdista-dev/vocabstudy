@@ -140,6 +140,12 @@
   VS.onAddressReplace = (url) => {
     const s = String(url || ""), i = s.indexOf("#");
     if (navStack.length && i >= 0) navStack[navStack.length - 1] = s.slice(i);
+    if (i >= 0 && VS.sessions) {
+      try {
+        const h = s.slice(i), p = parse(h);
+        VS.sessions.noteRoute(h, p && p.view);
+      } catch (e) { /* recording the place must never break the rewrite */ }
+    }
   };
   function navDir() {
     const h = location.hash;
@@ -201,6 +207,7 @@
     if (current && current.view.leave) current.view.leave();
     VS.speech.stop();
     current = { name: params.view, view, params };
+    if (VS.sessions) VS.sessions.noteRoute(location.hash, params.view);
     if (view.start) view.start(params);
     /* View Transition for the entering render only (never VS.app.render()):
        scroll-to-top and focus run inside the update callback, so the old
@@ -350,12 +357,20 @@
      model does not change at 1024px. Add is the raised centre tab on
      phones. The Menu holds every other place. Activities hide the bars
      so nothing distracts. */
+  /* Tab hrefs are last-context doors (decision 10): the library filters,
+     wallet folder/search and progress week the learner last stood in —
+     recorded as hashes by VS.sessions.noteRoute — falling back to the
+     bare place on a first visit or with sessions unavailable. Resolved
+     fresh on every renderBar, so no closure can go stale. */
+  const lastHref = (view, fallback) => {
+    try { return (VS.sessions && VS.sessions.lastUrl(view)) || fallback; } catch (e) { return fallback; }
+  };
   const NAV = [
-    { id: "library", label: "Library", icon: "book", href: () => "#/", match: ["library"] },
+    { id: "library", label: "Library", icon: "book", href: () => lastHref("library", "#/"), match: ["library"] },
     { id: "recall", label: "Recall", icon: "review", href: () => "#/recall", match: ["recall"] },
     { id: "add", label: "Add", icon: "plus", href: () => "#/add", match: ["import"] },
-    { id: "wallet", label: "Wallet", icon: "wallet", href: () => "#/wallet", match: ["wallet"] },
-    { id: "progress", label: "Progress", icon: "chart", href: () => "#/progress", match: ["progress"] },
+    { id: "wallet", label: "Wallet", icon: "wallet", href: () => lastHref("wallet", "#/wallet"), match: ["wallet"] },
+    { id: "progress", label: "Progress", icon: "chart", href: () => lastHref("progress", "#/progress"), match: ["progress"] },
   ];
   const BAR_ORDER = ["library", "recall", "add", "wallet", "progress"];
   const TAB_ORDER = ["library", "recall", "add", "wallet", "progress"];
@@ -415,9 +430,12 @@
     const barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar");
     if (barNav) barNav.innerHTML = String(html`${navMarkup(due, kept, "bar")}`);
     if (tabBar) {
-      // The bar changes only when the place or a count does. Anything else
+      // The bar changes only when the place, a count or a tab's last-context
+      // href (decision 10: a filter typed in the library rewrites its own
+      // tab href without leaving the screen) does. Anything else
       // (typing, a setting, a re-render) leaves the links — and focus — alone.
-      const sig = [current.name, current.params.scope || "", due, kept].join("|");
+      const sig = [current.name, current.params.scope || "", due, kept,
+        lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", "")].join("|");
       if (sig !== lastTabSig) {
         tabBar.innerHTML = String(html`${navMarkup(due, kept, "tab")}`);
         // A tab switch is the one moment the bar moves. Re-renders that keep
@@ -937,6 +955,40 @@
     VS.toast(e.target.value.trim() ? "Note saved." : "Note removed.");
   });
 
+  // …and silently while typing (debounced): a refresh or a closed tab
+  // right after writing must not lose the note. The change handler above
+  // still commits on blur and says so; pagehide flushes what the debounce
+  // has not reached yet. Either way the word must still exist.
+  // Residual window, honestly: a note typed <500ms before an immediate
+  // tab close/reload can still be lost, because IndexedDB writes cannot
+  // complete during unload (the same accepted caveat as core/store.js's
+  // pagehide flush) — the visibilitychange flush below covers the common
+  // background/app-switch case while the page is still alive, landing the
+  // write well before any close that follows it.
+  const notePending = {};
+  function flushNote(id) {
+    const pending = notePending[id];
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    delete notePending[id];
+    if (VS.byId && VS.byId[id]) VS.store.setNote(id, pending.value);
+  }
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    const id = t && t.dataset && t.dataset.note;
+    if (!id) return;
+    const pending = notePending[id] || (notePending[id] = { value: "", timer: null });
+    pending.value = t.value;
+    clearTimeout(pending.timer);
+    pending.timer = setTimeout(() => flushNote(id), 500);
+  });
+  window.addEventListener("pagehide", () => {
+    Object.keys(notePending).forEach(flushNote);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") Object.keys(notePending).forEach(flushNote);
+  });
+
   // Close the settings sheet when the backdrop is clicked.
   VS.$("#settings")?.addEventListener("click", (e) => { if (e.target.id === "settings") e.target.close(); });
 
@@ -1082,6 +1134,7 @@
   }
   VS.store.ready.then(async () => {
     applySettings();
+    if (VS.sessions) await VS.sessions.load();   // awaited before the first go(), splash or not (decision 2)
     if (VS.celebrate) VS.celebrate.boot();   // celebration flags: seed silently for existing learners
     VS.store.onChange(() => current && renderBar());
     VS.autofill.resume();                          // words added offline get filled now
@@ -1099,7 +1152,30 @@
     // The reading room's list (403 KB) follows the same way: after the first
     // screen, then the library re-renders so its reading row appears.
     setTimeout(() => { if (VS.loadArticles) VS.loadArticles(); }, 0);
+    /* A share-target landing ("#/…?share-text=…" leaves the hash bare)
+       is explicit, not a cold launch: snapshot it before readShare()
+       consumes the query, and never let the cold restore override it. */
+    const hadShare = ["share-text", "share-title", "share-url"].some((k) => new URLSearchParams(location.search).has(k));
     readShare();
+    /* Cold launch on a bare address: reopen where the learner left off —
+       a browsable place, or an activity that still has its snapshot.
+       Explicit hashes and share targets (readShare above) always win. */
+    try {
+      const bare = location.hash === "" || location.hash === "#/" || location.hash === "#";
+      if (bare && !hadShare && !firstRun() && VS.sessions) {
+        const cand = VS.sessions.lastRouteHash();
+        if (cand) {
+          const p = parse(cand);
+          let take = ["library", "wallet", "articles", "article", "progress"].includes(p.view) ||
+            (p.view === "pairs" && p.mode === "list");
+          if (!take) {
+            const sig = VS.sessions.sigActivity(p.view, p);
+            take = !!(sig && VS.sessions.hasActivity(sig));
+          }
+          if (take) VS.replaceAddress(cand);
+        }
+      }
+    } catch (e) { /* a failed restore just lands on the library, as before */ }
     /* Storage notices persist until dismissed (a 2-second toast is too
        easy to miss when the warning is "words won't be saved"). Memory
        mode wins over the separate-copy notice; at most one bar shows. */

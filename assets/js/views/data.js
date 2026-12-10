@@ -205,8 +205,15 @@
           // once the database holds them (writes are async now, core/db.js).
           // A failed flush reloads back to the last saved state instead:
           // that is coherent, and the toast says the restore didn't stick.
-          VS.store.flush().then((ok) => {
+          VS.store.flush().then(async (ok) => {
             if (!ok) VS.toast("Couldn't save on this device — that restore didn't stick. Try again.");
+            // The merge/replace purge (core/store-library.js) started the
+            // deletes; await it again so they land before the reload can
+            // cut the page off mid-transaction. Idempotent. Merges purge
+            // sessions only (decision 16); only a replace purges all.
+            if (mode === "merge") {
+              if (VS.sessions && VS.sessions.purgeSessionsOnly) await VS.sessions.purgeSessionsOnly();
+            } else if (VS.sessions && VS.sessions.purgeAll) await VS.sessions.purgeAll();
             setTimeout(() => location.reload(), ok ? 0 : 6000);
           });
         });

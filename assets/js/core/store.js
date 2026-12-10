@@ -533,6 +533,7 @@
       VS.removeWords(ids);
       destructiveSeq = persistSeq + 1; // Start over is the deliberate whole-library delete (next scheduled flush)
       save();
+      VS.sessions?.purgeAll?.();   // kv sessions/browse/drafts go with the library (decision 16)
       VS.celebrate?.reseed?.();
       return ids.length;
     },

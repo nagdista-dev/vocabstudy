@@ -17,6 +17,8 @@
       let data;
       try { data = JSON.parse(text); } catch (e) { return false; }
       if (!data || (data.app !== "volish" && data.app !== "vocabstudy") || typeof data.words !== "object") return false;
+      VS.sessions?.purgeSessionsOnly?.();   // merging may remap ids: saved rounds no longer name real words
+      if (VS.db && VS.db.kvDelPrefix) VS.db.kvDelPrefix("importAiDraft");   // its rows were read against the pre-merge library
       // A word with the same meaning may have another id here (an old backup,
       // or its first meaning was deleted). A word whose meaning is new gets the
       // id it will have in this library — possibly a variant — and its progress
@@ -151,6 +153,7 @@
       if (!VS.store._ACCENTS.includes(VS.store._state().settings.accent)) VS.store._state().settings.accent = "blue";
       VS.store._allowDestructiveFlush();   // replacing the state may legitimately empty the library
       VS.store._save();
+      VS.sessions?.purgeAll?.();   // the replaced library's sessions/browse/drafts must not survive (decision 16)
       VS.celebrate?.reseed?.();
       return true;
     },
@@ -480,6 +483,7 @@
       }));
       VS.store._clearUndo();
       VS.store._save();
+      VS.sessions?.purgeSessionsOnly?.();   // progress is gone: saved rounds' answer guards would lie
       VS.celebrate?.reseed?.();
     },
   });

@@ -33,14 +33,25 @@
     ["cards", "Cut-out cards", "Double-sided flashcards"],
   ];
   const SHOW = [["ipa", "IPA"], ["definition", "Definition"], ["example", "Example"], ["arabic", "Arabic"], ["notes", "My notes"]];
+  const LAYOUT_VALUES = LAYOUTS.map((l) => l[0]);
+  const SHOW_KEYS = SHOW.map((s) => s[0]);
+  const LEVELS = ["all", "A", "B", "C"];
+  const ORDERS = ["file", "az", "random", "weakest"];
+  const LIMITS = ["all", "10", "20", "30", "50"];
+  const DIRS = ["en", "ar"];
+  const SIZES = ["small", "normal", "large"];
 
-  // Options persist while the app is open, so you can tweak and re-print.
-  const opts = {
+  // Options persist while the app is open, so you can tweak and re-print,
+  // and across visits in the printOpts kv draft (decision 17) — except
+  // source/query, which stay route-owned (fromRoute sets them per entry).
+  const blankOpts = () => ({
     source: "all", query: "", level: "all", type: "all", order: "file", limit: "all",
     layout: "sheet", direction: "en", size: "normal", nameLine: true, answers: true,
     show: new Set(["ipa", "definition", "example", "arabic", "notes"]),
-  };
+  });
+  const opts = blankOpts();
   let lastRoute = "";
+  let routeLayoutAtEntry = "";   // valid layout carried by this entry's route, if any
   let listening = false;
   let watching = false;
 
@@ -53,7 +64,136 @@
     // Opening Print on its own starts with the whole library; a scope in the
     // route (recall, tricky, today, new, pick) still wins.
     opts.source = { pick: "pick", recall: "due", tricky: "tricky", today: "today", new: "new" }[p.scope] || "all";
-    if (p.layout && LAYOUTS.some((l) => l[0] === p.layout)) opts.layout = p.layout;
+    // A layout carried by this entry's route is explicit intent (a link);
+    // a persisted layout arriving later must not clobber it (see below).
+    routeLayoutAtEntry = p.layout && LAYOUT_VALUES.includes(p.layout) ? p.layout : "";
+    if (routeLayoutAtEntry) opts.layout = routeLayoutAtEntry;
+  }
+
+  /* ── Print-options draft (core/sessions.js VS.draft, decision 17) ──
+     source/query never persist. The load is kicked once, from the first
+     render (this file is lazy-loaded on the first print visit, after
+     sessions.js). A landing applies only onto an untouched entry:
+     VS.draft's touched gate inside load, plus optsTouched here, set by
+     every save before the load can land. If the load lands while
+     another view is current, the cached copy applies at the next print
+     render instead. Type membership is checked against the live word
+     types at apply time (stale → "all"); layout applies only when this
+     entry's route carried none. Applying never saves. */
+  const PRINT_OPTS_KEY = "printOpts";
+  let printOptsCache;   // undefined: not landed · null: nothing usable stored
+  let printOptsStarted = false, printOptsApplied = false, printEpoch = 0;
+  let optsTouched = false;
+
+  /* Pure shape check: returns a sanitized partial (only the fields that
+     validate; source/query are never copied). Enum fields outside their
+     lists, and wrong-typed fields, are omitted so the live value stands.
+     Booleans coerce strictly (=== true). show keeps known keys only,
+     deduped, possibly empty. Type is shape-checked here; pass liveTypes
+     to also map a stale type to "all". Non-plain data returns false, so
+     VS.draft.load deletes the corrupt draft. */
+  function validatePrintOpts(data, liveTypes) {
+    if (!data || typeof data !== "object" || Array.isArray(data)) return false;
+    const out = {};
+    if (typeof data.level === "string" && LEVELS.includes(data.level.slice(0, 10))) out.level = data.level.slice(0, 10);
+    if (typeof data.type === "string" && data.type.slice(0, 60)) {
+      const t = data.type.slice(0, 60);
+      out.type = t !== "all" && Array.isArray(liveTypes) && !liveTypes.includes(t) ? "all" : t;
+    }
+    if (ORDERS.includes(data.order)) out.order = data.order;
+    const lim = typeof data.limit === "number" ? String(data.limit) : data.limit;
+    if (LIMITS.includes(lim)) out.limit = lim;
+    if (LAYOUT_VALUES.includes(data.layout)) out.layout = data.layout;
+    if (DIRS.includes(data.direction)) out.direction = data.direction;
+    if (SIZES.includes(data.size)) out.size = data.size;
+    if (Object.prototype.hasOwnProperty.call(data, "nameLine")) out.nameLine = data.nameLine === true;
+    if (Object.prototype.hasOwnProperty.call(data, "answers")) out.answers = data.answers === true;
+    if (Array.isArray(data.show)) {
+      const seen = new Set(), show = [];
+      data.show.forEach((v) => {
+        if (typeof v === "string" && SHOW_KEYS.includes(v) && !seen.has(v)) { seen.add(v); show.push(v); }
+      });
+      out.show = show;
+    }
+    return out;
+  }
+
+  /* The stored shape: scalars copied, show as an array, and never
+     source/query (route-owned). */
+  function snapshotPrintOpts(source) {
+    const o = source && typeof source === "object" ? source : opts;
+    return {
+      level: o.level, type: o.type, order: o.order, limit: o.limit,
+      layout: o.layout, direction: o.direction, size: o.size,
+      nameLine: o.nameLine, answers: o.answers,
+      show: o.show instanceof Set ? [...o.show] : (Array.isArray(o.show) ? o.show.slice() : []),
+    };
+  }
+
+  function savePrintOpts() {
+    optsTouched = true;
+    if (!VS.draft) return;
+    try {
+      VS.draft.touch(PRINT_OPTS_KEY);
+      VS.draft.set(PRINT_OPTS_KEY, snapshotPrintOpts(opts));
+    } catch (e) { /* a lost save loses nothing else */ }
+  }
+
+  function liveTypesOf() {
+    try { return [...new Set(VS.allWords().map((w) => w.type))].sort(); } catch (e) { return null; }
+  }
+
+  function applyPrintOpts(data) {
+    const clean = validatePrintOpts(data, liveTypesOf());
+    if (!clean) return false;
+    if (clean.layout !== undefined && !routeLayoutAtEntry) opts.layout = clean.layout;
+    ["level", "type", "order", "limit", "direction", "size", "nameLine", "answers"].forEach((k) => {
+      if (clean[k] !== undefined) opts[k] = clean[k];
+    });
+    if (clean.show !== undefined) opts.show = new Set(clean.show);
+    return true;
+  }
+
+  function tryApplyPrintOpts() {
+    if (printOptsApplied || optsTouched) return false;
+    if (!printOptsCache || typeof printOptsCache !== "object") return false;
+    printOptsApplied = applyPrintOpts(printOptsCache);
+    return printOptsApplied;
+  }
+
+  const printCurrent = () => {
+    try { return VS.app.current() === "print"; } catch (e) { return false; }
+  };
+
+  function fetchPrintOpts() {
+    if (!VS.draft || printOptsStarted) return;
+    printOptsStarted = true;
+    const epoch = printEpoch;
+    try {
+      VS.draft.load(PRINT_OPTS_KEY, (data) => {
+        const v = validatePrintOpts(data);
+        if (v && epoch === printEpoch && printOptsCache === undefined) printOptsCache = v;
+        return v;
+      }).then((data) => {
+        if (epoch !== printEpoch) return;
+        if (!data) {
+          if (printOptsCache === undefined && !optsTouched) printOptsCache = null;
+          return;
+        }
+        if (printCurrent() && tryApplyPrintOpts()) VS.app.render();
+      }).catch(() => { if (epoch === printEpoch && printOptsCache === undefined) printOptsStarted = false; });
+    } catch (e) { printOptsStarted = false; }
+  }
+
+  /* A purge (Start over / restore) deletes the draft; forget the cache
+     and reset to defaults so a late landing cannot resurrect it. */
+  if (VS.sessions && VS.sessions.onPurge) {
+    VS.sessions.onPurge(() => {
+      printEpoch++;
+      printOptsCache = undefined; printOptsStarted = false; printOptsApplied = false;
+      optsTouched = false; routeLayoutAtEntry = ""; lastRoute = "";
+      Object.assign(opts, blankOpts());
+    });
   }
 
   /* ── Choosing the words ─────────────────────────────────────── */
@@ -508,6 +648,7 @@
     } else if (t.dataset.printSelect) {
       opts[t.dataset.printSelect] = t.value;
     } else return;
+    savePrintOpts();
     VS.app.render();
   }
 
@@ -517,6 +658,8 @@
 
     render(p) {
       fromRoute(p);
+      fetchPrintOpts();
+      tryApplyPrintOpts();   // a load that landed while away applies here, untouched entries only
       const words = pickWords();
       const name = LAYOUTS.find((l) => l[0] === opts.layout)[1];
       return html`
@@ -549,9 +692,15 @@
     },
 
     actions: {
-      "print-opt"(el) { opts[el.dataset.name] = el.dataset.value; VS.app.render(); },
+      "print-opt"(el) { opts[el.dataset.name] = el.dataset.value; savePrintOpts(); VS.app.render(); },
       "print-now"() { window.print(); },
       "pdf-download"(el) { downloadPdf(el); },
     },
+  };
+
+  VS._printOpts = {
+    key: PRINT_OPTS_KEY, validate: validatePrintOpts, snapshot: snapshotPrintOpts,
+    current: () => snapshotPrintOpts(opts),
+    flags: () => ({ touched: optsTouched, applied: printOptsApplied, started: printOptsStarted, routeLayout: routeLayoutAtEntry }),
   };
 })();

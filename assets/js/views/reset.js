@@ -173,6 +173,7 @@
         VS.speech.stop();
         VS.store.startOver();
         await VS.store.flush();   // the deletion must land before we say it did
+        if (VS.sessions && VS.sessions.purgeAll) await VS.sessions.purgeAll();   // ditto the kv purge startOver started (idempotent)
         VS.capture = null;
         VS.app.applySettings();
         VS.toast(backupHow === "downloaded"

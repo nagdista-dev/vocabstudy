@@ -6,6 +6,13 @@
 (function () {
   "use strict";
 
+  /* Last-context doors (decision 10), resolved when the Menu opens: the
+     library filters, wallet folder/search, progress week and articles
+     shelf the learner last stood in, else the bare place. */
+  const lastHref = (view, fallback) => {
+    try { return (VS.sessions && VS.sessions.lastUrl(view)) || fallback; } catch (e) { return fallback; }
+  };
+
   function indexOn() {
     const p = VS.app.params();
     return {
@@ -61,11 +68,11 @@
       {
         id: "study", title: "Study",
         links: [
-          { id: "library", label: "Library", detail: "Your plan, and every word", icon: "book", href: "#/", on: on.library, keywords: "library words home today plan start dashboard مكتبة اليوم" },
+          { id: "library", label: "Library", detail: "Your plan, and every word", icon: "book", href: lastHref("library", "#/"), on: on.library, keywords: "library words home today plan start dashboard مكتبة اليوم" },
           { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due now` : "Nothing due — come back tomorrow", icon: "review", href: "#/recall", on: on.recall, count: t.due, keywords: "recall review due spaced repetition revision مراجعة تذكر" },
           { id: "quick", label: "5-minute review", detail: "The ten words that matter most", icon: "bolt", href: "#/quick", on: on.quick, keywords: "quick 5 five minute short review bolt مراجعة سريعة" },
           { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready for today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards", href: "#/new/cards", on: on.learn, keywords: "learn new words cards study flashcard تعلم كلمات جديدة" },
-          { id: "articles", label: "Articles", detail: articles ? `${articles} articles, by topic` : "Real articles, by topic", icon: "read", href: "#/articles", on: on.articles, keywords: "articles read reading library texts مقالات قراءة" },
+          { id: "articles", label: "Articles", detail: articles ? `${articles} articles, by topic` : "Real articles, by topic", icon: "read", href: lastHref("articles", "#/articles"), on: on.articles, keywords: "articles read reading library texts مقالات قراءة" },
         ],
       },
       ...(t.words ? [{
@@ -76,7 +83,7 @@
         id: "library", title: "Library",
         links: [
           { id: "add", label: "Add words", detail: "Type a word, or bring a list", icon: "plus", href: "#/add", on: on.add, keywords: "add import paste upload file csv tsv excel إضافة كلمات" },
-          { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words saved from examples", icon: "wallet", href: "#/wallet", on: on.wallet, count: kept, keywords: "wallet saved keep examples محفظة" },
+          { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words saved from examples", icon: "wallet", href: lastHref("wallet", "#/wallet"), on: on.wallet, count: kept, keywords: "wallet saved keep examples محفظة" },
           { id: "pairs", label: "Words you mix up", detail: pairsKept ? `${VS.plural(pairsKept, "pair")} saved with the difference` : "The difference, kept where you can find it", icon: "swap", href: "#/pairs", on: on.pairs, count: pairsKept, keywords: "confusing pairs words you mix up difference compare affect effect فرق كلمتين تلخبط بينهم تشابه مقارنة" },
           { id: "print", label: "Print & PDF", detail: "A worksheet, test or list", icon: "print", href: "#/print/pick", on: on.print, keywords: "print pdf worksheet test list paper طباعة" },
           { id: "share", label: "Share words", detail: "Send a list to a friend", icon: "share", href: "#/share", on: on.share, keywords: "share send link qr csv message friend مشاركة" },
@@ -86,7 +93,7 @@
       {
         id: "progress", title: "Progress",
         links: [
-          { id: "progress", label: "Progress", detail: "Your week, charts and memory boxes", icon: "chart", href: "#/progress", on: on.progress, keywords: "progress charts memory boxes streak statistics week weekly report saturday friday تقدم إحصائيات أسبوع تقرير" },
+          { id: "progress", label: "Progress", detail: "Your week, charts and memory boxes", icon: "chart", href: lastHref("progress", "#/progress"), on: on.progress, keywords: "progress charts memory boxes streak statistics week weekly report saturday friday تقدم إحصائيات أسبوع تقرير" },
         ],
       },
       {

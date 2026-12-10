@@ -1,6 +1,6 @@
 # VOLISH — feature sheet
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-10
 **Canonical URL:** https://vocabstudy.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Nagdista (https://nagdista.com/)
@@ -28,6 +28,11 @@ progress, tags, backup and themes.
 - Personal sentences checked on the device for the word, sentence
   completeness, copying and the 112 traps.
 - CEFR level and Arabic dialect shape the meanings and examples.
+- Reopening the app from its icon returns to the last screen, including a
+  mid-round activity whose round is still valid. Shared, backup, reset and
+  transfer screens never auto-restore.
+- The reading room keeps shelf and scroll place; an article reopens at the same
+  paragraph, even after a text-size change. Scroll places are kept up to 30 days.
 
 ## Activities
 
@@ -38,6 +43,18 @@ progress, tags, backup and themes.
 - Spelling, matching, Use it (write a sentence), Speak, and extra practice
   for tricky words.
 - Study cards can start with the English word or the Arabic meaning.
+- Cards, recall, quiz, spelling, writing, speaking and matching rounds resume
+  after a refresh, navigating away and back, or closing and reopening the app:
+  same words and order, at the same word, no answered word asked or graded again.
+- Typed but unsubmitted answers (recall, spelling, writing), hints and tries are
+  kept, as are the results screen and its practise-mistakes set after a refresh.
+- A revealed answer is never restored revealed: recall and cards reopen on
+  the question side, and hints used stay charged.
+- Undo works within the visit in which the answer was made, including
+  navigating away and back in the same tab session. After a full restart,
+  the undo offer is gone.
+- Daily rounds (recall, quick, new words and today's plan) expire
+  overnight. Other rounds and drafts are kept for up to 7 days.
 
 ## Capture
 
@@ -52,6 +69,11 @@ progress, tags, backup and themes.
 - Build a complete card with ChatGPT, Claude or Gemini: the app writes the
   prompt, the learner pastes the answer back, reviews every field, then adds.
 - Duplicate and spelling checks before a word becomes a lesson.
+- Add-words drafts survive a refresh. With-AI drafts are kept per mode
+  (words, topic and Arabic separately, so switching modes does not discard
+  them), including the pasted answer, edited cards and wizard step.
+- From-text keeps the passage, tapped words and source; the one-word form keeps
+  its fields. Drafts clear on success, stay on duplicate/needs-Arabic errors.
 
 ## Wallet: save now, study later
 
@@ -65,6 +87,7 @@ progress, tags, backup and themes.
 - Up to 300 saved words.
 - The wallet is content, not progress: it survives “Reset progress”, travels
   in the backup, and merges by word.
+- Search text is in the address, and the scroll place is kept on return.
 
 ## Print and PDF
 
@@ -81,7 +104,8 @@ Seven A4 layouts, drawn on the device, Arabic included, working offline:
 Sources include any filtered list, words due today, tricky words, today's
 words, new words, or the whole library. Options include level and type
 filters, order, word limit, English-to-Arabic or Arabic-to-English direction,
-and which fields appear.
+and which fields appear. Print setup is kept for 7 days after the last
+change.
 
 ## Card images and sharing
 
@@ -93,6 +117,9 @@ and which fields appear.
 - Nothing passes through a server: the words live after the `#` in the link.
 - The receiver sees the list first and can add the words, skip known ones, or
   save them to the wallet's Shared folder.
+- The share composer keeps picks, title, note and options across a refresh for
+  the same list link; a received list keeps picks, tag and Arabic choice across a
+  refresh of the same link. Both clear once the words are added or kept.
 - “Share VOLISH” sends the app link with a short message.
 
 ## Community and feedback
@@ -126,6 +153,7 @@ and which fields appear.
   words without the rain. All celebration copy is English, like the rest
   of the interface.
 - Study time measures time inside activities, not time with the tab open.
+- Progress keeps the week shown and its scroll place on return.
 
 ## Tags, notes and filters
 
@@ -138,6 +166,12 @@ and which fields appear.
   level. Filters live in the address, so a filtered list is bookmarkable.
 - Notes, memory hooks, similar words, opposites and collocations per word.
 - Editing a word keeps its progress.
+- The library keeps the number of rows shown and the scroll place on
+  return.
+- Unsaved Edit changes and pasted AI answers survive closing the card and refresh;
+  reopening Edit restores them unless the word changed elsewhere meanwhile (then
+  discarded). Saving, cancelling or deleting clears the draft.
+- Notes save as the learner types (debounced) and on leaving the box.
 
 ## Themes and settings
 
@@ -169,6 +203,10 @@ and which fields appear.
 - Reset progress only, or start over after saving a backup.
 - The app loads no third-party code: fonts, the PDF maker, QR libraries and the
   frequency list ship with it.
+- Rounds, drafts and scroll places live only in the device's local
+  database, never in backups, exports or links. Start over and a replace
+  restore erase them.
+- In a browser with no database available, they last only for that visit.
 
 ## AI, stated accurately
 

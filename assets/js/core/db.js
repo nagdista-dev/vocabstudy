@@ -7,7 +7,7 @@
    one IndexedDB database with one object store per kind of record.
 
        store          keyPath   record
-       kv             "key"     { key, value }            small values owned by a screen (the pair draft)
+       kv             "key"     { key, value }            small values owned by a screen (pair draft, sessions, form drafts)
        meta           "key"     { key, value }            settings, streak, today, done, best, articles…
        library        "_id"     the learner's word fields + { _id, seq }
        progress       "id"      { id, box, due, right, wrong }
@@ -472,6 +472,23 @@
       await withDb("readwrite", ["kv"], (tx) => { tx.objectStore("kv").delete(key); });
     } catch (e) { /* nothing to clean up */ }
   }
+  /* Delete every kv row whose key starts with prefix (per-word drafts
+     like "wordEditDraft:<id>" have no single key to delete). Keys are
+     collected in one readonly pass, then deleted in one write pass —
+     same swallow-errors contract as kvDel. */
+  async function kvDelPrefix(prefix) {
+    if (!VS.db.available) return;
+    if (typeof prefix !== "string" || !prefix) return;
+    try {
+      const keys = await withDb("readonly", ["kv"], (tx) => request(tx.objectStore("kv").getAllKeys()));
+      const hits = (keys || []).filter((k) => typeof k === "string" && k.startsWith(prefix));
+      if (!hits.length) return;
+      await withDb("readwrite", ["kv"], (tx) => {
+        const store = tx.objectStore("kv");
+        hits.forEach((k) => store.delete(k));
+      });
+    } catch (e) { /* nothing to clean up */ }
+  }
 
   /* Probe writability once: some private modes open the database
      happily and refuse the first write. */
@@ -495,7 +512,7 @@
         return false;
       }
     })(),
-    loadAll, applyDiff, kvGet, kvSet, kvDel,
+    loadAll, applyDiff, kvGet, kvSet, kvDel, kvDelPrefix,
     toRecords, toState, fingerprintMap, emptyFingerprints, diffRecords,
     META_KEYS, STORES, DIFF_STORES, DB_NAME, LEGACY_DB_NAME,
   };

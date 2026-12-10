@@ -299,8 +299,9 @@
       "qr-merge"() {
         if (!VS.store.mergeJSON(s.ready.text)) { VS.toast("Nothing was added — the words from the other device didn't arrive whole. Try the move again."); return; }
         VS.toast("Merged. Your words are on this device now.");
-        VS.store.flush().then((ok) => {
+        VS.store.flush().then(async (ok) => {
           if (!ok) VS.toast("Couldn't save on this device — that merge didn't stick. Try again.");
+          if (VS.sessions && VS.sessions.purgeSessionsOnly) await VS.sessions.purgeSessionsOnly();   // merge: sessions only (decision 16)
           setTimeout(() => location.reload(), ok ? 0 : 6000);
         });
       },
@@ -314,8 +315,9 @@
         if (!yes) return;
         if (!VS.store.importJSON(payload)) { VS.toast("Nothing changed — the words from the other device didn't arrive whole. Try the move again."); return; }
         VS.toast("Replaced. This device now matches the other one.");
-        VS.store.flush().then((ok) => {
+        VS.store.flush().then(async (ok) => {
           if (!ok) VS.toast("Couldn't save on this device — that replacement didn't stick. Try again.");
+          if (VS.sessions && VS.sessions.purgeAll) await VS.sessions.purgeAll();   // purge deletes land before the reload (idempotent)
           setTimeout(() => location.reload(), ok ? 0 : 6000);
         });
       },

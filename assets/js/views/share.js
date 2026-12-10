@@ -30,6 +30,87 @@
   ];
   let s = null;        // the send screen's state
 
+  /* ── Form drafts (core/sessions.js VS.draft) ─────────────────────
+     Send is gated by the entry context (the chosen ids + filter it was
+     opened with), receive by a fingerprint of the link payload. Loads
+     land async and are applied only onto an untouched, still-current
+     entry; the caches below are load-once, and every save writes the
+     cache as well as the store, so leaving and coming back in the same
+     page lifetime restores without a flicker. Neither draft holds the
+     encoded payload/link: send rebuilds it (relink) and receive
+     re-decodes it. */
+  const SEND_DRAFT_KEY = "shareSendDraft";
+  const RECEIVE_DRAFT_KEY = "sharedReceiveDraft";
+  const isPlainDraft = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const draftStr = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
+  let sendToken = 0, receiveToken = 0, draftEpoch = 0;
+  let sendDraftCache, sendDraftStarted = false;
+  let receiveDraftCache, receiveDraftStarted = false, receiveDraftApplied = 0;
+  const fingerprintOf = (payload) => {
+    const text = String(payload || "");
+    let hash = 5381;
+    for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) | 0;
+    return text.length + "." + (hash >>> 0).toString(16);
+  };
+  /* The entry context freshSend derived, hashed whole so long
+     selections never collide on a truncated tail: the chosen ids as a
+     sorted multiset (duplicates count, exactly as freshSend keeps
+     them), the filter through VS.filters parse/query (param order and
+     defaults collapse), and the freshSend bucket — chosen/list/all
+     from the raw filter's truthiness, the distinction canonicalisation
+     would erase (status=all is a "list" entry, "" is not). */
+  function shareContextKey(state) {
+    const st = state || s;
+    const ids = st && Array.isArray(st.ids) ? st.ids : [];
+    const idsPart = ids.slice().sort().join(",");
+    const rawFilter = st && typeof st.filter === "string" ? st.filter : "";
+    let filterPart = rawFilter;
+    try { if (VS.filters && VS.filters.parse && VS.filters.query) filterPart = VS.filters.query(VS.filters.parse(filterPart)); } catch (e) { /* keep the raw filter */ }
+    const bucket = ids.length ? "chosen" : rawFilter ? "list" : "all";
+    return fingerprintOf(idsPart + "|" + filterPart + "|" + bucket);
+  }
+  const SEND_SOURCES = ["chosen", "list", "all", "new", "learning", "mastered"];
+  function validateSendDraft(data) {
+    if (!isPlainDraft(data) || typeof data.contextKey !== "string") return false;
+    const inc = isPlainDraft(data.inc) ? data.inc : {};
+    const picked = Array.isArray(data.picked)
+      ? data.picked.filter((id) => typeof id === "string").slice(0, 1000) : [];
+    return {
+      contextKey: data.contextKey.slice(0, 2000),
+      source: SEND_SOURCES.includes(data.source) ? data.source : "all",
+      tag: draftStr(data.tag, 100),
+      search: draftStr(data.search, 500),
+      picked,
+      title: draftStr(data.title, 500),
+      note: draftStr(data.note, 500),
+      inc: { a: inc.a === true, d: inc.d === true, p: inc.p === true, c: inc.c === true },
+      wordsOnly: data.wordsOnly === true,
+    };
+  }
+  function validateReceiveDraft(data) {
+    if (!isPlainDraft(data)) return false;
+    const picked = [], seen = new Set();
+    if (Array.isArray(data.picked)) data.picked.forEach((i) => {
+      if (Number.isInteger(i) && i >= 0 && !seen.has(i) && picked.length < 1000) { seen.add(i); picked.push(i); }
+    });
+    return { fingerprint: draftStr(data.fingerprint, 100), picked, tag: draftStr(data.tag, 100), useAr: data.useAr !== false };
+  }
+  const viewIs = (name) => {
+    try { return !VS.app || !VS.app.current || VS.app.current() === name; } catch (e) { return true; }
+  };
+  function renderIfCurrent(name) { if (viewIs(name) && VS.app && VS.app.render) VS.app.render(); }
+  /* A purge must not leave a late landing able to resurrect a draft:
+     bump both entry tokens and the draft epoch (loads kicked before
+     the purge captured the old epoch and discard their snapshot), and
+     forget the caches. */
+  if (VS.sessions && VS.sessions.onPurge) {
+    VS.sessions.onPurge(() => {
+      sendToken++; receiveToken++; draftEpoch++;
+      sendDraftCache = undefined; sendDraftStarted = false;
+      receiveDraftCache = undefined; receiveDraftStarted = false; receiveDraftApplied = 0;
+    });
+  }
+
   function freshSend(params) {
     const q = new URLSearchParams(params.query || "");
     const ids = (q.get("ids") || "").split(",").map((x) => x.trim()).filter((id) => VS.byId[id]);
@@ -57,6 +138,62 @@
     if (s.tag !== "all") f.tag = s.tag;
     f.sort = "az";
     return VS.filters.apply(VS.allWords(), f);
+  }
+
+  /* ── Send draft ────────────────────────────────────────────────── */
+  function saveSendDraft() {
+    if (!VS.draft || !s) return;
+    VS.draft.touch(SEND_DRAFT_KEY);
+    const inc = s.inc || {};
+    const data = {
+      contextKey: shareContextKey(s),
+      source: draftStr(String(s.source || ""), 100),
+      tag: draftStr(String(s.tag || ""), 100),
+      search: draftStr(String(s.search || ""), 500),
+      picked: [...s.picked].filter((id) => typeof id === "string").slice(0, 1000),
+      title: draftStr(String(s.title || ""), 500),
+      note: draftStr(String(s.note || ""), 500),
+      inc: { a: inc.a === true, d: inc.d === true, p: inc.p === true, c: inc.c === true },
+      wordsOnly: s.wordsOnly === true,
+    };
+    sendDraftCache = data;
+    VS.draft.set(SEND_DRAFT_KEY, data);
+  }
+  /* Put a validated draft onto the fresh state. Picks survive only
+     where the restored source/tag still offers them (pool() before
+     the search box narrows anything) and the word still exists. */
+  function applySendDraftData(raw) {
+    const data = validateSendDraft(raw);
+    if (!data || !s || data.contextKey !== shareContextKey(s)) return false;
+    s.source = data.source; s.tag = data.tag; s.search = data.search;
+    s.title = data.title; s.note = data.note;
+    s.inc = { a: data.inc.a, d: data.inc.d, p: data.inc.p, c: data.inc.c };
+    s.wordsOnly = data.wordsOnly;
+    const poolIds = new Set();
+    pool().forEach((w) => { if (w && w.id && VS.byId && VS.byId[w.id]) poolIds.add(w.id); });
+    s.picked = new Set(data.picked.filter((id) => poolIds.has(id)));
+    return true;
+  }
+  function fetchSendDraft() {
+    if (!VS.draft || sendDraftCache !== undefined || sendDraftStarted) return;
+    sendDraftStarted = true;
+    const epoch = draftEpoch;
+    VS.draft.load(SEND_DRAFT_KEY, (data) => {
+      const v = validateSendDraft(data);
+      if (v && epoch === draftEpoch && sendDraftCache === undefined) sendDraftCache = v;
+      return v;
+    }).then((data) => {
+      if (epoch !== draftEpoch) return;
+      if (!data) {
+        if (sendDraftCache === undefined && !VS.draft.wasTouched(SEND_DRAFT_KEY)) sendDraftCache = null;
+        return;
+      }
+      /* A rapid re-entry may have replaced s since the kick; the
+         contextKey/touched/view gates below decide against the entry
+         now on screen, so its draft is not lost with the old token. */
+      if (!s || VS.draft.wasTouched(SEND_DRAFT_KEY) || !viewIs("share")) return;
+      if (applySendDraftData(data)) { relink(); renderIfCurrent("share"); }
+    }).catch(() => { if (sendDraftCache === undefined) sendDraftStarted = false; });
   }
   const shown = () => {
     const q = s.search.trim().toLowerCase();
@@ -282,14 +419,23 @@
   let r = null;        // the receive screen's state
 
   function freshReceive(params) {
+    receiveToken++;
+    const token = receiveToken;
     const q = new URLSearchParams(params.query || "");
-    r = { payload: q.get("d") || "", list: null, err: "", picked: new Set(), tag: "", useAr: true, done: null };
-    VS.share.decode(r.payload).then((list) => {
+    const payload = q.get("d") || "";
+    r = { payload, fingerprint: fingerprintOf(payload), list: null, err: "", picked: new Set(), tag: "", useAr: true, done: null };
+    fetchReceiveDraft();
+    VS.share.decode(payload).then((list) => {
+      if (token !== receiveToken) return;   // a newer entry owns the screen now
       r.list = list;
       r.tag = list.title || (list.from ? "From " + list.from : "Shared");
       list.words.forEach((w, i) => { if (!mine(w)) r.picked.add(i); });
+      tryApplyReceiveDraft(token, false);
       if (VS.app.current() === "shared") VS.app.render();
-    }).catch((e) => { r.err = e.message || "broken"; if (VS.app.current() === "shared") VS.app.render(); });
+    }).catch((e) => {
+      if (token !== receiveToken) return;
+      r.err = e.message || "broken"; if (VS.app.current() === "shared") VS.app.render();
+    });
   }
   /* A shared word is already yours when the library has the same English word
      with the same Arabic meaning. Without Arabic on either side there is no
@@ -301,6 +447,61 @@
     const ar = VS.arKey(w.arabic);
     return !ar || twins.some((x) => VS.arKey(x.arabic) === ar);
   };
+
+  /* ── Receive draft ───────────────────────────────────────────────
+     r.picked holds indices into the decoded list, so the draft stores
+     those indices (into the raw list, before the already-yours
+     filtering — mine() at apply time stays authoritative). */
+  function saveReceiveDraft() {
+    if (!VS.draft || !r || !r.list || r.done) return;
+    VS.draft.touch(RECEIVE_DRAFT_KEY);
+    const data = {
+      fingerprint: r.fingerprint || fingerprintOf(r.payload || ""),
+      picked: [...r.picked].filter((i) => Number.isInteger(i)).sort((a, b) => a - b).slice(0, 1000),
+      tag: draftStr(String(r.tag || ""), 100),
+      useAr: r.useAr !== false,
+    };
+    receiveDraftCache = data;
+    VS.draft.set(RECEIVE_DRAFT_KEY, data);
+  }
+  function clearReceiveDraft() {
+    receiveDraftCache = null;
+    if (VS.draft) VS.draft.del(RECEIVE_DRAFT_KEY);
+  }
+  function tryApplyReceiveDraft(token, fromLoad) {
+    if (token !== receiveToken || !r || !r.list || r.done || receiveDraftApplied === token || !receiveDraftCache) return false;
+    if (fromLoad && VS.draft && VS.draft.wasTouched(RECEIVE_DRAFT_KEY)) return false;
+    if (!viewIs("shared")) return false;
+    const data = validateReceiveDraft(receiveDraftCache);
+    if (!data || data.fingerprint !== fingerprintOf(r.payload || "")) return false;
+    r.tag = data.tag;
+    r.useAr = data.useAr;
+    const picked = new Set();
+    data.picked.forEach((i) => { if (i < r.list.words.length && !mine(r.list.words[i])) picked.add(i); });
+    r.picked = picked;
+    receiveDraftApplied = token;
+    return true;
+  }
+  function fetchReceiveDraft() {
+    if (!VS.draft || receiveDraftCache !== undefined || receiveDraftStarted) return;
+    receiveDraftStarted = true;
+    const epoch = draftEpoch;
+    VS.draft.load(RECEIVE_DRAFT_KEY, (data) => {
+      const v = validateReceiveDraft(data);
+      if (v && epoch === draftEpoch && receiveDraftCache === undefined) receiveDraftCache = v;
+      return v;
+    }).then((data) => {
+      if (epoch !== draftEpoch) return;
+      if (!data) {
+        if (receiveDraftCache === undefined && VS.draft && !VS.draft.wasTouched(RECEIVE_DRAFT_KEY)) receiveDraftCache = null;
+        return;
+      }
+      /* As on send: gate against the entry now on screen, not the one
+         that kicked the load — a rapid re-entry restores here if its
+         decode already landed, else at decode from the cache. */
+      if (tryApplyReceiveDraft(receiveToken, true)) renderIfCurrent("shared");
+    }).catch(() => { if (receiveDraftCache === undefined) receiveDraftStarted = false; });
+  }
 
   function receiveRow(w, i) {
     const have = mine(w);
@@ -448,45 +649,52 @@
 
   VS.views.share = {
     title: () => "Share with a friend",
-    start(params) { freshSend(params); },
+    start(params) {
+      sendToken++;
+      freshSend(params);
+      if (sendDraftCache) applySendDraftData(sendDraftCache);
+      fetchSendDraft();
+    },
     render: () => sendScreen(),
     mount(root) {
       if (!VS.$(".share-grid", root)) { dockDown(); return; }
       VS.$("[data-share-search]", root)?.addEventListener("input", (e) => {
         s.search = e.target.value;
+        saveSendDraft();
         const listBox = VS.$(".share-list", root);
         const list = shown();
         if (listBox) listBox.innerHTML = String(html`${list.slice(0, 400).map(pickRow)}`);
       });
-      VS.$("[data-share-tag]", root)?.addEventListener("change", (e) => { s.tag = e.target.value; s.picked = new Set(pool().map((w) => w.id)); VS.app.render(); });
+      VS.$("[data-share-tag]", root)?.addEventListener("change", (e) => { s.tag = e.target.value; s.picked = new Set(pool().map((w) => w.id)); saveSendDraft(); VS.app.render(); });
       root.addEventListener("change", (e) => {
         const t = e.target;
         if (t.dataset.sharePick) {
           if (t.checked) s.picked.add(t.dataset.sharePick); else s.picked.delete(t.dataset.sharePick);
           t.closest(".share-row").classList.toggle("is-on", t.checked);
-          relink(); paintSend();
+          saveSendDraft(); relink(); paintSend();
         } else if (t.dataset.shareInc) {
-          s.inc[t.dataset.shareInc] = t.checked; relink();
+          s.inc[t.dataset.shareInc] = t.checked; saveSendDraft(); relink();
         } else if (t.hasAttribute("data-share-only")) {
           s.wordsOnly = t.checked;
           VS.$$("[data-share-inc]", root).forEach((b) => { b.disabled = t.checked; });
           VS.$(".share-checks", root).classList.toggle("is-off", t.checked);
-          relink();
+          saveSendDraft(); relink();
         }
       });
       VS.$$("[data-share-in]", root).forEach((el) => el.addEventListener("input", () => {
         s[el.dataset.shareIn] = el.value;
         if (el.dataset.shareIn === "from") VS.store.setSetting("shareFrom", el.value.trim().slice(0, VS.share.LIMITS.from));
+        else saveSendDraft();   // "from" is a setting, never draft data
         relink();
       }));
       dockUp(root);
       relink();
     },
-    leave: dockDown,
+    leave() { if (VS.draft) VS.draft.flush(SEND_DRAFT_KEY); dockDown(); },
     actions: {
-      "share-source"(el) { s.source = el.dataset.value; s.tag = "all"; s.search = ""; s.picked = new Set(pool().map((w) => w.id)); VS.app.render(); },
-      "share-all"() { shown().forEach((w) => s.picked.add(w.id)); VS.$$("[data-share-pick]").forEach((b) => { b.checked = true; b.closest(".share-row").classList.add("is-on"); }); relink(); paintSend(); },
-      "share-none"() { shown().forEach((w) => s.picked.delete(w.id)); VS.$$("[data-share-pick]").forEach((b) => { b.checked = false; b.closest(".share-row").classList.remove("is-on"); }); relink(); paintSend(); },
+      "share-source"(el) { s.source = el.dataset.value; s.tag = "all"; s.search = ""; s.picked = new Set(pool().map((w) => w.id)); saveSendDraft(); VS.app.render(); },
+      "share-all"() { shown().forEach((w) => s.picked.add(w.id)); VS.$$("[data-share-pick]").forEach((b) => { b.checked = true; b.closest(".share-row").classList.add("is-on"); }); saveSendDraft(); relink(); paintSend(); },
+      "share-none"() { shown().forEach((w) => s.picked.delete(w.id)); VS.$$("[data-share-pick]").forEach((b) => { b.checked = false; b.closest(".share-row").classList.remove("is-on"); }); saveSendDraft(); relink(); paintSend(); },
       "share-go"() { const t = VS.$(".share-send"); if (t) t.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); },
       async "share-native"() {
         try { await navigator.share({ title: s.title || "Words for you", text: (s.title || "Words for you") + (s.from ? " — from " + s.from : "") + (s.note ? "\n" + s.note : ""), url: s.link }); }
@@ -522,15 +730,16 @@
           if (t.checked) r.picked.add(i); else r.picked.delete(i);
           t.closest(".share-row").classList.toggle("is-on", t.checked);
           paintReceive();
-        } else if (t.hasAttribute("data-shared-ar")) r.useAr = t.checked;
+          saveReceiveDraft();
+        } else if (t.hasAttribute("data-shared-ar")) { r.useAr = t.checked; saveReceiveDraft(); }
       });
-      VS.$("[data-shared-tag]", root)?.addEventListener("input", (e) => { r.tag = e.target.value; });
+      VS.$("[data-shared-tag]", root)?.addEventListener("input", (e) => { r.tag = e.target.value; saveReceiveDraft(); });
       dockUp(root);
     },
-    leave: dockDown,
+    leave() { if (VS.draft) VS.draft.flush(RECEIVE_DRAFT_KEY); dockDown(); },
     actions: {
-      "shared-all"() { r.list.words.forEach((w, i) => { if (!mine(w)) r.picked.add(i); }); VS.app.render(); },
-      "shared-none"() { r.picked.clear(); VS.app.render(); },
+      "shared-all"() { r.list.words.forEach((w, i) => { if (!mine(w)) r.picked.add(i); }); saveReceiveDraft(); VS.app.render(); },
+      "shared-none"() { r.picked.clear(); saveReceiveDraft(); VS.app.render(); },
       "shared-add"() {
         const tag = VS.parseTags(r.tag)[0] || "";
         const source = r.list.from ? "Shared by " + r.list.from : r.list.title ? "Shared: " + r.list.title : "Shared with you";
@@ -546,6 +755,7 @@
         const res = VS.saveWords(words);
         VS.sfx.play("pop");
         r.done = { kind: "words", n: res.added.length, tag };
+        clearReceiveDraft();
         VS.app.render();
         window.scrollTo({ top: 0 });
       },
@@ -558,9 +768,19 @@
         });
         VS.sfx.play("pop");
         r.done = { kind: "wallet", n, folder: "shared" };
+        clearReceiveDraft();
         VS.app.render();
         window.scrollTo({ top: 0 });
       },
     },
+  };
+
+  VS._shareDrafts = {
+    sendKey: SEND_DRAFT_KEY, receiveKey: RECEIVE_DRAFT_KEY,
+    contextKey: (state) => shareContextKey(state),
+    fingerprint: fingerprintOf,
+    validateSend: validateSendDraft, validateReceive: validateReceiveDraft,
+    sendState: () => s, receiveState: () => r,
+    sendCache: () => sendDraftCache, receiveCache: () => receiveDraftCache,
   };
 })();

@@ -1,6 +1,9 @@
 /* views/shared.js — UI pieces used by more than one screen.
    Each function returns markup built with VS.html (always escaped).
-   If two screens need the same piece, it belongs here — never copied. */
+   If two screens need the same piece, it belongs here — never copied.
+   Word Edit and the quick AI panel keep per-word drafts in VS.draft
+   (core/sessions.js); an edit draft restores only against a word that
+   still matches the fingerprint taken when Edit opened. */
 (function () {
   "use strict";
   const { html, icon } = VS;
@@ -38,6 +41,130 @@
   const MISTAKE_FIELDS = [["mistakeWrong", "Wrong", "What a learner may say or write"],
                           ["mistakeRight", "Right", "What a native speaker says"],
                           ["mistakeWhy", "Why", "One short line — the rule, in English"]];
+  /* Per-word drafts (session persistence, decisions 14–15): an unfinished
+     Edit or a pasted quick-AI answer survives a refresh or a closed card,
+     held in VS.draft only. An edit draft restores only while the word
+     still matches the fingerprint taken when Edit opened (base); save,
+     cancel, delete and a quick AI update clear the drafts they supersede.
+     The card itself is never auto-reopened — the draft waits inside it. */
+  const EDIT_DRAFT_FIELDS = EDIT_FIELDS.map(([k]) => k).concat(MISTAKE_FIELDS.map(([k]) => k));
+  let editWordId = null, editBase = "";   // the word whose Edit form is open, and its fingerprint then
+  const editDraftKey = (id) => "wordEditDraft:" + id;
+  const wordAiDraftKey = (id) => "wordAiDraft:" + id;
+  const isPlainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  /* The live word as the Edit form shows it (lists joined, the mistake
+     trio spelled out), in a fixed field order — the base a draft is
+     checked against, so any later change to the word invalidates it. */
+  function editFingerprint(w) {
+    if (!w) return "";
+    const pick = {};
+    EDIT_FIELDS.forEach(([k]) => {
+      pick[k] = LIST_FIELDS.includes(k)
+        ? (Array.isArray(w[k]) ? w[k].join(", ") : String(w[k] || ""))
+        : String(w[k] || "");
+    });
+    pick.mistakeWrong = (w.mistake && w.mistake.wrong) || "";
+    pick.mistakeRight = (w.mistake && w.mistake.right) || "";
+    pick.mistakeWhy = (w.mistake && w.mistake.why) || "";
+    return JSON.stringify(pick);
+  }
+  /* What the form holds right now — the same fields word-save collects,
+     mistake trio included. */
+  function collectEditDraftFields(form) {
+    const fields = {};
+    EDIT_DRAFT_FIELDS.forEach((k) => {
+      const el = form && form.elements && form.elements[k];
+      fields[k] = el ? String(el.value || "") : "";
+    });
+    return fields;
+  }
+  function saveEditDraft(form) {
+    if (!VS.draft || !form) return;
+    const id = String((form.dataset && form.dataset.editId) || editWordId || "");
+    if (!id) return;
+    const key = editDraftKey(id);
+    VS.draft.touch(key);
+    const ai = form.querySelector && form.querySelector("[data-ai-answer]");
+    VS.draft.set(key, {
+      id,
+      fields: collectEditDraftFields(form),
+      aiAnswer: ai ? String(ai.value || "") : "",
+      base: editWordId === id && editBase ? editBase : editFingerprint(VS.byId && VS.byId[id]),
+    });
+  }
+  function delEditDraft(id) { if (VS.draft && id) VS.draft.del(editDraftKey(id)); }
+  function delWordAiDraft(id) { if (VS.draft && id) VS.draft.del(wordAiDraftKey(id)); }
+  function delWordDrafts(id) { delEditDraft(id); delWordAiDraft(id); }
+  /* A draft is usable only for the word it describes, unchanged since
+     Edit opened: any other shape refuses (VS.draft then deletes it).
+     Field text is capped at 2000 chars; a field the draft does not
+     carry restores as "". */
+  function validateEditDraft(data) {
+    if (!isPlainObj(data) || typeof data.id !== "string" || !data.id) return false;
+    if (!isPlainObj(data.fields)) return false;
+    if (typeof data.base !== "string" || !data.base) return false;
+    const live = VS.byId && VS.byId[data.id];
+    if (!live || data.base !== editFingerprint(live)) return false;
+    const fields = {};
+    for (const k of EDIT_DRAFT_FIELDS) {
+      const v = data.fields[k];
+      if (v === undefined || v === null) fields[k] = "";
+      else if (typeof v === "string") fields[k] = v.slice(0, 2000);
+      else if (typeof v === "number") fields[k] = String(v).slice(0, 2000);
+      else return false;
+    }
+    if (data.aiAnswer !== undefined && data.aiAnswer !== null && typeof data.aiAnswer !== "string") return false;
+    return { id: data.id, fields, aiAnswer: String(data.aiAnswer || "").slice(0, 20000), base: data.base };
+  }
+  function validateWordAiDraft(data) {
+    if (!isPlainObj(data) || typeof data.id !== "string" || !data.id) return false;
+    if (typeof data.answer !== "string") return false;
+    if (!VS.byId || !VS.byId[data.id]) return false;
+    return { id: data.id, answer: data.answer.slice(0, 20000) };
+  }
+  /* Restore a saved Edit into the already-open form: patch values only
+     (no re-render — scroll and focus stay put), and only while this card
+     still shows this word's Edit form. load() resolves null when typing
+     beat it; the fingerprint check runs inside validateEditDraft. */
+  function loadEditDraft(id) {
+    if (!VS.draft || !id) return;
+    const key = editDraftKey(id);
+    VS.draft.load(key, validateEditDraft).then((data) => {
+      if (!data || VS.draft.wasTouched(key)) return;
+      if (String(cardId) !== String(id) || editWordId !== String(id)) return;
+      const dlg = cardEl();
+      const form = dlg && dlg.querySelector("form.word-edit");
+      if (!form || !form.dataset || String(form.dataset.editId) !== String(id)) return;
+      EDIT_DRAFT_FIELDS.forEach((k) => {
+        const el = form.elements && form.elements[k];
+        if (el) el.value = data.fields[k] || "";
+      });
+      const ai = form.querySelector && form.querySelector("[data-ai-answer]");
+      if (ai) {
+        ai.value = data.aiAnswer || "";
+        refreshAiFillStatus(form, ai);
+      }
+    });
+  }
+  /* The quick panel's pasted answer, restored the same way: only into
+     the still-open panel for this word, refreshing its status line —
+     nothing reaches the word until Update word is pressed. */
+  function loadWordAiDraft(id) {
+    if (!VS.draft || !id) return;
+    const key = wordAiDraftKey(id);
+    VS.draft.load(key, validateWordAiDraft).then((data) => {
+      if (!data || VS.draft.wasTouched(key)) return;
+      if (String(cardId) !== String(id)) return;
+      const dlg = cardEl();
+      const panel = dlg && dlg.querySelector(".word-ai");
+      const box = panel && panel.querySelector("[data-ai-quick]");
+      const btn = panel && panel.querySelector('[data-action="word-ai-apply"]');
+      if (!box || !btn || String(btn.dataset.id) !== String(id)) return;
+      box.value = data.answer || "";
+      const { labels } = VS.aiQuickChanges(VS.parseAiWord(box.value, { deriveSense: false }));
+      VS.aiQuickStatus(panel, labels, !!box.value.trim());
+    });
+  }
   VS.actions = VS.actions || {};
   VS.actions["word-open"] = (el) => VS.openWordCard(el.dataset.id, { opener: el });
   VS.actions["word-close"] = () => VS.closeWordCard();
@@ -46,6 +173,9 @@
     const body = el.closest(".word-card-body");
     if (!w || !body) return;
     clearCardNote();
+    // The draft baseline is the word as it stands now, before any typing.
+    editWordId = String(w.id);
+    editBase = editFingerprint(w);
     body.innerHTML = String(html`
       <div class="word-edit-wrap">
         <div class="word-edit-head">
@@ -87,6 +217,7 @@
     // The Edit button just vanished: keep the keyboard at the form's heading, not on <body>.
     const head = body.querySelector(".word-edit-head h2");
     if (head) head.focus({ preventScroll: true });
+    loadEditDraft(w.id);
   };
   /* ── Fill it in with AI (no key, no account) ──────────────────────
      The learner copies a prompt into any AI chat and pastes the answer
@@ -536,21 +667,41 @@
     synonyms: "similar words", antonyms: "opposites", goes: "word partners", memory: "memory hook",
     sense: "sense", ipa: "IPA", mistakeWrong: "the mistake", mistakeRight: "the fix", mistakeWhy: "the reason",
   };
+  /* The labels an AI answer would fill (the handler below applies them).
+     Shared with draft restore, which refreshes the status line from the
+     restored answer without re-filling the fields it just restored. */
+  function aiFillLabels(form, found) {
+    const filled = [];
+    Object.keys(found).forEach((k) => {
+      const f = form && form.elements[k];
+      if (!f) return;
+      if (k === "word" && f.value.trim().toLowerCase() === found[k].toLowerCase()) return;
+      filled.push(FIELD_NAMES[k] || k);
+    });
+    return filled;
+  }
+  function refreshAiFillStatus(form, box) {
+    const panel = box && box.closest && box.closest(".ai-fill");
+    if (!panel || !VS.parseAiWord) return;
+    VS.aiFillStatus(panel, aiFillLabels(form, VS.parseAiWord(box.value)), !!String(box.value || "").trim());
+  }
   document.addEventListener("input", (e) => {
     if (!e.target.matches || !e.target.matches("[data-ai-answer]")) return;
     const form = e.target.closest("form.word-edit");
     const found = VS.parseAiWord(e.target.value);
-    const filled = [];
+    const filled = aiFillLabels(form, found);
     Object.keys(found).forEach((k) => {
       const f = form && form.elements[k];
       if (!f) return;
       if (k === "word" && f.value.trim().toLowerCase() === found[k].toLowerCase()) return;
       f.value = found[k];
       f.classList.add("is-filled");
-      filled.push(FIELD_NAMES[k] || k);
     });
     const panel = e.target.closest(".ai-fill");
     VS.aiFillStatus(panel, filled, !!e.target.value.trim());
+    // The fill above happens in code, not typing — no input event reaches
+    // the filled fields — so the draft is saved from the form as it stands.
+    if (form) saveEditDraft(form);
     // In Edit, a complete answer closes the panel: the learner sees the
     // filled fields and Save in one look, instead of a closed drawer over them.
     if (form && filled.length && panel && panel.tagName === "DETAILS") {
@@ -567,6 +718,28 @@
     const panel = e.target.closest(".word-ai");
     const { labels } = VS.aiQuickChanges(VS.parseAiWord(e.target.value, { deriveSense: false }));
     VS.aiQuickStatus(panel, labels, !!e.target.value.trim());
+    // The pasted answer is draft until Update word: keep it across a
+    // refresh or a closed card (applying it, or deleting the word,
+    // clears it — closing the card or cancelling this panel does not).
+    if (VS.draft && panel) {
+      const btn = panel.querySelector('[data-action="word-ai-apply"]');
+      const id = btn && btn.dataset && btn.dataset.id;
+      if (id) {
+        const key = wordAiDraftKey(id);
+        VS.draft.touch(key);
+        VS.draft.set(key, { id: String(id), answer: String(e.target.value || "").slice(0, 20000) });
+      }
+    }
+  });
+  // Every keystroke in the Edit form is draft-kept (VS.draft debounces):
+  // the fields and mistake trio as they stand, plus whatever sits in the
+  // AI box. Registered after the AI-fill handler above, so an answer
+  // pasted into the box is collected with the fields it just filled.
+  document.addEventListener("input", (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const form = t.closest("form.word-edit");
+    if (form) saveEditDraft(form);
   });
 
   VS.actions["word-save"] = (el) => {
@@ -584,14 +757,21 @@
     if (result.error === "duplicate") { VS.cardNote("“" + result.word.word + "” with that Arabic meaning is already in your library.") || VS.toast("“" + result.word.word + "” with that Arabic meaning is already in your library."); return; }
     if (result.error === "needsArabic") { VS.cardNote("“" + result.word.word + "” is already in your library — add this meaning's Arabic to keep a second word.") || VS.toast("“" + result.word.word + "” is already in your library — add this meaning's Arabic to keep a second word."); return; }
     if (result.error) { VS.cardNote("That word is no longer in your library.") || VS.toast("That word is no longer in your library."); return; }
+    // Saved: the draft goes now, before the reload, so it cannot
+    // resurrect these values over the saved word. (On the error paths
+    // above it stays — nothing was saved, the typing is still theirs.)
+    delEditDraft(el.dataset.id || (form.dataset && form.dataset.editId));
     VS.store.flush().then((ok) => {   // rebuild every list with the new version
       if (!ok) VS.cardNote("Couldn't save that change on this device.") || VS.toast("Couldn't save that change on this device.");
       setTimeout(() => location.reload(), ok ? 0 : 6000);
     });
   };
   // Cancel goes back to the word card, with the keyboard on Edit where it was.
+  // Cancelling discards the edit draft with the edits (the quick AI
+  // panel's draft is a separate surface and is left alone).
   VS.actions["word-cancel"] = (el) => {
     const id = el.dataset.id;
+    delEditDraft(id);
     if (id) refreshWord(id, '[data-action="word-edit"]');
     else VS.app.render();
   };
@@ -605,6 +785,7 @@
     body.innerHTML = String(VS.aiQuick(w));
     const head = body.querySelector(".word-edit-head h2");
     if (head) head.focus({ preventScroll: true });
+    loadWordAiDraft(w.id);
   };
   VS.actions["word-ai-cancel"] = (el) => {
     const id = el.dataset.id;
@@ -626,6 +807,11 @@
     if (result.error === "duplicate") { VS.cardNote("“" + result.word.word + "” with that Arabic meaning is already in your library."); return; }
     if (result.error === "needsArabic") { VS.cardNote("“" + result.word.word + "” is already in your library — add this meaning's Arabic to keep a second word."); return; }
     if (result.error) { VS.cardNote("That word is no longer in your library."); return; }
+    // Applied: neither draft may outlive the word it described — the
+    // quick answer is used up, and any edit draft's base no longer
+    // matches the updated word (on the reload path below, this delete
+    // lands before the flush, exactly like word-save).
+    delWordDrafts(w.id);
     if (result.id !== w.id) {
       VS.store.flush().then((ok) => {
         if (!ok) VS.cardNote("Couldn't save that change on this device.") || VS.toast("Couldn't save that change on this device.");
@@ -759,6 +945,9 @@
     set("arabic", m.arabic);
     form.elements.synonyms.value = (m.synonyms || []).join(", ");
     VS.$$(".sense-opt", form).forEach((b) => b.setAttribute("aria-pressed", String(b === el)));
+    // Filled in code, like the AI fill: draft it first, so a refused
+    // save keeps the pick (a successful save deletes the draft again).
+    saveEditDraft(form);
     // One tap is the choice: save it (with any other change made in the form).
     VS.actions["word-save"](form.querySelector('[data-action="word-save"]'));
   };
@@ -1220,6 +1409,8 @@
       confirmLabel: "Delete",
     });
     if (!yes) return;
+    // The word's drafts go with it: they describe a word that is gone.
+    delWordDrafts(w.id);
     // A row in the list leaves first, so the gap closing is not a jump cut.
     // The word card has no row, so deleting from the card goes straight on.
     const row = el.closest(".word-row");

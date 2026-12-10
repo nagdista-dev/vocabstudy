@@ -66,6 +66,7 @@ SCRIPTS = [
     "assets/js/core/sfx.js",
     "assets/js/core/practice.js",
     "assets/js/core/filters.js",
+    "assets/js/core/sessions.js",      # session snapshots, browse state, form drafts (VS.sessions / VS.draft)
     "assets/js/core/sound-traps.js",
     "assets/js/core/usage-traps.js",   # the mistakes Arab learners make with a word (hand-written)
     "assets/js/core/frequency.js",     # how common a word is (list in assets/data, loaded after start-up)

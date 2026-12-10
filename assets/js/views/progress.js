@@ -13,6 +13,47 @@
 
   let wkStart = "";
 
+  /* Browse state (decision 9): the scroll place for this exact week. The
+     anchor is the first chart/week heading [id] in view (wk-title, the
+     *-t chart titles, fc-title — the ids the sections already carry, no
+     new markup); dy is minus its viewport top at save, because
+     scrollRestore adds dy to its document top. No heading in view (the
+     tile row, say) falls back to pixels alone. */
+  let browseScrollHandler = null, browseLastCap = 0, browseRestoreBusy = false, browsePendingRestore = false;
+  const browseSig = () => {
+    try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("progress", { start: wkStart }) : null; }
+    catch (e) { return null; }
+  };
+  const browseRecord = (sig) => {
+    try { return sig && VS.sessions && VS.sessions.getBrowse ? VS.sessions.getBrowse(sig) : null; }
+    catch (e) { return null; }
+  };
+  function captureBrowse() {
+    if (!VS.sessions || !VS.sessions.scrollSave || browseRestoreBusy) return;
+    const sig = browseSig();
+    if (!sig) return;
+    let anchor = null;
+    for (const el of VS.$$("#view [id]")) {
+      if (!el.id) continue;
+      const r = el.getBoundingClientRect();
+      if (r && r.bottom > 90 && r.top < window.innerHeight) {
+        anchor = { sel: "id", key: el.id, dy: -Math.round(r.top) };
+        break;
+      }
+    }
+    VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0 });
+  }
+  function browseThrottled() {
+    const now = Date.now();
+    if (now - browseLastCap < 200) return;
+    browseLastCap = now;
+    captureBrowse();
+  }
+  function browseFinder(anchor) {
+    if (!anchor || anchor.sel !== "id" || !anchor.key) return null;
+    return document.getElementById(String(anchor.key));
+  }
+
   VS.views.progress = {
     title: () => "Progress",
 
@@ -21,6 +62,7 @@
       const d = raw ? new Date(raw + "T12:00:00") : null;
       const valid = d && /^\d{4}-\d{2}-\d{2}$/.test(raw) && !Number.isNaN(d.getTime()) && VS.dateKey(d) === raw;
       wkStart = VS.week.range(valid ? raw : undefined).start;
+      browsePendingRestore = !!browseRecord(browseSig());
     },
 
     render() {
@@ -39,7 +81,25 @@
     },
 
     mount() {
+      if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
+      browseLastCap = 0;
+      browseScrollHandler = browseThrottled;
+      window.addEventListener("scroll", browseScrollHandler, { passive: true });
       VS.ui.weekSeenCheck(wkStart);
+      if (browsePendingRestore) {
+        browsePendingRestore = false;
+        if (VS.sessions && VS.sessions.scrollRestore) {
+          browseRestoreBusy = true;
+          const done = () => { browseRestoreBusy = false; };
+          try { Promise.resolve(VS.sessions.scrollRestore(browseSig(), browseFinder)).then(done, done); }
+          catch (e) { done(); }
+        }
+      }
+    },
+
+    leave() {
+      captureBrowse();
+      if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
     },
   };
 })();

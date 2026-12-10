@@ -15,6 +15,12 @@
    the letters you missed, and suggests the honest grade: a one-letter
    slip is "Almost" (you remembered the word), a different word is
    "Forgot". Undo takes back a mis-tapped grade.
+
+   Session persistence (core/sessions.js): the round — queue, cues,
+   results and combo, plus the current draft and hints — is
+   snapshotted by route signature in the kv store and rebuilt here
+   from ids, always unrevealed (a peeked answer comes back as a
+   draft, hints stay charged), so a refresh mid-round loses nothing.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -26,6 +32,111 @@
 
   const WAIT_DAYS = [0, 1, 3, 7, 14, 30, 60];   // core/store.js: the wait for each box
   let s = null;   // { scope, queue, cues, index, revealed, typed, verdict, hints, results: Map(id → grade), undo }
+
+  /* Session snapshots are ids and scalars only (core/sessions.js owns
+     the store); start() rebuilds word objects from VS.byId. Deep
+     validation runs before a single restored card renders: any
+     missing queue id, or a cues list that no longer matches the
+     queue, invalidates the whole record (parallel arrays must never
+     be partially filtered); a single unviable cue is re-picked. */
+  const plainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const clampInt = (v, lo, hi, fallback) => {
+    const n = typeof v === "number" && isFinite(v) ? Math.floor(v) : fallback;
+    return Math.min(hi, Math.max(lo, n));
+  };
+  const saneCount = (v, fallback) => (typeof v === "number" && isFinite(v) && v >= 0 && v <= 100000)
+    ? Math.floor(v) : fallback;
+  const stringIds = (v) => (Array.isArray(v) && v.every((x) => typeof x === "string")) ? v.slice() : null;
+  const wordExists = (id) => !!(VS.byId && Object.prototype.hasOwnProperty.call(VS.byId, id) && VS.byId[id]);
+  const GRADES = ["again", "good", "easy"];
+  /* The current card's draft, as it should survive: typed text becomes
+     the draft when the answer was peeked at (restored unrevealed,
+     hints still charged); otherwise the live input is synced first,
+     exactly as hint() does — but only from calls made while this
+     card's input is the one on screen (not a fresh deal, whose DOM
+     still shows the previous card). */
+  function recallRecord(fromDom) {
+    let draft = s.draft || "";
+    if (s.revealed) draft = s.typed || s.draft || "";
+    else if (fromDom) {
+      const input = VS.$("#recallInput");
+      if (input) { s.draft = input.value; draft = s.draft; }
+    }
+    return {
+      kind: "recall",
+      queueIds: s.queue.map((w) => w.id),
+      cues: s.queue.map((w, i) => {
+        const c = s.cues[i] || pickCue(w);
+        return { style: c.style, text: c.text, own: c.own };
+      }),
+      index: s.index,
+      results: Object.fromEntries(s.results),
+      combo: s.combo,
+      more: s.more,
+      base: s.base,
+      gaps: s.gaps ? Object.fromEntries(s.gaps) : {},
+      item: {
+        draft: String(draft).slice(0, 500),
+        hints: typeof s.hints === "number" ? s.hints : 0,
+      },
+    };
+  }
+  function saveRecall(now, fromDom) {
+    if (VS.sessions && s && s._gen !== VS.sessions.generation()) return;   // pre-purge session: never resurrect its snapshot (T11)
+    if (!VS.sessions || !s || !s._sig || !s.queue.length) return;   // an empty deal is not a session
+    VS.sessions.setActivity(s._sig, recallRecord(fromDom), now ? { now: true } : undefined);
+  }
+  function restoreRecall(rec, scope, sig) {
+    if (!plainObj(rec) || rec.kind !== "recall") return null;
+    const queueIds = stringIds(rec.queueIds);
+    if (!queueIds || !queueIds.length) return null;   // an empty deal is not a session
+    if (queueIds.some((id) => !wordExists(id))) return null;
+    if (!Array.isArray(rec.cues) || rec.cues.length !== queueIds.length) return null;
+    const queue = queueIds.map((id) => VS.byId[id]);
+    const cues = queueIds.map((id, i) => {
+      const w = queue[i];
+      const c = rec.cues[i];
+      if (plainObj(c) && (c.style === "gap" || c.style === "meaning" || c.style === "arabic") &&
+          typeof c.text === "string" && typeof c.own === "string" &&
+          (c.style !== "gap" || VS.findIn(w, c.text))) {
+        return { style: c.style, text: c.text, own: c.own };
+      }
+      return pickCue(w);   // one unviable cue is re-picked, the round stands
+    });
+    const inQueue = new Set(queueIds);   // results/gaps never outlive the round's own words
+    const results = new Map();
+    if (plainObj(rec.results)) {
+      Object.entries(rec.results).forEach(([id, g]) => {
+        if (inQueue.has(id) && GRADES.includes(g)) results.set(id, g);
+      });
+    }
+    const gaps = new Map();
+    if (plainObj(rec.gaps)) {
+      Object.entries(rec.gaps).forEach(([id, days]) => {
+        if (inQueue.has(id) && typeof days === "number" && isFinite(days) && days >= 0) gaps.set(id, days);
+      });
+    }
+    let moreFallback = Math.max(0, queueIds.length - RECALL_BATCH);
+    if (scope && scope.kind !== "quick") {
+      try { moreFallback = Math.max(0, VS.store.dueWords(scope.words).length - RECALL_BATCH); }
+      catch (e) { /* keep the queue-derived fallback */ }
+    }
+    const item = plainObj(rec.item) ? rec.item : {};
+    const out = {
+      scope, queue, cues,
+      more: saneCount(rec.more, moreFallback),
+      index: clampInt(rec.index, 0, queueIds.length, 0),
+      revealed: false, typed: "", verdict: "", arabicKeys: false, enterDir: "",
+      draft: typeof item.draft === "string" ? item.draft.slice(0, 500) : "",
+      hints: clampInt(item.hints, 0, MAX_HINTS, 0),
+      results,
+      combo: clampInt(rec.combo, 0, 100000, 0),
+      base: saneCount(rec.base, queueIds.length),
+      undo: null, _sig: sig, _at: rec.at, _gen: VS.sessions ? VS.sessions.generation() : 0,
+    };
+    if (gaps.size) out.gaps = gaps;
+    return out;
+  }
 
   /* Two ways to ask, mixed at random: from the meaning, or from a sentence
      with a gap. Retrieving a word through different cues builds more paths
@@ -186,6 +297,7 @@
       moved,
       teacher,
       actions: [due ? { href: "#/recall", label: "Recall the rest", primary: true } : { href: s.scope.back, label: "Done", primary: true },
+                { action: "restart", label: "Recall again" },
                 due ? { href: s.scope.back, label: "Stop for now" } : null],
     });
     return VS.ui.summary({
@@ -203,7 +315,7 @@
       teacher,
       actions: s.more
         ? [{ action: "restart", label: "Next " + Math.min(s.more, RECALL_BATCH) + " words", primary: true }, { href: s.scope.back, label: "Stop for now" }]
-        : [{ href: s.scope.back, label: "Done", primary: true }],
+        : [{ href: s.scope.back, label: "Done", primary: true }, { action: "restart", label: "New round" }],
     });
   }
 
@@ -214,16 +326,41 @@
   VS.views.recall = {
     title: () => "Recall",
 
-    start(p) {
+    start(p, opts) {
       const scope = VS.scope(p);
+      const sig = VS.sessions ? VS.sessions.sigActivity("recall", p) : null;
+      const fresh = !!(opts && opts.fresh);
+      // (1) The live session, same route signature: resume as-is
+      // (undo and all). A finished round resumes to its summary; an
+      // empty deal is not a session and deals again from the live scope.
+      // Deleting a word does not reload, so a live queue can hold a
+      // deleted word — never resume one; and the deal's own stamp
+      // (_at, never persisted) must still be from today.
+      if (!fresh && sig && s && s._sig === sig && s._gen === (VS.sessions ? VS.sessions.generation() : 0) && s.queue.length &&
+          s.queue.every((w) => w && wordExists(w.id)) && VS.sessions.freshEnough({ at: s._at }, "daily")) return;
+      // (2) The kv snapshot, deep-validated and from today (recall is
+      // always a daily scope: recall and quick alike).
+      if (sig && VS.sessions) {
+        if (fresh) VS.sessions.delActivity(sig);
+        else if (scope) {
+          const rec = VS.sessions.getActivity(sig);
+          if (rec) {
+            const restored = VS.sessions.freshEnough(rec, "daily") ? restoreRecall(rec, scope, sig) : null;
+            if (restored) { s = restored; return; }
+            VS.sessions.delActivity(sig);   // stale or invalid: discard, deal fresh below
+          }
+        }
+      }
+      // (3) A fresh deal, exactly as before sessions existed.
       // Quick 5 keeps its order (most important first) and includes weak words not yet due.
       const quick = scope && scope.kind === "quick";
       const words = !scope ? [] : quick ? scope.words : VS.store.dueWords(scope.words);
       const queue = quick ? words.slice() : VS.shuffle(words).slice(0, RECALL_BATCH);
       s = { scope, queue, cues: queue.map(pickCue),
             more: quick ? 0 : Math.max(0, words.length - RECALL_BATCH),
-            index: 0, revealed: false, typed: "", draft: "", verdict: "", hints: 0, enterDir: "", results: new Map(), combo: 0, undo: null };
+            index: 0, revealed: false, typed: "", draft: "", verdict: "", hints: 0, enterDir: "", results: new Map(), combo: 0, undo: null, _sig: sig, _at: Date.now(), _gen: VS.sessions ? VS.sessions.generation() : 0 };
       s.base = s.queue.length;           // the round's words; forgotten ones come back as "to try again"
+      saveRecall(false, false);   // debounced; never sync the stale DOM of the previous card
     },
 
     render() {
@@ -294,7 +431,7 @@
       const input = VS.$("#recallInput");
       VS.ui.watchKeyboard(input);
       if (input) {
-        input.addEventListener("input", () => { s.draft = input.value; });
+        input.addEventListener("input", () => { s.draft = input.value; saveRecall(false, true); });
         if (matchMedia("(hover: hover)").matches) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
       }
       const form = VS.$("[data-form='reveal']");
@@ -306,12 +443,17 @@
       }
     },
 
+    leave() {
+      if (s) saveRecall(true, true);
+    },
+
     actions: {
       hint() {
         if (s.revealed || s.hints >= MAX_HINTS) return;
         const input = VS.$("#recallInput");
         if (input) s.draft = input.value;
         s.hints++;
+        saveRecall(true, false);   // charged in the snapshot before the render: a kill in between cannot refund it
         VS.sfx.play("flip");
         VS.app.render();
       },
@@ -328,10 +470,11 @@
           : VS.isWordForm(s.typed, answer) ? "form"
           : VS.wordForms(answer).some((f) => VS.isAlmost(s.typed, f)) ? "almost" : "wrong";
         s.revealed = true;
+        saveRecall(true, false);   // typed-as-draft + hints, before the render; never the peek itself
         VS.sfx.play(s.verdict === "wrong" ? "wrong" : "flip");
         VS.app.render();
       },
-      restart() { VS.views.recall.start(VS.app.params()); VS.app.render(); },
+      restart() { VS.views.recall.start(VS.app.params(), { fresh: true }); VS.app.render(); },
       grade(el) {
         const w = s.queue[s.index];
         const grade = el.dataset.grade;
@@ -360,6 +503,7 @@
         // there is a next card (a re-queued forgotten word counts), never on the summary.
         if (s.index + 1 < s.queue.length) s.enterDir = grade !== "again" ? "recall-from-good" : "recall-from-again";
         nextCard();
+        saveRecall(true, false);   // snapshot the grade before the render lands (nextCard reset the item; no DOM sync)
         VS.app.render();
       },
       undo() {
@@ -370,6 +514,7 @@
         Object.assign(s, { index: u.index, queue: u.queue, cues: u.cues, results: u.results, combo: u.combo,
                            typed: u.typed, verdict: u.verdict, hints: u.hints, revealed: true, undo: null });
         VS.toast("Answer taken back.");
+        saveRecall(true, false);
         VS.app.render();
       },
     },

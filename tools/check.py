@@ -430,6 +430,27 @@ def check_db(errors: list[str]) -> None:
             errors.append("test_db.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
+def check_sessions(errors: list[str]) -> None:
+    """Session snapshots, route signatures, browse state and form drafts
+    (core/sessions.js) behave as pinned; a missing test file is an error,
+    not a silent pass."""
+    test = ROOT / "tools" / "test_sessions.js"
+    if not test.exists():
+        errors.append("tools/test_sessions.js is missing")
+        return
+    node = shutil.which("node")
+    if not node:
+        return
+    run = subprocess.run([node, str(test)], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_sessions.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
+
+
 def check_boot(errors: list[str]) -> None:
     """Boot hardening: a failed normalize blocks flushing, the whole-library
     guard refuses accidental deletes, Start over still clears, and a
@@ -523,6 +544,7 @@ def main(argv: list[str]) -> int:
     check_fonts(errors)
     check_storage(errors)
     check_db(errors)
+    check_sessions(errors)
     check_store(errors)
     check_boot(errors)
     check_celebrate(errors)

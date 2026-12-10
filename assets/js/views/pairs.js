@@ -86,6 +86,16 @@
     if (draftCache) VS.db.kvSet(DRAFT_KEY, draftCache);
   }
   window.addEventListener("pagehide", draftWriteNow);
+  /* This draft bypasses VS.draft, so a purge must reach in here: kill
+     the pending write and the cache, and mark touched so a fetch still
+     in flight cannot reapply the draft after Start over / a restore. */
+  if (VS.sessions && VS.sessions.onPurge) {
+    VS.sessions.onPurge(() => {
+      clearTimeout(draftWriteTimer);
+      draftCache = null;
+      draftTouched = true;
+    });
+  }
   function draftFetch() {
     if (draftCache !== undefined) return;
     draftCache = null;   // until the fetch lands, behave as "no draft"

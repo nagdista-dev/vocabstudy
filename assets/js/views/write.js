@@ -18,6 +18,14 @@
    comes back in Recall as a gap — the strongest cue there is: your life.
    A sentence kept against a warning ("Keep it anyway") is saved but never
    used as a Recall cue: a mistake shown back as a reminder gets learned.
+
+   Session persistence (core/sessions.js): the queue, position, draft,
+   written/skipped counters and idea are snapshotted by route signature
+   in the kv store and rebuilt here from ids — a refresh mid-sentence
+   keeps the draft. A locally-failed check is recomputed on restore
+   (its problems are derivable from the draft); an online-failed check
+   restores as a plain draft to re-check. Restart deletes the snapshot
+   and deals fresh.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -28,7 +36,100 @@
   const IDEAS = ["Yesterday I…", "At work, …", "My friend…", "Next week I want to…", "When I was a child, …",
                  "In my city, …", "I think that…", "Last summer…", "Every morning I…", "My family…"];
 
-  let s = null;   // { scope, words, index, draft, result, written, skipped, saved }
+  let s = null;   // { scope, words, index, draft, result, written, skipped, idea, checking }
+
+  /* Session snapshots are ids and scalars only (core/sessions.js owns
+     the store); start() rebuilds word objects from VS.byId. Deep
+     validation runs before a single restored card renders: any missing
+     queue id invalidates the whole record; written ids only feed the
+     summary, so stale ids there are pruned to the queue — except the
+     current word: a record that already counts it written at its own
+     index is inconsistent (keep() previews past it), so it goes whole. */
+  const plainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const clampInt = (v, lo, hi, fallback) => {
+    const n = typeof v === "number" && isFinite(v) ? Math.floor(v) : fallback;
+    return Math.min(hi, Math.max(lo, n));
+  };
+  const stringIds = (v) => (Array.isArray(v) && v.every((x) => typeof x === "string")) ? v.slice() : null;
+  const wordExists = (id) => !!(VS.byId && Object.prototype.hasOwnProperty.call(VS.byId, id) && VS.byId[id]);
+  /* The current card's draft, as it should survive. Only sync=true calls
+     (the input listener already synced s.draft, check() and leave()) may
+     read the live textarea — a fresh deal or an advance must never harvest
+     the previous card's DOM. Stage: "local-failed" only for a failed
+     result with no grammar problems (recomputable from the draft on
+     restore); an online failure or an in-flight check is just a draft. */
+  function writeRecord(sync, override) {
+    let draft = s.draft || "";
+    if (sync) {
+      const input = VS.$("#writeInput");
+      if (input && typeof input.value === "string") { s.draft = input.value; draft = input.value; }
+    }
+    const r = s.result;
+    const hasGrammar = !!(r && Array.isArray(r.problems) && r.problems.some((p) => p && p.grammar));
+    const stage = !s.checking && r && !r.ok && !hasGrammar ? "local-failed" : "unchecked";
+    const rec = {
+      kind: "write",
+      queueIds: s.words.map((w) => w.id),
+      index: s.index,
+      draft: String(draft).slice(0, 300),
+      stage,
+      writtenIds: s.written.slice(),
+      skipped: s.skipped,
+      idea: s.idea,
+    };
+    if (override) Object.assign(rec, override);
+    rec.draft = String(rec.draft || "").slice(0, 300);
+    return rec;
+  }
+  function saveWrite(now, sync, override) {
+    if (VS.sessions && s && s._gen !== VS.sessions.generation()) return;   // pre-purge session: never resurrect its snapshot (T11)
+    if (!VS.sessions || !s || !s._sig || !s.words || !s.words.length) return;   // an empty deal is not a session
+    VS.sessions.setActivity(s._sig, writeRecord(!!sync, override), now ? { now: true } : undefined);
+  }
+  /* Is the live session worth resuming as-is? Mid-round, or finished
+     (restoring to the summary is decision 8); an empty deal is not a
+     round. Deleting a word does not reload, so a live session can hold
+     a deleted word object: never resume one. */
+  function writeLive() {
+    return !!s && !!s.words && !!s.words.length && s.words.every((w) => w && wordExists(w.id));
+  }
+  function restoreWrite(rec, scope, sig) {
+    if (!plainObj(rec) || rec.kind !== "write") return null;
+    const queueIds = stringIds(rec.queueIds);
+    if (!queueIds || !queueIds.length) return null;   // an empty deal is not a session
+    if (queueIds.some((id) => !wordExists(id))) return null;
+    const index = clampInt(rec.index, 0, queueIds.length, 0);
+    const allowed = new Set(queueIds);   // written ids never outlive the round's own words
+    const written = [];
+    const seen = new Set();
+    if (Array.isArray(rec.writtenIds)) rec.writtenIds.forEach((id) => {
+      if (typeof id === "string" && allowed.has(id) && !seen.has(id)) { seen.add(id); written.push(id); }
+    });
+    if (index < queueIds.length && written.includes(queueIds[index])) return null;
+    const draft = typeof rec.draft === "string" ? rec.draft.slice(0, 300) : "";
+    const stage = rec.stage === "local-failed" ? "local-failed" : "unchecked";
+    let result = null;
+    if (stage === "local-failed" && index < queueIds.length) {
+      // Recomputed against the live word/example — a sentence that now
+      // passes (or a word that changed) comes back as a plain draft.
+      const local = VS.checkSentence(VS.byId[queueIds[index]], draft);
+      if (local && !local.ok) {
+        result = Object.assign(local, { canKeep: local.problems.every((p) => p.trap && p.trap.soft) });
+      }
+    }
+    return {
+      scope,
+      words: queueIds.map((id) => VS.byId[id]),
+      index,
+      draft,
+      result,
+      written,
+      skipped: clampInt(rec.skipped, 0, 1000, 0),
+      idea: (typeof rec.idea === "number" && isFinite(rec.idea))
+        ? ((Math.floor(rec.idea) % IDEAS.length) + IDEAS.length) % IDEAS.length : 0,
+      checking: false, _checkToken: 1, _sig: sig, _at: rec.at, _gen: VS.sessions ? VS.sessions.generation() : 0,
+    };
+  }
 
   /* "Use this sentence" is offered only when the corrected sentence passes every
      check — a fix that then fails ("no borrow in it") is the app contradicting itself. */
@@ -83,10 +184,18 @@
 
   /* A sentence that passed (or that the learner chose to keep): saved with the word. */
   function keep(w, result) {
+    // Keeping settles the card: any in-flight online check for it is dead
+    // (a flight resolving after a Keep-it-anyway must not keep twice).
+    s._checkToken = (s._checkToken || 0) + 1;
+    s.checking = false;
     s.result = Object.assign(result, { ok: true });
     VS.store.addSentence(w.id, result.clean, { unsure: !!result.unsure });
     VS.store.grade(w.id, "good");      // using a word is a real right answer
     s.written.push(w.id);
+    // Snapshot the destination before the Next screen renders: a kill in
+    // between must land on the next word (or the summary), never re-keep
+    // this one. Live s stays put for the Next-button screen.
+    saveWrite(true, false, { index: s.index + 1, draft: "", stage: "unchecked" });
     VS.sfx.play("right");
     VS.app.render();
   }
@@ -113,11 +222,57 @@
   VS.views.write = {
     title: () => "Use it",
 
-    start(p) {
+    start(p, opts) {
       const scope = VS.scope(p);
+      const sig = VS.sessions ? VS.sessions.sigActivity("write", p) : null;
+      const fresh = !!(opts && opts.fresh);
+      const ttlKind = scope && (scope.kind === "new" || scope.kind === "today") ? "daily" : "week";
+      // (1) The live session, same route signature: resume as-is,
+      // transients sanitized — an in-flight online check must not land
+      // when it resolves (its token is bumped). A finished round resumes
+      // to its summary; an empty deal is not a session. The deal's own
+      // stamp (_at, never persisted) must still be fresh enough.
+      if (!fresh && sig && VS.sessions && s && s._sig === sig && s._gen === (VS.sessions ? VS.sessions.generation() : 0) && writeLive() &&
+          VS.sessions.freshEnough({ at: s._at }, ttlKind)) {
+        s._checkToken = (s._checkToken || 0) + 1;
+        s.checking = false;
+        return;
+      }
+      if (s) s._checkToken = (s._checkToken || 0) + 1;   // a replaced session's in-flight check must not land on the new one
+      // (2) The kv snapshot, deep-validated and fresh enough. A fresh
+      // deal (Restart) deletes it first, so a stale snapshot can never
+      // resurrect the round just replaced.
+      if (sig && VS.sessions) {
+        if (fresh) VS.sessions.delActivity(sig);
+        else if (scope) {
+          const rec = VS.sessions.getActivity(sig);
+          if (rec) {
+            const restored = VS.sessions.freshEnough(rec, ttlKind) ? restoreWrite(rec, scope, sig) : null;
+            if (restored) { s = restored; return; }
+            VS.sessions.delActivity(sig);   // stale or invalid: discard, deal fresh below
+          }
+        }
+      }
+      // (3) A fresh deal, exactly as before sessions existed.
       // Words with the fewest sentences first: every word deserves one.
       const words = scope ? VS.sessionWords(scope.words).sort((a, b) => a.mine.length - b.mine.length).slice(0, ROUND) : [];
-      s = { scope, words, index: 0, draft: "", result: null, written: [], skipped: 0, idea: Math.floor(Math.random() * IDEAS.length) };
+      s = { scope, words, index: 0, draft: "", result: null, written: [], skipped: 0, checking: false, _checkToken: 0,
+            idea: Math.floor(Math.random() * IDEAS.length), _sig: sig, _at: Date.now(), _gen: VS.sessions ? VS.sessions.generation() : 0 };
+      saveWrite(false, false);   // debounced; never sync the previous card's DOM
+    },
+
+    leave() {
+      if (!s) return;
+      s._checkToken = (s._checkToken || 0) + 1;   // an in-flight online check must not land after leaving
+      s.checking = false;
+      const w = s.words && s.words[s.index];
+      if (s.result && s.result.ok && w && s.written.includes(w.id)) {
+        // Kept and awaiting Next: settle to the same preview keep() saved,
+        // never a record counting this word written at its own index.
+        saveWrite(true, true, { index: s.index + 1, draft: "", stage: "unchecked" });
+      } else {
+        saveWrite(true, true);   // sync the live input first
+      }
     },
 
     render() {
@@ -180,6 +335,7 @@
           s.draft = input.value;
           input.style.height = "auto";
           input.style.height = Math.min(input.scrollHeight + 2, 220) + "px";
+          saveWrite(false, false);   // debounced: s.draft just synced from this input
         });
         // Enter checks (a sentence is one line); Shift+Enter is still a new line.
         input.addEventListener("keydown", (e) => {
@@ -188,6 +344,11 @@
         if (!input.readOnly && matchMedia("(hover: hover)").matches) {
           input.focus();
           input.setSelectionRange(input.value.length, input.value.length);
+        }
+        // A restored long draft arrives in a 3-row box: grow it to fit, as typing does.
+        if (input.value) {
+          input.style.height = "auto";
+          input.style.height = Math.min(input.scrollHeight + 2, 220) + "px";
         }
       }
       const next = VS.$("#writeNext");
@@ -199,27 +360,41 @@
     actions: {
       async check() {
         if (s.checking) return;
+        const session = s;
         const w = s.words[s.index];
         const input = VS.$("#writeInput");
         s.draft = input ? input.value : s.draft;
+        // The draft as typed, before any verdict: a kill from here on
+        // restores an unchecked draft, never a stale verdict for old text.
+        saveWrite(true, true, { stage: "unchecked" });
         if (!s.draft.trim()) { VS.toast("Write a sentence first — or Skip."); return; }
         const local = VS.checkSentence(w, s.draft);
         // Only tense patterns found (soft, core/usage-traps.js): the learner may keep it.
         if (!local.ok) {
           s.result = Object.assign(local, { canKeep: local.problems.every((p) => p.trap && p.trap.soft) });
           VS.sfx.play("wrong");
+          saveWrite(true, false);   // local-failed, before the feedback render
           VS.app.render();
           return;
         }
         // The word is used well: now the general grammar, online (core/grammar.js).
+        // The stale verdict clears for the flight: no old feedback (its
+        // Keep-it-anyway / Use-this-sentence buttons included) is actionable
+        // against the sentence now being checked.
         s.checking = true;
+        s.result = null;
+        const tk = (session._checkToken = (session._checkToken || 0) + 1);
         VS.app.render();
         const g = await VS.grammar.check(local.clean);
+        // Left (or dealt fresh) meanwhile: the verdict must not land — no
+        // keep, no grade, no render against a session that is not this one.
+        if (session !== s || tk !== session._checkToken) return;
         s.checking = false;
         if (g.issues.length) {
           s.result = Object.assign({}, local, { ok: false, canKeep: true,
             problems: g.issues.map((i) => ({ text: i.message, grammar: i })) });
           VS.sfx.play("wrong");
+          saveWrite(true, false);   // grammar problems serialize as stage "unchecked" (draft only)
           VS.app.render();
           return;
         }
@@ -234,7 +409,10 @@
       skip() { s.skipped++; this.next(); },
       // Take the teacher's correction into the box; Check still has to pass it.
       "use-fix"(el) {
-        s.draft = el.dataset.fix; s.result = null; VS.app.render();
+        s._checkToken = (s._checkToken || 0) + 1;   // the box now holds a different sentence: a flight for the old one is dead
+        s.draft = el.dataset.fix; s.result = null;
+        saveWrite(true, false);   // the fix as a plain draft, before the render
+        VS.app.render();
         const box = document.getElementById("writeInput"); if (box) box.focus();
       },
       "grammar-yes"() { VS.store.setSetting("grammarOnline", true); VS.app.render(); },
@@ -243,8 +421,13 @@
         VS.toast("Kept on this device. You can turn it on in Settings → Grammar check.");
         VS.app.render();
       },
-      next() { s.index++; s.draft = ""; s.result = null; VS.app.render(); window.scrollTo({ top: 0 }); },
-      restart() { VS.views.write.start(VS.app.params()); VS.app.render(); },
+      next() {
+        s._checkToken = (s._checkToken || 0) + 1;   // advancing (Next, or Skip via skip()) kills any flight for the old card
+        s.index++; s.draft = ""; s.result = null; s.checking = false;
+        saveWrite(true, false);   // the advance (and a skip's increment, via skip()), before the render
+        VS.app.render(); window.scrollTo({ top: 0 });
+      },
+      restart() { VS.views.write.start(VS.app.params(), { fresh: true }); VS.app.render(); },
     },
 
     keys(e) {

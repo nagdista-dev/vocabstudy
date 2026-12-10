@@ -5,7 +5,14 @@
      english  → pick the Arabic for the English word
      gap      → pick the word missing from its example sentence
    After every answer the full word is shown, so a mistake becomes a
-   mini-lesson instead of just a red mark. */
+   mini-lesson instead of just a red mark.
+
+   Session persistence (core/sessions.js): the dealt questions (target,
+   type, field and option ids in dealt order), the picked answer with
+   its counters, and the wrong list are snapshotted by route signature
+   in the kv store and rebuilt here from VS.byId — a refresh on the
+   feedback shows the same feedback without re-grading. Restart and
+   Retry delete the snapshot and deal fresh. */
 (function () {
   "use strict";
   const { html, icon } = VS;
@@ -30,6 +37,85 @@
   }
 
   let s = null;   // { scope, questions, index, picked, right, wrong: [] }
+
+  /* Session snapshots are ids and scalars only (core/sessions.js owns
+     the store); start() rebuilds word objects from VS.byId. Deep
+     validation runs before a single restored question renders: any
+     missing target or option id invalidates the whole record (a quiz
+     with a vanished answer is not the quiz that was dealt); the wrong
+     list only feeds the summary, so stale ids there are pruned. */
+  const plainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const clampInt = (v, lo, hi, fallback) => {
+    const n = typeof v === "number" && isFinite(v) ? Math.floor(v) : fallback;
+    return Math.min(hi, Math.max(lo, n));
+  };
+  const wordExists = (id) => !!(VS.byId && Object.prototype.hasOwnProperty.call(VS.byId, id) && VS.byId[id]);
+  function quizRecord() {
+    return {
+      kind: "quiz",
+      questions: s.questions.map((q) => ({ id: q.w.id, type: q.type, field: q.field, optionIds: q.options.map((o) => o.id) })),
+      index: s.index,
+      pickedId: s.picked || null,
+      right: s.right,
+      wrongIds: s.wrong.map((w) => w.id),
+      combo: s.combo,
+    };
+  }
+  function saveQuiz(now) {
+    if (VS.sessions && s && s._gen !== VS.sessions.generation()) return;   // pre-purge session: never resurrect its snapshot (T11)
+    if (!VS.sessions || !s || !s._sig || !s.questions.length) return;   // an empty deal is not a session
+    VS.sessions.setActivity(s._sig, quizRecord(), now ? { now: true } : undefined);
+  }
+  /* Is the live session worth resuming as-is? Mid-round, or finished
+     (restoring to the summary is decision 8); an empty deal is not a
+     round. Deleting a word does not reload, so a live session can hold
+     a deleted word object: never resume one — fall through to the kv
+     snapshot, which whole-invalidates on a missing id, then fresh. */
+  function quizLive() {
+    if (!s || !s.questions || !s.questions.length) return false;
+    return s.questions.every((q) => q && q.w && wordExists(q.w.id) &&
+      Array.isArray(q.options) && q.options.every((o) => o && wordExists(o.id)));
+  }
+  function restoreQuiz(rec, scope, sig) {
+    if (!plainObj(rec) || rec.kind !== "quiz") return null;
+    if (!Array.isArray(rec.questions) || !rec.questions.length) return null;
+    for (const q of rec.questions) {
+      if (!plainObj(q) || typeof q.id !== "string" || !wordExists(q.id)) return null;
+      if (!TYPES.includes(q.type) || (q.field !== "word" && q.field !== "arabic")) return null;
+      if (!Array.isArray(q.optionIds) || q.optionIds.length < 2) return null;
+      if (q.optionIds.some((id) => typeof id !== "string" || !wordExists(id))) return null;
+      if (!q.optionIds.includes(q.id)) return null;
+      // The live word must still be viable for its dealt type — a word
+      // edited since the deal (example gone, definition cleared) would
+      // crash or mislead the prompt, so the whole record goes.
+      const w = VS.byId[q.id];
+      if (q.type === "gap" && !VS.findInExample(w)) return null;
+      if (q.type === "meaning" && !w.definition) return null;
+      if ((q.type === "arabic" || q.type === "english" || q.type === "listen") && !w.arabic) return null;
+    }
+    const index = clampInt(rec.index, 0, rec.questions.length, 0);
+    const pickedId = rec.pickedId === undefined ? null : rec.pickedId;
+    if (pickedId !== null &&
+        (typeof pickedId !== "string" || index >= rec.questions.length ||
+         !rec.questions[index].optionIds.includes(pickedId))) return null;
+    const inQuestions = new Set(rec.questions.map((q) => q.id));   // wrong ids never outlive the round's own words
+    const wrong = [];
+    const seenWrong = new Set();
+    if (Array.isArray(rec.wrongIds)) rec.wrongIds.forEach((id) => {
+      if (typeof id === "string" && inQuestions.has(id) && !seenWrong.has(id)) { seenWrong.add(id); wrong.push(VS.byId[id]); }
+    });
+    return {
+      scope,
+      questions: rec.questions.map((q) => ({ w: VS.byId[q.id], type: q.type, field: q.field, options: q.optionIds.map((id) => VS.byId[id]) })),
+      index,
+      picked: pickedId,
+      settled: true, settleTimer: null, fresh: false,
+      right: clampInt(rec.right, 0, index + (pickedId ? 1 : 0), 0),
+      wrong,
+      combo: clampInt(rec.combo, 0, 100000, 0),
+      _sig: sig, _at: rec.at, _gen: VS.sessions ? VS.sessions.generation() : 0,
+    };
+  }
 
   /* A question needs something to ask about (a definition, the Arabic, a
      sentence with the word) and at least two answers. A word that's still
@@ -95,6 +181,8 @@
           ${s.picked ? "" : html`<button class="link-btn q-no-listen" type="button" data-action="no-listen">Can't listen now? Read the questions instead</button>`}`;
       case "gap": {
         const hit = VS.findInExample(w);
+        // Belt-and-braces (restore validates viability): a live edit must never crash the render.
+        if (!hit) return html`<p class="q-label">Which word matches this meaning?</p><p class="q-def">${w.definition}</p>`;
         return html`<p class="q-label">Which word completes the sentence?</p>
           <p class="q-sentence">${hit.before}${s.picked ? html`<mark class="mark">${hit.answer}</mark>` : html`<span class="gap"><span class="sr-only">blank</span></span>`}${hit.after}</p>`;
       }
@@ -195,23 +283,62 @@
   VS.views.quiz = {
     title: () => "Quiz",
 
-    /** `only` (optional): quiz exactly these words — used by "Practise mistakes". */
-    start(p, only) {
+    /** `only` (optional): quiz exactly these words — used by "Practise mistakes".
+        `opts.fresh` (Restart) and any `only` (Retry) always deal fresh:
+        resume is only for a plain entry on the same route. */
+    start(p, only, opts) {
       const scope = VS.scope(p);
+      const sig = VS.sessions ? VS.sessions.sigActivity("quiz", p) : null;
+      const fresh = !!(opts && opts.fresh) || !!only;
+      const ttlKind = scope && (scope.kind === "new" || scope.kind === "today") ? "daily" : "week";
+      // (1) The live session, same route signature: resume as-is,
+      // transients sanitized — a pending settle must not fire into the
+      // resumed round. A finished round resumes to its summary. The
+      // deal's own stamp (_at, never persisted) must still be fresh
+      // enough for this scope.
+      if (!fresh && sig && VS.sessions && s && s._sig === sig && s._gen === (VS.sessions ? VS.sessions.generation() : 0) && quizLive() &&
+          VS.sessions.freshEnough({ at: s._at }, ttlKind)) {
+        clearTimeout(s.settleTimer);
+        s.settleTimer = null;
+        s.settled = true;
+        return;
+      }
+      if (s) clearTimeout(s.settleTimer);   // a replaced session's timer must not mutate the new one
+      // (2) The kv snapshot, deep-validated and fresh enough. A fresh
+      // deal (Restart, or Retry's `only`) deletes it first, so a stale
+      // snapshot can never resurrect the round just replaced.
+      if (sig && VS.sessions) {
+        if (fresh) VS.sessions.delActivity(sig);
+        else if (scope) {
+          const rec = VS.sessions.getActivity(sig);
+          if (rec) {
+            const restored = VS.sessions.freshEnough(rec, ttlKind) ? restoreQuiz(rec, scope, sig) : null;
+            if (restored) { s = restored; return; }
+            VS.sessions.delActivity(sig);   // stale or invalid: discard, deal fresh below
+          }
+        }
+      }
+      // (3) A fresh deal, exactly as before sessions existed.
       const words = only || (scope ? VS.sessionWords(scope.words, VS.roundSize()) : []);
       const chosen = TYPES.filter((t) => (VS.store.settings().quizTypes || TYPES).includes(t));
       if (!chosen.length) chosen.push("meaning");
-      if (s) clearTimeout(s.settleTimer);
       s = { scope, index: 0, picked: null, right: 0, wrong: [], combo: 0, fresh: true, settled: false, settleTimer: null,
+            _sig: sig, _at: Date.now(), _gen: VS.sessions ? VS.sessions.generation() : 0,
             questions: words.map((w, i) => makeQuestion(w, chosen[i % chosen.length])).filter(Boolean) };
       s.questions = VS.shuffle(s.questions);
       // Never open on a listening question: the learner may be on a bus.
       // They meet audio once they are already in the round.
       const first = s.questions.findIndex((q) => q.type !== "listen");
       if (first > 0) [s.questions[0], s.questions[first]] = [s.questions[first], s.questions[0]];
+      saveQuiz(false);   // debounced: the first pick snapshots immediately anyway
     },
 
-    leave() { if (s) clearTimeout(s.settleTimer); },
+    leave() {
+      if (!s) return;
+      clearTimeout(s.settleTimer);
+      s.settleTimer = null;
+      saveQuiz(true);
+    },
 
     render() {
       if (!s.scope || !s.questions.length) {
@@ -280,6 +407,7 @@
         VS.store.grade(q.w.id, ok ? "good" : "again");
         if (ok) { s.right++; s.combo++; } else { s.wrong.push(q.w); s.combo = 0; }
         VS.sfx.play(ok ? "right" : "wrong");
+        saveQuiz(true);   // pickedId + counters atomic, before the feedback render: a kill here cannot re-grade
         VS.app.render();
         const o = VS.byId[s.picked];
         const means = q.w.arabic ? " means " + q.w.arabic : "";
@@ -299,19 +427,24 @@
           }
         }, 360);
       },
-      next() { s.index++; s.picked = null; s.fresh = true; s.settled = false; clearTimeout(s.settleTimer); VS.app.render(); window.scrollTo({ top: 0 }); },
+      next() {
+        s.index++; s.picked = null; s.fresh = true; s.settled = false; clearTimeout(s.settleTimer);
+        saveQuiz(true);   // the advance, before the render lands on the next question
+        VS.app.render(); window.scrollTo({ top: 0 });
+      },
       // No headphones on the metro: this round's listening questions become reading ones.
       "no-listen"() {
         for (let i = s.index; i < s.questions.length; i++) {
           if (s.questions[i].type === "listen") s.questions[i] = makeQuestion(s.questions[i].w, "english") || s.questions[i];
         }
+        saveQuiz(true);   // the converted questions themselves are the snapshot — no separate flag to drift
         VS.app.render();
         const first = VS.$(".option:not(:disabled)");
         if (first) first.focus({ preventScroll: true });
         const q = s.questions[s.index];
         announce("Listening is off. Question " + (s.index + 1) + " of " + s.questions.length + ". " + LABELS[q.type]);
       },
-      restart() { VS.views.quiz.start(VS.app.params()); VS.app.render(); },
+      restart() { VS.views.quiz.start(VS.app.params(), null, { fresh: true }); VS.app.render(); },
       retry() { VS.views.quiz.start(VS.app.params(), VS.shuffle(s.wrong)); VS.app.render(); },
     },
 

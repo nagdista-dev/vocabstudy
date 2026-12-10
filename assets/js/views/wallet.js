@@ -46,6 +46,38 @@
   const folders = () => VS.store.walletFolders();
   const folderName = (id) => VS.store.walletFolderName(id);
   const folderHref = (id) => "#/wallet" + (id && id !== "all" ? "?folder=" + encodeURIComponent(id) : "");
+
+  /* The search in the address (decision 12): #/wallet?folder=…&q=…, capped
+     at 120 characters. "All" stays implicit, exactly as folderHref writes
+     it, and an empty search is left out — so a folder chip link (which
+     carries no q) clears the search by arriving, as it always cleared it
+     in the module. Pure, so the URL shape can be pinned in tests. */
+  function walletQUrl(folder, q) {
+    const parts = [];
+    if (folder && folder !== "all") parts.push("folder=" + encodeURIComponent(folder));
+    const term = String(q || "").slice(0, 120);
+    if (term) parts.push("q=" + encodeURIComponent(term));
+    return "#/wallet" + (parts.length ? "?" + parts.join("&") : "");
+  }
+  function parseWalletQ(query) {
+    let folder = "all", q = "";
+    try {
+      const sp = new URLSearchParams(String(query || "").replace(/^\?/, ""));
+      folder = sp.get("folder") || "all";
+      q = (sp.get("q") || "").slice(0, 120);
+    } catch (e) { /* an unreadable query is no folder and no search */ }
+    return { folder, q };
+  }
+  VS._browse = Object.assign(VS._browse || {}, { walletQUrl, parseWalletQ });
+  let walletQTimer = null;
+  /* The search last WRITTEN to the address (typed searches land there only
+     when the 300ms debounce fires). The browse signature keys on this, not
+     on the live st.q: a place captured inside the debounce window must land
+     under the signature return navigation (URL / tab lastUrl, which never
+     saw the unlanded search) will compute — keyed on st.q it would orphan
+     the record. Kept in sync at every wallet URL write below. */
+  let qInUrl = "";
+  let browseScrollHandler = null, browseLastCap = 0, browseRestoreBusy = false, browsePendingRestore = false, browsePendingSig = null;
   const validFolder = (id) => id === "all" || !!VS.store.walletFolder(id);
   const destId = () => (st.folder === "all" ? "general" : st.folder);
   const destName = () => folderName(destId());
@@ -223,7 +255,7 @@
     if (validFolder(st.folder)) return;
     st.folder = "all";
     st.q = "";
-    if (/[?&]folder=/.test(location.hash)) VS.replaceAddress(VS.cleanPath() + "#/wallet");
+    if (/[?&]folder=/.test(location.hash)) { qInUrl = ""; VS.replaceAddress(VS.cleanPath() + "#/wallet"); }
   }
 
   /* ── The folder sheet: create, rename, delete ──────────────────── */
@@ -357,6 +389,7 @@
     closeFolderSheet();
     st.folder = r.folder.id;
     st.q = "";
+    qInUrl = "";
     const href = folderHref(r.folder.id);
     if (location.hash === href) VS.app.render(); else location.hash = href;
     VS.toast(`Folder “${r.folder.name}” created — new words save there.`);
@@ -458,18 +491,73 @@
     focusMoveTag(id);
   }
 
+  /* Browse state (decision 9): scroll place per exact folder+search
+     signature. dy is minus the anchor slip's viewport top at save, because
+     scrollRestore adds dy to the slip's document top. The search half of
+     the signature is qInUrl — the search last written to the address — so
+     a place saved while a typed search is still debounce-pending lands
+     under the reachable (unsearched) signature, and only a search that
+     has landed in the URL earns its own signature. */
+  const browseSig = () => {
+    try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("wallet", { folder: st.folder, q: qInUrl }) : null; }
+    catch (e) { return null; }
+  };
+  const browseRecord = (sig) => {
+    try { return sig && VS.sessions && VS.sessions.getBrowse ? VS.sessions.getBrowse(sig) : null; }
+    catch (e) { return null; }
+  };
+  function captureBrowse() {
+    if (!VS.sessions || !VS.sessions.scrollSave || browseRestoreBusy) return;
+    const sig = browseSig();
+    if (!sig) return;
+    let anchor = null;
+    for (const el of VS.$$(".wallet-slip")) {
+      if (el.hidden) continue;
+      const r = el.getBoundingClientRect();
+      if (r && r.bottom > 90 && r.top < window.innerHeight && el.dataset.id) {
+        anchor = { sel: "data-id", key: el.dataset.id, dy: -Math.round(r.top) };
+        break;
+      }
+    }
+    VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0 });
+  }
+  function browseThrottled() {
+    const now = Date.now();
+    if (now - browseLastCap < 200) return;
+    browseLastCap = now;
+    captureBrowse();
+  }
+  function browseFinder(anchor) {
+    if (!anchor || anchor.sel !== "data-id" || anchor.key == null) return null;
+    const el = document.querySelector('.wallet-slip[data-id="' + CSS.escape(String(anchor.key)) + '"]');
+    return el && !el.hidden ? el : null;
+  }
+  VS._browse = Object.assign(VS._browse || {}, {
+    walletState: () => ({ folder: st.folder, q: st.q, qInUrl, sig: browseSig() }),
+  });
+
   VS.views.wallet = {
     title: () => (st.folder === "all" ? "Wallet" : folderName(st.folder) + " · Wallet"),
 
     start(p) {
-      const wanted = new URLSearchParams(p.query || "").get("folder") || "all";
-      const next = validFolder(wanted) ? wanted : "all";
-      if (next !== st.folder) st.q = "";
+      const parsed = parseWalletQ(p.query);
+      const next = validFolder(parsed.folder) ? parsed.folder : "all";
+      /* The address now owns the search: a deep link's q stands (even into
+         another folder), a chip link's missing q clears it. An invalid
+         folder falls back to All and drops the search with the cleanup
+         below, exactly as it dropped the folder. */
+      st.q = next === parsed.folder ? parsed.q : "";
       st.folder = next;
-      if (next !== wanted) VS.replaceAddress(VS.cleanPath() + "#/wallet");
+      qInUrl = st.q;
+      browsePendingSig = browseSig();
+      browsePendingRestore = !!browseRecord(browsePendingSig);
+      if (next !== parsed.folder) VS.replaceAddress(VS.cleanPath() + "#/wallet");
     },
 
     leave() {
+      captureBrowse();
+      if (walletQTimer) { clearTimeout(walletQTimer); walletQTimer = null; }
+      if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
       if (folderRO) { folderRO.disconnect(); folderRO = null; }
       ["walletFolders", "walletMove"].forEach((id) => {
         const dlg = document.getElementById(id);
@@ -552,7 +640,7 @@
               ${n ? html`
                 ${n > 6 ? html`<div class="wallet-tools">
                   <label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">Search ${inAll ? "your wallet" : name}</span>
-                    <input type="search" data-wallet-q value="${st.q}" placeholder="Search ${inAll ? "your wallet" : name}" autocomplete="off" spellcheck="false"/></label>
+                    <input type="search" data-wallet-q maxlength="120" value="${st.q}" placeholder="Search ${inAll ? "your wallet" : name}" autocomplete="off" spellcheck="false"/></label>
                   <p class="wallet-count" aria-live="polite"></p>
                 </div>` : ""}
                 <ol class="wallet-slip-list">${list.map((e, i) => slip(e, i))}</ol>
@@ -581,6 +669,10 @@
     },
 
     mount(root) {
+      if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
+      browseLastCap = 0;
+      browseScrollHandler = browseThrottled;
+      window.addEventListener("scroll", browseScrollHandler, { passive: true });
       const form = root.querySelector("[data-form='wallet-keep']");
       if (form) {
         const input = form.querySelector("[name='word']");
@@ -598,6 +690,9 @@
           });
           if (!r.ok) { if (input) input.focus(); return; }
           st.q = ""; st.sentence = false; st.draft = ""; st.draftSentence = "";
+          if (walletQTimer) { clearTimeout(walletQTimer); walletQTimer = null; }
+          qInUrl = "";
+          VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, ""));
           VS.app.render();
           const fresh = document.querySelector(`.wallet-slip[data-id="${CSS.escape(r.entry.id)}"]`);
           if (fresh) fresh.classList.add("is-new");
@@ -606,7 +701,27 @@
         });
       }
       const q = root.querySelector("[data-wallet-q]");
-      if (q) { q.addEventListener("input", () => { st.q = q.value; filter(root); }); if (st.q) filter(root); }
+      if (q) {
+        q.addEventListener("input", () => {
+          st.q = q.value;
+          filter(root);
+          if (walletQTimer) clearTimeout(walletQTimer);
+          walletQTimer = setTimeout(() => {
+            walletQTimer = null;
+            qInUrl = String(st.q || "").slice(0, 120);
+            VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, st.q));
+            captureBrowse();
+          }, 300);
+        });
+        /* A restored search only ever filters in front of a search box: the
+           box exists when the folder holds more than six slips. */
+        if (st.q && snapshot().list.length > 6) filter(root);
+        else if (st.q) { st.q = ""; qInUrl = ""; VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, "")); }
+      } else if (st.q) {
+        st.q = "";
+        qInUrl = "";
+        VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, ""));
+      }
 
       /* The chip row is one line on a phone. Fade its edge while a folder is
          off-screen, clear the fade at the end, and bring the chosen folder
@@ -633,6 +748,21 @@
         if (window.ResizeObserver) {
           folderRO = new ResizeObserver(update);
           folderRO.observe(nav);
+        }
+      }
+      /* Back here after a refresh, a tab return or Back: the slip that was
+         at the top of the screen is there again, under this folder+search.
+         The signature is the one frozen in start(), before mount() may
+         clear a search the folder is too small to show. */
+      if (browsePendingRestore) {
+        browsePendingRestore = false;
+        const sig = browsePendingSig;
+        browsePendingSig = null;
+        if (VS.sessions && VS.sessions.scrollRestore) {
+          browseRestoreBusy = true;
+          const done = () => { browseRestoreBusy = false; };
+          try { Promise.resolve(VS.sessions.scrollRestore(sig, browseFinder)).then(done, done); }
+          catch (e) { done(); }
         }
       }
     },
@@ -681,6 +811,7 @@
         if (st.folder === f.id) {
           st.folder = "all";
           st.q = "";
+          qInUrl = "";
           VS.replaceAddress(VS.cleanPath() + "#/wallet");
         }
         VS.app.render();

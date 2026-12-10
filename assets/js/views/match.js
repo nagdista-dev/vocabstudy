@@ -10,7 +10,14 @@
    what was chosen, until the next tap. A match gets its moment — the
    pair settles, then the board turns — so the last pair of a board is
    confirmed before it leaves, and keyboard focus lands on the next
-   tile instead of falling back to the page. */
+   tile instead of falling back to the page.
+
+   Session persistence (core/sessions.js): the boards, the current
+   board's tile orders, picks and matched/missed sets, and the banked
+   clock are snapshotted by route signature in the kv store and
+   rebuilt here from VS.byId — a refresh mid-board keeps its tiles and
+   grades exactly once, and a kill inside the board turn lands on the
+   next board. Restart deletes the snapshot and deals fresh. */
 (function () {
   "use strict";
   const { html, icon } = VS;
@@ -19,7 +26,134 @@
 
   let s = null;  // { scope, boards, board, en, ar, pick: {en, ar}, matched:Set, misses, missed:Set,
                  //   wrongPair: {en, ar}|null, lastCorrect: {en, ar}|null, lastMatch, boardDone,
-                 //   start, elapsed, timers…, focusSide }
+                 //   start, elapsed, timers…, focusSide, _bank, _sig, _at, _gen }
+
+  /* Session snapshots are ids and scalars only (core/sessions.js owns
+     the store); start() rebuilds word objects from VS.byId. Deep
+     validation runs before a single restored board renders: a missing
+     or Arabic-less board word invalidates the whole record, and the
+     current board's en/ar orders must be permutations of it, while
+     the id sets only ever feed counters and tile states, so stale ids
+     there are pruned. The clock banks at every save (elapsedMs): a
+     restore re-arms `start` on the first pick, so time away between
+     visits does not count. */
+  const plainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const clampInt = (v, lo, hi, fallback) => {
+    const n = typeof v === "number" && isFinite(v) ? Math.floor(v) : fallback;
+    return Math.min(hi, Math.max(lo, n));
+  };
+  const wordExists = (id) => !!(VS.byId && Object.prototype.hasOwnProperty.call(VS.byId, id) && VS.byId[id]);
+  function prunedIdSet(v, allowed) {
+    const out = new Set();
+    if (Array.isArray(v)) v.forEach((id) => { if (typeof id === "string" && allowed.has(id)) out.add(id); });
+    return out;
+  }
+  function isPermutation(ids, boardIds) {
+    if (!Array.isArray(ids) || ids.length !== boardIds.length) return false;
+    const left = new Map();
+    boardIds.forEach((id) => left.set(id, (left.get(id) || 0) + 1));
+    for (const id of ids) {
+      if (typeof id !== "string" || !left.get(id)) return false;
+      left.set(id, left.get(id) - 1);
+    }
+    return true;
+  }
+  function boardPair(v, allowed) {
+    if (!plainObj(v) || !allowed.has(v.en) || !allowed.has(v.ar)) return null;
+    return { en: v.en, ar: v.ar };
+  }
+  function elapsedNow() {
+    return ((s && s._bank) || 0) + (s && s.start ? Date.now() - s.start : 0);
+  }
+  function matchRecord() {
+    return {
+      kind: "match",
+      boards: s.boards.map((b) => b.map((w) => w.id)),
+      board: s.board,
+      enIds: s.en.map((w) => w.id),
+      arIds: s.ar.map((w) => w.id),
+      matchedIds: [...s.matched],
+      pick: { en: s.pick.en || null, ar: s.pick.ar || null },
+      misses: s.misses,
+      missedIds: [...s.missed],
+      wrongPair: s.wrongPair ? { en: s.wrongPair.en, ar: s.wrongPair.ar } : null,
+      lastCorrect: s.lastCorrect ? { en: s.lastCorrect.en, ar: s.lastCorrect.ar } : null,
+      elapsedMs: Math.min(864e5, Math.max(0, elapsedNow())),
+    };
+  }
+  function saveMatch(now) {
+    if (VS.sessions && s && s._gen !== VS.sessions.generation()) return;   // pre-purge session: never resurrect its snapshot (T11)
+    if (!VS.sessions || !s || !s._sig || !s.boards.length) return;   // an empty deal is not a session
+    VS.sessions.setActivity(s._sig, matchRecord(), now ? { now: true } : undefined);
+  }
+  /* Is the live session worth resuming as-is? Mid-board, or finished
+     (restoring to the summary is decision 8); an empty deal is not a
+     session. Deleting a word does not reload, so a live session can
+     hold a deleted word object: never resume one — fall through to
+     the kv snapshot, which whole-invalidates on a missing id, then
+     fresh. */
+  function matchLive() {
+    if (!s || !s.boards || !s.boards.length) return false;
+    return s.boards.every((b) => Array.isArray(b) && !!b.length && b.every((w) => w && wordExists(w.id)));
+  }
+  function restoreMatch(rec, scope, sig) {
+    if (!plainObj(rec) || rec.kind !== "match") return null;
+    if (!Array.isArray(rec.boards) || !rec.boards.length) return null;
+    for (const b of rec.boards) {
+      if (!Array.isArray(b) || !b.length) return null;
+      // A duplicated id makes the board uncompletable (matched is a
+      // set, so its size can never reach the board length): invalid.
+      // Duplicates across boards are playable and stay allowed.
+      if (new Set(b).size !== b.length) return null;
+      // Board eligibility (start's deal filter): a word gone, or its
+      // Arabic edited away since the deal, invalidates the record.
+      for (const id of b) if (typeof id !== "string" || !wordExists(id) || !VS.byId[id].arabic) return null;
+    }
+    const board = clampInt(rec.board, 0, rec.boards.length, 0);
+    const elapsedMs = typeof rec.elapsedMs === "number" && isFinite(rec.elapsedMs)
+      ? Math.min(864e5, Math.max(0, rec.elapsedMs)) : 0;
+    const base = {
+      scope,
+      boards: rec.boards.map((b) => b.map((id) => VS.byId[id])),
+      board,
+      // missed may overlap matched on purpose (wronged, then matched:
+      // the good grade was already skipped live) — never prune it away.
+      missed: prunedIdSet(rec.missedIds, new Set(rec.boards.flat())),
+      misses: clampInt(rec.misses, 0, 100000, 0),
+      wrongPair: null, lastCorrect: null, lastMatch: null, boardDone: false, boardFresh: false,
+      focusSide: null, start: 0, elapsed: elapsedMs, _bank: elapsedMs,
+      settleTimer: null, boardTimer: null, _sig: sig, _at: rec.at, _gen: VS.sessions ? VS.sessions.generation() : 0,
+    };
+    if (board >= rec.boards.length) {
+      // Finished: the summary renders from board >= boards.length, so
+      // the stored board orders only need to be plausible, never exact.
+      const lastIds = rec.boards[rec.boards.length - 1];
+      const byIds = (ids) => (isPermutation(ids, lastIds) ? ids : lastIds).map((id) => VS.byId[id]);
+      return Object.assign(base, {
+        en: byIds(rec.enIds), ar: byIds(rec.arIds),
+        pick: { en: null, ar: null },
+        matched: new Set(lastIds),
+        focusSide: "primary",
+      });
+    }
+    const curIds = rec.boards[board];
+    if (!isPermutation(rec.enIds, curIds) || !isPermutation(rec.arIds, curIds)) return null;
+    const curSet = new Set(curIds);
+    const matched = prunedIdSet(rec.matchedIds, curSet);
+    const pick = plainObj(rec.pick) ? rec.pick : {};
+    return Object.assign(base, {
+      en: rec.enIds.map((id) => VS.byId[id]),
+      ar: rec.arIds.map((id) => VS.byId[id]),
+      matched,
+      pick: { en: curSet.has(pick.en) ? pick.en : null, ar: curSet.has(pick.ar) ? pick.ar : null },
+      wrongPair: boardPair(rec.wrongPair, curSet),
+      lastCorrect: boardPair(rec.lastCorrect, curSet),
+      // A kill inside the 950 ms board turn froze boardDone=true:
+      // restoring this board complete tells start() to settle the
+      // turn (advanceBoard) instead of re-showing a finished board.
+      boardDone: matched.size === curIds.length,
+    });
+  }
 
   function deal() {
     const words = s.boards[s.board];
@@ -31,6 +165,32 @@
     s.lastCorrect = null;
     s.lastMatch = null;
     s.boardDone = false;
+  }
+
+  /* The 950 ms board turn, extracted so a settle (leaving, or resuming
+     the live session) applies exactly the same advance the timer
+     would — never twice: the turn clears boardDone and its timer, and
+     a settled board has neither left to fire. renderIt false is the
+     settle form: state (and snapshot) advance, but the entering
+     render still to come lands it, focus and all. */
+  function advanceBoard(renderIt) {
+    if (!s || !s.boardDone) return;
+    s.boardTimer = null;
+    s.boardDone = false;
+    s.board++;
+    if (s.board >= s.boards.length) {
+      s.elapsed = elapsedNow();
+      s.focusSide = "primary";
+      saveMatch(true);
+      if (renderIt !== false) VS.app.render();
+    } else {
+      deal();
+      s.boardFresh = true;   // a new board only; the first board enters with the route
+      s.focusSide = "en";
+      saveMatch(true);   // the turn, before the render can lose it
+      if (renderIt !== false) VS.app.render();
+      if (renderIt !== false) announce("Board " + (s.board + 1) + " of " + s.boards.length + ". Tap a word, then its meaning.");
+    }
   }
 
   function tileLabel(w, side, state) {
@@ -119,20 +279,62 @@
   VS.views.match = {
     title: () => "Match",
 
-    start(p) {
+    start(p, opts) {
       const scope = VS.scope(p);
+      const sig = VS.sessions ? VS.sessions.sigActivity("match", p) : null;
+      const fresh = !!(opts && opts.fresh);
+      const ttlKind = scope && (scope.kind === "new" || scope.kind === "today") ? "daily" : "week";
       if (s) { clearTimeout(s.settleTimer); clearTimeout(s.boardTimer); }
+      // (1) The live session, same route signature: resume as-is,
+      // transients sanitized. A finished game resumes to its summary;
+      // a board turn frozen by leaving settles now. The deal's own
+      // stamp (_at, never persisted) must still be fresh enough.
+      if (!fresh && sig && VS.sessions && s && s._sig === sig && s._gen === (VS.sessions ? VS.sessions.generation() : 0) && matchLive() &&
+          VS.sessions.freshEnough({ at: s._at }, ttlKind)) {
+        s.settleTimer = null;
+        s.boardTimer = null;
+        if (s.boardDone) advanceBoard(false);
+        else s.lastMatch = null;
+        return;
+      }
+      // (2) The kv snapshot, deep-validated and fresh enough. A fresh
+      // deal (Restart) deletes it first, so a stale snapshot can never
+      // resurrect the game just replaced.
+      if (sig && VS.sessions) {
+        if (fresh) VS.sessions.delActivity(sig);
+        else if (scope) {
+          const rec = VS.sessions.getActivity(sig);
+          if (rec) {
+            const restored = VS.sessions.freshEnough(rec, ttlKind) ? restoreMatch(rec, scope, sig) : null;
+            if (restored) {
+              s = restored;
+              if (s.boardDone) advanceBoard(false);   // the frozen turn settles; it also saves
+              return;
+            }
+            VS.sessions.delActivity(sig);   // stale or invalid: discard, deal fresh below
+          }
+        }
+      }
+      // (3) A fresh deal, exactly as before sessions existed.
       // Pairs need both sides: a word still waiting for its Arabic sits this one out.
       const words = scope ? VS.sessionWords(scope.words.filter((w) => w.arabic), PAIRS * BOARDS) : [];
       const boards = [];
       for (let i = 0; i + 2 <= words.length && boards.length < BOARDS; i += PAIRS) boards.push(words.slice(i, i + PAIRS));
       s = { scope, boards, board: 0, misses: 0, missed: new Set(), start: 0, elapsed: 0,
             wrongPair: null, lastCorrect: null, lastMatch: null, boardDone: false,
-            settleTimer: null, boardTimer: null, focusSide: null };
-      if (boards.length) deal();
+            settleTimer: null, boardTimer: null, focusSide: null, _bank: 0, _sig: sig, _at: Date.now(), _gen: VS.sessions ? VS.sessions.generation() : 0 };
+      if (boards.length) { deal(); saveMatch(false); }   // debounced: the first pick snapshots immediately anyway
     },
 
-    leave() { if (s) { clearTimeout(s.settleTimer); clearTimeout(s.boardTimer); } },
+    leave() {
+      if (!s) return;
+      clearTimeout(s.settleTimer);
+      s.settleTimer = null;
+      clearTimeout(s.boardTimer);
+      s.boardTimer = null;
+      if (s.boardDone) advanceBoard(false);   // settle the frozen turn exactly once; it saves
+      saveMatch(true);
+    },
 
     /* After a match the tile that held focus is disabled, so the shared
        focus restore cannot land anywhere. Move to the next tile on the
@@ -241,19 +443,7 @@
               say = "Board complete — all " + s.en.length + " pairs matched.";
               s.boardTimer = setTimeout(() => {
                 if (VS.app.current() !== "match") return;
-                s.boardDone = false;
-                s.board++;
-                if (s.board >= s.boards.length) {
-                  s.elapsed = Date.now() - s.start;
-                  s.focusSide = "primary";
-                  VS.app.render();
-                } else {
-                  deal();
-                  s.boardFresh = true;   // a new board only; the first board enters with the route
-                  s.focusSide = "en";
-                  VS.app.render();
-                  announce("Board " + (s.board + 1) + " of " + s.boards.length + ". Tap a word, then its meaning.");
-                }
+                advanceBoard();
               }, 950);
             } else {
               /* The bright "just matched" settles to the quiet done state. */
@@ -274,10 +464,11 @@
           }
           s.pick = { en: null, ar: null };
         }
+        saveMatch(true);   // every tap, before the render: a kill cannot undo a grade, a pick or the board turn
         VS.app.render();
         if (say) announce(say);
       },
-      restart() { VS.views.match.start(VS.app.params()); VS.app.render(); },
+      restart() { VS.views.match.start(VS.app.params(), { fresh: true }); VS.app.render(); },
     },
   };
 })();

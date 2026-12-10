@@ -5,6 +5,12 @@
    recall schedule through VS.store.grade(). Cards marked "still
    learning" come back once more at the end of the round.
 
+   Session persistence (core/sessions.js): the round — Meet/Check
+   position and who was graded how — is snapshotted by route signature
+   in the kv store and rebuilt here from ids, always unflipped, so a
+   refresh or a trip away and back lands on the same card. Restart
+   deletes the snapshot and deals a fresh round.
+
    New words are taught before they are tested. "Learn new words" runs in
    two steps: Meet — each word open on one card (meaning, Arabic, example,
    sound), one "Next", nothing graded: you can't remember what you have
@@ -17,6 +23,99 @@
   const { html, icon } = VS;
   
   let s = null;   // session: { scope, queue, index, flipped, known, learning, again }
+
+  /* Session snapshots are ids and scalars only (core/sessions.js owns
+     the store); start() rebuilds word objects from VS.byId. Deep
+     validation runs before a single restored card renders: any missing
+     met/queue id invalidates the whole record, while the grade sets
+     only ever feed counters, so stale ids there are pruned. */
+  const plainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const clampInt = (v, lo, hi, fallback) => {
+    const n = typeof v === "number" && isFinite(v) ? Math.floor(v) : fallback;
+    return Math.min(hi, Math.max(lo, n));
+  };
+  const stringIds = (v) => (Array.isArray(v) && v.every((x) => typeof x === "string")) ? v.slice() : null;
+  const wordExists = (id) => !!(VS.byId && Object.prototype.hasOwnProperty.call(VS.byId, id) && VS.byId[id]);
+  function prunedIdSet(v, allowed) {
+    const out = new Set();
+    if (Array.isArray(v)) v.forEach((id) => { if (typeof id === "string" && allowed.has(id)) out.add(id); });
+    return out;
+  }
+  function cardsRecord(indexOverride) {
+    return {
+      kind: "cards",
+      phase: s.phase === "meet" ? "meet" : "check",
+      metIds: s.met.map((w) => w.id),
+      metIndex: s.metIndex,
+      queueIds: s.queue.map((w) => w.id),
+      index: typeof indexOverride === "number" ? indexOverride : s.index,
+      base: s.base,
+      knownIds: [...s.known],
+      learningIds: [...s.learning],
+      againIds: [...s.again],
+    };
+  }
+  function saveCards(now, indexOverride) {
+    if (VS.sessions && s && s._gen !== VS.sessions.generation()) return;   // pre-purge session: never resurrect its snapshot (T11)
+    if (!VS.sessions || !s || !s._sig) return;
+    if (s.phase === "check" && !s.met.length && !s.queue.length) return;   // no round to keep
+    VS.sessions.setActivity(s._sig, cardsRecord(indexOverride), now ? { now: true } : undefined);
+  }
+  /* A grade advances on a timer (the card flies out first): settling
+     one applies that advance now, so leaving or resuming the live
+     session never loses it — the snapshot's preview already saved it. */
+  function settlePending() {
+    if (!s || !s._t) return;
+    clearTimeout(s._t);
+    s._t = null;
+    s.index++;
+    s.flipped = false;
+    s.busy = false;
+  }
+  /* Is the live session worth resuming as-is? Mid-round, or finished
+     (restoring to the summary is decision 8). An empty deal is not a
+     round: fall through and deal again from the live scope. */
+  function cardsLive() {
+    if (!s) return false;
+    // Deleting a word does not reload, so a live session can hold a
+    // deleted word object: never resume one (fall through to the kv
+    // snapshot, which whole-invalidates on a missing id, then fresh).
+    if ((s.met || []).some((w) => !w || !wordExists(w.id))) return false;
+    if ((s.queue || []).some((w) => !w || !wordExists(w.id))) return false;
+    if (s.phase === "meet") return !!(s.met && s.met.length && s.metIndex < s.met.length);
+    if (s.queue && s.queue.length) return true;
+    return !!(s.met && s.met.length);   // every Meet word already known: the summary
+  }
+  function restoreCards(rec, scope, sig) {
+    if (!plainObj(rec) || rec.kind !== "cards") return null;
+    if (rec.phase !== "meet" && rec.phase !== "check") return null;
+    const metIds = stringIds(rec.metIds);
+    const queueIds = stringIds(rec.queueIds);
+    if (!metIds || !queueIds) return null;
+    if (metIds.concat(queueIds).some((id) => !wordExists(id))) return null;
+    const metIndex = clampInt(rec.metIndex, 0, metIds.length, 0);
+    const index = clampInt(rec.index, 0, queueIds.length, 0);
+    const base = (typeof rec.base === "number" && isFinite(rec.base) && rec.base >= 0 && rec.base <= 100000)
+      ? Math.floor(rec.base) : queueIds.length;
+    if (rec.phase === "meet") {
+      if (!metIds.length || metIndex >= metIds.length || queueIds.length) return null;
+    } else if (!metIds.length && !queueIds.length) return null;
+    const allowed = new Set(metIds.concat(queueIds));   // grade sets never outlive the round's own words
+    return {
+      scope,
+      queue: queueIds.map((id) => VS.byId[id]),
+      index,
+      flipped: false,   // NEVER restore a flipped card
+      base,
+      phase: rec.phase,
+      met: metIds.map((id) => VS.byId[id]),
+      metIndex,
+      known: prunedIdSet(rec.knownIds, allowed),
+      learning: prunedIdSet(rec.learningIds, allowed),
+      again: prunedIdSet(rec.againIds, allowed),
+      undo: null, busy: false, suppressFlip: false, _t: null, _sig: sig, _at: rec.at, _gen: VS.sessions ? VS.sessions.generation() : 0,
+    };
+  }
 
   /* Every face on the study card shares three bands: a quiet index line (which
      side, then the facts in one typographic run), the reading body, and one
@@ -203,7 +302,7 @@
   function finish() {
     const next = VS.finishStep(s.scope, "cards");
     const total = s.known.size + s.learning.size;
-    const learning = [...s.learning].map((id) => VS.byId[id]);
+    const learning = [...s.learning].map((id) => VS.byId[id]).filter(Boolean);
     if (VS.celebrate && VS.celebrate.noteLearnDone) VS.celebrate.noteLearnDone();
     return VS.ui.summary({
       title: "Round complete",
@@ -229,15 +328,44 @@
   VS.views.cards = {
     title: () => "Learn",
 
-    start(p) {
+    start(p, opts) {
       const scope = VS.scope(p);
+      const sig = VS.sessions ? VS.sessions.sigActivity("cards", p) : null;
+      const fresh = !!(opts && opts.fresh);
+      const ttlKind = scope && (scope.kind === "new" || scope.kind === "today") ? "daily" : "week";
+      // (1) The live session, same route signature: resume as-is (undo
+      // and all), transients sanitized. A finished round resumes to
+      // its summary; restart is the way out. The deal's own stamp
+      // (_at, never persisted) must still be fresh — a daily round
+      // from yesterday does not resume across midnight.
+      if (!fresh && sig && s && s._sig === sig && s._gen === (VS.sessions ? VS.sessions.generation() : 0) && cardsLive() && VS.sessions.freshEnough({ at: s._at }, ttlKind)) {
+        settlePending();
+        s.busy = false;
+        s.suppressFlip = false;
+        return;
+      }
+      if (s && s._t) { clearTimeout(s._t); s._t = null; }   // a replaced session's timer must not mutate the new one
+      // (2) The kv snapshot, deep-validated and fresh enough.
+      if (sig && VS.sessions) {
+        if (fresh) VS.sessions.delActivity(sig);
+        else if (scope) {
+          const rec = VS.sessions.getActivity(sig);
+          if (rec) {
+            const restored = VS.sessions.freshEnough(rec, ttlKind) ? restoreCards(rec, scope, sig) : null;
+            if (restored) { s = restored; return; }
+            VS.sessions.delActivity(sig);   // stale or invalid: discard, deal fresh below
+          }
+        }
+      }
+      // (3) A fresh deal, exactly as before sessions existed.
       // "Learn new words" meets every word in today's batch; other lists
       // take a round (Settings → Round size), weakest words first.
       const queue = !scope ? [] : scope.kind === "new" ? scope.words.slice() : VS.sessionWords(scope.words, VS.roundSize());
       const meet = !!scope && scope.kind === "new" && queue.length > 0;
       s = { scope, queue: meet ? [] : queue, index: 0, flipped: false, base: queue.length,
             phase: meet ? "meet" : "check", met: meet ? queue : [], metIndex: 0,
-            known: new Set(), learning: new Set(), again: new Set() };
+            known: new Set(), learning: new Set(), again: new Set(), _sig: sig, _at: Date.now(), _gen: VS.sessions ? VS.sessions.generation() : 0 };
+      saveCards(false);   // debounced: the first grade snapshots immediately anyway
     },
 
     render(p) {
@@ -303,6 +431,14 @@
       swipe(card);
     },
 
+    leave() {
+      if (!s) return;
+      settlePending();
+      s.busy = false;
+      s.suppressFlip = false;
+      saveCards(true);
+    },
+
     actions: {
       /* Meet: one word after another; then the check, without the words already known. */
       "meet-next"() {
@@ -315,6 +451,7 @@
           s.index = 0;
         }
         VS.sfx.play("flip");
+        saveCards(true);   // the advance — and, on the last Meet card, the check queue it deals
         VS.app.render();
         window.scrollTo({ top: 0 });
       },
@@ -323,7 +460,7 @@
         const w = s.met[s.metIndex];
         VS.store.grade(w.id, "good", { meet: true });
         s.known.add(w.id);
-        this["meet-next"]();
+        this["meet-next"]();   // its save snapshots grade + advance atomically
       },
       flip(el, e) {
         if (e && e.target.closest("[data-action='speak']")) return;
@@ -368,15 +505,25 @@
         s.busy = true;
         const card = VS.$(".flash");
         if (card) { card.removeAttribute("style"); card.classList.remove("enter"); card.classList.add(grade === "again" ? "leave-again" : "leave-good"); }
-        setTimeout(() => { s.index++; s.flipped = false; s.busy = false; VS.app.render(); }, !card || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220);
+        // Snapshot the destination before the flight timer fires: a kill
+        // in between must land on the next card, never re-grade this one.
+        // The timer's own save settles the preview once it advance lands.
+        saveCards(true, s.index + 1);
+        s._t = setTimeout(() => {
+          s._t = null;
+          s.index++; s.flipped = false; s.busy = false;
+          VS.app.render();
+          saveCards(true);
+        }, !card || matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 220);
       },
-      restart() { VS.views.cards.start(VS.app.params()); VS.app.render(); },
+      restart() { VS.views.cards.start(VS.app.params(), { fresh: true }); VS.app.render(); },
       undo() {
         const u = s.undo;
         if (!u || s.busy) return;
         if (u.token) VS.store.undo(u.token);
         Object.assign(s, { index: u.index, queue: u.queue, known: u.known, learning: u.learning, again: u.again,
                            flipped: true, undo: null });
+        saveCards(true);
         VS.toast("Answer taken back.");
         VS.app.render();
       },

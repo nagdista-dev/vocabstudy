@@ -21,6 +21,7 @@
 
   let f = F.parse("");
   let limit = PAGE;
+  let lastLimitQuery = null;   // the query `limit` belongs to: re-entering with the same filters keeps a grown list
   let panelOpen = false;
   let scrollToList = false;   // set by start() on a filtered deep link; consumed once by mount()
   const COMMUNITY_COOLDOWN_DAYS = 14;   // after the X, the invitation stays away this long
@@ -28,6 +29,22 @@
 
   const words = () => F.apply(VS.allWords(), f);
   const query = () => F.query(f);
+
+  /* A list length worth keeping: a whole number of pages between one page
+     and 600. Anything else (a stale save, a hand-edited record) is one page. */
+  function validLimit(v) {
+    if (typeof v !== "number" || !isFinite(v)) return PAGE;
+    const clamped = Math.min(600, Math.max(PAGE, v));
+    return Math.max(PAGE, Math.floor(clamped / PAGE) * PAGE);
+  }
+  /* Same filters as the list on screen: keep its length. A new query after
+     a reload: the length saved with that exact signature, if sane. Else one
+     page, exactly as a fresh visit today. Pure, so it can be pinned in tests. */
+  function limitFor(q, lastQ, lastLimit, recLimit) {
+    if (q === lastQ) return validLimit(lastLimit);
+    return validLimit(recLimit);
+  }
+  VS._browse = Object.assign(VS._browse || {}, { limitFor, validLimit });
   const pickHref = (mode) => "#/pick/" + mode + (query() ? "?" + query() : "");
   const narrow = () => matchMedia("(max-width: 599px)").matches;
 
@@ -40,6 +57,47 @@
   function syncAddress() {
     const q = query();
     VS.replaceAddress("#/" + (q ? "?" + q : ""));
+  }
+
+  /* Browse state (decision 9): the scroll place and list length for this
+     exact filter signature, so back, a tab return and a refresh land where
+     the learner left off. scrollRestore computes its target as the anchor's
+     document top PLUS dy, so dy is minus the anchor's viewport top at save:
+     restoring puts the same row back at the same height on screen. The
+     signature is read from the live filters, so a place saved after an
+     in-session filter change lands under the new signature, not the old. */
+  let browseScrollHandler = null, browseLastCap = 0, browseRestoreBusy = false, browsePendingRestore = false;
+  const browseSig = () => {
+    try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("library", { query: query() }) : null; }
+    catch (e) { return null; }
+  };
+  const browseRecord = (sig) => {
+    try { return sig && VS.sessions && VS.sessions.getBrowse ? VS.sessions.getBrowse(sig) : null; }
+    catch (e) { return null; }
+  };
+  function captureBrowse() {
+    if (!VS.sessions || !VS.sessions.scrollSave || browseRestoreBusy) return;
+    const sig = browseSig();
+    if (!sig) return;
+    let anchor = null;
+    for (const el of VS.$$(".word-row")) {
+      const r = el.getBoundingClientRect();
+      if (r && r.bottom > 90 && r.top < window.innerHeight && el.dataset.id) {
+        anchor = { sel: "data-id", key: el.dataset.id, dy: -Math.round(r.top) };
+        break;
+      }
+    }
+    VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0, limit });
+  }
+  function browseThrottled() {
+    const now = Date.now();
+    if (now - browseLastCap < 200) return;
+    browseLastCap = now;
+    captureBrowse();
+  }
+  function browseFinder(anchor) {
+    if (!anchor || anchor.sel !== "data-id" || anchor.key == null) return null;
+    return document.querySelector('.word-row[data-id="' + CSS.escape(String(anchor.key)) + '"]');
   }
 
   function select(name, label, options) {
@@ -361,7 +419,16 @@
   VS.views.library = {
     title: () => "Library",
 
-    start(p) { f = F.parse(p.query); limit = PAGE; panelOpen = false; scrollToList = !!p.query; },
+    start(p) {
+      f = F.parse(p.query);
+      const q = query();
+      const rec = browseRecord(browseSig());
+      limit = limitFor(q, lastLimitQuery, limit, rec ? rec.limit : null);
+      lastLimitQuery = q;
+      browsePendingRestore = !!rec;
+      panelOpen = false;
+      scrollToList = !!p.query;
+    },
 
     render() {
       const s = VS.store.statsFor(VS.allWords());
@@ -432,16 +499,31 @@
 
     mount(root) {
       if (stepsRO) { stepsRO.disconnect(); stepsRO = null; }
+      if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
+      browseLastCap = 0;
+      browseScrollHandler = browseThrottled;
+      window.addEventListener("scroll", browseScrollHandler, { passive: true });
+      const restoring = browsePendingRestore;
+      browsePendingRestore = false;
       // Arriving from a saved or shared filter link (or a tag tap): the list
-      // is the destination, not the plan above it.
-      if (scrollToList) {
+      // is the destination, not the plan above it — unless this exact list
+      // was left part-way down, in which case restore wins over the jump.
+      if (scrollToList && !restoring) {
         scrollToList = false;
         const sec = VS.$(".lib-section", root);
         if (sec) requestAnimationFrame(() => sec.scrollIntoView({ behavior: "auto", block: "start" }));
+      } else {
+        scrollToList = false;
+      }
+      if (restoring && VS.sessions && VS.sessions.scrollRestore) {
+        browseRestoreBusy = true;
+        const done = () => { browseRestoreBusy = false; };
+        try { Promise.resolve(VS.sessions.scrollRestore(browseSig(), browseFinder)).then(done, done); }
+        catch (e) { done(); }
       }
       const search = VS.$("#libSearch", root);
       if (search) {
-        search.addEventListener("input", () => { f.q = search.value; limit = PAGE; syncAddress(); refreshResults(); });
+        search.addEventListener("input", () => { f.q = search.value; limit = PAGE; lastLimitQuery = query(); syncAddress(); refreshResults(); });
         // Searching on a phone: bring the search row and its results up under
         // the app bar. The hero stays for browsing, but it must not sit between
         // the learner and a list that is updating as they type.
@@ -511,9 +593,17 @@
           chips.classList.toggle("is-overflow", over);
           chips.classList.toggle("is-end", !over || chips.scrollLeft + chips.clientWidth >= chips.scrollWidth - 2);
         };
+        const revealChip = () => {
+          const current = chips.querySelector('[aria-pressed="true"]');
+          if (!current || chips.scrollWidth <= chips.clientWidth + 1) return;
+          const box = chips.getBoundingClientRect();
+          const item = current.getBoundingClientRect();
+          if (item.left < box.left) chips.scrollLeft -= box.left - item.left + 16;
+          else if (item.right > box.right) chips.scrollLeft += item.right - box.right + 16;
+        };
         updateChips();
         chips.addEventListener("scroll", updateChips, { passive: true });
-        requestAnimationFrame(updateChips);
+        requestAnimationFrame(() => { revealChip(); updateChips(); });
       }
 
       const panel = VS.$("#libPanel", root);
@@ -531,6 +621,8 @@
     },
 
     leave() {
+      captureBrowse();
+      if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
       if (stepsRO) { stepsRO.disconnect(); stepsRO = null; }
     },
 
@@ -544,9 +636,9 @@
         const p = VS.$("#libPanel");
         if (p && p.open) p.close(); else { panelOpen = false; VS.app.render(); }
       },
-      "lib-status"(el) { f.status = el.dataset.value; limit = PAGE; syncAddress(); VS.app.render(); },
-      "lib-clear"() { f = F.parse(""); limit = PAGE; panelOpen = false; syncAddress(); VS.app.render(); },
-      "lib-more"() { limit += PAGE; refreshResults(); },
+      "lib-status"(el) { f.status = el.dataset.value; limit = PAGE; lastLimitQuery = query(); syncAddress(); VS.app.render(); },
+      "lib-clear"() { f = F.parse(""); limit = PAGE; lastLimitQuery = query(); panelOpen = false; syncAddress(); VS.app.render(); },
+      "lib-more"() { limit += PAGE; refreshResults(); captureBrowse(); },
       "lib-export"() { VS.exportCSV(words(), query() ? "list" : "library"); },
       "backup-ignore"() {
         VS.store.ignoreBackupNudge();
@@ -626,6 +718,7 @@
     if (!name || VS.app.current() !== "library") return;
     f[name] = e.target.type === "checkbox" ? (e.target.checked ? "1" : "") : e.target.value;
     limit = PAGE;
+    lastLimitQuery = query();
     syncAddress();
     const panel = VS.$("#libPanel");
     if (panel && panel.open) {

@@ -60,6 +60,96 @@
     return html`${head}${head ? " · " : ""}<span class="ai-row-ipa">${r.ipa}</span>`;
   }
 
+  /* ── Wizard draft (decision 13): one slot per starting mode ───────
+     Pure shape checks only: whether a restored row is still addable is
+     re-decided live by aiRowInfo at render, so a duplicate word simply
+     shows blocked. Slots mirror st.ai's serializable subset; the save
+     wiring lives in import.js (VS._saveAiDraft). */
+  const AI_DRAFT_MODES = ["words", "topic", "arabic"];
+  const isPlainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  const clampInt = (v, min, max, def) => {
+    const n = Math.round(Number(v));
+    return isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
+  };
+  const strSlice = (v, max) => {
+    if (v == null || typeof v === "boolean" || (typeof v === "object" && !Array.isArray(v))) return "";
+    return (Array.isArray(v) ? v.join(", ") : String(v)).slice(0, max);
+  };
+  const AI_ROW_FIELDS = ["word", "sense", "type", "level", "ipa", "definition", "example", "arabic",
+                         "context", "source", "memory", "synonyms", "antonyms", "goes",
+                         "mistakeWrong", "mistakeRight", "mistakeWhy", "walletId"];
+  function validateAiRow(r) {
+    if (!isPlainObj(r)) return null;
+    const out = { keep: r.keep === true };
+    AI_ROW_FIELDS.forEach((k) => {
+      const s = strSlice(r[k], k === "word" ? 120 : k === "walletId" ? 300 : 1000);
+      if (s || k === "word") out[k] = s;
+    });
+    return out;
+  }
+  function validateAiSlot(raw) {
+    if (!isPlainObj(raw)) return null;
+    const rows = (Array.isArray(raw.rows) ? raw.rows.slice(0, 60) : [])
+      .map(validateAiRow).filter(Boolean);
+    const ctx = {};
+    if (isPlainObj(raw.ctx)) {
+      Object.entries(raw.ctx).slice(0, 60).forEach(([key, val]) => {
+        const k = strSlice(key, 120);
+        if (!k || !isPlainObj(val)) return;
+        ctx[k] = { id: strSlice(val.id, 300), context: strSlice(val.context, 1000),
+                   arabic: strSlice(val.arabic, 1000), source: strSlice(val.source, 1000) };
+      });
+    }
+    const walletIds = [];
+    (Array.isArray(raw.walletIds) ? raw.walletIds.slice(0, 60) : []).forEach((v) => {
+      const s = strSlice(v, 300);
+      if (s && !walletIds.includes(s)) walletIds.push(s);
+    });
+    return {
+      words: strSlice(raw.words, 4000), topic: strSlice(raw.topic, 500), ar: strSlice(raw.ar, 4000),
+      answer: strSlice(raw.answer, 60000), tags: strSlice(raw.tags, 500),
+      count: clampInt(raw.count, 1, 30, 10), rows, ctx, walletIds,
+      fromFolder: strSlice(raw.fromFolder, 300), step: clampInt(raw.step, 1, 4, 1), via: strSlice(raw.via, 100),
+    };
+  }
+  const blankAiSlot = () => validateAiSlot({});
+  function isBlankAiSlot(slot) {
+    const s = validateAiSlot(slot);
+    if (!s) return true;
+    return !s.words && !s.topic && !s.ar && !s.answer && !s.rows.length && !s.tags &&
+      !Object.keys(s.ctx).length && !s.walletIds.length && !s.fromFolder && !s.via;
+  }
+  /** { mode, slots } — the whole draft, or false when nothing usable is in it. */
+  function validateAiDraft(data) {
+    if (!isPlainObj(data) || !isPlainObj(data.slots)) return false;
+    const slots = {};
+    AI_DRAFT_MODES.forEach((m) => {
+      const s = validateAiSlot(data.slots[m]);
+      if (s && !isBlankAiSlot(s)) slots[m] = s;
+    });
+    if (!Object.keys(slots).length) return false;
+    const mode = AI_DRAFT_MODES.includes(data.mode) && slots[data.mode] ? data.mode
+      : AI_DRAFT_MODES.find((m) => slots[m]) || "words";
+    return { mode, slots };
+  }
+  function aiSlotFromState() {
+    return validateAiSlot({
+      words: st.ai.words, topic: st.ai.topic, count: st.ai.count, ar: st.ai.ar, answer: st.ai.answer,
+      rows: st.ai.rows, tags: st.ai.tags, ctx: st.ai.ctx, walletIds: st.ai.walletIds,
+      fromFolder: st.ai.fromFolder, step: st.ai.step, via: st.ai.via,
+    }) || blankAiSlot();
+  }
+  function applyAiSlot(slot, mode) {
+    const s = validateAiSlot(slot) || blankAiSlot();
+    const target = AI_DRAFT_MODES.includes(mode) ? mode : st.ai.mode;
+    st.ai.mode = target;
+    Object.assign(st.ai, {
+      words: s.words, topic: s.topic, count: s.count, ar: s.ar, answer: s.answer, rows: s.rows,
+      tags: s.tags, ctx: s.ctx, walletIds: s.walletIds, fromFolder: s.fromFolder, step: s.step, via: s.via,
+    });
+    return target;
+  }
+
   /** Step 4: one closed row per word from the AI's answer — open, edit,
       untick, then add them all. Tags sit above the rows and are the
       learner's alone; the Add button never leaves the screen. */
@@ -325,6 +415,7 @@
     n = Math.min(4, Math.max(1, Number(n) || 1));
     const prev = st.ai.step;
     st.ai.step = n;
+    if (n !== prev && VS._saveAiDraft) VS._saveAiDraft();   // a step change is draft-worthy work
     // The install invitation must not sit over a step the learner is working
     // through; it can wait for a browse screen.
     if (n > 1) {
@@ -408,5 +499,6 @@
      session — not only the words added since the last reload. */
 
   VS.importAi = { aiTab, aiPromptNow, aiReady, aiWhy, aiReview, refreshAiReview,
-                  aiRowInfo, showStep, aiWords, aiRowBlocked, aiStepNote, AI_MODES, AI_TAB_MODE };
+                  aiRowInfo, showStep, aiWords, aiRowBlocked, aiStepNote, AI_MODES, AI_TAB_MODE,
+                  validateAiDraft, validateAiSlot, aiSlotFromState, applyAiSlot, blankAiSlot, isBlankAiSlot };
 })();

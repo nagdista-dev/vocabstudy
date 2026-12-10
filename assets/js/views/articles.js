@@ -36,6 +36,11 @@
      learner was when they opened an article, so Back puts them there. */
   let listScroll = 0, restoreScroll = 0;
   let returningFromArticle = false;
+  /* Browse state (decision 9): scroll places per shelf / per article.
+     dy is minus the anchor's viewport top at save, because scrollRestore
+     adds dy to the anchor's document top. */
+  let listBrowseScroll = null, listLastCap = 0, listRestoreBusy = false, listPendingRestore = false;
+  let readerId = "", readerPendingRestore = false, readerRestoreBusy = false, readerLastCap = 0;
   /* The lead is an invitation, not a live ranking. Pin it for the visit so
      finishing it does not reshuffle the list under the learner's thumb. */
   let leadId = null;
@@ -267,6 +272,59 @@
     });
   }
 
+  /* Every door into the reader carries the shelf it was opened from
+     (decision 11), so Back — and a refresh mid-article — keeps it. "All"
+     stays bare, the listHref convention. */
+  function articleHref(a) {
+    return "#/articles/" + a.id + (topic === "all" ? "" : "?cat=" + encodeURIComponent(topic));
+  }
+  VS._browse = Object.assign(VS._browse || {}, { articleHref });
+
+  const browseRecord = (sig) => {
+    try { return sig && VS.sessions && VS.sessions.getBrowse ? VS.sessions.getBrowse(sig) : null; }
+    catch (e) { return null; }
+  };
+
+  /* A card's article id, read from its own link (feature link included):
+     the href is the one place the id already stands on the card element. */
+  function articleIdOf(el) {
+    const link = el && el.querySelector('a[href^="#/articles/"]');
+    if (!link) return "";
+    const m = String(link.getAttribute("href") || "").match(/^#\/articles\/([^?]+)/);
+    if (!m) return "";
+    try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; }
+  }
+  const listSig = () => {
+    try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("articles", { cat: topic }) : null; }
+    catch (e) { return null; }
+  };
+  function captureList() {
+    if (!VS.sessions || !VS.sessions.scrollSave || listRestoreBusy) return;
+    const sig = listSig();
+    if (!sig) return;
+    let anchor = null;
+    for (const el of VS.$$(".article-card, .article-feature")) {
+      const r = el.getBoundingClientRect();
+      if (!r || r.bottom <= 90 || r.top >= window.innerHeight) continue;
+      const id = articleIdOf(el);
+      if (!id) continue;
+      anchor = { sel: "article", key: id, dy: -Math.round(r.top) };
+      break;
+    }
+    VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0 });
+  }
+  function listThrottled() {
+    const now = Date.now();
+    if (now - listLastCap < 200) return;
+    listLastCap = now;
+    captureList();
+  }
+  function listFinder(anchor) {
+    if (!anchor || anchor.sel !== "article" || anchor.key == null) return null;
+    const key = String(anchor.key);
+    return VS.$$(".article-card, .article-feature").find((el) => articleIdOf(el) === key) || null;
+  }
+
   function meta(a) {
     return html`
       <p class="article-meta">
@@ -291,7 +349,7 @@
             ${read ? html`<span class="article-read">${icon("check", "icon-sm")} Read</span>` : ""}
           </p>
           <h2 class="article-card-title">
-            <a class="article-card-link" href="#/articles/${a.id}">${a.title}</a>
+            <a class="article-card-link" href="${articleHref(a)}">${a.title}</a>
           </h2>
           <p class="article-card-deck">${a.summary}</p>
           ${meta(a)}
@@ -324,7 +382,7 @@
             <div class="article-feature-facts">
               ${meta(a)}
               <footer class="article-feature-foot">
-                <a class="btn btn-primary article-feature-open" href="#/articles/${a.id}" aria-label="Start reading: ${a.title}">
+                <a class="btn btn-primary article-feature-open" href="${articleHref(a)}" aria-label="Start reading: ${a.title}">
                   Start reading ${icon("arrow-right", "icon-sm")}
                 </a>
                 ${saveButton(a, "feature")}
@@ -398,6 +456,7 @@
       const nextTopic = wanted === "saved" || wanted === "all" || !articlesReady() || all().some((a) => a.category === wanted) ? wanted : "all";
       if (nextTopic !== topic) leadId = null;
       topic = nextTopic;
+      listPendingRestore = !!browseRecord(listSig());
       restoreScroll = returningFromArticle ? listScroll : 0;
       returningFromArticle = false;
     },
@@ -469,6 +528,10 @@
     mount() {
       const chips = VS.$(".articles-chips");
       if (!chips) return;
+      if (listBrowseScroll) { window.removeEventListener("scroll", listBrowseScroll); listBrowseScroll = null; }
+      listLastCap = 0;
+      listBrowseScroll = listThrottled;
+      window.addEventListener("scroll", listBrowseScroll, { passive: true });
       // The strip inherits .chip-row's edge fade from components.css. That fade
       // is only honest while something is actually off-screen, so follow the
       // scroll and the width instead of setting it once and forgetting it.
@@ -494,7 +557,19 @@
           update();
         }
       }
-      if (restoreScroll) {
+      /* A saved place for this exact shelf wins (anchor first, pixels as
+         its fallback, decided at save time); the in-memory pixel place
+         below remains the fallback when there is no saved record — most
+         importantly back from the reader before any record existed. */
+      const restoring = listPendingRestore;
+      listPendingRestore = false;
+      if (restoring && VS.sessions && VS.sessions.scrollRestore) {
+        listRestoreBusy = true;
+        const done = () => { listRestoreBusy = false; };
+        try { Promise.resolve(VS.sessions.scrollRestore(listSig(), listFinder)).then(done, done); }
+        catch (e) { done(); }
+        restoreScroll = 0;
+      } else if (restoreScroll) {
         const to = restoreScroll;
         restoreScroll = 0;
         // go() scrolls every new screen to the top; come back after it, once
@@ -513,7 +588,9 @@
     },
 
     leave() {
+      captureList();
       listScroll = window.scrollY;
+      if (listBrowseScroll) { window.removeEventListener("scroll", listBrowseScroll); listBrowseScroll = null; }
       if (chipScroll) {
         const chips = VS.$(".articles-chips");
         if (chips) chips.removeEventListener("scroll", chipScroll);
@@ -560,6 +637,42 @@
     return "#/articles" + (topic === "all" ? "" : "?cat=" + encodeURIComponent(topic));
   }
 
+  /* The reader's place (decisions 9 + 11): the block at the top of the
+     screen, by its index among the body's block children, plus its viewport
+     offset — so a different text size on return reflows around the same
+     paragraph instead of landing at the same pixels. Captured from the
+     existing progress tick, throttled, rather than a second listener. */
+  const readerSig = () => {
+    try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("article", { id: readerId }) : null; }
+    catch (e) { return null; }
+  };
+  function captureReader() {
+    if (!VS.sessions || !VS.sessions.scrollSave || readerRestoreBusy || !readerId) return;
+    const sig = readerSig();
+    if (!sig) return;
+    let anchor = null;
+    const body = VS.$(".reading-body");
+    if (body) {
+      const kids = body.children;
+      for (let i = 0; i < kids.length; i++) {
+        const r = kids[i].getBoundingClientRect();
+        if (r && r.bottom > 90 && r.top < window.innerHeight) {
+          anchor = { sel: "index", key: i, dy: -Math.round(r.top) };
+          break;
+        }
+      }
+    }
+    VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0 });
+  }
+  function readerFinder(anchor) {
+    if (!anchor || anchor.sel !== "index" || anchor.key == null) return null;
+    const idx = Math.floor(Number(anchor.key));
+    if (!isFinite(idx)) return null;
+    const body = VS.$(".reading-body");
+    if (!body) return null;
+    return idx >= 0 && idx < body.children.length ? body.children[idx] : null;
+  }
+
   /** The next unread piece, preferring the same topic. If the room is
       finished, offer the newest article instead of a dead end. */
   function nextIn(a) {
@@ -584,6 +697,18 @@
 
   VS.views.article = {
     title: (p) => (find(p.id) || {}).title || "Article",
+
+    /* The shelf travels with the link (decision 11): ?cat= from the list,
+       the next-article door or a bookmark, validated exactly as the list
+       validates it. No cat (an old bare bookmark) is All, as a refresh of
+       a bare link has always meant. */
+    start(p) {
+      readerId = p && p.id != null ? String(p.id) : "";
+      const wanted = new URLSearchParams((p && p.query) || "").get("cat") || "all";
+      topic = wanted === "saved" || wanted === "all" || !articlesReady() || all().some((a) => a.category === wanted) ? wanted : "all";
+      readerLastCap = 0;
+      readerPendingRestore = !!browseRecord(readerSig());
+    },
 
     render(p) {
       if (!articlesReady()) return dataFailed ? dataFailedPage() : dataLoading();
@@ -648,7 +773,7 @@
             </section>
 
             ${next ? html`
-              <a class="reading-next" href="#/articles/${next.id}">
+              <a class="reading-next" href="${articleHref(next)}">
                 <span class="reading-next-kicker">Read next</span>
                 <span class="reading-next-title">${next.title}</span>
                 <span class="reading-next-meta">${next.categoryName} · ${next.minutes} min${next.level ? ` · ${next.level}` : ""}</span>
@@ -662,6 +787,7 @@
     mount(root, p) {
       const a = find(p.id);
       if (!a) return;
+      readerId = String(p.id);
       const bar = root.querySelector(".reading-progress");
       const fill = bar ? bar.querySelector("i") : null;
       // On browsers with scroll-driven animation the CSS line does the
@@ -686,6 +812,12 @@
           bar.setAttribute("aria-valuenow", String(percent));
           bar.setAttribute("aria-valuetext", percent + "% read");
         }
+        // The reading place, saved as the learner moves (throttled here,
+        // in the one scroll handler the reader already keeps). Suppressed
+        // while a restore is in flight, so it cannot overwrite the place
+        // it is restoring to with the top of the page.
+        const capNow = performance.now();
+        if (capNow - readerLastCap >= 200) { readerLastCap = capNow; captureReader(); }
         // "Read" means the end was reached, not that the page opened. A short
         // article is still given a few seconds before it counts.
         if (!done && ratio >= 0.82 && performance.now() - opened > 6000) {
@@ -697,6 +829,18 @@
       window.addEventListener("scroll", tick, { passive: true });
       window.addEventListener("resize", tick);
       mountedTimer = window.setTimeout(tick, 6600);
+      /* The saved place comes back now, before the first tick below: the
+         tick's own capture stays suppressed (readerRestoreBusy) until the
+         restore has landed, so it cannot save the top over the place. */
+      if (readerPendingRestore) {
+        readerPendingRestore = false;
+        if (VS.sessions && VS.sessions.scrollRestore) {
+          readerRestoreBusy = true;
+          const done = () => { readerRestoreBusy = false; };
+          try { Promise.resolve(VS.sessions.scrollRestore(readerSig(), readerFinder)).then(done, done); }
+          catch (e) { done(); }
+        }
+      }
       tick();
 
       // A printed copy must carry its attribution: the source line lives
@@ -744,6 +888,7 @@
     },
 
     leave() {
+      captureReader();
       if (onScroll) {
         window.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", onScroll);

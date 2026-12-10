@@ -30,6 +30,45 @@
     return text.slice(start < 0 ? 0 : start + 1, end).replace(/\s+/g, " ").trim().slice(0, 300);
   }
 
+  /* ── From-text draft (decision 13) ────────────────────────────────
+     Shape only here; whether a picked index still names a word is
+     decided against tokens(text) in _collectDraftApply, so a draft
+     whose text changed loses the picks, never the text. */
+  const isPlainObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+  function validateCollectData(data) {
+    if (!isPlainObj(data) || typeof data.text !== "string") return false;
+    const seen = new Set(), picked = [];
+    (Array.isArray(data.picked) ? data.picked.slice(0, 5000) : []).forEach((v) => {
+      const n = Number(v);
+      if (Number.isInteger(n) && n >= 0 && !seen.has(n)) { seen.add(n); picked.push(n); }
+    });
+    return {
+      text: data.text.slice(0, 50000),
+      source: typeof data.source === "string" ? data.source.slice(0, 300) : "",
+      picked, join: data.join === true,
+    };
+  }
+  function collectDraftData() {
+    return {
+      text: String(st.collect.text || ""), source: String(st.collect.source || ""),
+      picked: [...st.collect.picked].sort((a, b) => a - b), join: st.collect.join === true,
+    };
+  }
+  /** Apply a restored draft; returns the applied data, or false. Bad indices drop. */
+  function _collectDraftApply(data) {
+    const v = validateCollectData(data);
+    if (!v || !v.text) return false;
+    const list = tokens(v.text);
+    const picked = v.picked.filter((i) => list[i] && list[i].word);
+    st.collect.text = v.text;
+    st.collect.source = v.source;
+    st.collect.picked = new Set(picked);
+    st.collect.join = v.join;
+    st.collect.done = "";
+    if (picked.length) glossPicked();
+    return { text: v.text, source: v.source, picked, join: v.join };
+  }
+
   /* "ran out of" → "run out of": a phrase is learned in its base form. (Single
      words are turned into their base by auto-fill, which can ask a dictionary.) */
   let pastToBase = null;
@@ -153,5 +192,6 @@
   /* Text shared to the app (core: VS.capture, read at start-up in app.js):
      a word or two goes to "Type" with its sentence; more goes to "From text". */
 
-  VS.importText = { tokens, sentenceAt, textTab, collectPick, glossPicked, pickedPhrases, gloss };
+  VS.importText = { tokens, sentenceAt, textTab, collectPick, glossPicked, pickedPhrases, gloss,
+                    validateCollectData, _collectDraftApply, collectDraftData };
 })();
