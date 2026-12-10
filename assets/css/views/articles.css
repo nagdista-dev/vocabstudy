@@ -114,7 +114,7 @@
   content: ""; position: absolute; inset: 0;
   border-radius: var(--r-lg);
 }
-.article-feature .article-save { position: relative; z-index: 1; }
+.article-feature .article-save { position: relative; z-index: var(--z-base); }
 
 /* Small print: byline, date, reading time, level. One line at a glance. */
 .article-meta {
@@ -209,7 +209,7 @@
 /* Save: the only separate control on an entry. It sits above the title's
    overlay so a thumb can keep an article without opening it. */
 .article-save {
-  position: relative; z-index: 1;
+  position: relative; z-index: var(--z-base);
   display: inline-flex; align-items: center; justify-content: center;
   width: var(--tap); height: var(--tap); flex: none; padding: 0;
   border: 1px solid var(--line); border-radius: var(--r-md);

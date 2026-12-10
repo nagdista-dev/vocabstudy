@@ -340,7 +340,7 @@
           ${p.difference ? html`
             <section class="pairs-difference" aria-labelledby="pairsDiffTitle">
               <h2 id="pairsDiffTitle">The difference</h2>
-              <p dir="auto">${p.difference}</p>
+              <p dir="auto" ${VS.isWhollyArabic(p.difference) ? VS.raw('lang="ar"') : ""}>${p.difference}</p>
             </section>` : ""}
 
           ${!hasParts && p.answer ? html`
@@ -354,7 +354,7 @@
           ${(p.trap || p.wrong || p.right) ? html`
             <section class="pairs-trap" aria-labelledby="pairsTrapTitle">
               <h2 id="pairsTrapTitle">${icon("info", "icon-sm")} The trap</h2>
-              ${p.trap ? html`<p dir="auto">${p.trap}</p>` : ""}
+              ${p.trap ? html`<p dir="auto" ${VS.isWhollyArabic(p.trap) ? VS.raw('lang="ar"') : ""}>${p.trap}</p>` : ""}
               ${(p.wrong || p.right) ? html`
                 <div class="pairs-wrong-right">
                   ${p.wrong ? html`<p class="pairs-wrong" dir="auto">${icon("x", "icon-sm")}<span class="pen-wrong"><span class="sr-only">Wrong: </span>${p.wrong}</span></p>` : ""}

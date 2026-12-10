@@ -65,7 +65,7 @@
   .wallet-keep-sentence textarea:not([lang="ar"]),
   .ai-add-words textarea:not([lang="ar"]),
   .ai-in input:not([lang="ar"]),
-  .ai-in select:not([lang="ar"]) { font-size: 17px; }
+  .ai-in select:not([lang="ar"]) { font-size: var(--text-md); }
 }
 
 /* Goes with / Similar — one phrase per chip, never one dotted paragraph.
@@ -135,7 +135,7 @@
 }
 .word-pop.is-above { transform-origin: var(--pop-x) bottom; }
 .word-pop:focus { outline: none; }
-.word-pop:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.word-pop:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 /* The pointer: a square turned 45°, carrying the card's border on its two outer sides. */
 .word-pop::before {
   content: ""; position: absolute; top: -6px; left: calc(var(--pop-x) - 6px);

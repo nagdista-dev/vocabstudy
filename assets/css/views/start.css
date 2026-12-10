@@ -397,7 +397,7 @@ body[data-mode="start"] main {
 }
 
 /* ── Narrowest phones: the speak button keeps its own cell ─────── */
-@media (max-width: 380px) {
+@media (max-width: 374px) {
   .start-wordcard-wordrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   .start-wordcard-word { grid-column: 1; }
   .start-wordcard-speak { grid-column: 2; grid-row: 1; align-self: center; }

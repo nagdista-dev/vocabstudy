@@ -1448,6 +1448,14 @@
   /* Arabic keyboard left on: the most common "mistake" that isn't one. */
   const ARABIC = /[؀-ۿ]/;
   VS.isArabicTyping = (text) => ARABIC.test(text || "");
+  /* Wholly Arabic free text (a note, a difference, a trap written in Arabic):
+     Arabic script present and no Latin letters at all. Only then does the
+     value take lang="ar" — mixed values keep dir="auto" alone, so an English
+     run inside them is not announced (or set) as Arabic. */
+  VS.isWhollyArabic = (text) => {
+    const t = String(text || "");
+    return ARABIC.test(t) && !/[A-Za-z]/.test(t);
+  };
 
   /* The keyboard was left on Arabic (V2.18): the learner pressed the right keys,
      the phone wrote Arabic letters. "شؤفعشممغ" is "actually" on the standard
@@ -1813,7 +1821,7 @@
             <span class="note-label">${icon("bulb", "icon-sm")} My note</span>
             <span class="note-ar" lang="ar" dir="rtl">ملاحظتك</span>
           </span>
-          <textarea data-note="${w.id}" rows="2" maxlength="500" dir="auto" aria-label="My note"
+          <textarea data-note="${w.id}" rows="2" maxlength="500" dir="auto" ${VS.isWhollyArabic(note) ? VS.raw('lang="ar"') : ""} aria-label="My note"
             placeholder="A memory trick: anything that helps you remember it">${note}</textarea>
         </label>`;
     },

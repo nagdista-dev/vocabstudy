@@ -307,7 +307,7 @@
   background: var(--paper, var(--surface-2)); color: var(--ink);
   font: 400 var(--text-sm)/1.5 var(--font-body); resize: vertical; overflow: auto;
 }
-.copy-text:focus { outline: 2px solid var(--brand); outline-offset: 2px; }
+.copy-text:focus { outline: 3px solid var(--brand); outline-offset: 2px; }
 @media (max-width: 599px) {
   .sheet-head { padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4); }
   .sheet-body { padding: var(--s-3) var(--s-4) var(--s-5); gap: var(--s-4); }
@@ -317,7 +317,7 @@
 
 /* Confirm — a question, not a form: one sentence, then two answers.
    Quiet paper, the safe answer on the left, the loss named in red. */
-.confirm { width: min(440px, calc(100vw - 32px)); }
+.confirm { width: min(var(--sheet-narrow), calc(100vw - 32px)); }
 .confirm-body { display: grid; gap: var(--s-2); padding: var(--s-6) var(--s-5) var(--s-5); }
 .confirm-mark {
   display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: var(--s-2);

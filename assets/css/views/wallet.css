@@ -115,10 +115,10 @@
 .wallet-keep { display: grid; gap: var(--s-1); margin: 0; }
 .wallet-keep-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-2); align-items: stretch; }
 .wallet-keep-field { background: var(--paper); min-width: 0; }
-.wallet-keep-field input { background: none; font-size: 17px; }
+.wallet-keep-field input { background: none; font-size: var(--text-md); }
 .wallet-keep-field input:dir(rtl) {
   font-family: var(--font-arabic);
-  font-size: calc(17px * var(--arabic-scale)); line-height: 1.7; letter-spacing: 0;
+  font-size: calc(var(--text-md) * var(--arabic-scale)); line-height: 1.7; letter-spacing: 0;
 }
 .wallet-keep-btn { flex: none; gap: 6px; padding-inline: var(--s-3); white-space: nowrap; }
 .wallet-keep-hint { margin: 2px 0 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.5; }
@@ -134,11 +134,11 @@
 .wallet-keep-sentence { align-items: stretch; padding: 0; background: var(--paper); }
 .wallet-keep-sentence textarea {
   flex: 1; width: 100%; min-height: 64px; padding: var(--s-2) var(--s-3);
-  border: 0; background: none; color: var(--ink); font: inherit; font-size: 17px; line-height: 1.6;
+  border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--text-md); line-height: 1.6;
 }
 .wallet-keep-sentence textarea:dir(rtl) {
   font-family: var(--font-arabic);
-  font-size: calc(17px * var(--arabic-scale)); line-height: 1.7; letter-spacing: 0;
+  font-size: calc(var(--text-md) * var(--arabic-scale)); line-height: 1.7; letter-spacing: 0;
 }
 .wallet-keep-sentence textarea:focus-visible { outline: none; }   /* the field around it carries the ring */
 

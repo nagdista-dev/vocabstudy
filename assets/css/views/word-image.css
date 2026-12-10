@@ -512,6 +512,8 @@ html.studio-busy { overflow: hidden; }
     position: static; top: auto; right: auto;
     margin: 0; padding-top: 3px;
   }
+  /* Documented sub-44px exception (DESIGN.md Touch): lazy studio header
+     buttons at ≤599px — Phase 3 file, ratcheted by the gate scope notes. */
   .studio-head-actions .btn {
     min-height: 32px; padding: 0 4px;
     border: 0; background: none;

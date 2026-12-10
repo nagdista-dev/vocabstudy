@@ -188,9 +188,9 @@ html.word-card-open body { overflow: hidden; }
 /* The card's own toast: the global one lives outside the modal dialog and is
    invisible on a phone. Fixed inside the top layer, it stays above the card. */
 .word-card-toast {
-  position: fixed; z-index: 9; left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom));
+  position: fixed; z-index: var(--z-sticky); left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: var(--s-2);
-  width: min(440px, calc(100vw - 32px)); transform: translateX(-50%);
+  width: min(var(--sheet-narrow), calc(100vw - 32px)); transform: translateX(-50%);
   padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
   background: var(--ink); color: var(--paper);
   font-size: var(--text-sm); line-height: 1.4; font-weight: 500;
@@ -314,12 +314,12 @@ html.word-card-open body { overflow: hidden; }
   position: relative; width: 100%; max-width: none; gap: 0;
 }
 .word-card .word-memory .ruler-mini::before {
-  content: ""; position: absolute; z-index: 0;
+  content: ""; position: absolute; z-index: var(--z-base);
   inset-inline: calc(100% / 12); top: 17.5px; height: 1px;
   background: var(--line-strong);
 }
 .word-card .word-memory .ruler-mini li {
-  position: relative; z-index: 1; justify-self: center;
+  position: relative; z-index: var(--z-base); justify-self: center;
   width: 36px; min-height: 36px; height: 36px;
   border-radius: 50%; border: 1px solid var(--line-strong);
   background: var(--surface); color: var(--ink-3);

@@ -60,6 +60,8 @@ Everything serves long, focused sessions:
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding |
 | `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / Articles / reset + first-run tablet page |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word dialog / print controls + sheet / the Spell form / system states |
+| `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
+| `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
 | `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | Arabic teaching text (Atkinson after Plex covers Latin strays inside Arabic runs) |
 | `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
@@ -90,7 +92,9 @@ One rule per concern, written once. Screens use them; they never restate them.
   steps aside on a narrow card) and the app bar (`shell.css`:
   `@container (max-width: 680px)` on `.app-bar-inner` — the country name and
   chevron collapse on a narrow tablet bar, the stamp and its full aria-label
-  remain). No other container widths without a row here.
+  remain). No other container widths without a row here. (The first-run
+  narrow-phone rule was `max-width: 380px`; screenshot-proved at 375px and
+  corrected to the canonical `max-width: 374px` — no exception needed.)
 
 **Layers (`--z-*`):** base 1 · sticky 10 · bar 20 · float 30 · sheet 40 ·
 toast 50 · dialog 60. No raw z-index numbers anywhere. The toast, update bar
@@ -111,9 +115,16 @@ square (`--r-add`, the one documented exception). The desk is paper and
 index cards, not bubbles. No literal radius values in view CSS — the token
 is the value.
 
-**Touch:** every control is ≥ 44×44 (`--tap`) on every screen, phone or
-desktop. Small inline links (#tags, rail links) keep their look and
-get an invisible `::after` hit ring.
+**Touch:** every control is ≥ 44×44 (`--tap`, min-width *and* min-height
+in the `system.css` floor) on every screen, phone or desktop. Small inline
+links (#tags, rail links) keep their look and get an invisible `::after`
+hit ring. **Documented sub-44px exceptions** (each ≥24px, the WCAG AA
+floor): the `.tok` word-picker tokens in a passage (`views/import.css` —
+dense inline text; 44px boxes would shred the paragraph), the guide
+contents links (`.toc a`, `guide.css`, 36px), and the lazy card-studio
+header buttons at ≤599px (`views/word-image.css`, 32px — a Phase 3 file
+under the gate ratchet). Footer links take the full 44px floor at every
+width.
 
 **Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border). A few cramped view-local inputs keep a tighter 2px ring; never a soft shadow alone.
 
@@ -173,7 +184,9 @@ synthetic-weight ambiguity: the same nominal weight rendered differently by
 surface).
 
 **Heading tiers (Atkinson only). No negative letter-spacing on
-learner-facing text — enforced by a grep gate:**
+learner-facing text — enforced by `check_design_tokens()` in
+`tools/check.py` (core STYLES scope; breakpoints from query text, no px
+radius literals, token-only z-index, no hex outside `tokens.css`):**
 
 | Size | Weight / line-height / letter-spacing |
 | --- | --- |

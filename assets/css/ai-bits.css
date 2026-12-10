@@ -42,10 +42,8 @@
 /* Brand marks are filled shapes, not the stroke set: the OpenAI knot and the
    Claude starburst, each in its own soft tile. */
 .ai-provider .icon-brand { width: 19px; height: 19px; }
-.ai-provider.is-chatgpt { --provider: #0b7a5c; --provider-soft: #e4f5ef; }
-.ai-provider.is-claude { --provider: #bc5835; --provider-soft: #faebe4; }
-:root[data-theme="night"] .ai-provider.is-chatgpt { --provider: #74dfbb; --provider-soft: #12332b; }
-:root[data-theme="night"] .ai-provider.is-claude { --provider: #f0a58a; --provider-soft: #3a251f; }
+.ai-provider.is-chatgpt { --provider: var(--provider-openai); --provider-soft: var(--provider-openai-soft); }
+.ai-provider.is-claude { --provider: var(--provider-claude); --provider-soft: var(--provider-claude-soft); }
 .ai-provider-copy { display: grid; gap: 2px; min-width: 0; flex: 1; }
 .ai-provider-copy b { font-size: var(--text-sm); font-weight: 600; color: var(--ink); line-height: 1.3; }
 .ai-provider-copy small { font-size: var(--text-2xs); font-weight: 500; color: var(--ink-3); line-height: 1.3; }
@@ -110,7 +108,7 @@
 .profile-dialects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; direction: rtl; }
 .profile-dialects button { min-height: 46px; padding: 4px var(--s-2); font-family: var(--font-arabic); }
 .profile-dialects b { font-size: var(--text-sm); }
-.profile-dialects .is-msa { grid-column: 1 / -1; grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--s-2); min-height: 40px; }
+.profile-dialects .is-msa { grid-column: 1 / -1; grid-auto-flow: column; justify-content: start; align-items: baseline; gap: var(--s-2); }
 @media (max-width: 599px) {
   .profile-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .profile-dialects { grid-template-columns: repeat(2, minmax(0, 1fr)); }

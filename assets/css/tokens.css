@@ -151,6 +151,11 @@
   --word-dialog-max: 760px;
   --print-max: 1320px;     /* print controls beside their sheet */
   --form-narrow: 440px;    /* the Spell answer form, centred in its card */
+  --sheet-narrow: 440px;   /* narrow sheets and their kin: toast, install, confirm, word-card toast */
+  /* Provider brands (ai-bits.css tiles): each AI's own mark colours, day and
+     night pairs — primitives so no hex lives outside this file. */
+  --provider-openai: #0b7a5c;      --provider-openai-soft: #e4f5ef;
+  --provider-claude: #bc5835;      --provider-claude-soft: #faebe4;
   --state-max: 560px;      /* system states (404, load failure) */
   --bar-h: 64px;
   --tab-h: 65px;        /* the phone tab bar: 56px links + 12px padding + 1px line */
@@ -243,6 +248,9 @@
     --good:      #6fbf92;  --good-soft: #17362a;
     --bad:       #e89a8a;  --bad-soft:  #3a2428;
     --on-bad:    #33161a;  /* dark label on the salmon danger fill */
+
+    --provider-openai: #74dfbb;  --provider-openai-soft: #12332b;
+    --provider-claude: #f0a58a;  --provider-claude-soft: #3a251f;
 
     --lvl-a: #67bfae;  --lvl-a-soft: #1b3630;
     --lvl-b: #a8b2d2;  --lvl-b-soft: #242e4c; /* a step lighter than actions, information only */

@@ -115,7 +115,7 @@ html[lang="ar"] .foot-head {
   align-items: center;
   width: fit-content;
   max-width: 100%;
-  min-height: 34px;
+  min-height: var(--tap);
   padding-block: 2px;
   color: var(--ink-2);
   font-size: var(--text-sm);
@@ -187,7 +187,7 @@ html[lang="ar"] .foot-fine,
 .foot-lang a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: var(--tap);
 }
 .foot-fine {
   margin-top: var(--s-2);

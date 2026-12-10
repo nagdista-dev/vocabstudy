@@ -184,6 +184,9 @@ html[lang="en"] .toc h2 {
 .toc li {
   padding-block: 2px;
 }
+/* Documented sub-44px exception (DESIGN.md Touch): contents links in a
+   dense reading list; 36px keeps them ≥24px (AA floor) without ballooning
+   the guide's opening screen. */
 .toc a {
   display: inline-flex;
   align-items: center;

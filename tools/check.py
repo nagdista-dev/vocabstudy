@@ -536,6 +536,152 @@ def check_custom_properties(errors: list[str]) -> None:
         errors.append(f"CSS variable {name} is used in {used[name]} but never defined")
 
 
+# ── Design-token gate (DESIGN.md system rules, made enforceable) ─────
+# Warn-first ratchet (Phase 1b): the gate ran warn-only first (15 findings:
+# 8 provider hexes, 7 raw z-indexes), the tree was fixed to green, and it
+# lands enforcing here in the same commit.
+DESIGN_TOKENS_WARN_ONLY = False
+
+# Canonical breakpoint widths (tools/build.py STYLES scope only — see
+# check_design_tokens). Height and container-query values are the
+# documented exceptions in DESIGN.md ("Documented breakpoint exceptions").
+_DESIGN_MEDIA_WIDTHS = {374, 599, 600, 1023, 1024, 1199, 1200}
+_DESIGN_MEDIA_HEIGHTS = {540, 820, 821}
+_DESIGN_CONTAINER_WIDTHS = {420, 680}
+_DESIGN_LAZY_EXCLUDED = {
+    "assets/css/views/print.css", "assets/css/views/word-image.css",
+    "assets/css/views/share.css", "assets/css/views/pairs.css",
+}
+# Explicit allowlist — each entry is tied to its DESIGN.md exception.
+DESIGN_TOKEN_ALLOWLIST = [
+    # Confetti sits above the dialog layer: the documented inherited wart
+    # ("Two inherited exceptions … fix them together" — DESIGN.md,
+    # Celebrations). Phase 3 removes it with the --good strip fix.
+    {"file": "assets/css/motion.css", "kind": "z-index",
+     "value": "calc(var(--z-dialog) + 10)"},
+]
+
+
+def _design_allowlisted(rel: str, kind: str, value: str) -> bool:
+    return any(a["file"] == rel and a["kind"] == kind and a["value"] == value
+               for a in DESIGN_TOKEN_ALLOWLIST)
+
+
+def _strip_css_comments(text: str) -> str:
+    """Blank /* … */ comments but keep newlines/offsets for line numbers."""
+    def blank(m: re.Match) -> str:
+        return "".join("\n" if c == "\n" else " " for c in m.group(0))
+    return re.sub(r"/\*.*?\*/", blank, text, flags=re.S)
+
+
+def _blank_print_blocks(text: str) -> str:
+    """Blank @media print {…} blocks (offsets kept): print hexes and radii
+    are the paper's, not the screen system's (DESIGN.md scope rule)."""
+    out = list(text)
+    for m in re.finditer(r"@media\s+print\b[^{]*\{", text):
+        open_brace = m.end() - 1
+        body = _css_block_body(text, open_brace)
+        end = open_brace + 1 + len(body) + 1  # opening brace + body + closing brace
+        for i in range(m.start(), min(end, len(out))):
+            if out[i] != "\n":
+                out[i] = " "
+    return "".join(out)
+
+
+def _design_styles_scope() -> list[str]:
+    """build.py STYLES (parsed, not executed) minus tokens.css and the
+    lazy view stylesheets — the core files the gate polices."""
+    import ast
+    src = (ROOT / "tools" / "build.py").read_text(encoding="utf-8")
+    tree = ast.parse(src)
+    styles: list[str] = []
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id == "STYLES" for t in node.targets):
+            styles = [e.value for e in node.value.elts
+                      if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+            break
+    return [s for s in styles if s.rsplit("/", 1)[-1] != "tokens.css"
+            and s not in _DESIGN_LAZY_EXCLUDED and s != "assets/css/about.css"]
+
+
+def check_design_tokens(errors: list[str]) -> None:
+    """The DESIGN.md contract, enforced on the core stylesheets:
+
+    breakpoints come from the canonical set (query text only — declaration
+    bodies never match, so e.g. a 44px width inside a coarse-pointer block
+    is not a breakpoint); radius has no px literals beyond 0/50%/inherit/
+    calc(var(--r-…)); z-index is var(--z-…) or calc(var(--z-…)+≤2); no hex
+    outside tokens.css except #000 inside mask-image declarations (the
+    scroll-fade masks) and the allowlist above; no negative letter-spacing.
+    Provider brand colours are tokens now (--provider-* in tokens.css).
+    """
+    def fail(rel: str, text: str, pos: int, kind: str, detail: str) -> None:
+        line = text.count("\n", 0, pos) + 1
+        errors.append(f"{rel}:{line}: design-token {kind} — {detail}")
+
+    for rel in _design_styles_scope():
+        path = ROOT / rel
+        if not path.exists():
+            errors.append(f"{rel}: in build.py STYLES but missing — design-token gate cannot run")
+            continue
+        raw = _blank_print_blocks(_strip_css_comments(path.read_text(encoding="utf-8")))
+        text = raw
+        # Breakpoints: query text before "{" only.
+        for m in re.finditer(r"@(media|container)\b([^{]*)\{", text):
+            kind, query = m.group(1), m.group(2)
+            for dim in re.finditer(r"(min|max)-(width|height)\s*:\s*(\d+)px", query):
+                edge, axis, width = dim.group(1), dim.group(2), int(dim.group(3))
+                if kind == "container":
+                    allowed, what = _DESIGN_CONTAINER_WIDTHS, "container-query width"
+                elif axis == "height":
+                    allowed, what = _DESIGN_MEDIA_HEIGHTS, "height query"
+                else:
+                    allowed, what = _DESIGN_MEDIA_WIDTHS, "breakpoint width"
+                if width not in allowed:
+                    fail(rel, text, m.start(), "breakpoint",
+                         f"{what} {edge}-{axis}: {width}px is not canonical "
+                         f"(allowed {sorted(allowed)}; DESIGN.md breakpoints)")
+        # Radius: no px literals outside the token forms.
+        for m in re.finditer(r"border-radius\s*:\s*([^;{}]+);", text):
+            value = m.group(1).strip()
+            rest = re.sub(r"calc\((?:[^()]|\([^()]*\))*\)", " ", value)
+            rest = re.sub(r"var\(--[a-z0-9-]+\)", " ", rest)
+            for token in rest.split():
+                if token not in ("0", "50%", "inherit"):
+                    if _design_allowlisted(rel, "radius", value):
+                        break
+                    fail(rel, text, m.start(), "radius",
+                         f"border-radius literal {token!r} in {value!r} — use var(--r-*)")
+                    break
+        # z-index: tokens only (plus the documented confetti allowlist).
+        for m in re.finditer(r"z-index\s*:\s*([^;{}]+);", text):
+            value = " ".join(m.group(1).split())
+            if _design_allowlisted(rel, "z-index", value):
+                continue
+            if re.fullmatch(r"var\(--z-[a-z0-9-]+\)", value):
+                continue
+            cm = re.fullmatch(r"calc\(var\(--z-[a-z0-9-]+\)\s*\+\s*(\d+)\)", value)
+            if cm and int(cm.group(1)) <= 2:
+                continue
+            fail(rel, text, m.start(), "z-index",
+                 f"z-index {value!r} — use var(--z-*) or calc(var(--z-*)+≤2)")
+        # Hex: none in core scope except mask-image #000 fades.
+        mask_spans = [(m.start(), m.end()) for m in
+                      re.finditer(r"(?:-webkit-)?mask-image\s*:[^;{}]+;", text)]
+        for m in re.finditer(r"(?<![\w-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![\w-])", text):
+            if any(start <= m.start() < end for start, end in mask_spans):
+                continue
+            if _design_allowlisted(rel, "hex", m.group(0)):
+                continue
+            fail(rel, text, m.start(), "hex",
+                 f"hex {m.group(0)} — colours live in tokens.css (provider brands: --provider-*)")
+        # Letter-spacing: never negative (DESIGN.md Type).
+        for m in re.finditer(r"letter-spacing\s*:\s*-\s*[\d.]", text):
+            fail(rel, text, m.start(), "letter-spacing",
+                 "negative letter-spacing — DESIGN.md forbids it on learner-facing text")
+
+
 def main(argv: list[str]) -> int:
     errors: list[str] = []
     check_js_syntax(errors)
@@ -558,6 +704,14 @@ def main(argv: list[str]) -> int:
     check_starters(errors)
     check_old_safari(errors)
     check_icons(errors)
+    design_findings: list[str] = []
+    check_design_tokens(design_findings)
+    if DESIGN_TOKENS_WARN_ONLY:
+        for e in design_findings:
+            print(f"  WARN     design-tokens: {e}")
+        print(f"design-tokens WARN-ONLY: {len(design_findings)} finding(s)")
+    else:
+        errors.extend(design_findings)
     for e in errors:
         print(f"  ERROR    {e}")
     print(f"check {'FAILED' if errors else 'OK'}: {len(errors)} error(s)")
