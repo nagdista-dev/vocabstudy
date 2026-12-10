@@ -375,7 +375,7 @@
           ${VS.ui.activityHead({ back: s.scope.back, title: "Quiz", sub: s.scope.title, index: s.index, total: s.questions.length, combo: s.combo })}
           <div class="activity-stage ${s.picked ? "" : "q-fresh"}">
             <p class="sr-only" aria-live="polite" aria-atomic="true" id="quizLive"></p>
-            <section class="question study-surface">
+            <section class="question study-surface" ${s.picked ? "" : "data-no-lookup"}>
               ${promptMarkup(q)}
               <div class="options ${s.picked ? "is-resolved" : ""}" role="group" aria-label="Answers" ${s.picked ? "" : html`aria-describedby="quizKeys"`}>${q.options.map((o, i) => optionMarkup(q, o, i))}</div>
               ${s.picked ? "" : html`<p class="sr-only" id="quizKeys">Press 1 to 4 to answer, or Tab and Enter. After you answer, press Enter for the next question.</p>`}

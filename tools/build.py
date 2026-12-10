@@ -83,6 +83,8 @@ SCRIPTS = [
     "assets/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
     "assets/js/core/ai-prompt.js",        # AI prompt builders + answer parsers (split from views/shared.js)
     "assets/js/views/shared.js",
+    "assets/js/views/word-pop.js",       # the tapped/selected word card (extracted from shared.js, D-019)
+    "assets/js/views/selection-pop.js",  # selection → word pop trigger + tiers (D-019)
     "assets/js/views/home.js",
     "assets/js/views/start.js",        # first run: country + level → five starter cards
     "assets/js/views/cards.js",

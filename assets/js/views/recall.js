@@ -252,7 +252,7 @@
     const enterDir = s.enterDir || "";
     const fresh = (!s.revealed && !s.hints) || enterDir ? `recall-fresh${enterDir ? " " + enterDir : ""}` : "";
     const markup = html`
-      <article class="recall study-surface ${fresh}">
+      <article class="recall study-surface ${fresh}" ${s.revealed ? "" : "data-no-lookup"}>
         <div class="row recall-badges">${VS.ui.levelBadge(w)}<span class="badge">${w.type}</span>
           ${w.tags.length ? html`<span class="hint recall-from">#${w.tags.join(" #")}</span>` : ""}</div>
         ${gap

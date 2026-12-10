@@ -1051,7 +1051,7 @@
     });
     dlg.addEventListener("close", () => {
       document.documentElement.classList.remove("word-card-open");
-      closePop();
+      if (VS.closeWordPop) VS.closeWordPop();
       const opener = cardOpener;
       cardId = null;
       cardOpener = null;
@@ -1074,7 +1074,7 @@
     if (!w) return;
     const dlg = ensureWordCard();
     const rowBtn = VS.$(`.word-row-open[data-id="${CSS.escape(id)}"]`);
-    closePop();
+    if (VS.closeWordPop) VS.closeWordPop();
     cardId = id;
     cardOpener = (opts && opts.opener) || rowBtn ||
       (document.activeElement && document.activeElement.closest && document.activeElement.closest(".word-row-open")) || null;
@@ -1153,7 +1153,7 @@
     const body = dlg.querySelector(".word-card-body");
     const top = body ? body.scrollTop : 0;
     const key = cardFocusKey(dlg);
-    closePop();
+    if (VS.closeWordPop) VS.closeWordPop();
     dlg.innerHTML = String(VS.ui.wordCard(w));
     const next = dlg.querySelector(".word-card-body");
     if (next) next.scrollTop = top;
@@ -1191,177 +1191,17 @@
     const flag = VS.$(`.word-row[data-id="${CSS.escape(el.dataset.id)}"] .word-row-flag`);
     if (flag) flag.remove();
   };
-  /* A word met inside an example or a meaning. A tap opens a small card
-     under it with the word's English meaning already on its way, and one
-     choice: Keep in wallet. Nothing is kept until the learner asks: a
-     stray tap while reading must not fill the wallet. */
-  let pop = null, popFor = null, scrim = null, spot = null;
-  let popArabic = "", popDefinition = "";   // the main sense fetched for the open pop (silent card data on Keep)
-  function closePop(back) {
-    if (!pop) return;
-    pop.remove(); pop = null;
-    // The page comes back: the dim fades out, the lifted word goes back into its line.
-    [scrim, spot].forEach((n) => { if (!n) return; n.classList.add("is-leaving"); setTimeout(() => n.remove(), 140); });
-    scrim = spot = null;
-    if (popFor) { popFor.setAttribute("aria-expanded", "false"); if (back) popFor.focus({ preventScroll: true }); }
-    popFor = null;
-    popArabic = ""; popDefinition = "";
-  }
-  function placePop() {
-    if (!pop || !popFor) return;
-    const r = popFor.getBoundingClientRect();
-    // The word scrolled out of sight: the card has nothing to point at.
-    if (r.bottom < 0 || r.top > window.innerHeight) { closePop(); return; }
-    if (spot) Object.assign(spot.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", lineHeight: r.height + "px" });
-    const w = pop.offsetWidth, h = pop.offsetHeight, gap = 10, edge = 12;
-    const left = Math.max(edge, Math.min(r.left + r.width / 2 - w / 2, window.innerWidth - w - edge));
-    const below = r.bottom + gap + h <= window.innerHeight - edge || r.top - gap - h < edge;
-    pop.style.left = left + "px";
-    pop.style.top = (below ? r.bottom + gap : r.top - gap - h) + "px";
-    pop.classList.toggle("is-above", !below);
-    pop.style.setProperty("--pop-x", Math.max(18, Math.min(w - 18, r.left + r.width / 2 - left)) + "px");
-  }
-  /** The meaning panel: waiting, found, not found, or auto-fill switched off.
-      The main English definition first; the other senses grouped by type
-      under it, each definition once (the old alts shape: pos → type,
-      terms → definitions). The main sense's Arabic is kept only as silent
-      data for a later Keep (popArabic). */
-  async function fillMeaning(word) {
-    const box = pop && pop.querySelector(".word-pop-meaning");
-    if (!box) return;
-    const say = (body, cls) => { box.className = "word-pop-meaning " + (cls || ""); box.innerHTML = String(body); placePop(); };
-    popArabic = ""; popDefinition = "";
-    if (!VS.autofill.enabled()) {
-      say(html`<p class="word-pop-msg">Auto-fill is off. Turn it on in Settings to see the meaning here.</p>`, "is-msg");
-      return;
-    }
-    if (!navigator.onLine) { say(html`<p class="word-pop-msg">You're offline — the meaning will show when you're back online.</p>`, "is-msg"); return; }
-    say(html`<span class="word-pop-skel" aria-hidden="true"><i></i><i></i></span><span class="sr-only">Looking up…</span>`, "is-loading");
-    let senses = [];
-    try { senses = await VS.autofill.senses(word); } catch (e) { senses = []; }
-    if (!pop || !box.isConnected) return;
-    const mainIndex = senses.findIndex((s) => s && s.definition);
-    if (mainIndex < 0) {
-      say(html`<p class="word-pop-msg">The dictionary didn't answer.</p>
-        <button class="link-btn word-pop-retry" type="button" data-pop="retry">Try again</button>`, "is-msg");
-      return;
-    }
-    const main = senses[mainIndex];
-    popArabic = main.arabic || ""; popDefinition = main.definition || "";
-    const alts = [];
-    senses.forEach((s, i) => {
-      if (i === mainIndex || !s || !s.definition) return;
-      const pos = s.type || s.pos || "also";
-      let g = alts.find((a) => a.pos === pos);
-      if (!g) { g = { pos, terms: [] }; alts.push(g); }
-      if (!g.terms.includes(s.definition)) g.terms.push(s.definition);
-    });
-    const shownAlts = alts.slice(0, 3).map((a) => ({ pos: a.pos, terms: a.terms.slice(0, 4) }));
-    say(html`
-      <p class="word-pop-def">${main.definition}</p>
-      ${shownAlts.length ? html`<dl class="word-pop-senses">${shownAlts.map((a) => html`
-        <div class="word-pop-sense">
-          <dt class="word-pop-pos">${a.pos || "also"}</dt>
-          <dd class="word-pop-defs">${a.terms.map((t) => html`<span class="word-pop-def-item">${t}</span>`)}</dd>
-        </div>`)}</dl>` : ""}`, "is-found");
-  }
+  /* A word met inside an example or a meaning: tap opens the word pop
+     (views/word-pop.js, D-019). This adapter only translates the tapped
+     button into an anchor; the card itself lives in one home. */
   VS.actions["word-pop"] = (el) => {
-    if (popFor === el) { closePop(true); return; }
-    closePop();
-    const word = el.dataset.word;
-    const known = VS.findWord(word);
-    const id = VS.wordKey(word);
-    const kept = VS.store.wallet().find((e) => e.id === id);
-    // Inside the word card, the pop-up must live in the dialog too: the
-    // dialog is in the browser's top layer, and body children stay behind it.
-    const host = el.closest("dialog[open]") || document.body;
-    pop = document.createElement("div");
-    pop.className = "word-pop";
-    pop.setAttribute("role", "dialog");
-    pop.setAttribute("aria-modal", "true");
-    pop.setAttribute("aria-label", `“${word}”`);
-    pop.tabIndex = -1;
-    pop.innerHTML = String(html`
-      <div class="word-pop-head">
-        <p class="word-pop-word" lang="en">${word}</p>
-        ${VS.ui.speakButton(word, `Hear “${word}”`)}
-      </div>
-      <div class="word-pop-meaning" aria-live="polite"></div>
-      <div class="word-pop-foot">
-        ${known ? html`<p class="word-pop-state">${icon("check", "icon-sm")} Already one of your words</p>`
-          : kept ? html`<p class="word-pop-state">${icon("wallet", "icon-sm")} In your wallet · <a href="#/wallet?folder=${encodeURIComponent(kept.folder)}">Open</a></p>`
-          : html`<button class="btn btn-tonal word-pop-keep" type="button" data-pop="keep">${icon("wallet", "icon-sm")} Keep in wallet</button>`}
-      </div>`);
-    // The card's own buttons; "speak" still goes through the app's click handler.
-    pop.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-pop]");
-      if (!b) return;
-      e.stopPropagation();
-      if (b.dataset.pop === "retry") { fillMeaning(word); return; }
-      const line = el.closest("[data-sentence]");
-      const r = VS.store.walletAdd(word, line ? line.dataset.sentence : "", line ? line.dataset.source : "", line ? line.dataset.kind : "",
-        popArabic || "");
-      if (r.inLibrary) { VS.toast(`“${word}” is already one of your words.`); closePop(); return; }
-      if (!r.ok) return;
-      if (popDefinition) VS.store.walletSetDefinition(r.entry.id, popDefinition);
-      el.classList.add("is-kept");
-      VS.app.bar();
-      b.outerHTML = String(html`<p class="word-pop-state is-new">${icon("check", "icon-sm")} Kept in your wallet · <a href="#/wallet?folder=${encodeURIComponent(r.entry.folder)}">Open</a></p>`);
-      if (!r.existed) VS.sfx.play("pop");
-      const open = pop.querySelector(".word-pop-state a");
-      if (open) open.focus({ preventScroll: true });     // the button is gone: focus stays in the card
-      placePop();
-    });
-    pop.addEventListener("keydown", (e) => {
-      // Inside the word card, Esc must close this small card only — not the
-      // card under it. preventDefault stops the dialog's own cancel.
-      if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePop(true); return; }
-      // Focus stays inside the card while it is open, like any dialog.
-      if (e.key !== "Tab") return;
-      const f = [...pop.querySelectorAll("button, a[href]")].filter((n) => !n.disabled);
-      if (!f.length) { e.preventDefault(); return; }
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && (document.activeElement === first || document.activeElement === pop)) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    });
-    // The page behind dims, and the tapped word is lifted above the dim, in
-    // its own place and type, so the eye goes from the word to its meaning.
-    scrim = document.createElement("div");
-    scrim.className = "word-pop-scrim";
-    scrim.setAttribute("aria-hidden", "true");
-    spot = document.createElement("span");
-    spot.className = "word-pop-spot";
-    spot.setAttribute("aria-hidden", "true");
-    spot.textContent = el.textContent;
-    const cs = getComputedStyle(el);
-    ["fontFamily", "fontSize", "fontWeight", "fontStyle", "letterSpacing"].forEach((k) => { spot.style[k] = cs[k]; });
-    host.append(scrim, spot);
-    host.appendChild(pop);
-    popFor = el;
-    el.setAttribute("aria-expanded", "true");
-    fillMeaning(word);
-    placePop();
-    // Follow the word every frame while open: a card still sliding in, a
-    // flip or a late layout shift must not leave the pointer behind.
-    let lastTop = NaN, lastLeft = NaN;
-    const follow = () => {
-      if (!pop || popFor !== el) return;
-      const r = el.getBoundingClientRect();
-      if (r.top !== lastTop || r.left !== lastLeft) { lastTop = r.top; lastLeft = r.left; placePop(); }
-      requestAnimationFrame(follow);
-    };
-    requestAnimationFrame(follow);
-    (pop.querySelector(".word-pop-keep") || pop).focus({ preventScroll: true });
+    if (!VS.openWordPop) return;
+    const line = el.closest ? el.closest("[data-sentence]") : null;
+    VS.openWordPop({ mode: "tap", phrase: el.dataset.word, rawText: el.dataset.word,
+      spotEl: el, rect: el.getBoundingClientRect ? el.getBoundingClientRect() : undefined,
+      sentence: line ? line.dataset.sentence : "", source: line ? line.dataset.source : "",
+      kind: line ? line.dataset.kind : "" });
   };
-  // A tap anywhere else, Escape, a resize or a new screen closes the card;
-  // a scroll carries it along with its word.
-  document.addEventListener("pointerdown", (e) => {
-    if (pop && !pop.contains(e.target) && !(e.target.closest && e.target.closest(".tap-word") === popFor)) closePop();
-  }, true);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && pop) closePop(true); });
-  window.addEventListener("scroll", () => placePop(), true);
-  window.addEventListener("resize", () => closePop());
-  window.addEventListener("hashchange", () => closePop());
   VS.actions["word-delete"] = async (el) => {
     const w = VS.byId[el.dataset.id];
     if (!w) return;
@@ -1560,8 +1400,9 @@
       return cut.replace(/[.…]+$/, "");
     },
 
-    /** The one place an app-fetched Arabic translation is shown: the word
-        card's "In Arabic" field. Everywhere else the Arabic stays data. */
+    /** One of the two places an app-fetched Arabic translation is shown
+        (D-019): the word card's "In Arabic" field — the other is the
+        lookup popup's primary line in views/word-pop.js. */
     arabicLine: (w) => (w && w.arabic ? html`<p lang="ar" dir="rtl">${w.arabic}</p>` : ""),
 
     /** Pronunciation tips for Arabic speakers (core/sound-traps.js): P/B, V/F, silent letters… */
@@ -1601,7 +1442,7 @@
      * Every word in a sentence becomes a button: tap one for a small pop-up
      * that translates it or keeps it in the wallet, with this sentence. `o.tab === false` keeps a card's twenty
      * sentence words out of the tab order; the word page leaves them in.
-     * `o.all` also opens the short, common words (a, in, its): an article
+     * `o.all` also opens the short, common words (in, its): an article
      * promises that any word answers, and a word that does nothing reads
      * as broken. Those words wear a quieter rule so the page stays calm.
      */
@@ -1610,9 +1451,14 @@
       const skip = /^(a|an|the|and|or|but|if|so|to|of|in|on|at|by|for|with|from|as|is|are|was|were|be|been|being|am|do|does|did|have|has|had|will|would|can|could|should|may|might|must|i|you|he|she|it|we|they|me|him|her|us|them|my|your|his|its|our|their|this|that|these|those|there|here|not|no|yes|than|then|too|very)$/i;
       const parts = String(text || "").split(/([A-Za-z0-9][A-Za-z0-9'’]*)/);
       return html`${parts.map((t, i) => {
-        if (!/^[A-Za-z]/.test(t) || (t.length === 1 && !/^[ai]$/i.test(t)) || (!opts.all && t.length < 3)) return t;
+        /* Every Latin token is eligible — a one-letter "B"/"A"/"I" or a
+           two-letter "up" must answer when tapped (the B1 complaint).
+           Multi-letter skip-list words stay plain in default mode and
+           open quietly with {all:true}; one-letter words are never plain,
+           because a tap that does nothing reads as broken. */
+        if (!/^[A-Za-z]/.test(t)) return t;
         const common = skip.test(t);
-        if (common && !opts.all) return t;
+        if (common && !opts.all && t.length > 1) return t;
         /* A word button is an inline boundary, and a browser may break a
            line between it and the comma that follows. Reading text asks for
            punctuation to cling to its word: keep the mark on the word, but
@@ -1622,7 +1468,7 @@
           const m = /^[,.;:!?…%)\]}’”"]+/.exec(parts[i + 1]);
           if (m) { tail = m[0]; parts[i + 1] = parts[i + 1].slice(1); }
         }
-        return VS.raw(`<button class="tap-word${common ? " tap-word-common" : ""}" type="button" dir="ltr" data-action="word-pop" aria-haspopup="dialog" aria-expanded="false" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t + tail)}</button>`);
+        return VS.raw(`<button class="tap-word${common ? " tap-word-common" : ""}${t.length === 1 ? " is-single" : ""}" type="button" dir="ltr" data-action="word-pop" aria-haspopup="dialog" aria-expanded="false" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t + tail)}</button>`);
       })}`;
     },
 

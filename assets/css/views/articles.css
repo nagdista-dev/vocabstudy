@@ -444,15 +444,18 @@
   padding-block: .28em; margin-block: -.28em;
   text-decoration-line: underline; text-decoration-style: solid;
   text-decoration-thickness: 1px; text-underline-offset: 3px;
-  text-decoration-color: color-mix(in srgb, var(--ink-3) 18%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--ink-3) 85%, transparent);
 }
 :root[data-theme="night"] .reading-body .tap-word {
-  text-decoration-color: color-mix(in srgb, var(--ink-3) 30%, transparent);
+  text-decoration-color: color-mix(in srgb, var(--ink-3) 80%, transparent);
 }
 .reading-body .tap-word:hover, .reading-body .tap-word:focus-visible {
   text-decoration-color: var(--brand);
 }
-.reading-body .tap-word.tap-word-common { text-decoration-color: transparent; }
+/* Common words stay quieter, never invisible: a button with no mark reads
+   as broken when tapped (the "A"/"I" article case). */
+.reading-body .tap-word.tap-word-common { text-decoration-color: color-mix(in srgb, var(--ink-3) 70%, transparent); }
+:root[data-theme="night"] .reading-body .tap-word.tap-word-common { text-decoration-color: color-mix(in srgb, var(--ink-3) 65%, transparent); }
 .reading-body .tap-word.tap-word-common:hover,
 .reading-body .tap-word.tap-word-common:focus-visible { text-decoration-color: var(--brand); }
 .reading[data-read-marks="off"] .reading-body .tap-word { text-decoration-color: transparent; }

@@ -1,8 +1,11 @@
 # AGENTS.md — app
 
 Render English everywhere in the app; the Arabic meaning of a word is
-shown only in the Library word card's 'In Arabic' field (docs/PRODUCT.md
-Principle 4; management decision D-018). `python3 tools/build.py` (which
+displayed in exactly two places: the Library word card's 'In Arabic'
+field, and the word/selection lookup popup when the learner opens it
+(Arabic primary there, English definition secondary below)
+(docs/PRODUCT.md Principle 4; management decisions D-018, D-019).
+`python3 tools/build.py` (which
 runs tools/check.py) enforces this — a new Arabic display fails the build
 on purpose.
 

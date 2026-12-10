@@ -248,6 +248,33 @@ def check_traps(errors: list[str]) -> None:
             errors.append("test_traps.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
+def check_tapwords(errors: list[str]) -> None:
+    """tapWords eligibility, selection tiers and the word pop (D-019)."""
+    node = shutil.which("node")
+    if not node:
+        return
+    run = subprocess.run([node, str(ROOT / "tools" / "test_tapwords.js")], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_tapwords.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
+
+
+def check_arabic_gate(errors: list[str]) -> None:
+    """The Arabic-display gate itself, driven both directions on fixtures."""
+    run = subprocess.run([sys.executable, str(ROOT / "tools" / "test_arabic_gate.py")], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_arabic_gate.py crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
+
+
 def check_pairs(errors: list[str]) -> None:
     """The AI comparison parser reads labelled answers and leaves odd input alone."""
     node = shutil.which("node")
@@ -538,11 +565,13 @@ def check_custom_properties(errors: list[str]) -> None:
         errors.append(f"CSS variable {name} is used in {used[name]} but never defined")
 
 
-# ── Arabic-display gate (Arabic shown in one place only: the Library
-# word card's "In Arabic" field in views/shared.js) ────────────────────
+# ── Arabic-display gate (Arabic shown in two sanctioned homes only:
+# the Library word card's "In Arabic" field in views/shared.js, and the
+# word/selection lookup popup in views/word-pop.js, D-019) ────────────
 # R1: a word's `.arabic` field interpolated (${…}) or assigned via
-#     textContent outside the single arabicLine() helper in
-#     views/shared.js, scanned over views/, core/, shell-*.js and
+#     textContent outside the two sanctioned helpers (arabicLine() in
+#     views/shared.js; popArabicLine() in views/word-pop.js), scanned
+#     over views/, core/, shell-*.js and
 #     app.js. Data-transport lines are not flagged because they never
 #     interpolate: the Backup CSV row in views/data.js (array join) and
 #     the share payload lines in views/share.js (delete out.arabic /
@@ -564,11 +593,28 @@ ARABIC_R1_ALLOWLIST = [
     # Library card's "In Arabic" field goes through arabicLine() in
     # views/shared.js. Exempt any line that calls/defines it there.
     {"file": "assets/js/views/shared.js", "needle": "arabicLine: (w)"},
+    # The lookup popup's Arabic primary line (views/word-pop.js, D-019):
+    # shown when the learner opens the lookup (tap a word or choose
+    # Translate in the selection toolbar), English definition secondary
+    # below it — never ambient, never a persisted display preference.
+    {"file": "assets/js/views/word-pop.js", "needle": "popArabicLine: (sense)"},
     # The <input> for the arabic field itself in the AI-check rows
     # (views/import-ai.js): editing the field, not rendering a meaning.
     {"file": "assets/js/views/import-ai.js", "needle": 'data-ai-k="arabic"'},
 ]
 ARABIC_R2_ALLOWLIST = [
+    # POS labels in the lookup popup (views/word-pop.js, D-019 beginner
+    # aid): the single enumerated POP_POS_AR line only. The full-line
+    # shape names every key in order, so any added/unlisted key or any
+    # other Arabic literal in the file fails closed.
+    {"file": "assets/js/views/word-pop.js",
+     "pattern": r'^const POP_POS_AR = \{ noun: "[^"]+", verb: "[^"]+", adjective: "[^"]+", adverb: "[^"]+", pronoun: "[^"]+", preposition: "[^"]+", conjunction: "[^"]+", interjection: "[^"]+", exclamation: "[^"]+", article: "[^"]+", determiner: "[^"]+", abbreviation: "[^"]+", idiom: "[^"]+", phrase: "[^"]+", "phrasal verb": "[^"]+" \};$'},
+    # Arabic help lines in the lookup popup (views/word-pop.js, Stage-2):
+    # the single enumerated frozen POP_HELP line only, same fail-closed
+    # full-line shape. Home #2 now also carries short help lines when a
+    # lookup cannot be completed (or no gloss exists) — nowhere else.
+    {"file": "assets/js/views/word-pop.js",
+     "pattern": r'^const POP_HELP = Object\.freeze\(\{ autofillOff: "[^"]+", offline: "[^"]+", noWord: "[^"]+", noPhrase: "[^"]+", noGloss: "[^"]+", inBox: "[^"]+", tapOneWord: "[^"]+" \}\);$'},
     # shell-menu.js is deliberately outside the R2 scan set: its Arabic
     # strings are invisible menu-search keywords (the learner types Arabic
     # to find an item), never rendered text.
@@ -635,7 +681,7 @@ def _arabic_allowlisted(allowlist: list[dict], rel: str, line: str) -> bool:
 
 
 def check_arabic_display(errors: list[str]) -> None:
-    """Arabic translation is displayed only in the Library card's "In Arabic"."""
+    """Arabic translation is displayed only in its two sanctioned homes (D-019)."""
     # R1 — `.arabic` interpolated into template/HTML output.
     r1_files = (
         sorted((ROOT / "assets" / "js" / "views").glob("*.js"))
@@ -659,7 +705,7 @@ def check_arabic_display(errors: list[str]) -> None:
                 if not _arabic_allowlisted(ARABIC_R1_ALLOWLIST, rel, line):
                     errors.append(
                         f"{rel}:{n}: arabic-display R1 — .arabic rendered via textContent "
-                        "outside the Library card's arabicLine (views/shared.js)")
+                        "outside the sanctioned arabicLine/popArabicLine helpers")
                 continue
             if "${" not in line:
                 continue
@@ -672,7 +718,7 @@ def check_arabic_display(errors: list[str]) -> None:
                 continue
             errors.append(
                 f"{rel}:{n}: arabic-display R1 — .arabic rendered into template/HTML "
-                "outside the Library card's arabicLine (views/shared.js)")
+                "outside the sanctioned arabicLine/popArabicLine helpers")
     # R2 — Arabic-script literals.
     r2_files = (
         sorted((ROOT / "assets" / "js" / "views").glob("*.js"))
@@ -914,6 +960,8 @@ def main(argv: list[str]) -> int:
     check_styles(errors)
     check_custom_properties(errors)
     check_traps(errors)
+    check_tapwords(errors)
+    check_arabic_gate(errors)
     check_pairs(errors)
     check_ai_prompt(errors)
     check_overrides(errors)

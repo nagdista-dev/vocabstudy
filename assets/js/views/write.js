@@ -284,7 +284,7 @@
         <div class="activity">
           ${VS.ui.activityHead({ back: s.scope.back, title: "Use it", sub: s.scope.title, index: s.index, total: s.words.length })}
           <div class="activity-stage stage-center">
-          <section class="write study-surface">
+          <section class="write study-surface" ${s.result ? "" : "data-no-lookup"}>
             <div class="write-word">
               <p class="write-headword" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
               <div class="row">${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>

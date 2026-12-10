@@ -401,7 +401,7 @@
         <div class="activity activity-wide">
           ${VS.ui.activityHead({ back: s.scope.back, title: "Match", sub: s.scope.title, index: s.board, total: s.boards.length })}
           <div class="activity-stage">
-            <section class="match-board study-surface${boardFresh ? " board-fresh" : ""}" aria-label="Matching board">
+            <section class="match-board study-surface${boardFresh ? " board-fresh" : ""}" aria-label="Matching board" data-no-lookup>
               <p class="sr-only" aria-live="polite" aria-atomic="true" id="matchLive"></p>
               <div class="match-bar">
                 <p class="match-status">${statusLine()}</p>

@@ -445,6 +445,56 @@ exception says so in its own comment where it happens.
 - Delete turns red only on hover/focus. The sheet animates transform only
   (`card-rise` / `card-up`), never opacity; reduced motion removes it.
 
+### The word pop (`word-pop.js` / `selection-pop.js`, D-019)
+
+- One small card for a tapped word (`.tap-word`, any Latin token — one
+  letter included — with a solid hairline underline) and for a selection
+  after its Translate tap (see the bar below): headword (plus its IPA when a known word already has one),
+  Listen, Copy, then flat labelled sections divided by 1px `--line`
+  hairlines — no nested panel. **Translation** carries the Arabic gloss
+  as the primary line (`lang="ar"`, RTL, `--font-arabic` at
+  `--arabic-scale`, letter-spacing 0), from the same sense whose
+  definition shows below, so the gloss matches its part of speech; when
+  that sense carries a type the label is POS-aware — the type renders
+  in Arabic ("Translation · اسم"), never as English grammar jargon;
+  an unmapped type omits the suffix (plain "Translation"). Opening the
+  lookup is the request, so no second tap hides it. **Meaning**
+  follows with the English definition secondary (primary when there
+  is no gloss) — main sense only: alt senses and example aids are
+  not rendered (founder simplification; learning lives in
+  wallet → library); loading and error states sit flat inside Meaning. Sections and foot settle in once per open (180ms, delays
+  30/60/90ms, transform/opacity only on `--ease`; off under reduced
+  motion) over the popover's own entrance. One alignment system:
+  every section shares the popover's `var(--s-3)` inset, each hairline
+  sits `var(--s-3)` from the content above and below, and alignment is
+  language-zoned — Translation is an RTL zone (label and gloss
+  start-aligned right), Meaning and the headword are LTR (start-aligned
+  left), so switching languages never shifts the insets. Keep in wallet stays the one
+  footer choice in the full tier — and it stores the English word (+
+  where you met it) only: gloss and definition are lookup display,
+  filled later at Add-to-library time.
+  When a lookup cannot complete — or no gloss exists — the popup shows
+  a short Arabic help line under the simple English message (inside
+  Meaning, box-announced; the success announcer stays silent there).
+- Selection is two-step: a persistent bar (`selection-pop.js`, one
+  singleton row anchored above the selection) offers Translate (text
+  button), Listen, Copy, a Keep/Open slot and Close for full selections
+  (1–5 words, ≤80 chars) — no lookup fetch happens until Translate is
+  tapped, which opens this card (scrim included; the spot clone stays
+  tap-mode only). Compact (6–20 words or 81–300 chars) and field
+  (inside an input, textarea or editable region, fine pointer or
+  keyboard only) bars carry Listen + Copy + Close and a one-line hint
+  only — no card ever opens for them; longer or Latin-less selections
+  show nothing. Neither stage moves focus; a press inside the bar/card
+  never collapses the selection it anchors to, and an explicit dismiss
+  holds that exact selection until it changes or collapses. Failure
+  states (offline, not found, meanings switched off) keep simple
+  action-first messages inside Meaning, with Listen/Copy/Keep usable.
+- Graded pre-answer faces (`data-no-lookup`: Learn fronts, Recall, Quiz,
+  Spell, Speak, Use it, Match prompts) never open it — tap-words there are
+  inert and selection is suppressed. Teaching and post-answer faces keep
+  the full popup.
+
 ### Add words (`#/add`)
 
 - Three quiet doors on one page: Type (always on screen), From text, With
@@ -568,8 +618,10 @@ One primary nav per band — exactly one exposed "Main" landmark and one
 ### Mixed direction
 
 - The interface is English/LTR built on logical properties; learning is
-  English immersion, and the only app-supplied Arabic displayed is the
-  Library word card's "In Arabic" field, set RTL at `--arabic-scale`
+  English immersion, and the app-supplied Arabic displayed is the
+  Library word card's "In Arabic" field plus the Arabic primary line
+  inside the lookup popup when the learner opens it (D-019) — exactly
+  those two homes — set RTL at `--arabic-scale`
   (×1.12): line-height 1.7 in the app, 1.75 for guides body and 1.40–1.50
   for headings, letter-spacing 0 always — positive tracking breaks
   joining. The learner's own Arabic text (notes, typed Arabic) renders
@@ -648,8 +700,10 @@ stacked. The 1/day tier-2 cap binds session events (perfect/first-Learn
 via `mediumDate`); mastered milestones are exempt — once-ever, finite
 thresholds. Celebration copy is English only — the learner lives in English
 from first tap to celebration (founder ruling, 2026-12-09); the Arabic
-meaning is shown only in the Library word card's "In Arabic" field, never
-in chrome. The Celebrations setting gates the rain and the celebration
+meaning is shown in the Library word card's "In Arabic" field and the
+lookup popup when opened — those two only — never in chrome. The
+Celebrations
+setting gates the rain and the celebration
 blocks; a mastered milestone's information still shows,
 only its rain is off.
 

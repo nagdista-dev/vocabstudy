@@ -80,27 +80,40 @@
   font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere;
 }
 
-/* A word inside an example: tap it to keep it in the wallet. The faint
-   dotted underline is the standing invitation (touch has no hover); the
+/* A word inside an example: tap it to keep it in the wallet. The solid
+   hairline underline is the standing invitation (touch has no hover); the
    hint under the sentence says what a tap does. */
 .tap-line { display: inline; }
 .tap-word {
   display: inline; padding: 1px 0; border: 0; background: none; color: inherit;
   font: inherit; line-height: inherit; text-align: inherit; cursor: pointer;
-  text-decoration: underline 1px dotted color-mix(in srgb, var(--ink-3) 46%, transparent);
+  text-decoration: underline 1px solid color-mix(in srgb, var(--ink-3) 85%, transparent);
   text-underline-offset: 3px; text-decoration-skip-ink: auto;
   -webkit-tap-highlight-color: transparent;
 }
+/* One letter is a finger-target problem, not a layout problem: widen the
+   hit area into the neighbouring space, which the inline button owns anyway. */
+.tap-word.is-single {
+  display: inline-block; min-width: 24px; min-height: 24px; line-height: 24px;
+  padding-inline: 0; margin-inline: 0; text-align: center; vertical-align: baseline;
+}
+/* A graded prompt face: its words are the question, never a lookup door. */
+[data-no-lookup] .tap-word { pointer-events: none; }
+/* Night ink-3 is lighter: the same >=3:1 floor lands at lower mixes. */
+:root[data-theme="night"] .tap-word { text-decoration-color: color-mix(in srgb, var(--ink-3) 80%, transparent); }
 .tap-word:hover, .tap-word:focus-visible {
   background: var(--brand-soft); text-decoration-color: var(--brand); border-radius: var(--r-sm);
 }
 .tap-word.is-kept { color: var(--brand); text-decoration-color: var(--brand-soft); }
-/* A tapped word's card: the word, its Arabic, and one choice (Keep in
-   wallet). It floats (fixed) next to the word with a pointer, never moves
-   the text, and follows the word while the page scrolls. One elevation:
-   a hairline border with the app's float shadow, like every menu.
-   The meaning sits in the app's --note panel: this is the app speaking,
-   not the learner's memory, so no highlighter yellow until it is kept. */
+/* A tapped or selected word's card: the word, its Arabic meaning as the
+   primary line (opening the lookup is the request, founder override
+   2026-12-10) with the English definition secondary beneath it, Listen
+   and Copy in the head, and one choice (Keep in wallet). It floats (fixed) next to
+   its anchor with a pointer, never moves the text, and follows a tapped
+   word while the page scrolls. One elevation: a hairline border with the
+   app's float shadow, like every menu. Sections are flat on --surface
+   under hairlines (no nested panel): this is the app speaking, not the
+   learner's memory, so no highlighter yellow until it is kept. */
 .tap-word[aria-expanded="true"] {
   background: var(--brand-soft); color: var(--ink); border-radius: var(--r-sm);
   box-shadow: 0 0 0 2px var(--brand-soft);
@@ -126,10 +139,16 @@
   --pop-x: 50%;
   position: fixed; z-index: var(--z-sheet);
   width: min(calc(340px * var(--text-scale, 1)), calc(100vw - 24px));
-  display: grid; gap: var(--s-3); padding: var(--s-3) var(--s-3) var(--s-3) var(--s-4);
+  max-height: calc(100dvh - 24px);
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: var(--s-3);
+  padding: var(--s-3);
   background: var(--surface); color: var(--ink);
-  border: 1px solid var(--line); border-radius: var(--r-md); box-shadow: var(--shadow-2);
+  border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2);
   font-size: var(--text-sm); line-height: 1.45; text-align: start;
+  /* Type reset: the pop/bar may sit inside italic serif quotes, bold
+     headings or underlined links — none of that may leak in. */
+  font-family: var(--font-body); font-style: normal; font-weight: 400; letter-spacing: 0;
+  text-transform: none; text-decoration: none; visibility: visible;
   transform-origin: var(--pop-x) top;
   animation: menu-in var(--fast) var(--ease) both;
 }
@@ -137,67 +156,127 @@
 .word-pop:focus { outline: none; }
 .word-pop:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 /* The pointer: a square turned 45°, carrying the card's border on its two outer sides. */
-.word-pop::before {
+.word-pop::before, .sel-bar::before {
   content: ""; position: absolute; top: -6px; left: calc(var(--pop-x) - 6px);
   width: 11px; height: 11px; background: var(--surface);
   border: 1px solid var(--line); border-right: 0; border-bottom: 0; border-top-left-radius: var(--r-sm);
   transform: rotate(45deg);
 }
-.word-pop.is-above::before { top: auto; bottom: -6px; transform: rotate(225deg); }
+.word-pop.is-above::before, .sel-bar.is-above::before { top: auto; bottom: -6px; transform: rotate(225deg); }
 
-.word-pop-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 32px; }
+/* The selection bar (selection-pop.js): one persistent action row above
+   the selection — Translate (text, primary) / Listen / Copy / Keep-slot /
+   Close. Wraps to two rows rather than shrinking any target under 44px. */
+.sel-bar {
+  --pop-x: 50%;
+  position: fixed; z-index: var(--z-sheet);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1);
+  max-width: calc(100vw - 24px);
+  padding: var(--s-1) var(--s-2);
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2);
+  font-size: var(--text-sm); line-height: 1.45;
+  font-family: var(--font-body); font-style: normal; font-weight: 400; letter-spacing: 0;
+  text-transform: none; text-decoration: none; visibility: visible;
+  transform-origin: var(--pop-x) bottom;
+  -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none;
+}
+.sel-bar.is-above { transform-origin: var(--pop-x) top; }
+.sel-bar.is-in { animation: word-pop-sec-in 180ms var(--ease) both; }
+.sel-bar.is-hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+.sel-bar .sel-bar-btn { flex: none; touch-action: manipulation; }
+.sel-bar .sel-bar-translate {
+  flex: none; min-height: var(--tap); padding: 0 var(--s-3); white-space: nowrap;
+  border: 0; border-radius: var(--r-md); background: var(--brand-soft); color: var(--brand);
+  font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation;
+}
+.sel-bar .is-done { color: var(--good); }
+.sel-bar-hint {
+  flex-basis: 100%; margin: 0; padding-top: var(--s-1);
+  font-size: var(--text-xs); color: var(--ink-3); text-align: center;
+}
+.sel-bar-hint[hidden] { display: none; }
+
+.word-pop-head {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: var(--s-6);
+  border-bottom: 1px solid var(--line); padding-bottom: var(--s-3);
+  -webkit-touch-callout: none; user-select: none;
+}
+.word-pop-title { display: grid; gap: var(--s-1); min-width: 0; }
+.word-pop-head-actions { display: flex; align-items: center; gap: var(--s-1); flex: none; }
+.word-pop-close { flex: none; }
+.word-pop-copy.is-done { color: var(--good); }
+.word-pop-copy-status { font-size: var(--text-xs); font-weight: 600; color: var(--good); }
 .word-pop-word {
-  margin: 0; min-width: 0; overflow-wrap: anywhere;
+  margin: 0; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-word);
   font-size: var(--text-lg); font-weight: 600; line-height: 1.25; letter-spacing: 0;
 }
-.word-pop-head .speak-btn { flex: none; margin: -6px -4px -6px 0; }
+.word-pop-head-actions .icon-btn, .word-pop-head-actions .speak-btn { min-width: var(--tap); min-height: var(--tap); }
+.word-pop-head .speak-btn { flex: none; }
 
 .word-pop-meaning {
-  display: grid; gap: 6px; min-height: 64px; align-content: center;
-  padding: var(--s-3) var(--s-3); border-radius: var(--r-md);
-  background: var(--note-soft); color: var(--note-ink);
+  display: grid; gap: var(--s-3); min-height: var(--s-8); min-width: 0; align-content: start;
+  color: var(--ink-2);
+  overflow-y: auto; overscroll-behavior: contain;
 }
+/* Labelled flat sections: Translation (Arabic gloss) over Meaning
+   (English definition + other senses), divided by hairlines. The first
+   section is separated from the head by the head's own border-bottom. */
+.word-pop-sec { display: grid; gap: var(--s-2); min-width: 0; align-content: start; }
+.word-pop-sec + .word-pop-sec { border-top: 1px solid var(--line); padding-top: var(--s-3); }
+.word-pop-sec-label {
+  margin: 0; font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); letter-spacing: .01em;
+}
+/* One authored entrance per open: sections/foot settle in a 30/60/90ms
+   stagger — transform + opacity only (composite), over the popover's own
+   menu-in. Runs once per insertion; no loops, no hover motion. */
+@keyframes word-pop-sec-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+.word-pop .word-pop-sec, .word-pop .word-pop-foot { animation: word-pop-sec-in 180ms var(--ease) both; }
+.word-pop .word-pop-sec-translation { animation-delay: 30ms; direction: rtl; }
+/* The mixed label is its own LTR paragraph, right-aligned to the RTL
+   zone's start edge — in a plain RTL paragraph the bidi algorithm
+   scrambles "Translation · <pos>" into "<pos> · Translation". */
+.word-pop-sec-translation .word-pop-sec-label { text-align: right; }
+.word-pop .word-pop-sec-meaning { animation-delay: 60ms; direction: ltr; }
+.word-pop .word-pop-foot { animation-delay: 90ms; }
+/* Sections animate on first render per open only — data arriving later
+   (skeleton -> result) must not replay the entrance. */
+.word-pop-meaning.is-entered .word-pop-sec { animation: none; }
 .word-pop-def {
   margin: 0; text-align: start; color: var(--ink); overflow-wrap: anywhere;
   font-weight: 600;
   font-size: var(--text-md); line-height: 1.5;
 }
-/* Other meanings: one row per part of speech. The English label holds a
-   fixed column on the left; the other definitions stack as Latin text
-   lines beside it, so each one is easy to pick out. */
-.word-pop-senses {
-  display: grid; gap: var(--s-2); margin: 0; padding-top: var(--s-3);
-  border-top: 1px solid var(--note-line);
-}
-.word-pop-sense {
-  display: grid; grid-template-columns: 4.75rem 1fr; align-items: start; gap: var(--s-2);
-}
-.word-pop-pos {
-  margin: 0; padding-top: 5px;
-  font-size: var(--text-xs); font-weight: 600; line-height: 1.4; color: var(--note);
-  text-transform: lowercase; letter-spacing: .01em;
-}
-.word-pop-defs {
-  display: grid; gap: 4px; margin: 0; min-width: 0;
-}
-.word-pop-def-item {
-  color: var(--ink);
-  font-size: var(--text-sm); line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.word-pop-msg { margin: 0; color: var(--note-ink); font-size: var(--text-sm); }
-.word-pop-meaning.is-msg { justify-items: start; align-content: center; }
+/* With the Arabic line above it, the English definition steps back. */
+.word-pop-def.is-secondary { font-size: var(--text-sm); font-weight: 400; color: var(--ink-2); }
+.word-pop-msg { margin: 0; color: var(--ink-2); font-size: var(--text-sm); }
 .word-pop-retry { font-size: var(--text-sm); }
+/* The Arabic line (D-019, founder override): primary, on open, in the
+   Arabic face a step larger at the app's Arabic scale — never tracked,
+   because positive letter-spacing breaks Arabic joining. */
+.word-pop-sec-label [lang="ar"] {
+  letter-spacing: 0; font-family: var(--font-arabic); font-size: calc(1em * var(--arabic-scale, 1.12));
+}
+.word-pop-help {
+  margin: 0; font-family: var(--font-arabic); font-size: var(--text-sm);
+  color: var(--ink-2); font-weight: 400; line-height: 1.7; letter-spacing: 0;
+}
+.word-pop-no-gloss { margin: 0; font-size: var(--text-sm); color: var(--ink-3); }
+.word-pop-open-known { min-height: 0; padding: 0; }
+.word-pop-arabic {
+  margin: 0; color: var(--ink); text-align: start; overflow-wrap: anywhere;
+  font-family: var(--font-arabic); font-size: calc(var(--text-md) * var(--arabic-scale, 1.12));
+  font-weight: 600; line-height: 1.7; letter-spacing: 0;
+}
 /* Waiting: two still bars where the meaning will be. No loop. */
-.word-pop-skel { display: grid; gap: 8px; justify-items: start; }
-.word-pop-skel i { display: block; height: 14px; width: 46%; border-radius: var(--r-sm); background: var(--note-line); opacity: .7; }
+.word-pop-skel { display: grid; gap: var(--s-2); justify-items: start; }
+.word-pop-skel i { display: block; height: 14px; width: 46%; border-radius: var(--r-sm); background: var(--surface-3); opacity: .7; }
 .word-pop-skel i + i { width: 72%; height: 10px; opacity: .45; }
-.word-pop-meaning.is-found { animation: fade-in var(--fast) var(--ease) both; }
 
-.word-pop-foot { display: grid; }
+.word-pop-foot { display: grid; border-top: 1px solid var(--line); padding-top: var(--s-3); }
 .word-pop-keep { width: 100%; min-height: var(--tap); justify-content: center; }
 .word-pop-state {
-  display: flex; align-items: center; gap: 6px; min-height: var(--tap); margin: 0;
+  display: flex; align-items: center; gap: var(--s-2); min-height: var(--tap); margin: 0;
   color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;
 }
 .word-pop-state .icon { color: var(--ink-3); }
@@ -208,7 +287,7 @@
 @media (max-width: 599px) {
   .word-pop { width: calc(100vw - 24px); max-width: 400px; }
 }
-@media (prefers-reduced-motion: reduce) { .word-pop, .word-pop-meaning.is-found, .word-pop-scrim, .word-pop-spot { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .word-pop, .word-pop .word-pop-sec, .word-pop .word-pop-foot, .sel-bar, .word-pop-scrim, .word-pop-spot { animation: none; } }
 
 /* "Already in your library", while typing a new word */
 .dup-note { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1) var(--s-2); margin-top: var(--s-2);

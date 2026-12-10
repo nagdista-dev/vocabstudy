@@ -17,8 +17,10 @@ someone else.
 ## The promise
 "Your words, remembered for good — taught the way a good Arab teacher would."
 - English immersion: every screen is practice. Definitions, examples, recall
-  cues and mistake explanations are in English; the Arabic meaning is shown
-  only in the Library word card's "In Arabic" field.
+  cues and mistake explanations are in English; the Arabic meaning is
+  displayed in exactly two places — the Library word card's "In Arabic"
+  field, and inside the word/selection lookup popup when the learner
+  opens it (Arabic primary there, English definition secondary).
 - It knows the mistakes Arabs make: P/B, V/F, silent letters, false friends
   (actually ≠ currently), an Arabic keyboard left on.
 - It never feels like a machine: short human sentences, one clear next step.
@@ -34,8 +36,13 @@ face for English words and a well-sized Arabic face for the Library card's
 1. One next step on every screen.
 2. Remember, not just recognise: active recall first.
 3. The learner's data never leaves the device.
-4. English everywhere; the Arabic meaning appears in the Library word
-   card's "In Arabic" field, and nowhere else in the app.
+4. English everywhere; the Arabic meaning is displayed in exactly two
+   places — the Library word card's "In Arabic" field, and inside the
+   word/selection lookup popup when the learner opens it (Arabic primary
+   there, English definition secondary below it). Short Arabic help
+   lines may appear inside that popup/bar only when a lookup cannot be
+   completed (or no gloss exists) — still the same second home. No third
+   home, no ambient Arabic, no toggle (D-019).
 5. Open source and readable: plain HTML, CSS and JavaScript anyone can learn from.
 
 ## Surfaces

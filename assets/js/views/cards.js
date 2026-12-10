@@ -167,7 +167,7 @@
   /** Definition-first front, after Meet: recall the English word from its meaning. */
   function definitionFront(w) {
     return html`
-      <div class="flash-face flash-front" aria-hidden="${s.flipped}">
+      <div class="flash-face flash-front" aria-hidden="${s.flipped}" data-no-lookup>
         ${meta(w, "Front", "Meaning")}
         <div class="flash-main">
           ${w.definition ? html`<p class="flash-def flash-def-front">${VS.ui.defTap(w, { tab: false })}</p>`
@@ -222,7 +222,7 @@
     return html`
       <div class="flash ${s.flipped ? "is-flipped" : ""}" data-action="flip" role="button" tabindex="0"
            aria-label="${s.flipped ? "Card back" : "Card front. Press space to see the meaning"}">
-        <div class="flash-face flash-front" aria-hidden="${s.flipped}">
+        <div class="flash-face flash-front" aria-hidden="${s.flipped}" data-no-lookup>
           ${meta(w, "Front", "English")}
           <div class="flash-main">
             <p class="flash-word" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
