@@ -395,6 +395,10 @@
   const INDEX_PLACES = ["share", "shared", "print", "data", "transfer",
     "cards", "quiz", "spell", "match", "speak", "write", "articles", "article",
     "pairs"];
+  // Places the ≥1200 sidebar also shows: there the dot means "only in the
+  // Menu" (Print, Share, Backup…), not "in the Menu at all" (Phase 2.2b.6).
+  const RAIL_PLACES = ["cards", "quiz", "spell", "match", "speak", "write",
+    "articles", "article", "pairs"];
 
   function navOn(n) {
     if (n.id === "library") return current.name === "library";
@@ -404,13 +408,16 @@
     return n.match.includes(current.name);
   }
 
-  function navMarkup(due, kept, cls) {
+  function navMarkup(due, kept, cls, ownCurrent) {
     // Today is in both bars: on a desktop the logo was the only way home.
     // Add sits at the end of the destinations; the Menu stands alone.
+    // ownCurrent is the band×mode owner (Phase 2.2b.5): only the owning
+    // copy renders aria-current — hidden copies never carry it, so the
+    // a11y tree holds exactly one current page per band and mode.
     const items = (cls === "tab" ? TAB_ORDER : BAR_ORDER)
       .map((id) => NAV.find((n) => n.id === id)).filter(Boolean);
     return items.map((n) => {
-      const on = navOn(n);
+      const on = ownCurrent && navOn(n);
       const count = n.id === "recall" && due ? html`<span class="count">${due > 99 ? "99+" : due}</span>`
         : n.id === "wallet" && kept ? html`<span class="count">${kept > 99 ? "99+" : kept}</span>` : "";
       return html`<a class="${cls}-link ${n.id === "add" && cls === "tab" ? cls + "-add" : ""}" data-id="${n.id}" data-nav-id="${n.id}" href="${n.href()}" ${on ? VS.raw('aria-current="page"') : ""}
@@ -430,7 +437,48 @@
   }
 
   /* ── App bar ──────────────────────────────────────────────────── */
-  let lastTabId = null, lastTabSig = null, lastBarSig = null, lastDue = null, lastKept = null;
+  let lastTabId = null, lastTabSig = null, lastBarSig = null, lastRailSig = null, lastDue = null, lastKept = null;
+  /* Band state (Phase 2): the bar/tabs/rail ownership follows the window
+     width live — resizing across 1024 or 1200 swaps the exposed
+     aria-current owner in the same operation (listeners below). */
+  const mqDesktop = window.matchMedia("(min-width: 1024px)");
+  const mqWide = window.matchMedia("(min-width: 1200px)");
+  function navBand() { return mqWide.matches ? "wide" : mqDesktop.matches ? "desktop" : "narrow"; }
+
+  /* The sidebar's groups (Phase 2.2b.4): placement keys from shell-menu.js
+     data, in sidebar order. Study's rail order puts Learn before the
+     5-minute review; the five bar destinations stay a subsequence
+     (Library < Recall < Add < Wallet < Progress) across the whole rail. */
+  const RAIL_GROUPS = [
+    { id: "study", title: "Study", order: ["library", "recall", "learn", "quick"] },
+    { id: "practice", title: "Practice" },
+    { id: "keep", title: "Keep" },
+    { id: "explore", title: "Explore" },
+    { id: "progress", title: "Progress" },
+  ];
+  function railLinkMarkup(link, ownCurrent) {
+    const count = link.count ? html`<span class="index-count">${link.count > 99 ? "99+" : link.count}</span>` : "";
+    const cur = ownCurrent && link.on ? VS.raw('aria-current="page"') : "";
+    const recallLabel = link.id === "recall"
+      ? VS.raw(`aria-label="Recall — ${link.count ? link.count + " words due" : "nothing due"}"`) : "";
+    const inner = html`<span class="index-link-ico" aria-hidden="true">${icon(link.icon)}</span><span class="rail-link-label">${link.label}</span>${count}`;
+    return link.href
+      ? html`<a class="rail-link" data-nav-id="${link.id}" href="${link.href}" ${cur} ${recallLabel}>${inner}</a>`
+      : html`<button class="rail-link" type="button" data-action="${link.action}" data-nav-id="${link.id}" ${cur}>${inner}</button>`;
+  }
+  function railMarkup(ownCurrent) {
+    const flat = VS.indexGroups().flatMap((g) => g.links);
+    const out = [];
+    for (const rg of RAIL_GROUPS) {
+      let links = flat.filter((l) => l.rail === rg.id);
+      if (rg.order) links = rg.order.map((id) => links.find((l) => l.id === id)).filter(Boolean);
+      if (!links.length) continue;
+      out.push(html`<section class="rail-group"><div class="rail-group-head"><h3>${rg.title}</h3></div><div class="rail-links">${links.map((l) => railLinkMarkup(l, ownCurrent))}</div></section>`);
+    }
+    const settings = flat.find((l) => l.rail === "settings");
+    if (settings) out.push(html`<div class="rail-foot">${railLinkMarkup(settings, ownCurrent)}</div>`);
+    return html`${out}`;
+  }
   function renderBar() {
     const due = VS.store.totals().due;
     const kept = VS.store.wallet().length;
@@ -442,21 +490,33 @@
     document.body.dataset.mode = current.name === "start" ? "start"
       : current.name === "article" ? "read"
       : ACTIVITIES.includes(current.name) && !resting ? "activity" : "browse";
-    const barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar");
+    const barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar"), railNav = VS.$("#railNav");
+    // Current-place ownership per band×mode (Phase 2.2b.5, plan §2 matrix):
+    // tabs <1024 browse · barNav 1024–1199 (incl. activity/read) · rail
+    // ≥1200 (incl. activity/read) · start/splash none. Only the owner
+    // renders aria-current; hidden copies render without it.
+    const modeNow = document.body.dataset.mode;
+    const wide = mqWide.matches, desk = mqDesktop.matches;
+    const tabOwn = !desk && modeNow === "browse";
+    const barOwn = desk && !wide && modeNow !== "start";
+    const railOwn = wide && modeNow !== "start";
     // Focus survival: a rebuild replaces the focused link itself, so focus
     // would fall to <body> and a keyboard user loses their place in the nav.
-    // Capture the focused nav link by data-nav-id before either container
+    // Capture the focused nav link by data-nav-id before any container
     // rebuilds, restore its twin after. The signature guards below are only
     // the optimisation (skip a rebuild that would change nothing); this
     // capture/restore is the mechanism when a rebuild does happen.
     const barFocusKey = barNav ? focusKey(barNav) : null;
     const tabFocusKey = tabBar ? focusKey(tabBar) : null;
-    // One signature for both bars: place, scope, counts and the last-context
-    // hrefs (decision 10). The tab bar's guard, transferred to the bar.
-    const navSig = [current.name, current.params.scope || "", due, kept,
+    const railFocusKey = railNav ? focusKey(railNav) : null;
+    // One signature for both bars: place, scope, counts, mode and the
+    // last-context hrefs (decision 10). The tab bar's guard, transferred
+    // to the bar. Mode is in the signature so browse↔activity flips on
+    // the same route re-render ownership instead of serving it stale.
+    const navSig = [current.name, current.params.scope || "", due, kept, modeNow,
       lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", "")].join("|");
     if (barNav && navSig !== lastBarSig) {
-      barNav.innerHTML = String(html`${navMarkup(due, kept, "bar")}`);
+      barNav.innerHTML = String(html`${navMarkup(due, kept, "bar", barOwn)}`);
       lastBarSig = navSig;
     }
     if (barNav) restoreFocus(barFocusKey, barNav);
@@ -467,7 +527,7 @@
       // (typing, a setting, a re-render) leaves the links — and focus — alone.
       const sig = navSig;
       if (sig !== lastTabSig) {
-        tabBar.innerHTML = String(html`${navMarkup(due, kept, "tab")}`);
+        tabBar.innerHTML = String(html`${navMarkup(due, kept, "tab", tabOwn)}`);
         // A tab switch is the one moment the bar moves. Re-renders that keep
         // the same place stay still; a count that changed gets one pop.
         const active = tabBar.querySelector('[aria-current="page"]');
@@ -488,11 +548,34 @@
       lastDue = due;
       lastKept = kept;
     }
+    if (railNav) {
+      // The rail's OWN signature (Phase 2.2b.4): everything its rendered
+      // rows depend on — route/scope, every badge count, the practice
+      // scope (words + learnedToday), Speak support, last-context hrefs,
+      // the band itself and the mode (ownership). Reusing the tab sig
+      // would serve stale badges and scopes. Rebuilding behind the modal
+      // Menu dialog on a store change is harmless (verified): focus is
+      // trapped in the dialog, so capture finds nothing to restore.
+      const t = VS.store.totals();
+      const railSig = [current.name, current.params.scope || "", due, kept,
+        VS.store.pairs().length, t.words, t.learnedToday.length,
+        VS.store.newWords().length,
+        Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES.length : 0,
+        VS.todaySteps().includes("speak"),
+        lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", ""),
+        navBand(), modeNow].join("|");
+      if (railSig !== lastRailSig) {
+        railNav.innerHTML = String(railMarkup(railOwn));
+        lastRailSig = railSig;
+      }
+      restoreFocus(railFocusKey, railNav);
+    }
     const indexBtn = VS.$("#indexBtn");
     if (indexBtn) {
       // The dot is colour-only sighted information; the accessible name
       // carries the same fact in words whenever it shows.
-      const inMenu = INDEX_PLACES.includes(current.name);
+      const inMenu = INDEX_PLACES.includes(current.name)
+        && !(wide && RAIL_PLACES.includes(current.name));
       indexBtn.dataset.current = inMenu ? "true" : "false";
       indexBtn.setAttribute("aria-label", inMenu
         ? "Menu — every place. Current page is in the menu"
@@ -529,6 +612,28 @@
     }
   }
 
+  /* ── Band crossings (Phase 2.2b.5) ───────────────────────────────
+     Resizing across 1024/1200 swaps which nav owns aria-current at once:
+     invalidate every signature, re-render the bars, and if focus sat in
+     the nav that is about to hide, move it to #view in the same operation
+     (never strand a keyboard user in a display:none subtree). */
+  function onBandChange() {
+    if (!current) return;
+    const ae = document.activeElement;
+    const railNav = VS.$("#railNav"), barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar");
+    const hasFocus = (box) => !!(box && ae && box.contains(ae));
+    const focusHides = !!ae && ae !== document.body && (
+      (mqWide.matches && (hasFocus(barNav) || hasFocus(tabBar))) ||
+      (mqDesktop.matches && !mqWide.matches && (hasFocus(railNav) || hasFocus(tabBar))) ||
+      (!mqDesktop.matches && (hasFocus(railNav) || hasFocus(barNav))));
+    lastBarSig = lastTabSig = lastRailSig = null;
+    renderBar();
+    if (focusHides) viewRoot.focus({ preventScroll: true });
+  }
+  [mqDesktop, mqWide].forEach((mq) => {
+    if (mq.addEventListener) mq.addEventListener("change", onBandChange);
+  });
+
   /* ── The Menu: every place, one page ────────────────────────────
      The bar holds the places a learner needs every day. Everything else
      — practice, progress, sharing, printing, settings, the community —
@@ -562,9 +667,12 @@
       <span class="index-link-ico" aria-hidden="true">${icon(link.icon)}</span>
       <span class="index-link-copy"><span class="index-link-label">${link.label}</span><span class="index-link-detail">${link.detail}</span></span>
       ${end}`;
+    // The dialog never carries aria-current (any band): the current place
+    // is visual only — .is-current + data-current — mirrored by menu.css.
+    const cur = link.on ? VS.raw('data-current="true"') : "";
     return link.href
-      ? html`<a class="index-link" href="${link.href}" data-search="${key}" ${link.external ? VS.raw('target="_blank" rel="noopener"') : ""} data-action="close-index" ${link.on ? VS.raw('aria-current="page"') : ""}>${inner}</a>`
-      : html`<button class="index-link" type="button" data-search="${key}" data-action="${link.action}">${inner}</button>`;
+      ? html`<a class="index-link ${link.on ? "is-current" : ""}" href="${link.href}" data-search="${key}" ${link.external ? VS.raw('target="_blank" rel="noopener"') : ""} data-action="close-index" ${cur}>${inner}</a>`
+      : html`<button class="index-link ${link.on ? "is-current" : ""}" type="button" data-search="${key}" data-action="${link.action}" ${cur}>${inner}</button>`;
   }
 
   function indexGroupMarkup(group) {

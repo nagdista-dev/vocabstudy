@@ -92,15 +92,15 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
     border-color: ButtonText; background: ButtonFace; color: ButtonText;
   }
   .bar-index[aria-expanded="true"], .bar-link[aria-current="page"],
-  .index-link[aria-current="page"] {
+  .index-link.is-current {
     forced-color-adjust: none; background: Highlight; color: HighlightText;
   }
   .bar-index[aria-expanded="true"] .icon, .bar-link[aria-current="page"] .bar-ico,
   .bar-link[aria-current="page"] .bar-label,
-  .index-link[aria-current="page"] .index-link-label,
-  .index-link[aria-current="page"] .index-link-detail,
-  .index-link[aria-current="page"] .index-link-ico,
-  .index-link[aria-current="page"] .index-link-go { color: HighlightText; background: transparent; }
+  .index-link.is-current .index-link-label,
+  .index-link.is-current .index-link-detail,
+  .index-link.is-current .index-link-ico,
+  .index-link.is-current .index-link-go { color: HighlightText; background: transparent; }
   /* Match tiles: the marks (dot, ✓, ✗) carry the state when fills are repainted. */
   .tile.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .tile.is-done { border-color: CanvasText; background: Canvas; color: CanvasText; }

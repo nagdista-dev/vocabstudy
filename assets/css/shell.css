@@ -307,6 +307,29 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
    and styling land with the ≥1200 rules below in this file. */
 .app-rail { display: none; }
 .rail-nav { display: contents; }
+.rail-group { margin-bottom: var(--s-4); }
+.rail-group-head {
+  display: flex; align-items: center; padding-bottom: var(--s-2);
+  border-bottom: 1px solid var(--rail-line);
+}
+.rail-group-head h3 {
+  margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
+  letter-spacing: .06em; line-height: 1.30; text-transform: uppercase;
+}
+.rail-links { display: grid; gap: 1px; padding-top: var(--s-2); }
+.rail-link {
+  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center;
+  gap: var(--s-3); width: 100%; min-height: var(--tap); padding: 6px var(--s-2);
+  border: 0; border-radius: var(--r-md); background: transparent;
+  color: inherit; font: inherit; text-align: start; text-decoration: none;
+  cursor: pointer; transition: background var(--fast), color var(--fast);
+}
+.rail-link:hover { background: var(--rail-hover); }
+.rail-link[aria-current="page"] { background: var(--rail-current); }
+.rail-link-label { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.rail-link[aria-current="page"] .rail-link-label { color: var(--brand); }
+.rail-link[aria-current="page"] .index-link-ico { color: var(--brand); }
+.rail-foot { margin-top: auto; padding-top: var(--s-2); border-top: 1px solid var(--rail-line); }
 
 /* Tablet shortcuts (600–1023px): the top bar is filled while the tab bar
    stays the one primary nav — Practice jumps the Menu to its Practice
