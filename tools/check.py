@@ -311,6 +311,8 @@ for(const lv of levels){
       if(!w||!w[k]||!String(w[k]).trim())bad.push(at+': missing '+k);
     if(!w)return;
     if(w.level!==lv)bad.push(at+': level is '+w.level+', not '+lv);
+    if(!w.definition||String(w.definition).trim().split(/\s+/).filter(Boolean).length<4||!/[.!?]$/.test(String(w.definition).trim()))bad.push(at+': definition needs 4+ words ending in . ! or ?');
+    if(!w.sense||!String(w.sense).trim()||String(w.sense).trim().split(/\s+/).filter(Boolean).length>4)bad.push(at+': sense needs 1-4 words');
     if(!/[\u0600-\u06FF]/.test(w.arabic||''))bad.push(at+': arabic is not Arabic');
     if((w.example||'').split(/\s+/).filter(Boolean).length>14)bad.push(at+': example over 14 words');
     if(!w.mistake||!String(w.mistake.wrong||'').trim()||!String(w.mistake.right||'').trim())

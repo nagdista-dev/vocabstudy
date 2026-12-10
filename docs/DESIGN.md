@@ -338,8 +338,9 @@ a place to go back to), and all chrome hides (`body[data-mode="start"]`).
   session draft (`volish-start-draft`, the sanctioned exception in
   `tools/check.py`), which survives a tab restore/duplicate — not a
   fresh tab. Submit seeds the five complete starters
-  (`assets/data/starters.js`, offline, completeness verified by
-  `tools/check.py`) only if the library is empty; on failure it stays
+  (`assets/data/starters.js`, offline; every starter carries a ≤4-word
+  `sense` and a ≥4-word definition ending in terminal punctuation, verified
+  by `tools/check.py`) only if the library is empty; on failure it stays
   here with a toast. Returning learners get "Save and go to Library"
   with no seeding. An emptied library later shows one compact recovery
   card — Add a word, or "Get 5 starter words" — not a marketing lesson.
