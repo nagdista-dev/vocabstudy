@@ -15,21 +15,15 @@
 const path = require("path");
 
 const settings = { level: "B1", dialect: "eg" };
-global.window = {
-  VS: {
-    store: { settings: () => settings },
-    importer: { TYPES: ["Noun", "Verb", "Adjective", "Adverb", "Phrase", "Phrasal Verb", "Idiom"] },
-    parseTags: (s) => String(s || "").split(",").map((x) => x.trim()).filter(Boolean),
-    cleanMistake: () => null,
-    raw: (s) => s,
-    escape: (s) => s,
-  },
-  addEventListener() {},
-};
-global.VS = global.window.VS;
+global.window = { addEventListener() {} };
 global.document = { addEventListener() {} };
-global.window.VS.html = (parts, ...vals) => parts.reduce((a, p, i) => a + p + (i > 0 ? String(vals[i - 1] ?? "") : ""), "");
-global.window.VS.icon = () => "";
+/* Load the real registry first: VS.knownSenses/VS.wordKey live in core/vs.js
+   and the prompts below must exclude meanings from the real VS.words. */
+require(path.join(__dirname, "..", "assets", "js", "core", "vs.js"));
+global.VS = global.window.VS;
+global.VS.store = { settings: () => settings };
+global.VS.importer = { TYPES: ["Noun", "Verb", "Adjective", "Adverb", "Phrase", "Phrasal Verb", "Idiom"] };
+global.VS.icon = () => "";
 require(path.join(__dirname, "..", "assets", "js", "core", "learner-profile.js"));
 require(path.join(__dirname, "..", "assets", "js", "core", "ai-prompt.js"));
 const VS = global.window.VS;
@@ -93,11 +87,13 @@ settings.level = "A2";
 settings.dialect = "eg";
 p = VS.aiPromptTopic("travel", 10);
 has(p, "CEFR A2 or easier", "topic words capped at learner level");
+lacks(p, "every block is a genuinely different meaning", "topic builder unchanged by the known-meanings check");
 
 // From-Arabic prompt keeps the learner's spoken Arabic as written.
 p = VS.aiPromptArabic(["عايز أروح"]);
 has(p, "as I wrote it", "arabic input kept as written");
 has(p, "do not rewrite it into fusha", "no fusha rewrite instruction");
+lacks(p, "every block is a genuinely different meaning", "arabic builder unchanged by the known-meanings check");
 
 // Parser: per-level example ceiling (prompt caps + slack), drop beyond it.
 settings.level = "A1";
@@ -146,6 +142,65 @@ settings.dialect = "eg";
 ok(("https://chatgpt.com/?q=" + encodeURIComponent(VS.aiPrompt({ word: "deliver" }))).length < 6000,
   "single-word prompt encoded fits the chat URL limit");
 
+// Known meanings ride along in a new-meaning prompt (bank/بنك already stored):
+// the AI is asked only for a DIFFERENT meaning, never the unqualified list.
+VS.words = [{ id: "bank", word: "bank", sense: "financial institution", arabic: "بنك", definition: "a business that keeps or borrows money", type: "Noun" }];
+VS.byId = { bank: VS.words[0] };
+settings.level = "B1";
+settings.dialect = "eg";
+const knownBank = VS.knownSenses("bank");
+p = VS.aiPrompt({ word: "bank", known: knownBank });
+has(p, "بنك", "single+known carries the known arabic");
+has(p, "financial institution", "single+known carries the known sense");
+has(p, "DIFFERENT", "single+known asks for a DIFFERENT meaning");
+has(p, "do not repeat or paraphrase", "single+known forbids paraphrases");
+has(p, "every block is a genuinely different meaning", "silent check (4) on rewordings (single+known)");
+lacks(p, "each common meaning", "single+known drops the unqualified solicitation");
+ok(("https://chatgpt.com/?q=" + encodeURIComponent(p)).length < 6000,
+  "single+known encoded prompt fits the chat URL limit");
+
+// Worst-case known senses (long arabic, ~60-char sense, long definition):
+// the rendered block caps at ~900 chars (definitions dropped first, then
+// trailing entries) so the encoded URL still fits.
+const longKnown = [0, 1, 2].map(() => ({
+  arabic: "بنك ".repeat(80).trim(),
+  sense: "financial institution ".repeat(4).trim().slice(0, 60),
+  definition: "a business that keeps or borrows money ".repeat(6).trim(),
+}));
+p = VS.aiPrompt({ word: "bank", known: longKnown });
+ok(("https://chatgpt.com/?q=" + encodeURIComponent(p)).length < 6000,
+  "single+known worst-case encoded prompt fits the chat URL limit");
+
+// Refresh intent forces the fixed one-block prompt, exclusion or not.
+p = VS.aiPrompt({ word: "bank", known: knownBank }, { intent: "refresh" });
+has(p, "exactly ONE block", "refresh with empty pin fields stays one-block");
+lacks(p, "DIFFERENT", "refresh carries no exclusion instruction");
+lacks(p, "already know these meanings", "refresh carries no known block");
+lacks(p, "already known", "refresh carries no known-meaning silent check");
+lacks(p, "borrows money", "refresh does not leak the known definition");
+
+// A pin (arabic/context/sense) wins by omission: no exclusion block at all.
+p = VS.aiPrompt({ word: "bank", arabic: "بنك", known: knownBank });
+has(p, "exactly ONE block", "pinned single stays one-block");
+lacks(p, "DIFFERENT", "pinned single carries no exclusion instruction");
+lacks(p, "borrows money", "pinned single does not leak the known definition");
+
+// Many: the known block is separate from the met block, and only for words
+// that carry known senses (play has none here).
+p = VS.aiPromptMany(["bank", "play"], [], [], [knownBank, []]);
+has(p, "I already know these meanings", "many renders the known block");
+has(p, "بنك", "many known block carries the known arabic");
+has(p, "financial institution", "many known block carries the known sense");
+has(p, "- bank: بنك (financial institution)", "many known lines carry the headword");
+has(p, "different blocks must be genuinely different meanings, not rewordings of one meaning", "many forbids reworded blocks");
+has(p, "every block is a genuinely different meaning", "silent check (4) on rewordings (many)");
+lacks(p, "I met some of them in these sentences", "many known block is separate from the met block");
+lacks(p, "never give the same Arabic word for two different meanings", "many drops the old same-Arabic rule");
+// A pinned word in the many prompt gets no known line.
+p = VS.aiPromptMany(["bank"], ["I went to the bank to deposit money."], [], [knownBank]);
+lacks(p, "I already know these meanings", "many pinned word gets no known block");
+lacks(p, "borrows money", "many pinned word does not leak the known definition");
+
 // Split safety net: views/shared.js's AI actions call the prompt builders
 // in core/ai-prompt.js. A bare aiPrompt() call there once shipped dead
 // (ReferenceError) while this harness stayed green, because it never
@@ -164,6 +219,21 @@ VS.byId = { w1: { id: "w1", word: "deliver" } };
     VS.actions["ai-fill-open"]({ dataset: { id: "w1", to: "chatgpt" } });
     ok(opened.includes("deliver"), "ai-fill-open action builds its prompt via core/ai-prompt.js");
   } catch (e) { ok(false, "ai-fill-open action builds its prompt via core/ai-prompt.js (" + e.message + ")"); }
+  // Refresh of a populated twin: fix-the-card wording only — no known/exclusion
+  // block leaks in even though VS.words holds the same meaning.
+  VS.byId = { w1: { id: "w1", word: "deliver" }, bank: { id: "bank", word: "bank", sense: "financial institution", arabic: "بنك", definition: "a business that keeps or borrows money", type: "Noun" } };
+  try {
+    await VS.actions["ai-copy"]({ dataset: { id: "bank" } });
+    ok(copied.includes("bank") && copied.includes("exactly ONE block"), "ai-copy refresh of a twin stays one-block");
+    ok(!copied.includes("DIFFERENT") && !copied.includes("already know these meanings") && !copied.includes("borrows money"),
+      "ai-copy refresh of a twin carries no exclusion text");
+  } catch (e) { ok(false, "ai-copy refresh of a twin stays one-block (" + e.message + ")"); }
+  try {
+    VS.actions["ai-fill-open"]({ dataset: { id: "bank", to: "chatgpt" } });
+    ok(opened.includes("bank") && opened.includes("exactly ONE block"), "ai-fill-open refresh of a twin stays one-block");
+    ok(!opened.includes("DIFFERENT") && !opened.includes("already know these meanings") && !opened.includes("borrows money"),
+      "ai-fill-open refresh of a twin carries no exclusion text");
+  } catch (e) { ok(false, "ai-fill-open refresh of a twin stays one-block (" + e.message + ")"); }
   console.log(failed ? `ai-prompt FAILED: ${failed}/${cases}` : `ai-prompt OK (${cases} checks)`);
   process.exit(failed ? 1 : 0);
 })();

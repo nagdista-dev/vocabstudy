@@ -164,9 +164,25 @@
           .filter((r) => r.word && !r.issues.some((i) => i.kind === "error"))
           .map((r) => { const w = Object.assign({}, r); delete w.issues; delete w.line; return w; });
         if (!rows.length) { VS.notify({kind:"warning", title:"No words added", body:"Add a word column first."}); return; }
-        const result = VS.saveWords(rows);
+        // Pre-filter same-meaning rows (exact or probable paraphrase) against
+        // the library and earlier kept rows, counted with the other dupes.
+        // Tiers follow the fields each row carries: Arabic tiers (A–C)
+        // always apply; a paraphrase (D) needs definition or sense evidence.
+        const keptRows = [];
+        let filteredDupes = 0;
+        rows.forEach((r) => {
+          // Headword first (wordKey equality, like every other gate):
+          // meaningTier would return null on a mismatch anyway, but asking
+          // it about every library word for every row tokenises needlessly.
+          const sameMeaning = (x) => VS.wordKey(x.word) === VS.wordKey(r.word) &&
+            typeof VS.meaningTier === "function" && VS.meaningTier(r, x);
+          const hit = (VS.words || []).some(sameMeaning) || keptRows.some(sameMeaning);
+          if (hit) filteredDupes++;
+          else keptRows.push(r);
+        });
+        const result = VS.saveWords(keptRows);
         const added = result.added.length;
-        const dupes = result.skipped.length;
+        const dupes = result.skipped.length + filteredDupes;
         const needAr = result.needsArabic.length;
         if (!added) {
           if (dupes) VS.toast("Those words are already in your library.");

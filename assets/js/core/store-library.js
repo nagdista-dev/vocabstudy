@@ -196,7 +196,20 @@
       const base = VS.wordKey(next.word, next.sense);
       const ar = VS.arKey(next.arabic);
       const sameWord = VS.words.filter((x) => x.id !== id && VS.wordKey(x.word) === VS.wordKey(next.word));
-      const same = sameWord.find((x) => VS.arKey(x.arabic) === ar);
+      // Exact duplicate always applies (existing behaviour). The fuzzy
+      // sibling check (human sees the error) applies only when the meaning
+      // itself changed — otherwise already-stored fuzzy twins (بنك/مصرف
+      // saved on purpose, loaded exact-only above) could never be edited
+      // again, not even their example or memory hook.
+      const meaningChanged = VS.arKey(next.arabic) !== VS.arKey(prev.arabic) ||
+        String(next.sense || "").trim().toLowerCase() !== String(prev.sense || "").trim().toLowerCase() ||
+        String(next.definition || "").trim().toLowerCase() !== String(prev.definition || "").trim().toLowerCase();
+      const same = sameWord.find((x) => {
+        if (ar === VS.arKey(x.arabic)) return true;                    // Tier A, always
+        if (!meaningChanged || typeof VS.meaningTier !== "function") return false;
+        const tier = VS.meaningTier(next, x);
+        return tier && tier !== "A";
+      });
       if (same) return { error: "duplicate", word: same };
       if (sameWord.length && !ar) return { error: "needsArabic", word: sameWord[0] };
       // The primary word keeps the base id while its headword stays the same;

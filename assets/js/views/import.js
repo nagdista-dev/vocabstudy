@@ -68,7 +68,7 @@
    */
   VS.addWord = function (fields) {
     const w = VS.importer.checkWord(fields);
-    if (!VS.addWordReady(w.word, w.sense, w.arabic)) return null;
+    if (!VS.addWordReady(w.word, w.sense, w.arabic, w.definition, w.type)) return null;
     if (!VS.autofill.enabled() && !w.arabic) { VS.toast("Add the Arabic meaning (auto-fill is off)."); return null; }
     const r = save([clean(Object.assign({}, w, { tags: fields.tags }))]);
     if (!r.added.length) {
@@ -87,7 +87,7 @@
    * same Arabic meaning. The same English word with another meaning is fine.
    * Returns the trimmed word, or "" with a toast saying why.
    */
-  VS.addWordReady = function (word, sense, arabic) {
+  VS.addWordReady = function (word, sense, arabic, definition, type) {
     const t = String(word || "").trim();
     if (!t) { VS.toast("Type a word first."); return ""; }
     if (VS.isArabicTyping(t)) { VS.toast("That's Arabic — switch your keyboard to English."); return ""; }
@@ -95,7 +95,12 @@
     if (twins.length) {
       const ar = VS.arKey(arabic);
       if (!ar) { VS.toast(`“${twins[0].word}” is already in your library. Add the Arabic meaning of this one to keep another meaning.`); return ""; }
-      if (twins.some((w) => VS.arKey(w.arabic) === ar)) { VS.toast(`“${twins[0].word}” with that Arabic meaning is already in your library.`); return ""; }
+      // Same meaning, fuzzier than exact: a stem/containment gloss or a
+      // paraphrase of a twin's definition+sense is already here. The
+      // definition/type ride along when the caller has them (form/VS.addWord).
+      const cand = { word: t, sense: sense || "", arabic: arabic || "", definition: definition || "", type: type || "" };
+      const hit = twins.find((w) => typeof VS.meaningTier === "function" ? VS.meaningTier(cand, w) : VS.arKey(w.arabic) === ar);
+      if (hit) { VS.toast(`“${twins[0].word}” with that meaning is already in your library.`); return ""; }
     }
     return t;
   };
@@ -813,7 +818,7 @@
         });
         if (review) review.innerHTML = String(VS.importAi.aiReview());
         const infos = st.ai.rows.map((r, i) => VS.importAi.aiRowInfo(r, st.ai.rows, i));
-        const fine = st.ai.rows.filter((r, i) => !VS.importAi.aiRowBlocked(infos[i]));
+        const fine = st.ai.rows.filter((r, i) => !VS.importAi.aiRowBlocked(infos[i], r));
         const skipped = st.ai.rows.length - fine.length;
         VS.aiFillStatus(aiBox.closest(".ai-fill"), fine.map((r) => r.word), !!aiBox.value.trim());
         const status = aiBox.closest(".ai-fill").querySelector(".ai-fill-status");
@@ -850,14 +855,25 @@
       if (review) {
         review.addEventListener("input", (e) => {
           const i = e.target.dataset.aiRow;
-          if (i != null) { st.ai.rows[Number(i)][e.target.dataset.aiK] = e.target.value; VS.importAi.refreshAiReview(); }
+          if (i != null) {
+            st.ai.rows[Number(i)][e.target.dataset.aiK] = e.target.value;
+            // An override was given for the gloss as it stood: any field edit
+            // clears it, so it can never silently carry to a different gloss.
+            delete st.ai.rows[Number(i)].probableOk;
+            VS.importAi.refreshAiReview();
+          }
           if (e.target.matches("[data-ai-tags]")) st.ai.tags = e.target.value;
           saveAiDraft();
         });
         review.addEventListener("change", (e) => {
           const i = e.target.dataset.aiKeep;
           if (i == null) return;
-          st.ai.rows[Number(i)].keep = e.target.checked;
+          const row = st.ai.rows[Number(i)];
+          row.keep = e.target.checked;
+          // A probable row's checkbox is its explicit override, not just
+          // "keep": without this flag aiRowBlocked keeps it out of Add.
+          const info = VS.importAi.aiRowInfo(row, st.ai.rows, Number(i));
+          if (info.kind === "probable" || info.kind === "repeat-probable") row.probableOk = e.target.checked;
           saveAiDraft();
           VS.importAi.refreshAiReview();
         });
@@ -945,7 +961,7 @@
         const batchTag = globalTags[0] || "";
         const rows = st.ai.rows;
         const infos = rows.map((r, i) => VS.importAi.aiRowInfo(r, rows, i));
-        const words = rows.filter((r, i) => r.keep && !VS.importAi.aiRowBlocked(infos[i])).map((r) => {
+        const words = rows.filter((r, i) => r.keep && !VS.importAi.aiRowBlocked(infos[i], r)).map((r) => {
           const w = { word: r.word, tags: [...new Set(globalTags)] };
           ["arabic", "sense", "definition", "example", "type", "level", "ipa", "context", "source", "memory"]
             .forEach((k) => { if (r[k]) w[k] = String(r[k]).trim(); });
@@ -1007,8 +1023,17 @@
         const fresh = VS.importText.pickedPhrases().filter((p) => {
           const twins = VS.words.filter((w) => VS.wordKey(w.word) === VS.wordKey(p.word));
           if (!twins.length) return true;
-          const ar = VS.arKey(VS.importText.gloss[p.word] || "");
-          return !!ar && !twins.some((w) => VS.arKey(w.arabic) === ar);
+          const glossAr = VS.importText.gloss[p.word] || "";
+          if (!VS.arKey(glossAr)) return false;
+          // Gloss + context only (no English definition to veto Tier C with):
+          // tiers A–B against the twins are the same meaning already kept.
+          // Tier C containment is not trusted here — يفتح vs يفتح حساب is a
+          // genuinely different sense with a contained gloss.
+          const cand = { word: p.word, arabic: glossAr };
+          return !twins.some((w) => {
+            const tier = typeof VS.meaningTier === "function" ? VS.meaningTier(cand, w) : (VS.arKey(w.arabic) === VS.arKey(glossAr) ? "A" : null);
+            return tier === "A" || tier === "B";
+          });
         });
         if (!fresh.length) { VS.toast("Those words are already in your library — or their meanings are."); return; }
         const r = save(fresh.map((p) => ({ word: p.word, arabic: VS.importText.gloss[p.word] || "", context: p.context, source: c.source, tags: [] })));
@@ -1035,7 +1060,7 @@
           saveTypeDraft();
           if (input) input.value = en;
         }
-        if (!VS.addWordReady(st.form.word, st.form.sense, st.form.arabic)) return;
+        if (!VS.addWordReady(st.form.word, st.form.sense, st.form.arabic, st.form.definition, st.form.type)) return;
         // A typo would be taught as the right answer: ask first (core/spelling.js).
         const word = fromArabic ? st.form.word : await VS.spelling.confirm(st.form.word, input && input.closest(".add-line"));
         if (!word) return;

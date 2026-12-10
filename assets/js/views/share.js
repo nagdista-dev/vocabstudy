@@ -445,7 +445,17 @@
     const twins = VS.words.filter((x) => VS.wordKey(x.word) === head);
     if (!twins.length) return false;
     const ar = VS.arKey(w.arabic);
-    return !ar || twins.some((x) => VS.arKey(x.arabic) === ar);
+    if (!ar) return true;
+    // Fuzzy tiers A–B count as already yours; tier C (containment) does not —
+    // a shared يفتح حساب is a different sense from your يفتح. Tier D
+    // (paraphrase) counts only when the payload itself carries definition +
+    // sense + type to judge by.
+    return twins.some((x) => {
+      const tier = typeof VS.meaningTier === "function" ? VS.meaningTier(w, x) : (VS.arKey(x.arabic) === ar ? "A" : null);
+      if (!tier) return false;
+      if (tier === "D") return !!(w.definition && w.sense && w.type);
+      return tier === "A" || tier === "B";
+    });
   };
 
   /* ── Receive draft ───────────────────────────────────────────────

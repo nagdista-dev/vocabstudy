@@ -53,8 +53,13 @@
       "why: <one short line in English explaining the rule, or —>",
     ];
   };
-  const answerShape = () => {
+  /* differentCheck=false for a fixed/refresh prompt (its wording must stay
+     byte-identical: one pinned meaning, nothing to exclude) and for the
+     topic/arabic builders (unchanged by this feature — check (4) belongs
+     to the wizard's new-meaning prompts). */
+  const answerShape = (differentCheck) => {
     const lv = VS.levelCode() || "B1";
+    const checkDifferent = differentCheck !== false;
     return [
       "",
       "Put ALL the blocks inside ONE markdown code block (```markdown … ```) so I can copy it in one tap — nothing outside it.",
@@ -63,39 +68,106 @@
       "",
       "Before sending, silently check every block and rewrite any that fail: (1) " + VS.dialectCheck() +
         "; (2) definition and example stay within the " + lv + " limits above, and the example uses THIS meaning; " +
-        "(3) sense: names THIS meaning and level: is this word's own level. If a block fails, fix it before you reply — no explanation, just the code block.",
+        "(3) sense: names THIS meaning and level: is this word's own level" +
+        (checkDifferent ? "; (4) every block is a genuinely different meaning, not a rewording of another block or of a meaning I listed as already known" : "") +
+        ". If a block fails, fix it before you reply — no explanation, just the code block.",
     ];
   };
 
-  function aiPrompt(w) {
-    const fixed = !!(w.context || w.arabic || w.sense);
-    const head = [
-      VS.aiLearnerLine() + " Help me with the English word “" + w.word + "”" + (w.sense ? " (" + w.sense + ")" : "") + ".",
-      w.context ? "I met it in this sentence: “" + w.context + "” — use THAT meaning." : "",
-      w.arabic ? "My current Arabic meaning is: " + w.arabic + " — keep this meaning; fix the Arabic if it is wrong." : "",
-      w.sense ? "My label for this meaning is: " + w.sense + "." : "",
-    ].filter(Boolean).join("\n");
-    return [head, "",
-      fixed
-        ? "Give exactly ONE block — this one meaning only. Do not add other meanings."
-        : "Give each common meaning of “" + w.word + "” its own block — up to 4. Example: play (games and sport) is one block; play (music) is another. Skip rare meanings. If it has one common meaning, one block only.",
-      ...answerShape()].join("\n");
+  /* One already-known meaning as a prompt line (definition truncated here,
+     at render time; withDef=false is the many-prompt budget fallback). */
+  const knownEntryLine = (k, withDef, word) => {
+    if (!k) return "";
+    const ar = String(k.arabic || "").trim();
+    const se = String(k.sense || "").trim();
+    const def = withDef === false ? "" : String(k.definition || "").trim().slice(0, 80);
+    const parts = [];
+    if (ar) parts.push(ar);
+    if (se) parts.push("(" + se + ")");
+    let line = parts.join(" ");
+    if (def) line += (line ? " — " : "") + def;
+    return line ? "- " + (word ? word + ": " : "") + line : "";
+  };
+  /* Single-word known block, capped at ~900 chars so the encoded prompt
+     stays inside the chat URL limit (VS.aiOpen, 6000): definitions drop
+     first, then trailing entries drop (cap 3 entries to begin with). */
+  const knownLinesOf = (list) => {
+    const entries = (Array.isArray(list) ? list : []).filter(Boolean).slice(0, 3);
+    let lines = entries.map((k) => knownEntryLine(k, true)).filter(Boolean);
+    if (lines.join("\n").length > 900) lines = entries.map((k) => knownEntryLine(k, false)).filter(Boolean);
+    while (lines.length > 1 && lines.join("\n").length > 900) lines.pop();
+    if (lines.join("\n").length > 900) lines = [lines.join("\n").slice(0, 900)];
+    return lines;
+  };
+
+  function aiPrompt(w, opts) {
+    const refresh = !!(opts && opts.intent === "refresh");
+    // w.known never joins the fixed test: known senses alone still ask for
+    // OTHER meanings. A pin (or refresh intent) wins by omission — no
+    // exclusion block renders at all, and the one-block wording stands alone.
+    const fixed = refresh || !!(w.context || w.arabic || w.sense);
+    const build = (knownLines) => {
+      const head = [
+        VS.aiLearnerLine() + " Help me with the English word “" + w.word + "”" + (w.sense ? " (" + w.sense + ")" : "") + ".",
+        w.context ? "I met it in this sentence: “" + w.context + "” — use THAT meaning." : "",
+        w.arabic ? "My current Arabic meaning is: " + w.arabic + " — keep this meaning; fix the Arabic if it is wrong." : "",
+        w.sense ? "My label for this meaning is: " + w.sense + "." : "",
+        ...(knownLines.length ? ["I already know these meanings — do not repeat or paraphrase them:", ...knownLines] : []),
+      ].filter(Boolean).join("\n");
+      return [head, "",
+        fixed
+          ? "Give exactly ONE block — this one meaning only. Do not add other meanings."
+          : knownLines.length
+            ? "Give only a clearly DIFFERENT common meaning — do not repeat or paraphrase any meaning above; do not invent a rare meaning just to differ: if no other common meaning exists, repeat the known one as the only block."
+            : "Give each common meaning of “" + w.word + "” its own block — up to 4. Example: play (games and sport) is one block; play (music) is another. Skip rare meanings. If it has one common meaning, one block only.",
+        ...answerShape(!fixed)].join("\n");
+    };
+    let known = fixed ? [] : knownLinesOf(w.known);
+    let prompt = build(known);
+    // Encoded-length guard behind the raw ~900-char cap above: the base
+    // prompt alone is already ~5.3k encoded chars and Arabic expands ~6x
+    // in a URL, so raw length alone can still bust VS.aiOpen's 6000 limit.
+    // Drop trailing known lines, then trim the last one, until it fits.
+    while (known.length > 1 && encodeURIComponent(prompt).length > 5970) {
+      known = known.slice(0, -1);
+      prompt = build(known);
+    }
+    if (known.length === 1) {
+      while (known[0].length > 2 && encodeURIComponent(prompt).length > 5970) {
+        known = [known[0].slice(0, -8)];
+        prompt = build(known);
+      }
+    }
+    return prompt;
   }
   VS.aiPrompt = aiPrompt;
 
   /** Several words I already know I want — with the sentences they were
       met in and the Arabic meanings the learner already knows. */
-  VS.aiPromptMany = (words, contexts, arabics) => {
+  VS.aiPromptMany = (words, contexts, arabics, knowns) => {
     const met = words.map((word, i) => {
       const c = (contexts || [])[i];
       const ar = (arabics || [])[i];
       if (!c && !ar) return "";
       return "- " + word + (c ? ": “" + c + "”" : "") + (ar ? " — the meaning I know: " + ar : "");
     }).filter(Boolean);
+    // Known meanings, in their own block (never merged into `met`): a word
+    // with a met pin gets no known line — the pin already picks its meaning.
+    // Budget-capped (~1200 chars): definitions drop first, then the block is cut.
+    const knownEntries = [];
+    words.forEach((word, i) => {
+      if ((contexts || [])[i] || (arabics || [])[i]) return;
+      (Array.isArray((knowns || [])[i]) ? knowns[i] : []).forEach((k) => { if (k) knownEntries.push({ word, k }); });
+    });
+    let knownText = knownEntries.map((e) => knownEntryLine(e.k, true, e.word)).filter(Boolean).join("\n");
+    if (knownText.length > 1200) knownText = knownEntries.map((e) => knownEntryLine(e.k, false, e.word)).filter(Boolean).join("\n");
+    if (knownText.length > 1200) knownText = knownText.slice(0, 1200);
+    const known = knownText ? knownText.split("\n").filter(Boolean) : [];
     return [VS.aiLearnerLine() + " For EACH of these English words, give a complete word card:", words.join(", "),
       ...(met.length ? ["", "I met some of them in these sentences, and I know some in Arabic — use THAT meaning for those words:", ...met] : []),
+      ...(known.length ? ["", "I already know these meanings — do not repeat or paraphrase them; for these words give only different meaning(s):", ...known] : []),
       "",
-      "One block per word. If a word has two very common, clearly different meanings (like play: games and sport / play: music), give it two blocks — no more than two per word, each with its own sense and arabic. When I give a sentence or an Arabic meaning, use THAT meaning only. The arabic: line of each block must follow the template line exactly — my spoken dialect, or clear simple Modern Standard Arabic if that is what I chose — and never give the same Arabic word for two different meanings.",
+      "One block per word. If a word has two very common, clearly different meanings (like play: games and sport / play: music), give it two blocks — no more than two per word, each with its own sense and arabic. When I give a sentence or an Arabic meaning, use THAT meaning only. The arabic: line of each block must follow the template line exactly — my spoken dialect, or clear simple Modern Standard Arabic if that is what I chose — and different blocks must be genuinely different meanings, not rewordings of one meaning.",
       ...answerShape()].join("\n");
   };
   /** The most useful words about a topic, at a level. The level caps the
@@ -104,13 +176,13 @@
   VS.aiPromptTopic = (topic, n) => [
     VS.aiLearnerLine() + " Choose the " + n + " most useful English words and phrases about “" + topic + "” for my level.",
     "Every word you choose must be CEFR " + (VS.levelCode() || "B1") + " or easier — never above my level, unless the topic has no word at my level for something people there really need (then, and only then, take the common word everyone uses). Pick the words people really use in that situation. One block per word, with the meaning that fits this topic:",
-    ...answerShape()].join("\n");
+    ...answerShape(false)].join("\n");
   /** Arabic I know → the natural English for it. */
   VS.aiPromptArabic = (arabic) => [
     VS.aiLearnerLine() + " For EACH Arabic word or phrase below, give the most natural English word or phrase with that meaning.",
     "One block per Arabic item. Keep my Arabic in the “arabic” line as I wrote it (keep the short phrase that carries this meaning if I wrote a whole sentence) — I may have written it in my own spoken dialect; do not rewrite it into fusha. The “sense” line names the English meaning, and the English word must be one a learner at my level can use.",
     arabic.join("\n"),
-    ...answerShape()].join("\n");
+    ...answerShape(false)].join("\n");
   /**
    * The AI's answer for several words → [{ word, arabic, … }].
    * Reads a JSON array (or { meanings: [] }), or "key: value" blocks

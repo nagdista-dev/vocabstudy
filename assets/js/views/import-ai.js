@@ -24,34 +24,58 @@
      welcome; the same meaning twice, or a second meaning with no Arabic to
      tell it apart, waits for a fix. */
   const aiSameWord = (word) => VS.words.filter((w) => VS.wordKey(w.word) === VS.wordKey(word));
+  /* Seam gap: no Node harness loads this file today, so the decision logic
+     lives in VS.meaningTier (pinned by tools/test_store.js) and aiRowInfo
+     stays a thin mapping from tier → kind. Exact/stem tiers block; probable
+     tiers (C/D) flag the row for the learner's explicit override. */
+  const aiTierOf = (r, x) => (typeof VS.meaningTier === "function"
+    ? VS.meaningTier(r, x)
+    : (VS.arKey(r.arabic) && VS.arKey(r.arabic) === VS.arKey(x.arabic) ? "A" : null));
+  const aiMatchLabel = (m) => {
+    const se = String(m.sense || "").trim();
+    const ar = String(m.arabic || "").trim();
+    return "Looks like " + m.word + (se ? " (" + se + ")" : "") + (ar ? " — " + ar : "");
+  };
   function aiRowInfo(r, rows, i) {
     if (!r.word) return { kind: "bad", text: "No word" };
     const ar = VS.arKey(r.arabic);
     const inLib = aiSameWord(r.word);
     const before = rows.slice(0, i).filter((x) => VS.wordKey(x.word) === VS.wordKey(r.word));
-    const sameAr = (x) => VS.arKey(x.arabic) === ar;
     if (!ar) return inLib.length || before.length
       ? { kind: "needar", text: "Needs Arabic" }
       : { kind: "ok", text: "Ready" };
-    if (inLib.some(sameAr)) return { kind: "dup", text: "In your library" };
-    if (before.some(sameAr)) return { kind: "repeat", text: "Repeated" };
+    const tier = (x) => aiTierOf(r, x);
+    const libHit = inLib.find((x) => tier(x) === "A" || tier(x) === "B");
+    if (libHit) return { kind: "dup", text: "In your library" };
+    if (before.some((x) => tier(x) === "A" || tier(x) === "B")) return { kind: "repeat", text: "Repeated" };
+    const libProbable = inLib.find((x) => tier(x) === "C" || tier(x) === "D");
+    if (libProbable) return { kind: "probable", text: aiMatchLabel(libProbable) };
+    const beforeProbable = before.find((x) => tier(x) === "C" || tier(x) === "D");
+    if (beforeProbable) return { kind: "repeat-probable", text: aiMatchLabel(beforeProbable) };
     if (inLib.length || before.length) return { kind: "another", text: "Another meaning" };
     return { kind: "ok", text: "Ready" };
   }
-  const aiRowBlocked = (info) => info.kind !== "ok" && info.kind !== "another";
+  const aiProbableKind = (info) => !!info && (info.kind === "probable" || info.kind === "repeat-probable");
+  /* A probable row is blocked until the learner explicitly overrides it
+     (r.probableOk, toggled by its checkbox): unchecked by default, never
+     counted toward Add. Every other blocked kind stays blocked. */
+  const aiRowBlocked = (info, r) => {
+    if (aiProbableKind(info)) return !(r && r.probableOk);
+    return info.kind !== "ok" && info.kind !== "another";
+  };
   /** How many checked rows can really be added — duplicates and rows without
       the Arabic that tells meanings apart don't count. */
   function aiAddable() {
     const rows = st.ai.rows;
     const infos = rows.map((r, i) => aiRowInfo(r, rows, i));
-    return rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i])).length;
+    return rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i], r)).length;
   }
   /** What to announce on the way into step 4: ready words, or words to fix. */
   function aiStepNote() {
     const n = aiAddable();
     return n ? VS.plural(n, "word") + " ready" : VS.plural(st.ai.rows.length, "word") + " to check";
   }
-  const AI_STATUS_ICON = { ok: "check", another: "plus", needar: "translate", dup: "book", repeat: "copy", bad: "x" };
+  const AI_STATUS_ICON = { ok: "check", another: "plus", needar: "translate", dup: "book", repeat: "copy", bad: "x", probable: "alert", "repeat-probable": "alert" };
   /** Type · level · IPA, with the pronunciation kept as one unit so a long
       transcription moves to its own line instead of splitting mid-symbol. */
   function aiRowMeta(r) {
@@ -157,7 +181,7 @@
     const rows = st.ai.rows;
     if (!rows.length) return html`<p class="hint ai-review-empty">The words appear here, ready to check, once you paste the answer.</p>`;
     const infos = rows.map((r, i) => aiRowInfo(r, rows, i));
-    const n = rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i])).length;
+    const n = rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i], r)).length;
     return html`
       <div class="ai-review-bar">
         <label class="form-field ai-tags"><span>Tags for this batch <span class="hint">— optional, set only by you</span></span>
@@ -169,13 +193,14 @@
       <ul class="ai-rows">
         ${rows.map((r, i) => {
           const info = infos[i];
-          const blocked = aiRowBlocked(info);
+          const blocked = aiRowBlocked(info, r);
           const on = r.keep && !blocked;
+          const boxDisabled = blocked && !aiProbableKind(info);
           return html`
           <li class="ai-row is-${info.kind} ${on ? "" : "is-off"}" data-ai-item="${i}" style="--i:${i}">
             <div class="ai-row-head">
               <label class="ai-row-check" title="Keep “${r.word}”">
-                <input type="checkbox" data-ai-keep="${i}" ${on ? VS.raw("checked") : ""} ${blocked ? VS.raw("disabled") : ""}>
+                <input type="checkbox" data-ai-keep="${i}" ${on ? VS.raw("checked") : ""} ${boxDisabled ? VS.raw("disabled") : ""}>
                 <span class="sr-only">Keep “${r.word}”</span>
               </label>
               <details class="ai-row-details">
@@ -248,15 +273,18 @@
     VS.$$("[data-ai-item]", review).forEach((li) => {
       const i = Number(li.dataset.aiItem);
       const info = infos[i];
-      const blocked = aiRowBlocked(info);
+      /* Re-derived from the tier on every refresh, so editing the arabic or
+         definition can clear (or raise) a probable live. The override flag
+         lives on the row, not the DOM, so it survives these redraws. */
+      const blocked = aiRowBlocked(info, rows[i]);
       const on = rows[i].keep && !blocked;
       li.className = "ai-row is-" + info.kind + (on ? "" : " is-off");
       const box = li.querySelector("[data-ai-keep]");
-      if (box) { box.checked = on; box.disabled = blocked; }
+      if (box) { box.checked = on; box.disabled = blocked && !aiProbableKind(info); }
       const chip = li.querySelector("[data-ai-status]");
       if (chip) chip.innerHTML = String(html`${icon(AI_STATUS_ICON[info.kind] || "info", "icon-sm")}${info.text}`);
     });
-    const n = rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i])).length;
+    const n = rows.filter((r, i) => r.keep && !aiRowBlocked(infos[i], r)).length;
     const count = review.querySelector("[data-add-count]");
     if (count) count.textContent = String(n);
     VS.$$('[data-action="ai-add"]', review).forEach((btn) => {
@@ -304,8 +332,8 @@
     // Arabic the learner already knows: the AI must use THAT meaning.
     const met = (w) => st.ai.ctx[w.toLowerCase()];
     const at = (w, k) => (met(w) && met(w)[k]) || "";
-    if (words.length === 1) return VS.aiPrompt({ word: words[0], context: at(words[0], "context"), arabic: at(words[0], "arabic") });
-    return VS.aiPromptMany(words, words.map((w) => at(w, "context")), words.map((w) => at(w, "arabic")));
+    if (words.length === 1) return VS.aiPrompt({ word: words[0], context: at(words[0], "context"), arabic: at(words[0], "arabic"), known: VS.knownSenses(words[0]) });
+    return VS.aiPromptMany(words, words.map((w) => at(w, "context")), words.map((w) => at(w, "arabic")), words.map((w) => VS.knownSenses(w)));
   }
   const aiSelect = (name, values, current) => html`<select data-ai-in="${name}">${values.map((v) => html`<option value="${v}" ${String(v) === String(current) ? VS.raw("selected") : ""}>${v}</option>`)}</select>`;
   function aiStepOne() {

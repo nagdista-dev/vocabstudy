@@ -79,6 +79,140 @@
     return VS.words.find((w) => VS.wordKey(w.word) === head && VS.arKey(w.arabic) === ar) || null;
   };
 
+  /* ── Same meaning, fuzzier than exact ─────────────────────────────
+     VS.meaningTier is the single decision seam for surfaces where a
+     learner SEES the decision (AI review, manual/text/share/edit/CSV
+     gates). It must never be routed into VS.addWords, VS.findSameWord,
+     boot load or mergeJSON: those stay exact-only by design, so stored
+     twins (بنك + مصرف saved on purpose, with their progress) load
+     intact instead of being silently dropped as "the same meaning".
+     The helpers are self-contained here (core/autofill.js may not be
+     loaded when a test harness loads only vs.js; its light stemming in
+     core() is mirrored, not imported). */
+  const MT_AR_PARTICLES = new Set(("في من إلى الي على علي عن ما لا هو هي أن إن ان").split(" "));
+  const mtArStem = (token) => {
+    let w = String(token || "");
+    if (w.startsWith("ال")) w = w.slice(2);
+    if (w.length > 3 && /^[يتان]/.test(w)) w = w.slice(1);
+    if (w.length > 3 && /[يا]$/.test(w)) w = w.slice(0, -1);
+    return w;
+  };
+  const mtArStems = (arabic) => {
+    const key = VS.arKey(arabic);
+    if (!key) return new Set();
+    return new Set(key.split(" ").filter((t) => t && !MT_AR_PARTICLES.has(t)).map(mtArStem).filter(Boolean));
+  };
+  const MT_EN_STOP = new Set(("a an the and or but if then than to of in on at for with from by as into onto over under between through during before after about against without within upon " +
+    "is are was were be been being am have has had having do does did doing will would can could shall should may might must it its itself this that these those " +
+    "i you he she we they me him her us them my your his hers our theirs mine yours who whom whose which what when where why how so such someone something somebody anyone anything anybody everyone everything").split(" "));
+  const mtEnStem = (w) => {
+    if (w.length <= 3) return w;
+    if (w.length > 4 && w.endsWith("ies")) return w.slice(0, -3) + "y";
+    if (w.length > 4 && w.endsWith("ing")) return w.slice(0, -3);
+    if (w.length > 4 && w.endsWith("ed")) return w.slice(0, -2);
+    if (/(?:sses|xes|zes|ches|shes)$/.test(w)) return w.slice(0, -2);
+    if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+    return w;
+  };
+  const mtEnTokens = (text, headStems) => {
+    const out = new Set();
+    String(text || "").toLowerCase().replace(/[’‘]/g, "'").split(/[^a-z0-9']+/).forEach((t) => {
+      if (!t || t.length < 2 || MT_EN_STOP.has(t)) return;
+      const s = mtEnStem(t);
+      if (!s || MT_EN_STOP.has(s) || (headStems && headStems.has(s))) return;
+      out.add(s);
+    });
+    return out;
+  };
+  const mtTypeOf = (o) => {
+    // A defaulted display type (addWords' `given`) proves nothing about
+    // compatibility; an untracked plain object keeps the type it carries.
+    if (o && o.given && o.given.type === false) return "";
+    return String((o && o.type) || "").trim().toLowerCase();
+  };
+  const mtTypeGroup = (t) => (t === "phrase" || t === "phrasal verb" ? "phrase" : t);
+  const mtSetOf = (a, b) => {
+    const inter = new Set([...a].filter((x) => b.has(x)));
+    const union = new Set([...a, ...b]);
+    return { inter, union, containment: Math.min(a.size, b.size) ? inter.size / Math.min(a.size, b.size) : 0, jaccard: union.size ? inter.size / union.size : 0 };
+  };
+
+  /**
+   * How alike two word-shaped meanings are: "A" exact Arabic, "B" same
+   * Arabic stems, "C" Arabic containment (near-same gloss), "D" probable
+   * paraphrase (different Arabic gloss, same English meaning), or null
+   * (different meanings / different headwords). Add-surface gates only —
+   * see the boot-load constraint above; load/merge stay exact.
+   */
+  VS.meaningTier = function (a, b) {
+    if (!a || !b || VS.wordKey(a.word) !== VS.wordKey(b.word)) return null;
+    const arA = VS.arKey(a.arabic), arB = VS.arKey(b.arabic);
+    if (!arA && !arB) return "A";                    // legacy: empty ≡ empty
+    if (!arA || !arB) return null;
+    if (arA === arB) return "A";
+
+    const stemsA = mtArStems(a.arabic), stemsB = mtArStems(b.arabic);
+    if (stemsA.size && stemsA.size === stemsB.size && [...stemsA].every((x) => stemsB.has(x))) return "B";
+
+    const headStems = new Set(String(a.word || "").toLowerCase().split(/[^a-z0-9']+/).filter(Boolean).map(mtEnStem));
+    const defA = mtEnTokens(a.definition, headStems), defB = mtEnTokens(b.definition, headStems);
+    const senseA = mtEnTokens(a.sense, headStems), senseB = mtEnTokens(b.sense, headStems);
+    // English tokens of a meaning: its definition, plus its sense when given.
+    const enA = new Set([...defA, ...senseA]), enB = new Set([...defB, ...senseB]);
+    const enCmp = mtSetOf(enA, enB);
+    const typeA = mtTypeOf(a), typeB = mtTypeOf(b);
+    const typesKnown = !!(typeA && typeB);
+    const typesIncompatible = typesKnown && mtTypeGroup(typeA) !== mtTypeGroup(typeB);
+
+    // Tier C, unless the English vetoes it: both definitions substantial
+    // and unrelated, with senses that name different meanings (or types
+    // that cannot be one meaning). يفتح "open a door" vs يفتح حساب
+    // "open an account" is contained Arabic but a different sense.
+    const sensesDisjoint = senseA.size && senseB.size && ![...senseA].some((x) => senseB.has(x));
+    const englishContradiction = defA.size >= 3 && defB.size >= 3 && enCmp.jaccard < 0.15 && (sensesDisjoint || typesIncompatible);
+    if (!englishContradiction && stemsA.size && stemsB.size) {
+      const arCmp = mtSetOf(stemsA, stemsB);
+      const symDiff = arCmp.union.size - arCmp.inter.size;
+      if (arCmp.containment >= 1 && symDiff <= 1) return "C";
+      if (Math.min(stemsA.size, stemsB.size) >= 3 && arCmp.containment >= 0.67 && arCmp.jaccard >= 0.5) return "C";
+    }
+
+    // Tier D: probable paraphrase — different Arabic gloss, same English.
+    const senseCmp = mtSetOf(senseA, senseB);
+    const senseContain = senseA.size && senseB.size ? senseCmp.containment : 0;
+    if (defA.size >= 3 && defB.size >= 3 && !typesIncompatible) {
+      if (enCmp.jaccard >= 0.15 && enCmp.inter.size >= 2 && (senseContain >= 0.5 || enCmp.containment >= 0.6)) return "D";
+    } else if (!typesIncompatible && senseA.size && senseB.size) {
+      // Sense-only D: with a definition missing/short on either side the
+      // check above cannot run, but an identical sense label on a different
+      // Arabic gloss is still probable paraphrase (shared CSV/hand-typed
+      // rows often carry sense + type with no definition). Distinct senses
+      // share nothing here and stay null.
+      if (senseCmp.inter.size >= 2 && senseContain >= 0.5) return "D";
+    }
+    return null;
+  };
+
+  /**
+   * The meanings a learner already knows for a headword, for the AI
+   * prompt's exclusion block: up to 3 { sense, arabic, definition }.
+   * The sense falls back to a definition-derived label when the prompt
+   * helpers are loaded (guarded: test harnesses load vs.js alone).
+   * Definitions are truncated at render time, not here. Read-only —
+   * like meaningTier above, this never feeds the exact-only load path.
+   */
+  VS.knownSenses = function (word) {
+    const head = VS.wordKey(word);
+    if (!head) return [];
+    return (VS.words || []).filter((w) => VS.wordKey(w.word) === head).slice(0, 3).map((w) => {
+      let sense = String(w.sense || "").trim();
+      if (!sense && w.definition && typeof VS.senseFrom === "function") {
+        try { sense = VS.senseFrom(w.definition) || ""; } catch (e) { sense = ""; }
+      }
+      return { sense, arabic: String(w.arabic || ""), definition: String(w.definition || "") };
+    });
+  };
+
   /** "—", "n/a", "none"… mean the AI had nothing to give, not a value. */
   const NO_VALUE = /^(?:—|–|-|n\/?a|none|null|nil|nothing|لا يوجد|لا|غير متاح|<.*>)$/i;
 

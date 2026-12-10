@@ -84,6 +84,37 @@ const E = (id) => store.word(id);
   eq("dedupe: achieve once + bank twice (two arabics)", store.totals().words, 3);
   ok("byId has achieve", !!VS.byId["achieve"]);
 
+  /* meaningTier + knownSenses: fuzzy same-meaning gates (add surfaces only;
+     boot-load/addWords stay exact — see the pins above and in Task 4). */
+  {
+    const bank = { word: "bank", arabic: "بنك", sense: "financial institution", definition: "a business that keeps or borrows money", type: "Noun" };
+    eq("tier bank synonym gloss is probable D", VS.meaningTier(bank, { word: "bank", arabic: "مصرف", sense: "financial institution", definition: "an organization that accepts deposits and lends money", type: "Noun" }), "D");
+    eq("tier bank sense-only D (no definitions)", VS.meaningTier({ word: "bank", arabic: "بنك", sense: "financial institution", type: "Noun" }, { word: "bank", arabic: "مصرف", sense: "financial institution", type: "Noun" }), "D");
+    eq("tier play sense-only distinct senses null", VS.meaningTier({ word: "play", arabic: "يلعب", sense: "games and sport", type: "Verb" }, { word: "play", arabic: "يعزف", sense: "music", type: "Verb" }), null);
+    eq("tier light sense-only distinct senses null", VS.meaningTier({ word: "light", arabic: "نور", sense: "brightness", type: "Noun" }, { word: "light", arabic: "خفيف", sense: "not heavy", type: "Adjective" }), null);
+    eq("tier bank vs river edge is null", VS.meaningTier(bank, { word: "bank", arabic: "ضفة النهر", sense: "river edge", definition: "the sloping side of a river", type: "Noun" }), null);
+    const plant = { word: "plant", arabic: "يزرع", sense: "grow seeds", definition: "to put seeds in ground so they grow", type: "Verb" };
+    eq("tier plant morphological variant B", VS.meaningTier(plant, { word: "plant", arabic: "زرع", sense: "grow seeds", definition: "to put seeds in soil so they grow", type: "Verb" }), "B");
+    eq("tier plant containment C", VS.meaningTier(plant, { word: "plant", arabic: "زرع النبات", sense: "grow seeds", definition: "to put seeds in soil so they grow", type: "Verb" }), "C");
+    eq("tier play games vs music null", VS.meaningTier({ word: "play", arabic: "يلعب", sense: "games and sport", definition: "to take part in a game for fun", type: "Verb" }, { word: "play", arabic: "يعزف", sense: "music", definition: "to produce music with an instrument", type: "Verb" }), null);
+    eq("tier light brightness vs not-heavy null", VS.meaningTier({ word: "light", arabic: "نور", sense: "brightness", definition: "the natural energy that makes things visible", type: "Noun" }, { word: "light", arabic: "خفيف", sense: "not heavy", definition: "having little weight and easy to lift", type: "Adjective" }), null);
+    eq("tier open door vs open account null (C vetoed)", VS.meaningTier({ word: "open", arabic: "يفتح", sense: "open a door", definition: "to move a door so people can enter a room", type: "Verb" }, { word: "open", arabic: "يفتح حساب", sense: "open an account", definition: "to create a bank account and put money in it", type: "Verb" }), null);
+    eq("tier two no-Arabic same headword A", VS.meaningTier({ word: "achieve" }, { word: "achieve" }), "A");
+    eq("tier different headwords null", VS.meaningTier(bank, { word: "borrow", arabic: "بنك", type: "Verb" }), null);
+    eq("tier arKey-equal arabic A", VS.meaningTier(bank, { word: "bank", arabic: "البنك", type: "Noun" }), "A");
+
+    /* knownSenses over VS.words populated via addWords (cleaned up after so
+       the grading scenario below still sees its original library). */
+    const addedPlay = VS.addWords([
+      { word: "play", sense: "games and sport", arabic: "يلعب", definition: "to take part in a game for fun", type: "Verb" },
+      { word: "play", sense: "music", arabic: "يعزف", definition: "to produce music with an instrument", type: "Verb" },
+    ]).added;
+    eq("knownSenses play returns stored senses", (VS.knownSenses("play") || []).map((s) => s.sense), ["games and sport", "music"]);
+    eq("knownSenses play arabics", (VS.knownSenses("play") || []).map((s) => s.arabic), ["يلعب", "يعزف"]);
+    eq("knownSenses unknown word []", VS.knownSenses("nonexistentword"), []);
+    VS.removeWords(addedPlay.map((w) => w.id));
+  }
+
   /* grade a brand-new word right: box 1, due tomorrow, counted today */
   let id = "achieve";
   store.grade(id, "good");
@@ -208,6 +239,45 @@ const E = (id) => store.word(id);
   ok("mergeJSON accepts legacy vocabstudy backup", store.mergeJSON(JSON.stringify(legacy)) === true);
   store.startOver();
   ok("importJSON accepts legacy vocabstudy backup", store.importJSON(JSON.stringify(legacy)) === true);
+
+  /* Boot-safety pin: stored fuzzy twins (بنك + مصرف, same English meaning)
+     load exact-only — both present, progress library intact, never dropped
+     by the fuzzy matcher. Must pass before and after Task 4. */
+  scenario([
+    { word: "bank", arabic: "بنك", sense: "financial institution", definition: "a business that keeps or borrows money", type: "Noun" },
+    { word: "bank", arabic: "مصرف", sense: "financial institution", definition: "an organization that accepts deposits and lends money", type: "Noun" },
+  ], null);
+  const bankSnap = store.exportJSON();
+  store.startOver();
+  ok("boot pin: importJSON accepts twin backup", store.importJSON(bankSnap) === true);
+  VS.removeWords(Object.keys(VS.byId));
+  VS.addWords(store.library());
+  eq("boot pin: both stored twins load", VS.words.filter((w) => VS.wordKey(w.word) === "bank").map((w) => w.arabic), ["بنك", "مصرف"]);
+  eq("boot pin: totals words 2", store.totals().words, 2);
+
+  /* Stored fuzzy twins stay editable: example/memory-only edits (no change
+     to arabic/sense/definition) must not trip the fuzzy sibling check. */
+  const bankCard = VS.words.find((w) => w.arabic === "بنك");
+  const exRes = store.editUserWord(bankCard.id, { example: "I deposited money at the bank today." });
+  eq("twin example-only edit: no error", exRes.error, undefined);
+  ok("twin example-only edit: id returned", !!exRes.id);
+  const masrafCard = VS.words.find((w) => w.arabic === "مصرف");
+  const memRes = store.editUserWord(masrafCard.id, { memory: "A bank keeps money safe." });
+  eq("twin memory-only edit: no error", memRes.error, undefined);
+  ok("twin memory-only edit: id returned", !!memRes.id);
+
+  /* editUserWord paraphrase gate: editing the river-edge card into a مصرف
+     paraphrase of the financial twin (same sense + definition) is a
+     duplicate, reported through the existing error shape. */
+  scenario([
+    { word: "bank", arabic: "بنك", sense: "financial institution", definition: "a business that keeps or borrows money", type: "Noun" },
+    { word: "bank", arabic: "ضفة النهر", sense: "river edge", definition: "the sloping side of a river", type: "Noun" },
+  ], null);
+  const river = VS.words.find((w) => w.arabic === "ضفة النهر");
+  const editRes = store.editUserWord(river.id, { arabic: "مصرف", sense: "financial institution", definition: "an organization that accepts deposits and lends money", type: "Noun" });
+  eq("edit paraphrase blocked as duplicate", editRes.error, "duplicate");
+  eq("edit paraphrase names the financial twin", editRes.word && editRes.word.arabic, "بنك");
+  eq("edit paraphrase leaves river card unchanged", store.library().some((w) => w.arabic === "ضفة النهر"), true);
 
   console.log(failed ? `store FAILED: ${failed}/${cases}` : `store OK (${cases} checks)`);
   process.exit(failed ? 1 : 0);
