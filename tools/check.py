@@ -549,7 +549,7 @@ DESIGN_TOKENS_WARN_ONLY = False
 # documented exceptions in DESIGN.md ("Documented breakpoint exceptions").
 _DESIGN_MEDIA_WIDTHS = {374, 599, 600, 1023, 1024, 1199, 1200}
 _DESIGN_MEDIA_HEIGHTS = {540, 820, 821}
-_DESIGN_CONTAINER_WIDTHS = {420, 680}
+_DESIGN_CONTAINER_WIDTHS = {420, 680, 681}
 _DESIGN_LAZY_EXCLUDED = {
     "assets/css/views/print.css", "assets/css/views/word-image.css",
     "assets/css/views/share.css", "assets/css/views/pairs.css",

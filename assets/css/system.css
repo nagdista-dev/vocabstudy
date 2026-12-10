@@ -104,6 +104,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .index-link.is-current .index-link-ico,
   .index-link.is-current .index-link-go,
   .rail-link[aria-current="page"] .rail-link-label,
+  .rail-link[aria-current="page"] .rail-detail,
   .rail-link[aria-current="page"] .index-link-ico { color: HighlightText; background: transparent; }
   /* Match tiles: the marks (dot, ✓, ✗) carry the state when fills are repainted. */
   .tile.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }

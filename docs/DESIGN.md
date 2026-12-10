@@ -95,7 +95,9 @@ One rule per concern, written once. Screens use them; they never restate them.
   steps aside on a narrow card) and the app bar (`shell.css`:
   `@container (max-width: 680px)` on `.app-bar-inner` — the country name and
   chevron collapse on a narrow tablet bar, the stamp and its full aria-label
-  remain). No other container widths without a row here. (The first-run
+  remain; `@container (min-width: 681px)` — once the name shows, the ISO stamp
+  beside it hides as a duplicate, the aria-label unchanged). No other
+  container widths without a row here. (The first-run
   narrow-phone rule was `max-width: 380px`; screenshot-proved at 375px and
   corrected to the canonical `max-width: 374px` — no exception needed.)
 
@@ -488,7 +490,11 @@ One primary nav per band — exactly one exposed "Main" landmark and one
   (Library, Recall, Learn new words, 5-minute review), Practice (scope
   named in the dialog detail lines), Keep (Add words, Wallet, Words you
   mix up), Explore (Articles), Progress as its own row, and Settings
-  pinned at the foot of its scroll region. It never rebuilds under focus
+  pinned at the foot of its scroll region. Study and Practice links show
+  their detail line under the label in the rail too (the same `detail`
+  data as the dialog); Keep, Explore, Progress and Settings stay
+  label-only. A one-item group (Explore, Progress) keeps its heading
+  sr-only in the DOM for AT grouping, with no visible heading. It never rebuilds under focus
   (capture/restore by `data-nav-id`); crossing a band with focus in the
   hiding nav lands focus on `#view`. Resizing across 1024/1200 swaps the
   current owner immediately (matchMedia listeners).

@@ -461,7 +461,8 @@
     const cur = ownCurrent && link.on ? VS.raw('aria-current="page"') : "";
     const recallLabel = link.id === "recall"
       ? VS.raw(`aria-label="Recall — ${link.count ? link.count + " words due" : "nothing due"}"`) : "";
-    const inner = html`<span class="index-link-ico" aria-hidden="true">${icon(link.icon)}</span><span class="rail-link-label">${link.label}</span>${count}`;
+    const showDetail = (link.rail === "study" || link.rail === "practice") && link.detail;
+    const inner = html`<span class="index-link-ico" aria-hidden="true">${icon(link.icon)}</span><span class="rail-link-copy"><span class="rail-link-label">${link.label}</span>${showDetail ? html`<span class="rail-detail">${link.detail}</span>` : ""}</span>${count}`;
     return link.href
       ? html`<a class="rail-link" data-nav-id="${link.id}" href="${link.href}" ${cur} ${recallLabel}>${inner}</a>`
       : html`<button class="rail-link" type="button" data-action="${link.action}" data-nav-id="${link.id}" ${cur}>${inner}</button>`;
@@ -473,7 +474,12 @@
       let links = flat.filter((l) => l.rail === rg.id);
       if (rg.order) links = rg.order.map((id) => links.find((l) => l.id === id)).filter(Boolean);
       if (!links.length) continue;
-      out.push(html`<section class="rail-group"><div class="rail-group-head"><h3>${rg.title}</h3></div><div class="rail-links">${links.map((l) => railLinkMarkup(l, ownCurrent))}</div></section>`);
+      // A one-item group (Explore, Progress) needs no visible heading: the
+      // h3 stays in the DOM sr-only so AT still groups the single link.
+      const head = links.length === 1
+        ? html`<h3 class="sr-only">${rg.title}</h3>`
+        : html`<div class="rail-group-head"><h3>${rg.title}</h3></div>`;
+      out.push(html`<section class="rail-group">${head}<div class="rail-links">${links.map((l) => railLinkMarkup(l, ownCurrent))}</div></section>`);
     }
     const settings = flat.find((l) => l.rail === "settings");
     if (settings) out.push(html`<div class="rail-foot">${railLinkMarkup(settings, ownCurrent)}</div>`);

@@ -33,7 +33,7 @@
     ];
     // A "Learn" chip exists only while there is something to learn today.
     if (newLeft > 0 || t.newToday > 0) steps.push({
-      key: "learn", icon: "cards", name: "Learn", href: "#/new/cards",
+      key: "learn", icon: "cards-new", name: "Learn", href: "#/new/cards",
       done: learnDone, open: newLeft > 0 && remaining > 0,
       count: learnDone ? 0 : Math.min(remaining, newLeft),
     });

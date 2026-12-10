@@ -197,6 +197,10 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 @container (max-width: 680px) {
   .bar-country-name, .bar-country > .icon { display: none; }
 }
+/* Once the name shows, the ISO stamp beside it only repeats it. */
+@container (min-width: 681px) {
+  .bar-country-stamp { display: none; }
+}
 @media (max-width: 599px) {
   :root { --bar-h: 56px; }
   .app-bar-inner { gap: var(--s-2); padding-inline: var(--gutter); }
@@ -326,7 +330,11 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 }
 .rail-link:hover { background: var(--rail-hover); }
 .rail-link[aria-current="page"] { background: var(--rail-current); }
+.rail-link-copy { display: grid; gap: 1px; min-width: 0; }
 .rail-link-label { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+/* Study/Practice detail lines in the rail: the Menu dialog's metrics, one
+   calm step below the label (menu.css .index-link-detail). */
+.rail-detail { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.35; overflow-wrap: anywhere; }
 .rail-link[aria-current="page"] .rail-link-label { color: var(--brand); }
 .rail-link[aria-current="page"] .index-link-ico { color: var(--brand); }
 .rail-foot { margin-top: auto; padding-top: var(--s-2); border-top: 1px solid var(--rail-line); }
