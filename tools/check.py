@@ -642,15 +642,30 @@ def check_design_tokens(errors: list[str]) -> None:
                     fail(rel, text, m.start(), "breakpoint",
                          f"{what} {edge}-{axis}: {width}px is not canonical "
                          f"(allowed {sorted(allowed)}; DESIGN.md breakpoints)")
-        # Radius: no px literals outside the token forms.
+        # Radius: no px literals outside the token forms. calc() contents
+        # are validated, not stripped blindly: a radius calc must reference
+        # var(--r-*) and may carry no bare px length except the permitted
+        # ±1px adjustment (the menu.css search-clear form).
         for m in re.finditer(r"border-radius\s*:\s*([^;{}]+);", text):
             value = m.group(1).strip()
+            if _design_allowlisted(rel, "radius", value):
+                continue
+            bad_calc = None
+            for cm in re.finditer(r"calc\((?:[^()]|\([^()]*\))*\)", value):
+                expr = " ".join(cm.group(0).split())
+                if not re.fullmatch(
+                        r"calc\(var\(--r-[a-z0-9-]+\)(?:\s*[+-]\s*1px)?\)", expr):
+                    bad_calc = expr
+                    break
+            if bad_calc is not None:
+                fail(rel, text, m.start(), "radius",
+                     f"border-radius calc {bad_calc!r} in {value!r} — calc must reference "
+                     f"var(--r-*) with no bare px beyond ±1px")
+                continue
             rest = re.sub(r"calc\((?:[^()]|\([^()]*\))*\)", " ", value)
             rest = re.sub(r"var\(--[a-z0-9-]+\)", " ", rest)
             for token in rest.split():
                 if token not in ("0", "50%", "inherit"):
-                    if _design_allowlisted(rel, "radius", value):
-                        break
                     fail(rel, text, m.start(), "radius",
                          f"border-radius literal {token!r} in {value!r} — use var(--r-*)")
                     break
@@ -666,11 +681,12 @@ def check_design_tokens(errors: list[str]) -> None:
                 continue
             fail(rel, text, m.start(), "z-index",
                  f"z-index {value!r} — use var(--z-*) or calc(var(--z-*)+≤2)")
-        # Hex: none in core scope except mask-image #000 fades.
+        # Hex: none in core scope except exactly #000 inside
+        # mask-image/-webkit-mask-image declarations (the scroll fades).
         mask_spans = [(m.start(), m.end()) for m in
                       re.finditer(r"(?:-webkit-)?mask-image\s*:[^;{}]+;", text)]
         for m in re.finditer(r"(?<![\w-])#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})(?![\w-])", text):
-            if any(start <= m.start() < end for start, end in mask_spans):
+            if m.group(0) == "#000" and any(start <= m.start() < end for start, end in mask_spans):
                 continue
             if _design_allowlisted(rel, "hex", m.group(0)):
                 continue

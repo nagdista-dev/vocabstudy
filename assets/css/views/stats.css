@@ -24,7 +24,7 @@
 }
 .bar-col {
   position: relative; display: flex; flex-direction: column; justify-content: end; align-items: center;
-  height: 100%; outline: none;
+  height: 100%;
 }
 .bar {
   display: block; width: 100%; max-width: 26px; min-height: 0;
@@ -40,8 +40,8 @@
 .bars + .chart-table { margin-top: var(--s-4); }
 
 /* Tooltip: the column is the hit target, wider and taller than the bar. */
-.bar-col:hover .bar, .bar-col:focus-visible .bar { background: var(--brand-fill-hover); }
-.bar-col:hover::after, .bar-col:focus-visible::after {
+.bar-col:hover .bar { background: var(--brand-fill-hover); }
+.bar-col:hover::after {
   content: attr(data-tip);
   position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); z-index: var(--z-base);
   padding: 6px 10px; border-radius: var(--r-sm); white-space: nowrap;

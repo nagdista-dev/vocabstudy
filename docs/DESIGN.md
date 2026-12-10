@@ -126,7 +126,7 @@ header buttons at ≤599px (`views/word-image.css`, 32px — a Phase 3 file
 under the gate ratchet). Footer links take the full 44px floor at every
 width.
 
-**Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border). A few cramped view-local inputs keep a tighter 2px ring; never a soft shadow alone.
+**Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border); never a soft shadow alone. The only remaining 2px outline in the app CSS is the forced-colours exception: the system `Highlight` ring in `start.css`'s `@media (forced-colors: active)` block, where Windows supplies the colour and a 2px system outline is the sanctioned marker.
 
 **Buttons — four kinds and one icon button:**
 
