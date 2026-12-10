@@ -1878,8 +1878,8 @@
               <span class="word-row-meta">
                 ${waiting ? html`<span class="word-row-filling">${navigator.onLine ? "Filling in…" : "Fills in when online"}</span>`
                   : html`<span class="word-row-state" data-s="${s}">${state}</span>`}<span class="word-row-sep" aria-hidden="true">·</span>
-                ${w.check && w.check.kind === "spelling" ? "" : html`<span>${w.type}${w.level ? html` · <span class="word-row-level ${VS.levelGroup(w.level)}" title="CEFR level">${w.level}</span>` : ""}</span>`}
-                ${w.check && w.check.kind === "spelling" ? "" : VS.frequency.band(w) ? html`<span class="word-row-freq">${VS.frequency.band(w).label}</span>` : ""}
+                ${w.check && w.check.kind === "spelling" ? "" : html`<span>${w.type}${w.level ? html` · <span class="word-row-level ${VS.levelGroup(w.level)}" title="CEFR level"><span class="sr-only">CEFR level </span>${w.level}</span>` : ""}</span>`}
+                ${w.check && w.check.kind === "spelling" ? "" : VS.frequency.band(w) ? html`<span class="word-row-freq"><span class="sr-only">${VS.frequency.band(w).line} </span>${VS.frequency.band(w).label}</span>` : ""}
                 ${VS.ui.checkFlag(w)}
                 ${VS.store.note(w.id) ? html`<span class="word-row-note" title="You wrote a note on this word">${icon("bulb", "icon-sm")}</span>` : ""}
               </span>

@@ -50,6 +50,7 @@
     const newCount = VS.store.newWords().length;
     const perDay = VS.store.settings().newPerDay || 10;
     const learnCount = Math.min(newCount, perDay);
+    const quickN = VS.store.quickWords(10).length;
     const articles = Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES.length : 0;
     const on = indexOn();
     // Practise today's words once there are some; otherwise the library is
@@ -77,7 +78,7 @@
         links: [
           { id: "library", label: "Library", detail: "Your plan, and every word", icon: "book", href: lastHref("library", "#/"), on: on.library, rail: "study", keywords: "library words home today plan start dashboard مكتبة اليوم" },
           { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due now` : "Nothing due — come back tomorrow", icon: "review", href: "#/recall", on: on.recall, count: t.due, rail: "study", keywords: "recall review due spaced repetition revision مراجعة تذكر" },
-          { id: "quick", label: "5-minute review", detail: "The ten words that matter most", icon: "bolt", href: "#/quick", on: on.quick, rail: "study", keywords: "quick 5 five minute short review bolt مراجعة سريعة" },
+          { id: "quick", label: "5-minute review", detail: quickN ? `Your ${VS.plural(quickN, "most important word")}, in five minutes` : "Words that matter most, in five minutes", icon: "bolt", href: "#/quick", on: on.quick, rail: "study", keywords: "quick 5 five minute short review bolt مراجعة سريعة" },
           { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready for today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards", href: "#/new/cards", on: on.learn, rail: "study", keywords: "learn new words cards study flashcard تعلم كلمات جديدة" },
           { id: "articles", label: "Articles", detail: articles ? `${articles} articles, by topic` : "Real articles, by topic", icon: "read", href: lastHref("articles", "#/articles"), on: on.articles, rail: "explore", keywords: "articles read reading library texts مقالات قراءة" },
           { id: "progress", label: "Progress", detail: "Your week, charts and memory boxes", icon: "chart", href: lastHref("progress", "#/progress"), on: on.progress, rail: "progress", keywords: "progress charts memory boxes streak statistics week weekly report saturday friday تقدم إحصائيات أسبوع تقرير" },

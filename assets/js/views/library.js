@@ -235,7 +235,7 @@
           .filter(([v]) => v === "all" || (counts[v] && v !== "started") || f.status === v)
           .map(([v, l]) => html`
           <button class="chip" type="button" data-action="lib-status" data-value="${v}" aria-pressed="${f.status === v}">
-            ${l}<span class="chip-n">${counts[v]}</span>
+            ${l}${v === "all" || counts[v] !== counts.all ? html`<span class="chip-n">${counts[v]}</span>` : ""}
           </button>`)}
       </div>`;
   }
@@ -315,7 +315,8 @@
     const answered = hist.reduce((n, r) => n + r.answered, 0);
     const right = hist.reduce((n, r) => n + r.right, 0);
     const t = VS.store.totals();
-    const quickReady = VS.store.quickWords(10).length >= 2;
+    const quickN = VS.store.quickWords(10).length;
+    const quickReady = quickN >= 2;
     return html`
       <aside class="home-rail" aria-label="Your week and progress">
         <section class="rail-card">
@@ -335,11 +336,11 @@
         ${quickReady ? html`
           <a class="rail-quick" href="#/quick">
             <span class="rail-quick-ico">${icon("bolt")}</span>
-            <span class="rail-quick-copy"><b>5-minute review</b><small>Your 10 most important words, in five minutes.</small></span>
+            <span class="rail-quick-copy"><b>5-minute review</b><small>Your ${VS.plural(quickN, "most important word")}, in five minutes.</small></span>
             ${icon("arrow-right", "icon-sm")}
           </a>` : ""}
         <section class="rail-card">
-          <div class="rail-head"><h2>Your progress</h2><a href="#/progress">Details</a></div>
+          <div class="rail-head"><h2>Your progress</h2><a href="#/progress">Open ${icon("arrow-right", "icon-sm")}</a></div>
           <dl class="rail-stats">
             <div><dt>Streak</dt><dd>${t.streak} ${t.streak === 1 ? "day" : "days"}</dd></div>
             <div><dt>Mastered</dt><dd>${t.mastered} / ${t.words}</dd></div>
@@ -361,13 +362,13 @@
         <div class="add-line">
           <span class="field field-xl">
             <input id="quickWord" dir="auto" placeholder="Save a word or phrase for later"
-              aria-label="A word or phrase — English or Arabic — saved to your wallet for later"
+              aria-label="A word or phrase — English or Arabic — to save to your wallet for later"
               spellcheck="false" autocapitalize="off" enterkeyhint="done"/>
           </span>
           <button class="btn btn-tonal btn-lg" type="submit" aria-label="Save this word in your wallet">${icon("plus", "icon-sm")}<span class="add-label">Save to wallet</span></button>
         </div>
         <p class="quick-wallet">
-          <span>Saved for later · English or Arabic · wallet folder: ${walletDest}</span>
+          <span>For later, not in Your words yet · English or Arabic · wallet folder: ${walletDest}</span>
           ${kept ? html`<a href="#/wallet">${VS.plural(kept, "word")} in your wallet ${icon("arrow-right", "icon-sm")}</a>` : ""}
         </p>
       </form>`;
@@ -390,7 +391,7 @@
         <span class="reading-row-ico">${icon("read", "icon-sm")}</span>
         <span class="reading-row-copy">
           <b>Articles</b>
-          <span class="hint">${m.count ? m.count + " real articles" : "Real articles"}, by topic · next: ${next.title}</span>
+          <span class="hint">${m.count ? m.count + " articles" : "Articles"} · next: ${next.title}</span>
         </span>
         ${icon("arrow-right", "icon-sm reading-row-go")}
       </a>`;
@@ -464,7 +465,7 @@
                 <header class="lib-head">
                   <div class="words-title">
                     <h2 id="libTitle">Your words</h2>
-                    <p class="lib-stats"><b>${s.total}</b> words<span aria-hidden="true">·</span><b>${s.learning}</b> learning<span aria-hidden="true">·</span><b>${s.mastered}</b> mastered</p>
+                    <p class="lib-stats"><b>${s.total}</b> words<span aria-hidden="true">·</span><b>${s.learning}</b> learning${s.mastered ? html`<span aria-hidden="true">·</span><b>${s.mastered}</b> mastered` : ""}</p>
                   </div>
                   <!-- Print & PDF in plain sight (it hid in the ⋯ menu): the words on screen, ready for paper. -->
                   <div class="words-head-actions">

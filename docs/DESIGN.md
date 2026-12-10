@@ -163,7 +163,7 @@ right-answer streak (combo) is green.
 | Say | Means | Never |
 | --- | --- | --- |
 | Learn | the flash cards: Meet, then Check | Cards, Flashcards |
-| Recall | remember the English from the Arabic | Review, Test |
+| Recall | remember the English — meaning and gap cues first, Arabic as fallback | Review, Test |
 | Quiz / Spell / Match / Speak / Use it | the other activities | — |
 | Due | a word whose day on the ruler has come | Overdue, Late |
 | New / Learning / Mastered | a word's status | Box 3, Level 2 |
@@ -265,7 +265,10 @@ Home opens with one index card, never a dark block. Its tint follows the
 chosen action accent (`--brand-soft`), so the hero belongs to the same ink as
 every button: the next action in a sentence, the count in a solid highlighter
 chip ("**9 words** to recall."), one primary CTA — solid brand with a white
-label — and the practice chips as white cards. Under it, a slim capture bar:
+label — and the practice chips as white cards. The daily goal counts answers
+plus new words met today; its visible label is the number against the target
+(the unit lives in the track's aria-label: "answers and new words met today").
+Under it, a slim capture bar:
 type a word and a highlighter band draws under exactly what you typed (its
 width is measured in `views/library.js`) — you are marking the word to keep.
 

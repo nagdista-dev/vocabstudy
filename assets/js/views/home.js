@@ -14,11 +14,11 @@
   const { html, icon } = VS;
 
   const PRACTICE = {
-    quiz: { icon: "quiz", name: "Quiz" },
-    spell: { icon: "spell", name: "Spell" },
-    match: { icon: "match", name: "Match" },
-    write: { icon: "pen", name: "Use it" },
-    speak: { icon: "mic", name: "Speak" },
+    quiz: { icon: "quiz", name: "Quiz", cta: "Start quiz" },
+    spell: { icon: "spell", name: "Spell", cta: "Start spelling" },
+    match: { icon: "match", name: "Match", cta: "Start matching" },
+    write: { icon: "pen", name: "Use it", cta: "Write a sentence" },
+    speak: { icon: "mic", name: "Speak", cta: "Start speaking" },
   };
 
   /* Each step knows whether it's done, open, or still waiting. */
@@ -38,7 +38,7 @@
       count: learnDone ? 0 : Math.min(remaining, newLeft),
     });
     VS.todaySteps().forEach((mode) => steps.push({
-      key: mode, icon: PRACTICE[mode].icon, name: PRACTICE[mode].name, href: "#/today/" + mode,
+      key: mode, icon: PRACTICE[mode].icon, name: PRACTICE[mode].name, cta: PRACTICE[mode].cta, href: "#/today/" + mode,
       done: t.learnedToday.length > 0 && VS.store.doneToday(mode), open: t.learnedToday.length > 0, count: 0,
     }));
     return { t, steps, next: steps.find((s) => s.open && !s.done),
@@ -104,8 +104,8 @@
     const pct = Math.min(100, Math.round((done / target) * 100));
     const markup = html`
       <div class="today-goal ${reached ? "is-done" : ""}${goalJustDone ? " is-just-done" : ""}">
-        <span class="today-goal-label">${icon(reached ? "check" : "target", "icon-sm")} <span class="today-goal-word"><span class="today-goal-extra">Daily </span>goal</span> <b>${done}</b><span class="today-goal-sep">/</span>${target}<span class="today-goal-unit"> answers</span></span>
-        <span class="today-goal-track" role="progressbar" aria-label="Daily goal: ${done} of ${target} answers"
+        <span class="today-goal-label">${icon(reached ? "check" : "target", "icon-sm")} <span class="today-goal-word"><span class="today-goal-extra">Daily </span>goal</span> <b>${done}</b><span class="today-goal-sep">/</span>${target}</span>
+        <span class="today-goal-track" role="progressbar" aria-label="Daily goal: ${done} of ${target} answers and new words met today"
              aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${Math.min(done, target)}">
           <i style="--fill:${pct / 100}"></i>
         </span>
@@ -131,7 +131,7 @@
       <ol class="today-steps" aria-label="More ways to practise today's words">
         ${items.map((s) => html`
           <li class="${s.done ? "is-done" : ""}">
-            <a href="${s.href}">${icon(s.done ? "check" : s.icon, "icon-sm")}<span>${s.name}</span>${s.count ? html`<b>${s.count}</b>` : ""}</a>
+            <a href="${s.href}">${icon(s.done ? "check" : s.icon, "icon-sm")}<span>${s.name}${s.done ? html`<span class="sr-only">, done today</span>` : ""}</span>${s.count ? html`<b>${s.count}</b>` : ""}</a>
           </li>`)}
         ${quick ? html`<li class="is-quick"><a href="#/quick">${icon("bolt", "icon-sm")}<span>5-minute review</span></a></li>` : ""}
       </ol>`;
@@ -308,7 +308,7 @@
     }
     const cta = h.cta || p.next && (p.next.key === "recall" ? "Start recall"
       : p.next.key === "learn" ? "Learn new words"
-      : "Start " + p.next.name.toLowerCase());
+      : p.next.cta || "Start " + p.next.name.toLowerCase());
     const goalMarkup = goal(p.t, celOn);
     return html`
       <section class="today-hero ${p.next ? "" : "is-done"}" aria-labelledby="today-title">

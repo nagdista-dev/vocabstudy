@@ -108,7 +108,7 @@
   const ACCURACY_FROM = 30;
   VS.accuracyText = (right, answered) => answered >= ACCURACY_FROM
     ? Math.round((right / answered) * 100) + "%"
-    : VS.html`<span class="muted-num rail-later">after ${ACCURACY_FROM - answered} more ${ACCURACY_FROM - answered === 1 ? "answer" : "answers"}</span>`;
+    : VS.html`<span class="muted-num rail-later">— after ${ACCURACY_FROM - answered} more ${ACCURACY_FROM - answered === 1 ? "answer" : "answers"}</span>`;
 
   // Words already mastered when the app opened: only milestones past this are celebrated.
   // Captured lazily on first claim() — the store now loads async (core/db.js),
