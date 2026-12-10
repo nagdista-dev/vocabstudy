@@ -19,7 +19,7 @@
      new markup); dy is minus its viewport top at save, because
      scrollRestore adds dy to its document top. No heading in view (the
      tile row, say) falls back to pixels alone. */
-  let browseScrollHandler = null, browseLastCap = 0, browseRestoreBusy = false, browsePendingRestore = false;
+  let browseScrollHandler = null, browseRestoreBusy = false, browsePendingRestore = false;
   const browseSig = () => {
     try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("progress", { start: wkStart }) : null; }
     catch (e) { return null; }
@@ -33,22 +33,21 @@
     const sig = browseSig();
     if (!sig) return;
     let anchor = null;
-    for (const el of VS.$$("#view [id]")) {
-      if (!el.id) continue;
-      const r = el.getBoundingClientRect();
-      if (r && r.bottom > 90 && r.top < window.innerHeight) {
-        anchor = { sel: "id", key: el.id, dy: -Math.round(r.top) };
-        break;
+    if (window.scrollY > 0) {
+      for (const el of VS.$$("#view [id]")) {
+        if (!el.id) continue;
+        const r = el.getBoundingClientRect();
+        if (r && r.bottom > 90 && r.top < window.innerHeight) {
+          anchor = { sel: "id", key: el.id, dy: -Math.round(r.top) };
+          break;
+        }
       }
     }
     VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0 });
   }
-  function browseThrottled() {
-    const now = Date.now();
-    if (now - browseLastCap < 200) return;
-    browseLastCap = now;
-    captureBrowse();
-  }
+  const browseCapture = VS.sessions && VS.sessions.trailingCapture ? VS.sessions.trailingCapture(captureBrowse, 200) : null;
+  if (browseCapture && VS.sessions.registerScrollCapture) VS.sessions.registerScrollCapture(browseCapture.flush);
+  function browseThrottled() { if (browseCapture) browseCapture.call(); else captureBrowse(); }
   function browseFinder(anchor) {
     if (!anchor || anchor.sel !== "id" || !anchor.key) return null;
     return document.getElementById(String(anchor.key));
@@ -82,7 +81,7 @@
 
     mount() {
       if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
-      browseLastCap = 0;
+      if (browseCapture) browseCapture.reset();
       browseScrollHandler = browseThrottled;
       window.addEventListener("scroll", browseScrollHandler, { passive: true });
       VS.ui.weekSeenCheck(wkStart);
@@ -99,6 +98,7 @@
 
     leave() {
       captureBrowse();
+      if (browseCapture) browseCapture.cancel();
       if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
     },
   };

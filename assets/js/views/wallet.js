@@ -77,7 +77,7 @@
      saw the unlanded search) will compute — keyed on st.q it would orphan
      the record. Kept in sync at every wallet URL write below. */
   let qInUrl = "";
-  let browseScrollHandler = null, browseLastCap = 0, browseRestoreBusy = false, browsePendingRestore = false, browsePendingSig = null;
+  let browseScrollHandler = null, browseRestoreBusy = false, browsePendingRestore = false, browsePendingSig = null;
   const validFolder = (id) => id === "all" || !!VS.store.walletFolder(id);
   const destId = () => (st.folder === "all" ? "general" : st.folder);
   const destName = () => folderName(destId());
@@ -511,22 +511,21 @@
     const sig = browseSig();
     if (!sig) return;
     let anchor = null;
-    for (const el of VS.$$(".wallet-slip")) {
-      if (el.hidden) continue;
-      const r = el.getBoundingClientRect();
-      if (r && r.bottom > 90 && r.top < window.innerHeight && el.dataset.id) {
-        anchor = { sel: "data-id", key: el.dataset.id, dy: -Math.round(r.top) };
-        break;
+    if (window.scrollY > 0) {
+      for (const el of VS.$$(".wallet-slip")) {
+        if (el.hidden) continue;
+        const r = el.getBoundingClientRect();
+        if (r && r.bottom > 90 && r.top < window.innerHeight && el.dataset.id) {
+          anchor = { sel: "data-id", key: el.dataset.id, dy: -Math.round(r.top) };
+          break;
+        }
       }
     }
     VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0 });
   }
-  function browseThrottled() {
-    const now = Date.now();
-    if (now - browseLastCap < 200) return;
-    browseLastCap = now;
-    captureBrowse();
-  }
+  const browseCapture = VS.sessions && VS.sessions.trailingCapture ? VS.sessions.trailingCapture(captureBrowse, 200) : null;
+  if (browseCapture && VS.sessions.registerScrollCapture) VS.sessions.registerScrollCapture(browseCapture.flush);
+  function browseThrottled() { if (browseCapture) browseCapture.call(); else captureBrowse(); }
   function browseFinder(anchor) {
     if (!anchor || anchor.sel !== "data-id" || anchor.key == null) return null;
     const el = document.querySelector('.wallet-slip[data-id="' + CSS.escape(String(anchor.key)) + '"]');
@@ -556,6 +555,7 @@
 
     leave() {
       captureBrowse();
+      if (browseCapture) browseCapture.cancel();
       if (walletQTimer) { clearTimeout(walletQTimer); walletQTimer = null; }
       if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
       if (folderRO) { folderRO.disconnect(); folderRO = null; }
@@ -670,7 +670,7 @@
 
     mount(root) {
       if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
-      browseLastCap = 0;
+      if (browseCapture) browseCapture.reset();
       browseScrollHandler = browseThrottled;
       window.addEventListener("scroll", browseScrollHandler, { passive: true });
       const form = root.querySelector("[data-form='wallet-keep']");

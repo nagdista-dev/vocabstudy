@@ -39,8 +39,8 @@
   /* Browse state (decision 9): scroll places per shelf / per article.
      dy is minus the anchor's viewport top at save, because scrollRestore
      adds dy to the anchor's document top. */
-  let listBrowseScroll = null, listLastCap = 0, listRestoreBusy = false, listPendingRestore = false;
-  let readerId = "", readerPendingRestore = false, readerRestoreBusy = false, readerLastCap = 0;
+  let listBrowseScroll = null, listRestoreBusy = false, listPendingRestore = false;
+  let readerId = "", readerPendingRestore = false, readerRestoreBusy = false;
   /* The lead is an invitation, not a live ranking. Pin it for the visit so
      finishing it does not reshuffle the list under the learner's thumb. */
   let leadId = null;
@@ -303,22 +303,21 @@
     const sig = listSig();
     if (!sig) return;
     let anchor = null;
-    for (const el of VS.$$(".article-card, .article-feature")) {
-      const r = el.getBoundingClientRect();
-      if (!r || r.bottom <= 90 || r.top >= window.innerHeight) continue;
-      const id = articleIdOf(el);
-      if (!id) continue;
-      anchor = { sel: "article", key: id, dy: -Math.round(r.top) };
-      break;
+    if (window.scrollY > 0) {
+      for (const el of VS.$$(".article-card, .article-feature")) {
+        const r = el.getBoundingClientRect();
+        if (!r || r.bottom <= 90 || r.top >= window.innerHeight) continue;
+        const id = articleIdOf(el);
+        if (!id) continue;
+        anchor = { sel: "article", key: id, dy: -Math.round(r.top) };
+        break;
+      }
     }
     VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0 });
   }
-  function listThrottled() {
-    const now = Date.now();
-    if (now - listLastCap < 200) return;
-    listLastCap = now;
-    captureList();
-  }
+  const listCapture = VS.sessions && VS.sessions.trailingCapture ? VS.sessions.trailingCapture(captureList, 200) : null;
+  if (listCapture && VS.sessions.registerScrollCapture) VS.sessions.registerScrollCapture(listCapture.flush);
+  function listThrottled() { if (listCapture) listCapture.call(); else captureList(); }
   function listFinder(anchor) {
     if (!anchor || anchor.sel !== "article" || anchor.key == null) return null;
     const key = String(anchor.key);
@@ -528,7 +527,7 @@
       const chips = VS.$(".articles-chips");
       if (!chips) return;
       if (listBrowseScroll) { window.removeEventListener("scroll", listBrowseScroll); listBrowseScroll = null; }
-      listLastCap = 0;
+      if (listCapture) listCapture.reset();
       listBrowseScroll = listThrottled;
       window.addEventListener("scroll", listBrowseScroll, { passive: true });
       // The strip inherits .chip-row's edge fade from components.css. That fade
@@ -588,6 +587,7 @@
 
     leave() {
       captureList();
+      if (listCapture) listCapture.cancel();
       listScroll = window.scrollY;
       if (listBrowseScroll) { window.removeEventListener("scroll", listBrowseScroll); listBrowseScroll = null; }
       if (chipScroll) {
@@ -650,7 +650,7 @@
     const sig = readerSig();
     if (!sig) return;
     let anchor = null;
-    const body = VS.$(".reading-body");
+    const body = window.scrollY > 0 ? VS.$(".reading-body") : null;
     if (body) {
       const kids = body.children;
       for (let i = 0; i < kids.length; i++) {
@@ -663,6 +663,8 @@
     }
     VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0 });
   }
+  const readerCapture = VS.sessions && VS.sessions.trailingCapture ? VS.sessions.trailingCapture(captureReader, 200) : null;
+  if (readerCapture && VS.sessions.registerScrollCapture) VS.sessions.registerScrollCapture(readerCapture.flush);
   function readerFinder(anchor) {
     if (!anchor || anchor.sel !== "index" || anchor.key == null) return null;
     const idx = Math.floor(Number(anchor.key));
@@ -705,7 +707,7 @@
       readerId = p && p.id != null ? String(p.id) : "";
       const wanted = new URLSearchParams((p && p.query) || "").get("cat") || "all";
       topic = wanted === "saved" || wanted === "all" || !articlesReady() || all().some((a) => a.category === wanted) ? wanted : "all";
-      readerLastCap = 0;
+      if (readerCapture) readerCapture.reset();
       readerPendingRestore = !!browseRecord(readerSig());
     },
 
@@ -815,8 +817,7 @@
         // in the one scroll handler the reader already keeps). Suppressed
         // while a restore is in flight, so it cannot overwrite the place
         // it is restoring to with the top of the page.
-        const capNow = performance.now();
-        if (capNow - readerLastCap >= 200) { readerLastCap = capNow; captureReader(); }
+        if (readerCapture) readerCapture.call(); else captureReader();
         // "Read" means the end was reached, not that the page opened. A short
         // article is still given a few seconds before it counts.
         if (!done && ratio >= 0.82 && performance.now() - opened > 6000) {
@@ -888,6 +889,7 @@
 
     leave() {
       captureReader();
+      if (readerCapture) readerCapture.cancel();
       if (onScroll) {
         window.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", onScroll);

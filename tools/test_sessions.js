@@ -151,6 +151,41 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await S.scrollRestore("library|status=learning", () => null);   // no window here: resolves, no throw
   ok("scrollRestore with no record resolves", await S.scrollRestore("nope|", () => null) === undefined);
 
+  /* ── trailingCapture: the refresh-scroll-jump fix ──────────────
+     A leading-edge-only throttle drops the final position when
+     scrolling stops inside the window (reload then restores a stale
+     place). The trailing call must fire exactly once, reading live
+     state at fire time; cancel drops it; flush runs it now. */
+  {
+    let pos = 0; const seen = [];
+    const cap = S.trailingCapture(() => seen.push(pos), 50);
+    cap.call();
+    eq("trailing: leading fires at once", seen, [0]);
+    pos = 600; cap.call();
+    pos = 0; cap.call(); cap.call();
+    pos = 42;              // moves again before the window expires
+    eq("trailing: burst inside window does not fire", seen, [0]);
+    ok("trailing: pending inside window", cap.pending());
+    await sleep(170);   // trailing fires at ~50; wakes well past its window
+    eq("trailing: one trailing call, latest live value", seen, [0, 42]);
+    ok("trailing: nothing pending after trailing", !cap.pending());
+    pos = 300; cap.call();   // window (from the trailing call) has expired
+    eq("trailing: window expiry allows new leading", seen, [0, 42, 300]);
+    pos = 301; cap.call();
+    cap.cancel();
+    ok("trailing: cancel drops pending", !cap.pending());
+    await sleep(100);
+    eq("trailing: cancelled call never fires", seen, [0, 42, 300]);
+    let p2 = 0; const seen2 = [];
+    const cap2 = S.trailingCapture(() => seen2.push(p2), 50);
+    cap2.call(); p2 = 9; cap2.call(); cap2.flush();
+    eq("trailing: flush fires pending now", seen2, [0, 9]);
+    ok("trailing: flush clears pending", !cap2.pending());
+    cap2.reset(); p2 = 10; cap2.call();
+    eq("trailing: reset forgets the window (leading again)", seen2, [0, 9, 10]);
+    ok("trailing: registerScrollCapture accepts a hook", (() => { S.registerScrollCapture(() => {}); return true; })());
+  }
+
   /* noteRoute exclusions (F2): share payloads and one-way doors are
      never recorded as a place to reopen — lastRoute, lastUrl and the
      kv row all stay exactly as they were. */

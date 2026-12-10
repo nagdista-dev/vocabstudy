@@ -66,7 +66,7 @@
      restoring puts the same row back at the same height on screen. The
      signature is read from the live filters, so a place saved after an
      in-session filter change lands under the new signature, not the old. */
-  let browseScrollHandler = null, browseLastCap = 0, browseRestoreBusy = false, browsePendingRestore = false;
+  let browseScrollHandler = null, browseRestoreBusy = false, browsePendingRestore = false;
   const browseSig = () => {
     try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("library", { query: query() }) : null; }
     catch (e) { return null; }
@@ -80,21 +80,22 @@
     const sig = browseSig();
     if (!sig) return;
     let anchor = null;
-    for (const el of VS.$$(".word-row")) {
-      const r = el.getBoundingClientRect();
-      if (r && r.bottom > 90 && r.top < window.innerHeight && el.dataset.id) {
-        anchor = { sel: "data-id", key: el.dataset.id, dy: -Math.round(r.top) };
-        break;
+    if (window.scrollY > 0) {
+      for (const el of VS.$$(".word-row")) {
+        const r = el.getBoundingClientRect();
+        if (r && r.bottom > 90 && r.top < window.innerHeight && el.dataset.id) {
+          anchor = { sel: "data-id", key: el.dataset.id, dy: -Math.round(r.top) };
+          break;
+        }
       }
     }
     VS.sessions.scrollSave(sig, { y: window.scrollY, anchor, dy: anchor ? anchor.dy : 0, limit });
   }
-  function browseThrottled() {
-    const now = Date.now();
-    if (now - browseLastCap < 200) return;
-    browseLastCap = now;
-    captureBrowse();
-  }
+  /* Trailing-edge capture (core/sessions.js): the last position is never
+     dropped when scrolling stops inside the window. */
+  const browseCapture = VS.sessions && VS.sessions.trailingCapture ? VS.sessions.trailingCapture(captureBrowse, 200) : null;
+  if (browseCapture && VS.sessions.registerScrollCapture) VS.sessions.registerScrollCapture(browseCapture.flush);
+  function browseThrottled() { if (browseCapture) browseCapture.call(); else captureBrowse(); }
   function browseFinder(anchor) {
     if (!anchor || anchor.sel !== "data-id" || anchor.key == null) return null;
     return document.querySelector('.word-row[data-id="' + CSS.escape(String(anchor.key)) + '"]');
@@ -502,7 +503,7 @@
     mount(root) {
       if (stepsRO) { stepsRO.disconnect(); stepsRO = null; }
       if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
-      browseLastCap = 0;
+      if (browseCapture) browseCapture.reset();
       browseScrollHandler = browseThrottled;
       window.addEventListener("scroll", browseScrollHandler, { passive: true });
       const restoring = browsePendingRestore;
@@ -624,6 +625,7 @@
 
     leave() {
       captureBrowse();
+      if (browseCapture) browseCapture.cancel();
       if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
       if (stepsRO) { stepsRO.disconnect(); stepsRO = null; }
     },

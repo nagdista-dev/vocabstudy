@@ -266,6 +266,40 @@
       });
     } catch (e) { return Promise.resolve(); }
   }
+  /* Trailing-edge throttle for scroll capture. A leading-edge-only
+     throttle drops the final position when scrolling stops inside the
+     window — the refresh-scroll jump, where a reload restores a stale
+     place instead of the top the learner actually stopped at. Leading
+     calls run at once; calls inside the window schedule exactly one
+     trailing call at window expiry, and fn reads live state when it
+     fires, so the last position (top included) is always captured.
+     cancel() drops a pending trailing call — a view on its way out must
+     never save the next view's scroll under its own signature — flush()
+     runs it now (pagehide, below), reset() also forgets the window so a
+     fresh mount captures leading again. */
+  function trailingCapture(fn, wait) {
+    if (typeof fn !== "function") return { call: () => {}, cancel: () => {}, flush: () => {}, reset: () => {}, pending: () => false };
+    const waitMs = typeof wait === "number" && isFinite(wait) && wait > 0 ? wait : 200;
+    let timer = null, lastCall = 0;
+    const fire = () => { timer = null; lastCall = Date.now(); fn(); };
+    const call = () => {
+      if (timer) return;
+      const now = Date.now();
+      if (now - lastCall >= waitMs) { lastCall = now; fn(); return; }
+      timer = setTimeout(fire, waitMs - (now - lastCall));
+    };
+    const cancel = () => { if (timer) { clearTimeout(timer); timer = null; } };
+    const flush = () => { if (timer) { clearTimeout(timer); fire(); } };
+    const reset = () => { cancel(); lastCall = 0; };
+    return { call, cancel, flush, reset, pending: () => !!timer };
+  }
+  /* Pagehide capturers: run synchronously BEFORE flushPending, so a
+     trailing capture still pending when the page goes away lands in the
+     in-memory map the flush then persists. Views register their
+     throttle's flush once; the single pagehide listener below owns the
+     ordering (per-view pagehide handlers would run after the flush). */
+  const captureHooks = [];
+  function registerScrollCapture(fn) { if (typeof fn === "function") captureHooks.push(fn); }
   function lastUrl(view) {
     if (!LAST_URL_VIEWS.includes(view)) return null;
     ensureBrowse();
@@ -418,9 +452,15 @@
     try { flushDrafts(); } catch (e) { /* best effort */ }
     [ACTIVITY_KEY, BROWSE_KEY, LAST_KEY].forEach((k) => { try { flushStore(k); } catch (e) { /* best effort */ } });
   }
-  if (typeof window !== "undefined" && window && typeof window.addEventListener === "function") window.addEventListener("pagehide", flushPending);
+  /* Captures first, then the flush: a trailing scroll capture pending at
+     pagehide saves synchronously into the map flushPending persists. */
+  function flushOnLeave() {
+    captureHooks.forEach((fn) => { try { fn(); } catch (e) { /* best effort */ } });
+    flushPending();
+  }
+  if (typeof window !== "undefined" && window && typeof window.addEventListener === "function") window.addEventListener("pagehide", flushOnLeave);
   if (typeof document !== "undefined" && document && typeof document.addEventListener === "function") {
-    document.addEventListener("visibilitychange", () => { try { if (document.visibilityState === "hidden") flushPending(); } catch (e) { /* best effort */ } });
+    document.addEventListener("visibilitychange", () => { try { if (document.visibilityState === "hidden") flushOnLeave(); } catch (e) { /* best effort */ } });
   }
   VS.sessions = {
     DRAFT_PREFIXES,
@@ -428,7 +468,7 @@
     hasActivity, getActivity, setActivity, delActivity,
     getBrowse, setBrowse,
     lastUrl, noteRoute, lastRouteHash,
-    scrollSave, scrollRestore,
+    scrollSave, scrollRestore, trailingCapture, registerScrollCapture,
     freshEnough, purgeSessionsOnly, purgeAll, onPurge,
     generation: () => sessionGeneration,
   };
