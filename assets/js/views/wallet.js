@@ -93,18 +93,18 @@
     return html`${hit.before}<mark class="mark">${hit.answer}</mark>${hit.after}`;
   }
 
-  /** Put a looked-up Arabic meaning on a slip that is already on screen. */
-  function paintArabic(id, ar) {
-    if (!ar) return;
+  /** Put a looked-up English meaning on a slip that is already on screen. */
+  function paintDefinition(id, definition) {
+    if (!definition) return;
     const slip = document.querySelector(`.wallet-slip[data-id="${CSS.escape(id)}"]`);
     if (!slip) return;
-    const had = slip.querySelector(".wallet-ar");
-    if (had) { had.textContent = ar; return; }
+    const had = slip.querySelector(".wallet-def");
+    if (had) { had.textContent = definition; return; }
     const head = slip.querySelector(".wallet-slip-head");
     if (head) head.insertAdjacentHTML("afterend", String(html`
-      <div class="wallet-translation">
-        <p class="wallet-ar-label">Translation</p>
-        <p class="wallet-ar" lang="ar" dir="rtl">${ar}</p>
+      <div class="wallet-meaning">
+        <p class="wallet-def-label">Meaning</p>
+        <p class="wallet-def">${definition}</p>
       </div>`));
   }
 
@@ -113,7 +113,8 @@
    * compact add box. Arabic is not a lookup: it is a slip in its own right,
    * saved exactly as the learner wrote it. The English comes later, through
    * Make with AI or Add now, both of which open Add → From Arabic. English
-   * gets its Arabic looked up quietly afterwards (Auto-fill on, online only).
+   * gets its English definition looked up quietly afterwards (Auto-fill on,
+   * online only); the sense's Arabic is stored silently for the word card.
    * `folder` is optional: a shared word defaults to Shared, everything else
    * to General. Returns { ok, entry, word, reason }; every message is shown
    * here so both boxes speak the same way.
@@ -132,8 +133,7 @@
     if (r.existed) {
       // The same English word kept earlier: the Arabic typed now still belongs to it.
       if (typedArabic) {
-        VS.store.walletSetArabic(r.entry.id, typedArabic);
-        paintArabic(r.entry.id, r.entry.arabic);     // the store keeps the first Arabic it was given
+        VS.store.walletSetArabic(r.entry.id, typedArabic);     // the store keeps the first Arabic it was given
       }
       VS.toast(`“${VS.cap(r.entry.word)}” is already in your wallet — in ${folderName(r.entry.folder)}.`);
       return { ok: false, reason: "wallet", entry: r.entry, word };
@@ -146,11 +146,13 @@
     });
     // The meaning fills in by itself, unless Auto-fill is off (nothing leaves the device).
     if (!typedArabic && VS.autofill.enabled() && navigator.onLine) {
-      VS.arabicWord(r.entry.word).then((ar) => {
-        if (!ar) return;
-        VS.store.walletSetArabic(r.entry.id, ar);
-        paintArabic(r.entry.id, ar);
-      });
+      VS.autofill.senses(r.entry.word, f.sentence || "").then((senses) => {
+        const m = (senses || [])[0];
+        if (!m) return;
+        if (m.definition) VS.store.walletSetDefinition(r.entry.id, m.definition);
+        if (m.arabic) VS.store.walletSetArabic(r.entry.id, m.arabic);
+        if (m.definition) paintDefinition(r.entry.id, m.definition);
+      }).catch(() => {});
     }
     return { ok: true, entry: r.entry, word: r.entry.word };
   };
@@ -165,9 +167,9 @@
     return "From the example for";
   }
 
-  /** One slip: its number, the word and its sound, the Arabic, where you met
-      it (the sentence with the word marked), where it came from and when, its
-      folder tag, and the two doors plus remove. */
+  /** One slip: its number, the word and its sound, its English meaning when one
+      was looked up, where you met it (the sentence with the word marked), where
+      it came from and when, its folder tag, and the two doors plus remove. */
   function slip(e, i) {
     const lead = sourceLead(e.kind);
     const from = e.source ? html`${lead} <b ${arNameAttrs(e.source)}>${e.kind === "shared" ? e.source : VS.cap(e.source)}</b>` : "";
@@ -182,10 +184,10 @@
         </div>
         ${isArabic
           ? html`<p class="wallet-next">${icon("arrow-right", "icon-sm")}<span>English comes next — Make with AI or Add now.</span></p>`
-          : e.arabic ? html`
-            <div class="wallet-translation">
-              <p class="wallet-ar-label">Translation</p>
-              <p class="wallet-ar" lang="ar" dir="rtl">${e.arabic}</p>
+          : e.definition ? html`
+            <div class="wallet-meaning">
+              <p class="wallet-def-label">Meaning</p>
+              <p class="wallet-def">${e.definition}</p>
             </div>` : ""}
         ${e.sentence ? html`<blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote>` : ""}
         <div class="wallet-meta">

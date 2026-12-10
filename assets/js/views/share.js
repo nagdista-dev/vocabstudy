@@ -4,14 +4,17 @@
 
    #/share[?filter | ?ids=a,b]   SEND. Choose the words (from where you came:
        the Words page's filter, one word's page, or a source here), say what
-       it is (title, your name, a note), choose what goes (Arabic, definition
-       and example, part of speech/level/IPA, where you met it — or words
-       only), then send: the phone's share sheet, Copy link, Copy as a
-       message, a QR code, or a file.
+       it is (title, your name, a note), choose what goes (Arabic meaning
+       for their word card, definition and example, part of
+       speech/level/IPA, where you met it — or words only), then send: the
+       phone's share sheet, Copy link, Copy as a message, a QR code, or a
+       file. The link payload may carry Arabic as data; everything a
+       person reads here is English.
 
    #/shared?d=<payload>   RECEIVE. Who sent it and why, the words with
-       "already yours" marked, a tag, "Use their Arabic", then Add N to my
-       words or Save N for later (the wallet). Then: Learn them now.
+       "already yours" marked, a tag, "Keep Arabic meanings for your word
+       cards", then Add N to my words or Save N for later (the wallet).
+       Then: Learn them now.
 
    The words travel inside the link (core/share.js): no server, no account.
    Progress, notes and your own sentences are never read here.
@@ -272,18 +275,18 @@
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
   }
 
-  /** A readable message: the title, who, the words with their Arabic, then the link. */
+  /** A readable message: the title, who, the words with their definitions, then the link. */
   function message() {
     const words = chosen().slice(0, VS.share.LIMITS.words);
     const head = [s.title || "Words for you", s.from ? "from " + s.from : ""].filter(Boolean).join(" — ");
-    const lines = words.map((w, i) => `${i + 1}. ${w.word}${w.arabic && !s.wordsOnly && s.inc.a ? " — " + w.arabic : ""}`);
+    const lines = words.map((w, i) => `${i + 1}. ${w.word}${!s.wordsOnly && s.inc.d && w.definition ? " — " + w.definition : ""}`);
     return [head, s.note, "", ...lines, "", "Open them in VOLISH and learn them:", s.link].filter((l, i, a) => l !== "" || (a[i - 1] !== "" && i > 0)).join("\n");
   }
 
   /** A file for anyone who prefers one: only the fields chosen, never progress or notes. */
   function downloadFile() {
     const words = chosen().slice(0, VS.share.LIMITS.words);
-    const cols = ["word"].concat(s.wordsOnly ? [] : [].concat(s.inc.a ? ["arabic"] : [], s.inc.d ? ["definition", "example"] : [], s.inc.p ? ["type", "level", "ipa"] : [], s.inc.c ? ["context"] : []));
+    const cols = ["word"].concat(s.wordsOnly ? [] : [].concat(s.inc.d ? ["definition", "example"] : [], s.inc.p ? ["type", "level", "ipa"] : [], s.inc.c ? ["context"] : []));
     if (s.title) cols.push("tags");
     const cell = (v) => { const t = String(v == null ? "" : v); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
     const rows = words.map((w) => cols.map((c) => cell(c === "tags" ? s.title : w[c])).join(","));
@@ -322,7 +325,7 @@
           <b class="share-row-word" lang="en">${VS.cap(w.word)}</b>
           <span class="share-row-meta">${[w.type, w.level].filter(Boolean).join(" · ") || (w.definition ? w.definition.slice(0, 60) + (w.definition.length > 60 ? "…" : "") : "")}</span>
         </span>
-        ${w.arabic ? html`<span class="share-row-ar" lang="ar" dir="rtl">${w.arabic}</span>` : ""}
+        ${w.definition ? html`<span class="share-row-def-side">${w.definition}</span>` : ""}
       </label>`;
   }
 
@@ -382,7 +385,7 @@
             <section class="card share-card" aria-labelledby="shareWhatTitle">
               <h2 id="shareWhatTitle"><span class="act-n" aria-hidden="true">3</span> What goes</h2>
               <div class="share-checks ${s.wordsOnly ? "is-off" : ""}">
-                ${[["a", "Arabic meaning"], ["d", "Definition and example"], ["p", "Part of speech, level and IPA"], ["c", "Where I met it — my sentence"]].map(([k, l]) => html`
+                ${[["a", "Arabic meaning (for their word card)"], ["d", "Definition and example"], ["p", "Part of speech, level and IPA"], ["c", "Where I met it — my sentence"]].map(([k, l]) => html`
                   <label class="check"><input type="checkbox" data-share-inc="${k}" ${s.inc[k] ? VS.raw("checked") : ""} ${s.wordsOnly ? VS.raw("disabled") : ""}><span>${l}</span></label>`)}
               </div>
               <label class="check share-only"><input type="checkbox" data-share-only ${s.wordsOnly ? VS.raw("checked") : ""}>
@@ -447,7 +450,7 @@
     const ar = VS.arKey(w.arabic);
     if (!ar) return true;
     // Fuzzy tiers A–B count as already yours; tier C (containment) does not —
-    // a shared يفتح حساب is a different sense from your يفتح. Tier D
+    // a shared longer Arabic phrase is a different sense from your short one. Tier D
     // (paraphrase) counts only when the payload itself carries definition +
     // sense + type to judge by.
     return twins.some((x) => {
@@ -525,12 +528,10 @@
             ${w.type || w.level ? html`<span class="share-row-meta">${[w.type, w.level].filter(Boolean).join(" · ")}</span>` : ""}
             ${have ? html`<span class="share-row-have">${icon("check", "icon-sm")} Already yours</span>` : ""}
           </span>
-          ${w.arabic ? html`<span class="share-row-ar-under" lang="ar" dir="rtl">${w.arabic}</span>` : ""}
           ${w.definition ? html`<span class="share-row-def">${w.definition}</span>` : ""}
           ${w.example ? html`<span class="share-row-ex">“${w.example}”</span>` : ""}
           ${w.context ? html`<span class="share-row-met">Where they met it: “${w.context}”</span>` : ""}
         </span>
-        ${w.arabic ? html`<span class="share-row-ar" lang="ar" dir="rtl">${w.arabic}</span>` : ""}
         ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
       </label>`;
   }
@@ -606,7 +607,7 @@
                 <input data-shared-tag value="${r.tag}" maxlength="40" dir="auto" autocomplete="off"></label>
               <p class="hint share-tag-hint">Find them later in Words, and learn them as one list.</p>
               ${L.keys.includes("a") ? html`<label class="check"><input type="checkbox" data-shared-ar ${r.useAr ? VS.raw("checked") : ""}>
-                <span>Use their Arabic meanings${VS.autofill.enabled() ? html` <small>— untick to get your own</small>` : ""}</span></label>` : ""}
+                <span>Keep Arabic meanings for your word cards${VS.autofill.enabled() ? html` <small>— untick to get your own</small>` : ""}</span></label>` : ""}
             </section>
             <section class="card share-card share-send">
               <button class="btn btn-primary btn-lg btn-block" type="button" data-action="shared-add" ${n ? "" : VS.raw("disabled")}>

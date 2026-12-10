@@ -9,7 +9,7 @@
    Two screens share one file:
 
      #/articles?cat=science   every article, filtered by topic
-     #/articles/<id>          the reader: tap any word for its Arabic,
+     #/articles/<id>          the reader: tap any word for its meaning,
                               keep it in the wallet, and one tap adds it
                               to the words you study
 
@@ -754,7 +754,7 @@
               <h1 class="reading-title">${a.title}</h1>
               <p class="reading-deck">${a.summary}</p>
               ${byline(a)}
-              <p class="reading-hint">${icon("translate", "icon-sm")} Tap any word for its Arabic; keep the ones you want.</p>
+              <p class="reading-hint">${icon("translate", "icon-sm")} Tap any word for its meaning; keep the ones you want.</p>
             </header>
             <div class="reading-body">${a.body.map((b, i) => paragraph(b, a, i === 0))}</div>
             <div class="reading-colophon">${credit(a)}</div>

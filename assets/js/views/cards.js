@@ -1,6 +1,7 @@
 /* views/cards.js — Study: first contact with each word.
-   Front: the English word (highlighted), IPA and sound.
-   Back:  the Arabic meaning, the definition and the example.
+   Front: the English word (highlighted), IPA and sound — or, after Meet,
+   the English definition. Back:  the definition and the example — or the
+   English word itself, after Meet.
    The learner decides "Still learning" or "I know it"; both feed the
    recall schedule through VS.store.grade(). Cards marked "still
    learning" come back once more at the end of the round.
@@ -12,7 +13,7 @@
    deletes the snapshot and deals a fresh round.
 
    New words are taught before they are tested. "Learn new words" runs in
-   two steps: Meet — each word open on one card (meaning, Arabic, example,
+   two steps: Meet — each word open on one card (word, meaning, example,
    sound), one "Next", nothing graded: you can't remember what you have
    never seen. Then Check — the same words as flip cards, and
    that answer feeds the schedule. "I already know this word" during Meet
@@ -122,9 +123,8 @@
      line at the foot that says what to do next. The bands are what make the
      card a page instead of floating pieces. */
   function meta(w, side, sub) {
-    const ar = sub && /[\u0600-\u06FF]/.test(sub);
     return html`<div class="flash-top">
-      <span class="flash-side">${side}${sub ? html` · <span class="${ar ? "is-ar" : ""}" ${ar ? VS.raw('lang="ar" dir="rtl"') : ""}>${sub}</span>` : ""}</span>
+      <span class="flash-side">${side}${sub ? html` · <span>${sub}</span>` : ""}</span>
       <div class="row flash-badges">${VS.ui.levelBadge(w)}${w.type ? html`<span class="badge">${w.type}</span>` : ""}${VS.ui.freq(w)}</div>
     </div>`;
   }
@@ -164,14 +164,14 @@
     return html`<div class="flash-foot"><p class="flash-tip">${icon(ico, "icon-sm")}<span>${text}</span></p></div>`;
   }
 
-  /** Arabic-first front (Settings → Study cards show first). */
-  function arabicFront(w) {
+  /** Definition-first front, after Meet: recall the English word from its meaning. */
+  function definitionFront(w) {
     return html`
       <div class="flash-face flash-front" aria-hidden="${s.flipped}">
-        ${meta(w, "Front", "العربية")}
+        ${meta(w, "Front", "Meaning")}
         <div class="flash-main">
-          <p class="flash-ar" lang="ar" dir="rtl">${w.arabic}</p>
-          ${w.definition ? html`<p class="flash-def">${VS.ui.defTap(w, { tab: false })}</p>` : ""}
+          ${w.definition ? html`<p class="flash-def flash-def-front">${VS.ui.defTap(w, { tab: false })}</p>`
+            : w.sense ? html`<p class="flash-def flash-def-front">${w.sense}</p>` : ""}
         </div>
         ${foot("flip", "Say it in English, then tap to check")}
       </div>
@@ -194,7 +194,7 @@
     return html`
       <div class="flash flash-teach">
         <div class="flash-face flash-open">
-          ${meta(w, "Meet", "أول لقاء")}
+          ${meta(w, "Meet", "First meeting")}
           <div class="flash-main">
             <div class="flash-headrow">
               <div class="flash-answer">
@@ -202,7 +202,6 @@
                 ${w.sense ? html`<p class="flash-sense">${w.sense}</p>` : ""}
                 ${sound(w)}
               </div>
-              ${w.arabic ? html`<p class="flash-ar" lang="ar" dir="rtl">${w.arabic}</p>` : ""}
             </div>
             ${w.definition ? html`<p class="flash-def">${VS.ui.defTap(w, { tab: false })}</p>` : ""}
             ${extra(w)}
@@ -215,10 +214,10 @@
   }
 
   function card(w) {
-    // After Meet, the check always starts from the Arabic: recall the English, don't recognise it.
-    if (VS.store.settings().cardFront === "ar" || s.met.length) {
+    // After Meet, the check starts from the English definition: recall the word, don't recognise it.
+    if (s.met.length) {
       return html`<div class="flash ${s.flipped ? "is-flipped" : ""}" data-action="flip" role="button" tabindex="0"
-        aria-label="${s.flipped ? "Card back" : "Card front. Press space to see the word"}">${arabicFront(w)}</div>`;
+        aria-label="${s.flipped ? "Card back" : "Card front. Press space to see the word"}">${definitionFront(w)}</div>`;
     }
     return html`
       <div class="flash ${s.flipped ? "is-flipped" : ""}" data-action="flip" role="button" tabindex="0"
@@ -233,10 +232,9 @@
           ${foot("flip", "Tap to see the meaning")}
         </div>
         <div class="flash-face flash-back" aria-hidden="${!s.flipped}">
-          ${meta(w, "Back", "المعنى")}
+          ${meta(w, "Back", "Meaning")}
           <div class="flash-main">
             <div class="flash-meaning">
-              ${w.arabic ? html`<p class="flash-ar" lang="ar" dir="rtl">${w.arabic}</p>` : ""}
               ${w.definition ? html`<p class="flash-def">${VS.ui.defTap(w, { tab: false })}</p>` : ""}
             </div>
             ${extra(w)}
@@ -406,7 +404,7 @@
                (faded, disabled answers read as broken). -->
           <div class="action-bar card-bar ${s.flipped ? "is-flipped" : ""}">
             <button class="btn btn-lg btn-primary card-show" type="button" data-action="flip">
-              ${icon("flip", "icon-sm")} ${VS.store.settings().cardFront === "ar" || s.met.length ? "Show the English" : "Show the meaning"} <kbd>Space</kbd></button>
+              ${icon("flip", "icon-sm")} ${s.met.length ? "Show the English" : "Show the meaning"} <kbd>Space</kbd></button>
             <button class="btn btn-lg btn-bad card-grade" type="button" data-action="grade" data-grade="again">
               ${icon("arrow-left", "icon-sm")} Still learning <kbd>1</kbd></button>
             <button class="btn btn-lg btn-good card-grade" type="button" data-action="grade" data-grade="good">
@@ -425,7 +423,7 @@
       }
       const w = s && s.queue[s.index];
       if (!w || s.index >= s.queue.length) return;
-      if (!s.flipped && VS.store.settings().cardFront !== "ar") VS.speech.auto(w.word);
+      if (!s.flipped && !s.met.length) VS.speech.auto(w.word);
       const card = VS.$(".flash");
       card.classList.add("enter");
       swipe(card);
@@ -446,7 +444,8 @@
         s.metIndex++;
         if (s.metIndex >= s.met.length) {
           s.phase = "check";
-          s.queue = s.met.filter((w) => !s.known.has(w.id));
+          // No definition and no sense: nothing English to put on the front — the word was met, but it is not checked.
+          s.queue = s.met.filter((w) => !s.known.has(w.id) && (w.definition || w.sense));
           s.base = s.queue.length;
           s.index = 0;
         }
@@ -467,7 +466,7 @@
         if (s.suppressFlip) { s.suppressFlip = false; return; }   // the swipe already answered
         s.flipped = !s.flipped;
         VS.sfx.play("flip");
-        if (s.flipped && VS.store.settings().cardFront === "ar") VS.speech.auto(s.queue[s.index].word);
+        if (s.flipped && s.met.length) VS.speech.auto(s.queue[s.index].word);
         VS.$(".flash").classList.toggle("is-flipped", s.flipped);
         // The answer comes after the check: "Show" gives way to the two answers once the card is turned.
         const bar = VS.$(".card-bar");

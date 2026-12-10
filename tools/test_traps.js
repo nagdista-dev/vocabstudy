@@ -144,9 +144,10 @@ REAL.forEach(([s, want]) => {
   if (got !== want) fail(`real sentence "${s}": fix gives "${got || "(rule only)"}", expected "${want || "(rule only)"}"`);
 });
 
-// Arabic must not start a sentence mid-line ("… . «حالياً» is…"): it reads out of order.
+// No Arabic script anywhere in a trap's why: explanations are English only
+// (the Arabic meaning is shown only in the Library word card).
 traps.forEach((t) => {
-  if (/[.!?]\s+«/.test(t.why)) fail(`"${t.keys[0]}": Arabic starts a sentence after a full stop in "why" — write "For «…», say …"`);
+  if (/[\u0600-\u06FF]/.test(t.why)) fail(`"${t.keys[0]}": Arabic script in "why" — explanations are English only: ${t.why}`);
 });
 
 CLEAN.forEach((s) => {

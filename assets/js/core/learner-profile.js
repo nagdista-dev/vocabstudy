@@ -15,34 +15,44 @@
      and examples are pitched exactly at them. */
   VS.myLevel = () => VS.store.settings().level || "";
   /* The Arab world speaks many Arabics: the learner picks theirs once, and every
-     Arabic meaning the AI writes is in it. [value, name for the AI, Arabic label, where] */
+     Arabic meaning the AI writes is in it. [value, name for the AI, Arabic label]
+     — the label (index 2) is prompt-internal (aiArabicLine + the start sheet's
+     country meta); nothing Arabic from this table is displayed. */
   VS.DIALECTS = [
-    ["msa", "clear Modern Standard Arabic (الفصحى)", "الفصحى", "لكل العرب"],
-    ["eg", "Egyptian Arabic (العامية المصرية)", "مصر", "مصري"],
-    ["sa", "Saudi Arabic (اللهجة السعودية / النجدية والحجازية)", "السعودية", "سعودي"],
-    ["ae", "Emirati Arabic (اللهجة الإماراتية)", "الإمارات", "إماراتي"],
-    ["kw", "Kuwaiti Arabic (اللهجة الكويتية)", "الكويت", "كويتي"],
-    ["qa", "Qatari Arabic (اللهجة القطرية)", "قطر", "قطري"],
-    ["bh", "Bahraini Arabic (اللهجة البحرينية)", "البحرين", "بحريني"],
-    ["om", "Omani Arabic (اللهجة العمانية)", "عُمان", "عماني"],
-    ["ye", "Yemeni Arabic (اللهجة اليمنية)", "اليمن", "يمني"],
-    ["iq", "Iraqi Arabic (اللهجة العراقية)", "العراق", "عراقي"],
-    ["sy", "Syrian Arabic (اللهجة الشامية السورية)", "سوريا", "سوري"],
-    ["lb", "Lebanese Arabic (اللهجة اللبنانية)", "لبنان", "لبناني"],
-    ["jo", "Jordanian Arabic (اللهجة الأردنية)", "الأردن", "أردني"],
-    ["ps", "Palestinian Arabic (اللهجة الفلسطينية)", "فلسطين", "فلسطيني"],
-    ["sd", "Sudanese Arabic (اللهجة السودانية)", "السودان", "سوداني"],
-    ["ly", "Libyan Arabic (اللهجة الليبية)", "ليبيا", "ليبي"],
-    ["tn", "Tunisian Arabic (الدارجة التونسية)", "تونس", "تونسي"],
-    ["dz", "Algerian Arabic (الدارجة الجزائرية)", "الجزائر", "جزائري"],
-    ["ma", "Moroccan Arabic (الدارجة المغربية)", "المغرب", "مغربي"],
-    ["mr", "Hassaniya Arabic of Mauritania (الحسانية)", "موريتانيا", "حساني"],
-    ["so", "the Arabic used in Somalia (simple Modern Standard Arabic)", "الصومال", "صومالي"],
-    ["dj", "the Arabic used in Djibouti (simple Modern Standard Arabic)", "جيبوتي", "جيبوتي"],
-    ["km", "the Arabic used in Comoros (simple Modern Standard Arabic)", "جزر القمر", "قمري"],
+    ["msa", "clear Modern Standard Arabic (الفصحى)", "الفصحى"],
+    ["eg", "Egyptian Arabic (العامية المصرية)", "مصر"],
+    ["sa", "Saudi Arabic (اللهجة السعودية / النجدية والحجازية)", "السعودية"],
+    ["ae", "Emirati Arabic (اللهجة الإماراتية)", "الإمارات"],
+    ["kw", "Kuwaiti Arabic (اللهجة الكويتية)", "الكويت"],
+    ["qa", "Qatari Arabic (اللهجة القطرية)", "قطر"],
+    ["bh", "Bahraini Arabic (اللهجة البحرينية)", "البحرين"],
+    ["om", "Omani Arabic (اللهجة العمانية)", "عُمان"],
+    ["ye", "Yemeni Arabic (اللهجة اليمنية)", "اليمن"],
+    ["iq", "Iraqi Arabic (اللهجة العراقية)", "العراق"],
+    ["sy", "Syrian Arabic (اللهجة الشامية السورية)", "سوريا"],
+    ["lb", "Lebanese Arabic (اللهجة اللبنانية)", "لبنان"],
+    ["jo", "Jordanian Arabic (اللهجة الأردنية)", "الأردن"],
+    ["ps", "Palestinian Arabic (اللهجة الفلسطينية)", "فلسطين"],
+    ["sd", "Sudanese Arabic (اللهجة السودانية)", "السودان"],
+    ["ly", "Libyan Arabic (اللهجة الليبية)", "ليبيا"],
+    ["tn", "Tunisian Arabic (الدارجة التونسية)", "تونس"],
+    ["dz", "Algerian Arabic (الدارجة الجزائرية)", "الجزائر"],
+    ["ma", "Moroccan Arabic (الدارجة المغربية)", "المغرب"],
+    ["mr", "Hassaniya Arabic of Mauritania (الحسانية)", "موريتانيا"],
+    ["so", "the Arabic used in Somalia (simple Modern Standard Arabic)", "الصومال"],
+    ["dj", "the Arabic used in Djibouti (simple Modern Standard Arabic)", "جيبوتي"],
+    ["km", "the Arabic used in Comoros (simple Modern Standard Arabic)", "جزر القمر"],
   ];
   VS.myDialect = () => VS.DIALECTS.find((d) => d[0] === VS.store.settings().dialect) || null;
-  const dialectLabel = (d) => d[0] === "msa" ? d[2] : d[3];
+  /* English display name for a dialect pick: the DIALECTS entry's name field
+     (index 1, e.g. "Egyptian Arabic (العامية المصرية)") with its parenthesised
+     Arabic gloss stripped, capitalised. Derivation only — prompt anchors
+     in this file are untouched. */
+  const dialectNameEn = (d) => {
+    if (!d) return "";
+    const name = String(d[1] || "").replace(/\s*\(.*$/, "").trim();
+    return name ? name.charAt(0).toUpperCase() + name.slice(1) : "";
+  };
   VS.profileSet = () => !!(VS.myLevel() && VS.myDialect());
   const LEVEL_NAMES = { A1: "Beginner", A2: "Elementary", B1: "Intermediate", B2: "Upper-intermediate", C1: "Advanced", C2: "Proficient" };
   /* What "at my level" means, in numbers an AI can count. The level sentence
@@ -115,17 +125,6 @@
         : ". If no true spoken equivalent exists, use the clearest everyday Arabic word people there would understand") +
       ". For THIS meaning only>";
   };
-  /** One instruction for any Arabic explanation (the pairs prompt): the same
-      spoken-vs-fusha rule, without the card template around it. */
-  VS.aiDialectLine = () => {
-    const d = VS.myDialect();
-    if (!d) return "";
-    if (simpleMsa(d)) return " If you explain anything in Arabic, use clear, simple Modern Standard Arabic.";
-    const a = DIALECT_ANCHORS[d[0]];
-    return " If you explain anything in Arabic, use everyday spoken " + d[1] + " as people in " + d[2] +
-      " really speak it (voice-note Arabic, not news fusha)" +
-      (a ? " — spoken anchors: want = " + a.want + ", now = " + a.now + ", very = " + a.very : "") + ".";
-  };
   const dialectCheck = () => {
     const d = VS.myDialect();
     return simpleMsa(d)
@@ -138,7 +137,7 @@
     const d = VS.myDialect();
     return html`<button type="button" class="me-chip ${VS.profileSet() ? "" : "is-unset"}" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile">
       ${VS.profileSet()
-        ? html`<span class="me-chip-level" aria-hidden="true">${VS.myLevel()}</span><span class="me-chip-text">Written for <b>${LEVEL_NAMES[VS.myLevel()] || VS.myLevel()}</b> · <bdi lang="ar" dir="rtl">${dialectLabel(d)}</bdi></span><span class="me-chip-edit">Change</span>`
+        ? html`<span class="me-chip-level" aria-hidden="true">${VS.myLevel()}</span><span class="me-chip-text">Written for <b>${LEVEL_NAMES[VS.myLevel()] || VS.myLevel()}</b> · ${dialectNameEn(d)}</span><span class="me-chip-edit">Change</span>`
         : html`${icon("target", "icon-sm")}<span class="me-chip-text">Choose your level and Arabic first</span><span class="me-chip-edit">Choose</span>`}
     </button>`;
   };
@@ -161,8 +160,8 @@
         <fieldset class="profile-set">
           <legend>Your Arabic <span class="hint">— where you're from; meanings are written in your dialect</span></legend>
           <div class="profile-dialects">
-            ${VS.DIALECTS.map(([v, , place, dia]) => html`<button type="button" data-action="profile-pick" data-name="dialect" data-value="${v}" aria-pressed="${dv === v}" lang="ar" dir="rtl" class="${v === "msa" ? "is-msa" : ""}">
-              <b>${place}</b><small>${dia}</small></button>`)}
+            ${VS.DIALECTS.map((d) => html`<button type="button" data-action="profile-pick" data-name="dialect" data-value="${d[0]}" aria-pressed="${dv === d[0]}" class="${d[0] === "msa" ? "is-msa" : ""}">
+              <b>${dialectNameEn(d)}</b></button>`)}
           </div>
         </fieldset>
         <button class="btn btn-primary profile-done" type="button" data-action="profile-done" ${lv && dv ? "" : VS.raw("disabled")}>${first ? "Start" : "Done"}</button>

@@ -95,7 +95,7 @@
     if (twins.length) {
       const ar = VS.arKey(arabic);
       if (!ar) { VS.toast(`“${twins[0].word}” is already in your library. Add the Arabic meaning of this one to keep another meaning.`); return ""; }
-      // Same meaning, fuzzier than exact: a stem/containment gloss or a
+      // Same meaning, fuzzier than exact: a stem/containment Arabic meaning or a
       // paraphrase of a twin's definition+sense is already here. The
       // definition/type ride along when the caller has them (form/VS.addWord).
       const cand = { word: t, sense: sense || "", arabic: arabic || "", definition: definition || "", type: type || "" };
@@ -138,7 +138,7 @@
         <details class="add-more" ${!auto || filled || st.openDetails ? VS.raw("open") : ""}>
           <summary>${icon("chevron-right", "icon-sm")} More details <span class="hint">(optional)</span></summary>
           <div class="word-form">
-            ${field("arabic", "Arabic meaning", { ar: true, placeholder: "مثلاً: يستغل - يستفيد من" })}
+            ${field("arabic", "Arabic meaning", { ar: true, placeholder: "e.g. exploit, benefit from" })}
             ${field("tags", "Tags", { placeholder: "IELTS, work", list: "tagList" })}
             ${field("context", "The sentence you met it in", { wide: true, long: true, placeholder: "The sentence you saw it in — it's the best reminder there is" })}
             ${field("source", "Where you met it", { placeholder: "A series, a book, an email…" })}
@@ -747,7 +747,7 @@
         saveTextDraft();
         const box = VS.$("#collectPick");
         if (box) box.innerHTML = String(VS.importText.collectPick());
-        VS.importText.glossPicked();
+        VS.importText.definitionPicked();
       });
       // Esc leaves a secondary mode and puts focus back on the door that opened it.
       // It works wherever focus is, unless a sheet or dialog owns the key.
@@ -857,8 +857,8 @@
           const i = e.target.dataset.aiRow;
           if (i != null) {
             st.ai.rows[Number(i)][e.target.dataset.aiK] = e.target.value;
-            // An override was given for the gloss as it stood: any field edit
-            // clears it, so it can never silently carry to a different gloss.
+            // An override was given for the Arabic meaning as it stood: any field edit
+            // clears it, so it can never silently carry to a different Arabic meaning.
             delete st.ai.rows[Number(i)].probableOk;
             VS.importAi.refreshAiReview();
           }
@@ -1010,7 +1010,7 @@
         const box = VS.$("#collectPick");
         if (box) box.innerHTML = String(VS.importText.collectPick());
         saveTextDraft();
-        VS.importText.glossPicked();
+        VS.importText.definitionPicked();
         const again = VS.$(`[data-action="collect-tok"][data-i="${i}"]`);
         if (again) again.focus({ preventScroll: true });
       },
@@ -1018,25 +1018,25 @@
         const c = st.collect;
         const src = VS.$("#collectSource");
         if (src) c.source = src.value.trim();
-        // The gloss fetched for the appointment is the meaning: it keeps a word
+        // The Arabic fetched for the picked word is silent data: it keeps a word
         // already in the library apart from a genuinely different meaning.
         const fresh = VS.importText.pickedPhrases().filter((p) => {
           const twins = VS.words.filter((w) => VS.wordKey(w.word) === VS.wordKey(p.word));
           if (!twins.length) return true;
-          const glossAr = VS.importText.gloss[p.word] || "";
-          if (!VS.arKey(glossAr)) return false;
-          // Gloss + context only (no English definition to veto Tier C with):
+          const pickedAr = VS.importText.pickedArabic(p.word);
+          if (!VS.arKey(pickedAr)) return false;
+          // Arabic + context only (no English definition to veto Tier C with):
           // tiers A–B against the twins are the same meaning already kept.
           // Tier C containment is not trusted here — يفتح vs يفتح حساب is a
-          // genuinely different sense with a contained gloss.
-          const cand = { word: p.word, arabic: glossAr };
+          // genuinely different sense with a contained Arabic meaning.
+          const cand = { word: p.word, arabic: pickedAr };
           return !twins.some((w) => {
-            const tier = typeof VS.meaningTier === "function" ? VS.meaningTier(cand, w) : (VS.arKey(w.arabic) === VS.arKey(glossAr) ? "A" : null);
+            const tier = typeof VS.meaningTier === "function" ? VS.meaningTier(cand, w) : (VS.arKey(w.arabic) === VS.arKey(pickedAr) ? "A" : null);
             return tier === "A" || tier === "B";
           });
         });
         if (!fresh.length) { VS.toast("Those words are already in your library — or their meanings are."); return; }
-        const r = save(fresh.map((p) => ({ word: p.word, arabic: VS.importText.gloss[p.word] || "", context: p.context, source: c.source, tags: [] })));
+        const r = save(fresh.map((p) => ({ word: p.word, arabic: VS.importText.pickedArabic(p.word), context: p.context, source: c.source, tags: [] })));
         c.picked = new Set(); c.text = ""; c.source = "";
         clearTextDraft();
         c.done = `Added ${VS.plural(r.added.length, "word")}, each with its sentence.`;

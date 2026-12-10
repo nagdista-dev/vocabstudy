@@ -106,11 +106,10 @@
   --text-xl:  1.5rem;      /* 24px */
   --text-2xl: 1.875rem;    /* 30px: page titles on phones */
   --text-3xl: clamp(2rem, 1.4rem + 2.6vw, 3rem);
-  /* The word being learned, and its Arabic prompt: ONE size on every study
-     face (Learn, Recall, Quiz, Spell, Speak, Use it). Before this each
-     activity invented its own clamp and the same word changed size. */
+  /* The word being learned: ONE size on every study face (Learn, Recall,
+     Quiz, Spell, Speak, Use it). Before this each activity invented its
+     own clamp and the same word changed size. */
   --text-word:    clamp(2rem, 1.4rem + 3vw, 3.3rem);
-  --text-word-ar: clamp(1.75rem, 1.3rem + 2vw, 2.5rem);
 
   /* Space — 4px grid */
   --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px;

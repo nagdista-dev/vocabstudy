@@ -9,8 +9,8 @@
 ## What it is
 
 VOLISH is a free, open-source English vocabulary workspace for Arabic
-speakers. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). The learner adds a word they actually met, and the app provides the
-Arabic meaning, an English definition, a real example and pronunciation. The
+speakers. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). The learner adds a word they actually met, and the app provides an
+English definition, a real example and pronunciation, and fills and stores the Arabic meaning for the Library word card's "In Arabic" field. The
 learner writes a sentence from their own life, then recalls the word on spaced
 days.
 
@@ -42,20 +42,22 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Backup | One JSON file; restore by merge or replace; CSV export; QR device transfer. |
 | Themes | Light, Night or Auto; nine accents; three text sizes. |
 | Community | A WhatsApp group for updates and app talk: https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT |
-| Arabic support | Arabic meanings and 112 hand-written usage traps for Arabic speakers. |
+| Arabic support | 112 hand-written usage traps for mistakes Arabic speakers make (explained in English in the app); the Arabic meaning is filled and stored and shown in the Library word card's "In Arabic" field. |
 | Word frequency | Every word is graded from Top 1,000 to Rare using a 30,000-word frequency list (wordfreq, CC BY-SA 4.0). |
-| Interface language | English, by design; Arabic appears in meanings and explanations. |
+| Interface language | English immersion, by design; the Arabic meaning appears only in the Library word card's "In Arabic" field. |
 | Ready-made word lists | No 1,000-word list or graded course. On first open the app offers five starter words for the chosen level so the method can be tried; they can be removed, and after that the learner adds every word. |
 | Licence | MIT. The source is public. |
 
 ## What makes it different
 
-- **Arabic-first explanations.** The meaning is in Arabic, and the app
+- **English immersion, with traps for Arabic speakers.** Learning is in
+  English — definitions, examples and mistake explanations — and the app
   explains mistakes Arabic speakers make with the word: `depend on` (not
   `depend of`), `borrow` vs `lend`, `actually` ≠ "currently", `advice`
   uncountable, and common collocations.
-- **Active recall.** The app asks the learner to produce the word from the
-  meaning or from a sentence with a gap. It does not ask "do you know it?".
+- **Active recall.** The app asks the learner to produce the word from their
+  own sentence, a sentence with a gap, or the English definition. It does not
+  ask "do you know it?".
 - **A wallet, not just a review queue.** A word met at the wrong moment can be
   saved with its sentence and filed for later. Nothing is scheduled until the
   learner chooses.
@@ -87,7 +89,8 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 ## How it compares
 
 VOLISH is not a replacement for Anki, Memrise, Quizlet, Duolingo or
-LanGeek. It is an Arabic-first word notebook for the words a learner meets.
+LanGeek. It is an English-immersion word notebook for Arabic speakers, built
+for the words a learner meets.
 Anki is more powerful and customizable; Memrise and LanGeek offer ready-made
 courses; Quizlet is built around class sets; Duolingo is built around a daily
 habit. The full comparison, with a disclosure that the author makes

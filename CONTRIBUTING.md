@@ -32,6 +32,10 @@ Then test the screens you changed at phone width (375px) and desktop width.
   `check.py` fails if a view re-implements escaping, shuffling or storage.
 - **Design tokens only.** Colours, sizes and fonts come from
   `assets/css/tokens.css`.
+- **English immersion is the product:** render definitions in English
+  everywhere; the Arabic meaning appears only in the Library word card's
+  "In Arabic" field (`docs/PRODUCT.md` Principle 4). `tools/check.py`
+  enforces it.
 - **Comments explain why.** Names explain what.
 - **The learner comes first.** Every change should make studying clearer,
   calmer or more effective — see `docs/DESIGN.md`.
@@ -43,7 +47,7 @@ yet. Add one to `assets/js/core/usage-traps.js`:
 
 ```js
 ["depend|dependent", "prep", "It depends of the weather.", "It depends on the weather.",
-  "Always depend on — «يعتمد على» is on, never of, from or at.", "\\bdepend\\w*\\s+(?:of|from|at)\\b"],
+  "Always depend on — it takes on, never of, from or at.", "\\bdepend\\w*\\s+(?:of|from|at)\\b"],
 ```
 
 keys · kind (prep, mix, meaning, count, with, grammar) · what learners say ·
@@ -57,7 +61,8 @@ wrong sentence, miss your right one, and leave everyday good English alone.
 - New print layouts (see `views/print.js`)
 - More sound traps for Arabic speakers (see `core/sound-traps.js`)
 - Other language pairs (only `arabic` would change — a `meaning` field is a
-  good first refactor)
+  good first refactor; the one-place display rule in `docs/PRODUCT.md`
+  Principle 4 would apply to any successor meaning field)
 
 Read `docs/ARCHITECTURE.md` for how the app boots and routes, and
 `docs/LEARN.md` for a guided tour of the code.

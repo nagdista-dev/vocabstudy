@@ -1,12 +1,12 @@
-/* views/match.js — pair English words with their Arabic meanings.
-   Two columns (English left, Arabic right) read more clearly than a
+/* views/match.js — pair English words with their English definitions.
+   Two columns (English left, definitions right) read more clearly than a
    shuffled grid. The clock starts on your first tap; every wrong pair
    counts as a miss for that word's recall schedule. No running clock is
    shown: time pressure fights a calm study tool, and the time appears
    in the results instead.
 
    A miss is a mini-lesson, not a shake-and-vanish (the Quiz rule): the
-   two tiles stay marked, and the status line says the right meaning and
+   two tiles stay marked, and the status line says the right definition and
    what was chosen, until the next tap. A match gets its moment — the
    pair settles, then the board turns — so the last pair of a board is
    confirmed before it leaves, and keyboard focus lands on the next
@@ -24,15 +24,15 @@
   const PAIRS = 6;
   const BOARDS = 3;
 
-  let s = null;  // { scope, boards, board, en, ar, pick: {en, ar}, matched:Set, misses, missed:Set,
-                 //   wrongPair: {en, ar}|null, lastCorrect: {en, ar}|null, lastMatch, boardDone,
+  let s = null;  // { scope, boards, board, en, meaning, pick: {en, meaning}, matched:Set, misses, missed:Set,
+                 //   wrongPair: {en, meaning}|null, lastCorrect: {en, meaning}|null, lastMatch, boardDone,
                  //   start, elapsed, timers…, focusSide, _bank, _sig, _at, _gen }
 
   /* Session snapshots are ids and scalars only (core/sessions.js owns
      the store); start() rebuilds word objects from VS.byId. Deep
      validation runs before a single restored board renders: a missing
-     or Arabic-less board word invalidates the whole record, and the
-     current board's en/ar orders must be permutations of it, while
+     or definition-less board word invalidates the whole record, and the
+     current board's en/meaning orders must be permutations of it, while
      the id sets only ever feed counters and tile states, so stale ids
      there are pruned. The clock banks at every save (elapsedMs): a
      restore re-arms `start` on the first pick, so time away between
@@ -59,9 +59,15 @@
     return true;
   }
   function boardPair(v, allowed) {
-    if (!plainObj(v) || !allowed.has(v.en) || !allowed.has(v.ar)) return null;
-    return { en: v.en, ar: v.ar };
+    // Legacy snapshot compat: pre-rename records stored the second id as `ar`.
+    // (All `ar`-named fallbacks in this file: drop once pre-2026-12-10 snapshots age out.)
+    const meaning = plainObj(v) ? (v.meaning !== undefined ? v.meaning : v.ar) : undefined;
+    if (!plainObj(v) || !allowed.has(v.en) || !allowed.has(meaning)) return null;
+    return { en: v.en, meaning };
   }
+  /* Status/SR lines use the shared VS.ui.shortDef one-liner (the tiles
+     carry the full definition). */
+  const shortDef = (t) => VS.ui.shortDef(t);
   function elapsedNow() {
     return ((s && s._bank) || 0) + (s && s.start ? Date.now() - s.start : 0);
   }
@@ -71,13 +77,13 @@
       boards: s.boards.map((b) => b.map((w) => w.id)),
       board: s.board,
       enIds: s.en.map((w) => w.id),
-      arIds: s.ar.map((w) => w.id),
+      meaningIds: s.meaning.map((w) => w.id),
       matchedIds: [...s.matched],
-      pick: { en: s.pick.en || null, ar: s.pick.ar || null },
+      pick: { en: s.pick.en || null, meaning: s.pick.meaning || null },
       misses: s.misses,
       missedIds: [...s.missed],
-      wrongPair: s.wrongPair ? { en: s.wrongPair.en, ar: s.wrongPair.ar } : null,
-      lastCorrect: s.lastCorrect ? { en: s.lastCorrect.en, ar: s.lastCorrect.ar } : null,
+      wrongPair: s.wrongPair ? { en: s.wrongPair.en, meaning: s.wrongPair.meaning } : null,
+      lastCorrect: s.lastCorrect ? { en: s.lastCorrect.en, meaning: s.lastCorrect.meaning } : null,
       elapsedMs: Math.min(864e5, Math.max(0, elapsedNow())),
     };
   }
@@ -106,8 +112,8 @@
       // Duplicates across boards are playable and stay allowed.
       if (new Set(b).size !== b.length) return null;
       // Board eligibility (start's deal filter): a word gone, or its
-      // Arabic edited away since the deal, invalidates the record.
-      for (const id of b) if (typeof id !== "string" || !wordExists(id) || !VS.byId[id].arabic) return null;
+      // definition edited away since the deal, invalidates the record.
+      for (const id of b) if (typeof id !== "string" || !wordExists(id) || !VS.byId[id].definition) return null;
     }
     const board = clampInt(rec.board, 0, rec.boards.length, 0);
     const elapsedMs = typeof rec.elapsedMs === "number" && isFinite(rec.elapsedMs)
@@ -124,28 +130,34 @@
       focusSide: null, start: 0, elapsed: elapsedMs, _bank: elapsedMs,
       settleTimer: null, boardTimer: null, _sig: sig, _at: rec.at, _gen: VS.sessions ? VS.sessions.generation() : 0,
     };
+    // Legacy snapshot compat: pre-rename records used `arIds` / `pick.ar`
+    // (and `ar` in the pair objects, handled by boardPair above). The
+    // sessions envelope version (v:1 in core/sessions.js) gates only the
+    // envelope, so both shapes restore under it — no version bump.
+    const meaningIds = rec.meaningIds ?? rec.arIds;
     if (board >= rec.boards.length) {
       // Finished: the summary renders from board >= boards.length, so
       // the stored board orders only need to be plausible, never exact.
       const lastIds = rec.boards[rec.boards.length - 1];
       const byIds = (ids) => (isPermutation(ids, lastIds) ? ids : lastIds).map((id) => VS.byId[id]);
       return Object.assign(base, {
-        en: byIds(rec.enIds), ar: byIds(rec.arIds),
-        pick: { en: null, ar: null },
+        en: byIds(rec.enIds), meaning: byIds(meaningIds),
+        pick: { en: null, meaning: null },
         matched: new Set(lastIds),
         focusSide: "primary",
       });
     }
     const curIds = rec.boards[board];
-    if (!isPermutation(rec.enIds, curIds) || !isPermutation(rec.arIds, curIds)) return null;
+    if (!isPermutation(rec.enIds, curIds) || !isPermutation(meaningIds, curIds)) return null;
     const curSet = new Set(curIds);
     const matched = prunedIdSet(rec.matchedIds, curSet);
     const pick = plainObj(rec.pick) ? rec.pick : {};
+    const pickMeaning = pick.meaning ?? pick.ar;   // legacy snapshot compat: `pick.ar`
     return Object.assign(base, {
       en: rec.enIds.map((id) => VS.byId[id]),
-      ar: rec.arIds.map((id) => VS.byId[id]),
+      meaning: meaningIds.map((id) => VS.byId[id]),
       matched,
-      pick: { en: curSet.has(pick.en) ? pick.en : null, ar: curSet.has(pick.ar) ? pick.ar : null },
+      pick: { en: curSet.has(pick.en) ? pick.en : null, meaning: curSet.has(pickMeaning) ? pickMeaning : null },
       wrongPair: boardPair(rec.wrongPair, curSet),
       lastCorrect: boardPair(rec.lastCorrect, curSet),
       // A kill inside the 950 ms board turn froze boardDone=true:
@@ -158,8 +170,8 @@
   function deal() {
     const words = s.boards[s.board];
     s.en = VS.shuffle(words);
-    s.ar = VS.shuffle(words);
-    s.pick = { en: null, ar: null };
+    s.meaning = VS.shuffle(words);
+    s.pick = { en: null, meaning: null };
     s.matched = new Set();
     s.wrongPair = null;
     s.lastCorrect = null;
@@ -195,8 +207,8 @@
 
   function tileLabel(w, side, state) {
     const sense = VS.ui.senseOf(w);
-    const name = side === "ar"
-      ? w.arabic + ", Arabic meaning"
+    const name = side === "meaning"
+      ? w.definition + ", definition"
       : VS.cap(w.word) + (sense ? " (" + sense.toLowerCase().replace(/\bi\b/g, "I") + ")" : "") + ", English word";
     return name + (state === "done" ? ", matched" : state === "on" ? ", selected" : "");
   }
@@ -211,7 +223,7 @@
     return html`
       <button class="tile tile-${side} ${done ? "is-done" : ""} ${fresh ? "just-matched" : ""} ${on ? "is-on" : ""} ${wrong ? "is-wrong" : ""}" type="button" data-action="pick" data-side="${side}" data-id="${w.id}"
               ${done ? "disabled" : ""} ${done ? "" : html`aria-pressed="${on}"`} aria-label="${tileLabel(w, side, state)}">
-        ${side === "ar" ? html`<span class="tile-text"><span class="tile-artext" lang="ar" dir="rtl">${w.arabic}</span></span>`
+        ${side === "meaning" ? html`<span class="tile-text"><span class="tile-deftext" lang="en">${w.definition}</span></span>`
                         : html`<span class="tile-text"><span class="tile-word" lang="en">${VS.cap(w.word)}</span>${VS.ui.senseOf(w) ? html`<span class="tile-sense">${VS.ui.senseOf(w).toLowerCase().replace(/\bi\b/g, "I")}</span>` : ""}</span>`}
         <span class="tile-mark" aria-hidden="true">${mark}</span>
       </button>`;
@@ -235,22 +247,22 @@
         <span><b>Board finished</b> — all ${s.en.length} pairs matched.</span>`;
     }
     if (s.wrongPair) {
-      const en = VS.byId[s.wrongPair.en], ar = VS.byId[s.wrongPair.ar];
-      if (en && ar) return html`<span class="match-status-icon is-bad">${icon("x", "icon-sm")}</span>
-        <span><b class="match-status-bad">Not a pair.</b> <span lang="en">${VS.cap(en.word)}</span> means <bdi lang="ar" dir="rtl">${en.arabic}</bdi> — you chose <bdi lang="ar" dir="rtl">${ar.arabic}</bdi>.</span>`;
+      const en = VS.byId[s.wrongPair.en], other = VS.byId[s.wrongPair.meaning];
+      if (en && other) return html`<span class="match-status-icon is-bad">${icon("x", "icon-sm")}</span>
+        <span><b class="match-status-bad">Not a pair.</b> <b lang="en">${VS.cap(en.word)}</b> — ${shortDef(en.definition)}. You chose <b lang="en">${VS.cap(other.word)}</b> — ${shortDef(other.definition)}.</span>`;
     }
     if (s.lastCorrect) {
       const en = VS.byId[s.lastCorrect.en];
       if (en) return html`<span class="match-status-icon is-good">${icon("check", "icon-sm")}</span>
-        <span><b>Correct.</b> <span lang="en">${VS.cap(en.word)}</span> means <bdi lang="ar" dir="rtl">${en.arabic}</bdi>.</span>`;
+        <span><b>Correct.</b> <b lang="en">${VS.cap(en.word)}</b> — ${en.definition}</span>`;
     }
     if (s.pick.en) {
       const en = VS.byId[s.pick.en];
       if (en) return html`<span><b><span lang="en">${VS.cap(en.word)}</span></b> — now tap its meaning.</span>`;
     }
-    if (s.pick.ar) {
-      const ar = VS.byId[s.pick.ar];
-      if (ar) return html`<span><bdi lang="ar" dir="rtl">${ar.arabic}</bdi> — now tap its English word.</span>`;
+    if (s.pick.meaning) {
+      const picked = VS.byId[s.pick.meaning];
+      if (picked) return html`<span><span lang="en">${shortDef(picked.definition)}</span> — now tap its English word.</span>`;
     }
     return html`<span>Tap a word, then its meaning.</span>`;
   }
@@ -316,8 +328,8 @@
         }
       }
       // (3) A fresh deal, exactly as before sessions existed.
-      // Pairs need both sides: a word still waiting for its Arabic sits this one out.
-      const words = scope ? VS.sessionWords(scope.words.filter((w) => w.arabic), PAIRS * BOARDS) : [];
+      // Pairs need both sides: a word still waiting for its English definition sits this one out.
+      const words = scope ? VS.sessionWords(scope.words.filter((w) => w.definition), PAIRS * BOARDS) : [];
       const boards = [];
       for (let i = 0; i + 2 <= words.length && boards.length < BOARDS; i += PAIRS) boards.push(words.slice(i, i + PAIRS));
       s = { scope, boards, board: 0, misses: 0, missed: new Set(), start: 0, elapsed: 0,
@@ -381,7 +393,7 @@
     },
 
     render() {
-      if (!s.scope || !s.boards.length) return VS.ui.emptyActivity("#/", "Match needs at least two words with their Arabic meaning.");
+      if (!s.scope || !s.boards.length) return VS.ui.emptyActivity("#/", "Match needs at least two words with an English definition.");
       if (s.board >= s.boards.length) return html`<div class="activity">${finish()}</div>`;
       const total = s.en.length;
       const boardFresh = !!s.boardFresh;
@@ -400,11 +412,11 @@
               </div>
               <div class="match-cols-head" aria-hidden="true">
                 <span>English</span>
-                <span>Meaning · <span lang="ar">المعنى</span></span>
+                <span>Meaning</span>
               </div>
               <div class="match-grid" style="--match-rows:${total}">
                 <div class="match-col" role="group" aria-label="English words">${s.en.map((w) => tile(w, "en"))}</div>
-                <div class="match-col" role="group" aria-label="Arabic meanings">${s.ar.map((w) => tile(w, "ar"))}</div>
+                <div class="match-col" role="group" aria-label="Definitions">${s.meaning.map((w) => tile(w, "meaning"))}</div>
               </div>
             </section>
           </div>
@@ -426,16 +438,16 @@
         if (side === "en" && s.pick.en) VS.speech.auto(VS.byId[s.pick.en].word);
 
         let say = "";
-        if (s.pick.en && s.pick.ar) {
+        if (s.pick.en && s.pick.meaning) {
           const word = VS.byId[s.pick.en];
-          if (s.pick.en === s.pick.ar) {
+          if (s.pick.en === s.pick.meaning) {
             s.matched.add(s.pick.en);
             VS.sfx.play("pop");
             s.lastMatch = s.pick.en;
-            s.lastCorrect = { en: s.pick.en, ar: s.pick.ar };
+            s.lastCorrect = { en: s.pick.en, meaning: s.pick.meaning };
             s.focusSide = side;
             if (!s.missed.has(word.id)) VS.store.grade(word.id, "good");
-            say = "Correct — " + VS.cap(word.word) + " matched. " + s.matched.size + " of " + s.en.length + " pairs.";
+            say = "Correct — " + VS.cap(word.word) + " means: " + shortDef(word.definition) + ". " + s.matched.size + " of " + s.en.length + " pairs.";
             if (s.matched.size === s.en.length) {
               /* Let the finished board be seen before it turns. */
               s.boardDone = true;
@@ -457,12 +469,13 @@
             s.misses++;
             VS.sfx.play("wrong");
             if (!s.missed.has(word.id)) { s.missed.add(word.id); VS.store.grade(word.id, "again"); }
-            s.wrongPair = { en: s.pick.en, ar: s.pick.ar };
+            s.wrongPair = { en: s.pick.en, meaning: s.pick.meaning };
             s.focusSide = null;
-            const ar = VS.byId[s.pick.ar];
-            say = "Not quite. " + VS.cap(word.word) + " means " + word.arabic + ". You chose " + (ar ? ar.arabic : "") + ".";
+            const chosen = VS.byId[s.pick.meaning];
+            // SR wrong-pair line: short definitions for both words (see shortDef).
+            say = "Not quite. " + VS.cap(word.word) + " means: " + shortDef(word.definition) + ". You chose " + (chosen ? VS.cap(chosen.word) : "") + ", which means: " + shortDef(chosen && chosen.definition) + ".";
           }
-          s.pick = { en: null, ar: null };
+          s.pick = { en: null, meaning: null };
         }
         saveMatch(true);   // every tap, before the render: a kill cannot undo a grade, a pick or the board turn
         VS.app.render();

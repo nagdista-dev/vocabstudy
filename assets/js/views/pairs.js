@@ -120,24 +120,23 @@
     return VS.parsePairAnswer(st.answer, a, b);
   }
 
-  /** The prompt is built from the two words, the learner's level and the
-      Arabic they chose. It asks for one fixed label per line so the answer can
-      be read back; the code block keeps the copy in one tap. */
+  /** The prompt is built from the two words and the learner's level, and asks
+      for every field in simple English. It asks for one fixed label per line so
+      the answer can be read back; the code block keeps the copy in one tap. */
   function promptNow() {
     const [a, b] = words();
     const one = a || "<first word>";
     const two = b || "<second word>";
-    /* Same learner line and spoken-dialect rule as every other prompt
-       (core/ai-prompt.js): the level caps ride inside the example lines, and
-       any Arabic explanation must sound like the learner, not a newsreader. */
-    const arabic = VS.aiDialectLine ? VS.aiDialectLine() : "";
+    /* Same learner line as every other prompt (core/ai-prompt.js): the level
+       caps ride inside the example lines, and every field — difference, trap
+       and memory hook included — is written in simple English. */
     const profile = VS.levelProfile ? VS.levelProfile() : null;
     const exMax = profile ? profile.exMax : 14;
     return [
       (VS.aiLearnerLine ? VS.aiLearnerLine() : "I'm an Arabic speaker learning English.") +
-        " I keep mixing up the words “" + one + "” and “" + two + "”. Explain the difference so I stop confusing them." + arabic,
+        " I keep mixing up the words “" + one + "” and “" + two + "”. Explain the difference so I stop confusing them.",
       "",
-      "The first word is “" + one + "”; the second is “" + two + "”. Write in simple English I can understand, at my level. Reply with exactly these nine lines, one per line, inside one markdown code block:",
+      "The first word is “" + one + "”; the second is “" + two + "”. Write in simple English I can understand, at my level. Write every field — difference, trap and memory hook included — in simple English. Reply with exactly these nine lines, one per line, inside one markdown code block:",
       "",
       "difference: <the difference in one sentence>",
       "first_when: <when to use the first word>",

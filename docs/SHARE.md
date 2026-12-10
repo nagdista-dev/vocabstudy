@@ -14,7 +14,7 @@
 | Anyone, one word | "look at this word" | Share from the word's own page, one tap |
 | The friend who receives | see before adding, skip what they know, keep some for later | a preview, "already yours" marked, Add / Save for later, a tag, Learn now |
 | A friend with no app yet | it must just work | the link opens the app with the words first; nothing to install |
-| A friend in another country | Arabic in their own dialect | "Use their Arabic" on by default, off → auto-fill writes it |
+| A friend in another country | Arabic in their own dialect, for their word card | "Keep Arabic meanings for your word cards" on by default (Arabic travels as link data; previews show English definitions), off → auto-fill writes it |
 
 ## Rules it keeps
 
@@ -34,8 +34,10 @@
 - payload = base64url( deflate-raw( JSON ) ), JSON
   `{ v: 1, t: title, f: from, m: note, k: fields, w: [[word, …fields], …] }`
   — rows of values, not objects, so 40 words stay a few KB.
-- Fields chosen by the sender (`k`): `a` Arabic, `d` definition, `e` example,
-  `p` part of speech, `l` level, `i` IPA, `c` where you met it. "Words only"
+- Fields chosen by the sender (`k`): `a` Arabic (data for the recipient's
+  Library word card; it is not shown in previews, the readable message or
+  the CSV), `d` definition, `e` example, `p` part of speech, `l` level,
+  `i` IPA, `c` where you met it. "Words only"
   sends just the words — the shortest link; the friend's app fills them in.
 - Budget: up to 200 words. Over ~6,000 characters the page says some chat
   apps may cut it and offers "Words only" or a file. A QR is offered while
@@ -50,8 +52,9 @@
    a checkbox; Select all / None; "12 of 40 chosen".
 2. **Say what it is** (optional). A title (prefilled from the tag), your name
    (remembered on this device) and a short note.
-3. **What goes.** Arabic ✓ · Definition and example ✓ · Part of speech,
-   level and IPA ✓ · Where I met it ☐ · or **Words only**.
+3. **What goes.** Arabic meaning for their word card ✓ (link data only;
+   not in the message, CSV or previews) · Definition and example ✓ ·
+   Part of speech, level and IPA ✓ · Where I met it ☐ · or **Words only**.
 4. **Send.** Share… (the phone's own share sheet: WhatsApp, Telegram, Mail),
    Copy link, Copy as a message (a readable list + the link), QR code, and
    Download a file (CSV, opens in Backup & export → Import words).
@@ -64,9 +67,10 @@ words" that brings you to it.
 
 - Who sent it, the title and the note, the count ("18 words · 3 already yours").
 - The list with checkboxes (already-yours rows are marked and unticked):
-  each word with its Arabic, definition and example — the same row anatomy as
+  each word with its English definition and example — the same row anatomy as
   the library.
-- Options: a tag (the title, so the list stays together) and "Use their Arabic".
+- Options: a tag (the title, so the list stays together) and "Keep Arabic
+  meanings for your word cards" (a data choice for the Library card).
 - `Add N to my words` (primary) and `Save N for later` (to the wallet's
   **Shared** folder).
 - After adding: the words are in the library; `Learn them now` opens

@@ -3,8 +3,8 @@
    `Card image` in the word card opens `#/image?id=…`, a real screen with a
    large preview and room for more than two choices. The card is still the
    Study Desk's paper note, not a poster: a warm sheet with a torn edge,
-   the headword written in Instrument Serif, the Arabic in Aref Ruqaa, and
-   Caveat only where a person would actually write by hand. The one colour
+   the headword written in Instrument Serif, and Caveat only where a
+   person would actually write by hand. The one colour
    is the highlighter mark under the word (or ink blue, if the learner
    picks it); the logo and the QR keep the app's own blue and ink.
 
@@ -13,10 +13,10 @@
    is painted again at 2× (2160px wide) so it survives a feed, a print or
    a projector.
 
-   Every block is measured before it is painted, so a long word, long
-   Arabic, a long definition or a missing field never crosses another.
-   Only dictionary fields appear on the image: word, sense, IPA, type,
-   level, Arabic, definition, example. Never context, notes, tags, memory,
+   Every block is measured before it is painted, so a long word, a long
+   definition or a missing field never crosses another. Only dictionary
+   fields appear on the image: word, sense, IPA, type, level, definition,
+   example. Never context, notes, tags, memory,
 /* Split note (2026-12-09): measuring lives in word-image-measure.js
    (VS.wordImageLayout) and painting in word-image-draw.js
    (VS.wordImageDraw.paint); this file keeps the data link, the studio
@@ -29,6 +29,8 @@
 
   VS.wordImageData = function (w) {
     const ipa = VS.wordImageLayout.clip(VS.ipaText(w), 80);
+    /* `arabic` rides in this object only for the QR/link payload
+       (makeLink below); the layout and the picture never read it. */
     const data = {
       word: VS.wordImageLayout.clip(w.word, 80),
       sense: VS.wordImageLayout.clip(w.sense, 60),
@@ -41,7 +43,7 @@
     };
     /* A word saved with only a short sense still deserves a real card.
        Promote the sense to the body instead of sharing a blank page. */
-    if (!data.arabic && !data.definition && !data.example && data.sense) {
+    if (!data.definition && !data.example && data.sense) {
       data.definition = data.sense;
       data.sense = "";
     }
@@ -56,9 +58,10 @@
 
   async function makeLink(data) {
     /* The QR opens the word ready to add. It carries the whole
-       dictionary entry, including the example: a learner who scans it
-       gets the same page the picture shows. The share encoder clips
-       each field at its own generous limit, never mid-word here. */
+       dictionary entry, including the example and `arabic` as data for
+       the recipient's word card — the picture itself never draws the
+       Arabic. The share encoder clips each field at its own generous
+       limit, never mid-word here. */
     const word = {
       word: data.word,
       sense: data.sense,
@@ -104,7 +107,6 @@
 
   function fontsReady() {
     if (fonts) return fonts;
-    const arabic = "مرحبا بالعالم";
     const ipa = "əˈraɪv ʃ θ ð ŋ";
     const list = [
       ["400 100px 'Instrument Serif'", "Early serendipity"],
@@ -118,9 +120,6 @@
       ["600 100px 'Caveat'", "Keep this word."],
       ["400 100px 'Atkinson Hyperlegible Next'", "VOLISH"],
       ["600 100px 'Atkinson Hyperlegible Next'", "VOLISH"],
-      ["400 100px 'Aref Ruqaa'", arabic],
-      ["500 100px 'IBM Plex Sans Arabic'", arabic],
-      ["400 100px 'IBM Plex Sans Arabic'", arabic],
     ];
     fonts = Promise.all([document.fonts.ready].concat(list.map(([face, text]) => document.fonts.load(face, text).catch(() => null))));
     return fonts;
@@ -585,7 +584,7 @@
                     <span class="studio-sheet-stamp"></span>
                   </div>
                   <p>Writing the note…</p>
-                  <span>Setting the type, the Arabic and the stamp</span>
+                  <span>Setting the type and the stamp</span>
                 </div>
               </div>
               <div class="studio-error" data-studio-error>

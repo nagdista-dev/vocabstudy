@@ -77,7 +77,7 @@
     };
     if (n.key === "learn") return {
       markup: html`<mark class="mark">${VS.plural(n.count, "new word")}</mark> to learn.`,
-      line: "Meet each one once: meaning, Arabic, example and sound.",
+      line: "Meet each one once: meaning, example and sound.",
     };
     return {
       markup: html`Make today's words stick.`,

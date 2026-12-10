@@ -219,21 +219,11 @@ html.word-card-open body { overflow: hidden; }
   border-top: 1px solid var(--line);
 }
 .word-card-sec-title {
-  display: flex; align-items: baseline; gap: 0;
+  display: flex; align-items: baseline; gap: 0; min-width: 0;
   margin: 0;
   font-family: var(--font-body); font-size: var(--text-lg); font-weight: 600;
   line-height: 1.30;
   letter-spacing: .005em; color: var(--ink);
-}
-.word-card-sec-en { min-width: 0; }
-.word-card-sec-en::after {
-  content: "·"; margin-inline: 10px;
-  color: var(--line-strong); font-weight: 400;
-}
-/* The same chapter, named again in Arabic: a small bilingual margin. */
-.word-card-sec-ar {
-  font-family: var(--font-arabic); font-size: calc(var(--text-sm) * var(--arabic-scale)); font-weight: 500;
-  line-height: 1.7; letter-spacing: 0; color: var(--ink-3);
 }
 .word-card-sec .word-check { margin: 0; }
 
@@ -395,11 +385,6 @@ html.word-card-open body { overflow: hidden; }
 .word-card-note .note-label .icon {
   width: 16px; height: 16px; padding: 0; border-radius: 0;
   background: none; color: var(--ink-3);
-}
-.note-ar {
-  font-family: var(--font-arabic); font-size: calc(var(--text-xs) * var(--arabic-scale)); font-weight: 500;
-  line-height: 1.7; letter-spacing: 0;
-  color: var(--ink-3);
 }
 /* Writing on the page: one ruled line, not a grey field inside a card. */
 .word-card-note textarea {

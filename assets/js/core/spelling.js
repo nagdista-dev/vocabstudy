@@ -179,23 +179,23 @@
   /* ── Arabic in the add box: find the English word ──────────────
      A learner often knows the word in Arabic and wants the English one
      («تحدي» → challenge). The app's interface stays English and the word
-     saved is English — Arabic is only the way in. Google's translation
-     comes first; its dictionary adds a few more, each with the Arabic it
-     means, so the learner can tell "plane" from "pilot" (طيار) or see that
-     «حالياً» is currently, not actually. Only the Arabic text is sent. */
+     saved is English — Arabic is only the way in, and the learner's own
+     typed text stays in the heading as their echo. Google's translation
+     comes first; its dictionary adds a few more English words. Only the
+     Arabic text is sent. */
   const ARTICLE = /^(?:a|an|the|to)\s+/i;
   async function english(text) {
     const data = await VS.google.json({ sl: "ar", tl: "en", dt: ["t", "bd"], q: text }, 6000);
     const out = [];
-    const add = (word, hint) => {
+    const add = (word) => {
       const w = String(word || "").replace(/[.!?]+$/, "").trim().replace(ARTICLE, "");
       if (!w || /[^A-Za-z' -]/.test(w) || w.split(/\s+/).length > 4) return;
       const lw = w.charAt(0) === w.charAt(0).toUpperCase() && w.slice(1) === w.slice(1).toLowerCase() ? w.toLowerCase() : w;
-      if (!out.some((o) => o.word.toLowerCase() === lw.toLowerCase())) out.push({ word: lw, hint: hint || "" });
+      if (!out.some((o) => o.word.toLowerCase() === lw.toLowerCase())) out.push({ word: lw });
     };
-    add((data.sentences || []).map((x) => x.trans || "").join(""), "");
+    add((data.sentences || []).map((x) => x.trans || "").join(""));
     (data.dict || []).forEach((d) => (d.entry || []).forEach((e) => {
-      if ((e.score || 0) >= 0.001) add(e.word, (e.reverse_translation || []).slice(0, 3).join("، "));
+      if ((e.score || 0) >= 0.001) add(e.word);
     }));
     return out.slice(0, 4);
   }
@@ -220,7 +220,7 @@
     const keys = VS.fromArabicKeys(ar);
     const typo = /^[a-z' -]{3,}$/i.test(keys) && keys.split(/\s+/).every((t) => known(t)) ? keys : "";
     try { list = await english(ar); } catch (e) { failed = !typo; } finally { checking = ""; }
-    if (typo) list = [{ word: typo, hint: "", keys: true }].concat(list.filter((o) => o.word.toLowerCase() !== typo.toLowerCase()));
+    if (typo) list = [{ word: typo, keys: true }].concat(list.filter((o) => o.word.toLowerCase() !== typo.toLowerCase()));
     if (failed) {
       VS.toast(VS.google.status() === "paused"
         ? "The translation service is busy. Try again in a few minutes — or type the word in English."
@@ -246,7 +246,7 @@
         </div>
         <div class="ar-pick-list">
           ${list.map((o, i) => html`<button class="ar-pick-opt ${i ? "" : "is-first"}" type="button" data-pick="${i}">
-            <b>${o.word}</b>${o.keys ? html`<small class="ar-pick-have">Your keyboard was in Arabic</small>` : ""}${VS.findWord(o.word) ? html`<small class="ar-pick-have">In your library</small>` : ""}${o.hint ? html`<bdi lang="ar" dir="rtl">${o.hint}</bdi>` : ""}</button>`)}
+            <b>${o.word}</b>${o.keys ? html`<small class="ar-pick-have">Your keyboard was in Arabic</small>` : ""}${VS.findWord(o.word) ? html`<small class="ar-pick-have">In your library</small>` : ""}</button>`)}
         </div>
         <p class="hint">Not here? Close this and type it in English.</p>`);
       const back = document.activeElement;

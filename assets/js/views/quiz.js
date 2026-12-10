@@ -1,9 +1,9 @@
 /* views/quiz.js — a round of mixed multiple-choice questions (Settings → Round size).
    Four question types test the word from different sides:
      meaning  → pick the word for a definition
-     arabic   → pick the English word for the Arabic
-     english  → pick the Arabic for the English word
+     wordmean → pick the definition for the English word
      gap      → pick the word missing from its example sentence
+     listen   → hear the word, pick its definition
    After every answer the full word is shown, so a mistake becomes a
    mini-lesson instead of just a red mark.
 
@@ -16,12 +16,11 @@
 (function () {
   "use strict";
   const { html, icon } = VS;
-    // "listen" needs the browser's voices; without them it falls back to "english".
-  const TYPES = ["meaning", "arabic", "english", "gap", "listen"];
+    // "listen" needs the browser's voices; without them it falls back to "wordmean".
+  const TYPES = ["meaning", "wordmean", "gap", "listen"];
   const LABELS = {
     meaning: "Which word matches this meaning?",
-    arabic: "Which English word means…",
-    english: "What does this word mean in Arabic?",
+    wordmean: "What does this word mean?",
     gap: "Which word completes the sentence?",
     listen: "Listen. What does this word mean?",
   };
@@ -79,19 +78,29 @@
   function restoreQuiz(rec, scope, sig) {
     if (!plainObj(rec) || rec.kind !== "quiz") return null;
     if (!Array.isArray(rec.questions) || !rec.questions.length) return null;
+    const migrated = [];
     for (const q of rec.questions) {
       if (!plainObj(q) || typeof q.id !== "string" || !wordExists(q.id)) return null;
-      if (!TYPES.includes(q.type) || (q.field !== "word" && q.field !== "arabic")) return null;
+      // Legacy rounds: the arabic-prompt type becomes a meaning question, the
+      // english type becomes wordmean, and the arabic option field becomes
+      // the definition field (wordmean/listen options are now definitions).
+      // (Pre-2026-12-10 shape; drop this mapping once those snapshots age out.)
+      const type = q.type === "arabic" ? "meaning" : q.type === "english" ? "wordmean" : q.type;
+      const field = q.field === "arabic" ? "definition" : q.field;
+      if (!TYPES.includes(type) || (field !== "word" && field !== "definition")) return null;
       if (!Array.isArray(q.optionIds) || q.optionIds.length < 2) return null;
       if (q.optionIds.some((id) => typeof id !== "string" || !wordExists(id))) return null;
       if (!q.optionIds.includes(q.id)) return null;
       // The live word must still be viable for its dealt type — a word
       // edited since the deal (example gone, definition cleared) would
-      // crash or mislead the prompt, so the whole record goes.
+      // crash or mislead the prompt, so the whole record goes. Meaning,
+      // wordmean and listen all ask with the English definition; wordmean
+      // and listen also need every dealt option to still carry one.
       const w = VS.byId[q.id];
-      if (q.type === "gap" && !VS.findInExample(w)) return null;
-      if (q.type === "meaning" && !w.definition) return null;
-      if ((q.type === "arabic" || q.type === "english" || q.type === "listen") && !w.arabic) return null;
+      if (type === "gap" && !VS.findInExample(w)) return null;
+      if ((type === "meaning" || type === "wordmean" || type === "listen") && !w.definition) return null;
+      if ((type === "wordmean" || type === "listen") && q.optionIds.some((id) => !VS.byId[id].definition)) return null;
+      migrated.push({ id: q.id, type, field, optionIds: q.optionIds });
     }
     const index = clampInt(rec.index, 0, rec.questions.length, 0);
     const pickedId = rec.pickedId === undefined ? null : rec.pickedId;
@@ -106,7 +115,7 @@
     });
     return {
       scope,
-      questions: rec.questions.map((q) => ({ w: VS.byId[q.id], type: q.type, field: q.field, options: q.optionIds.map((id) => VS.byId[id]) })),
+      questions: migrated.map((q) => ({ w: VS.byId[q.id], type: q.type, field: q.field, options: q.optionIds.map((id) => VS.byId[id]) })),
       index,
       picked: pickedId,
       settled: true, settleTimer: null, fresh: false,
@@ -117,16 +126,30 @@
     };
   }
 
-  /* A question needs something to ask about (a definition, the Arabic, a
-     sentence with the word) and at least two answers. A word that's still
-     being auto-filled may have neither yet: it falls back, or is skipped. */
+  /* A question needs something to ask about (a definition or a sentence
+     with the word) and at least two answers. A word that's still being
+     auto-filled may have neither yet: it falls back, or is skipped.
+     Fallbacks: gap → meaning (no example); meaning → gap (no definition
+     but an example) or skip; listen → wordmean (no sound support);
+     wordmean/listen need the target's definition and at least two
+     definition-bearing options, else they fall back to meaning/gap/skip.
+     The option field is never "arabic": wordmean/listen options are the
+     candidates' English definitions. VS.distractors already skips words
+     lacking the field's value (practice.js), and the filter below keeps
+     that guarantee explicit. */
   function makeQuestion(w, type) {
     if (type === "gap" && !VS.findInExample(w)) type = "meaning";
-    if (type === "meaning" && !w.definition) type = "arabic";
-    if (type === "listen" && !(VS.speech.supported && VS.store.settings().sound)) type = "english";
-    if ((type === "arabic" || type === "english" || type === "listen") && !w.arabic) type = w.definition ? "meaning" : VS.findInExample(w) ? "gap" : "";
+    if (type === "listen" && !(VS.speech.supported && VS.store.settings().sound)) type = "wordmean";
+    if ((type === "wordmean" || type === "listen") && !w.definition) type = "meaning";
+    if (type === "meaning" && !w.definition) type = VS.findInExample(w) ? "gap" : "";
     if (!type) return null;
-    const field = type === "english" || type === "listen" ? "arabic" : "word";
+    if (type === "wordmean" || type === "listen") {
+      const field = "definition";
+      const options = [w].concat(VS.distractors(w, field, 3)).filter((o) => o.definition);
+      if (options.length < 2) return makeQuestion(w, w.definition ? "meaning" : VS.findInExample(w) ? "gap" : "");
+      return { w, type, field, options: VS.shuffle(options) };
+    }
+    const field = "word";
     const options = VS.shuffle([w].concat(VS.distractors(w, field, 3)));
     return options.length < 2 ? null : { w, type, field, options };
   }
@@ -167,10 +190,8 @@
   function promptMarkup(q) {
     const w = q.w;
     switch (q.type) {
-      case "arabic":
-        return html`<p class="q-label">Which English word means…</p><p class="q-ar" lang="ar" dir="rtl">${w.arabic}</p>`;
-      case "english":
-        return html`<p class="q-label">What does this word mean in Arabic?</p>
+      case "wordmean":
+        return html`<p class="q-label">What does this word mean?</p>
           <div class="row q-word-row">${promptWord(w)}${VS.ui.speakButton(w.word)}</div>`;
       case "listen":
         return html`<p class="q-label">Listen. What does this word mean?</p>
@@ -198,27 +219,26 @@
       if (o.id === q.w.id) { state = "is-right"; mark = icon("check", "icon-sm"); }
       else if (o.id === s.picked) { state = "is-wrong"; mark = icon("x", "icon-sm"); }
     }
-    const isAr = q.field === "arabic";
-    const sense = !isAr && o.sense ? o.sense.toLowerCase().replace(/\bi\b/g, "I") : "";
+    // Meaning/gap options are words (with their sense under); wordmean and
+    // listen options are whole definitions, rendered as the option text.
+    const isDef = q.field === "definition";
+    const sense = !isDef && o.sense ? o.sense.toLowerCase().replace(/\bi\b/g, "I") : "";
     const stateTxt = state === "is-right" ? ", correct" : state === "is-wrong" ? ", you chose this" : "";
-    const label = isAr
-      ? `${value}, Arabic meaning, option ${"ABCD"[i]} (${i + 1})${stateTxt}`
-      : `Option ${"ABCD"[i]} (${i + 1}): ${value}${sense ? " (" + sense + ")" : ""}${stateTxt}`;
+    const label = `Option ${"ABCD"[i]} (${i + 1}): ${value}${sense ? " (" + sense + ")" : ""}${stateTxt}`;
     return html`
       <button class="option ${state} ${s.settled && state ? 'is-settled' : ''}" type="button" data-action="pick" data-id="${o.id}" ${s.picked ? "disabled" : ""}
         aria-label="${label}">
         <kbd class="opt-key"><span class="opt-letter">${"ABCD"[i]}</span><span class="opt-num">${i + 1}</span></kbd>
-        ${isAr ? html`<span class="opt-label"><span lang="ar" dir="rtl">${value}</span></span>`
-               : html`<span class="opt-label"><span class="opt-word" lang="en">${value}</span>${sense ? html`<span class="opt-sense">${sense}</span>` : ""}</span>`}
+        <span class="opt-label"><span class="opt-word" lang="en">${value}</span>${sense ? html`<span class="opt-sense">${sense}</span>` : ""}</span>
         <span class="opt-mark" aria-hidden="true">${mark}</span>
       </button>`;
   }
 
   /* The teaching after an answer: a margin note ruled across the desk,
-     not a floating panel — the correct word first (its Arabic anchored
-     under it), then the definition and its sentence, then what was
-     chosen. Spell keeps the boxed .feedback inside its card; Quiz is
-     out on the open desk, so it gets .feedback-quiz. */
+     not a floating panel — the correct word first, then the definition
+     and its sentence, then what was chosen. Spell keeps the boxed
+     .feedback inside its card; Quiz is out on the open desk, so it gets
+     .feedback-quiz. */
   function feedback(q) {
     const ok = s.picked === q.w.id;
     const w = q.w;
@@ -227,7 +247,6 @@
         <div class="feedback-quiz-head">
           <p class="feedback-title">${icon(ok ? "check" : "x", "icon-sm")}<span>${ok ? "Correct" : "Not quite"}</span></p>
           <div class="row"><b class="feedback-word" lang="en">${VS.cap(w.word)}</b>${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
-          ${w.arabic ? html`<p lang="ar" dir="rtl" class="feedback-ar">${w.arabic}</p>` : ""}
         </div>
         ${w.definition ? html`<p class="feedback-def">${w.definition}</p>` : ""}
         ${w.example ? html`<p class="feedback-example">${VS.ui.quote(w)}</p>` : ""}
@@ -237,23 +256,18 @@
   }
 
   /* A wrong pick is a word too: name it on its own ruled lines — the
-     word, its Arabic, then its short definition — so the difference
-     itself is learned ("actually" ≠ "eventually") and no Arabic chip
-     has to survive inside an English sentence. */
+     word, then its short definition — so the difference itself is
+     learned ("actually" ≠ "eventually"). */
   function picked(o) {
     if (!o) return "";
     return html`
       <div class="feedback-picked">
         <p class="feedback-picked-label">${icon("x", "icon-sm")}<span>You chose</span></p>
-        <p class="feedback-picked-word"><bdi class="feedback-picked-name" lang="en" dir="ltr">${VS.cap(o.word)}</bdi>${o.arabic ? html`<span class="feedback-picked-sep" aria-hidden="true">·</span><bdi lang="ar" dir="rtl">${o.arabic}</bdi>` : ""}</p>
-        ${o.definition ? html`<p class="feedback-picked-def">${short(o.definition)}</p>` : ""}
+        <p class="feedback-picked-word"><bdi class="feedback-picked-name" lang="en" dir="ltr">${VS.cap(o.word)}</bdi></p>
+        ${o.definition ? html`<p class="feedback-picked-def">${VS.ui.shortDef(o.definition)}</p>` : ""}
       </div>`;
   }
-  /** One line of a definition: up to its first ";" or about 70 characters. */
-  function short(t) {
-    const one = String(t).split(/;\s/)[0];
-    return one.length > 72 ? one.slice(0, 70).replace(/\s+\S*$/, "") + "…" : one;
-  }
+  /* One-line definitions come from VS.ui.shortDef (views/shared.js). */
 
   function finish() {
     const mode = "quiz";
@@ -320,8 +334,13 @@
       }
       // (3) A fresh deal, exactly as before sessions existed.
       const words = only || (scope ? VS.sessionWords(scope.words, VS.roundSize()) : []);
-      const chosen = TYPES.filter((t) => (VS.store.settings().quizTypes || TYPES).includes(t));
-      if (!chosen.length) chosen.push("meaning");
+      // Sanitize the stored quiz types at deal time (never by rewriting the
+      // stored setting): legacy "english" deals as wordmean, legacy "arabic"
+      // and anything unknown drop out; an empty result deals meaning+gap.
+      const rawTypes = VS.store.settings().quizTypes;
+      const mappedTypes = (Array.isArray(rawTypes) ? rawTypes : TYPES).map((t) => t === "english" ? "wordmean" : t);
+      const chosen = TYPES.filter((t) => mappedTypes.includes(t));
+      if (!chosen.length) chosen.push("meaning", "gap");
       s = { scope, index: 0, picked: null, right: 0, wrong: [], combo: 0, fresh: true, settled: false, settleTimer: null,
             _sig: sig, _at: Date.now(), _gen: VS.sessions ? VS.sessions.generation() : 0,
             questions: words.map((w, i) => makeQuestion(w, chosen[i % chosen.length])).filter(Boolean) };
@@ -410,10 +429,10 @@
         saveQuiz(true);   // pickedId + counters atomic, before the feedback render: a kill here cannot re-grade
         VS.app.render();
         const o = VS.byId[s.picked];
-        const means = q.w.arabic ? " means " + q.w.arabic : "";
+        const means = q.w.definition ? " It means: " + VS.ui.shortDef(q.w.definition) : "";
         const message = ok
-          ? "Correct — " + VS.cap(q.w.word) + means + "."
-          : "Not quite — " + VS.cap(q.w.word) + means + ". You chose " + (o ? (q.field === "arabic" ? o.arabic : VS.cap(o.word)) : "") + ".";
+          ? "Correct — " + VS.cap(q.w.word) + "." + means
+          : "Not quite — " + VS.cap(q.w.word) + "." + means + " You chose " + (o ? VS.cap(o.word) : "") + ".";
         announce(message);
         if (ok) VS.speech.auto(q.w.word);
         /* The pop/shake play once, then the state settles (the Match
@@ -435,7 +454,7 @@
       // No headphones on the metro: this round's listening questions become reading ones.
       "no-listen"() {
         for (let i = s.index; i < s.questions.length; i++) {
-          if (s.questions[i].type === "listen") s.questions[i] = makeQuestion(s.questions[i].w, "english") || s.questions[i];
+          if (s.questions[i].type === "listen") s.questions[i] = makeQuestion(s.questions[i].w, "wordmean") || s.questions[i];
         }
         saveQuiz(true);   // the converted questions themselves are the snapshot — no separate flag to drift
         VS.app.render();

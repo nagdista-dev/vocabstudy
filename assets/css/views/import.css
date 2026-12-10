@@ -139,7 +139,7 @@
 .collect-chips { gap: var(--s-2); }
 .collect-chip { display: inline-flex; align-items: baseline; gap: var(--s-2); padding: 4px 10px; border-radius: var(--r-sm); background: var(--mark-soft); color: var(--on-mark-soft); font-weight: 600; }
 .collect-chip.is-known { background: var(--surface-2); color: var(--ink-3); text-decoration: line-through; }
-.collect-chip bdi { font-family: var(--font-arabic); font-weight: 500; color: var(--ink-2); }
+.collect-chip-def { font-weight: 500; color: var(--ink-2); }
 .collect-join { margin-top: var(--s-2); }
 .collect-input { font-family: var(--font-word); font-size: var(--text-md); line-height: 1.6; }
 .capture-help { margin-top: var(--s-5); padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface-2); }

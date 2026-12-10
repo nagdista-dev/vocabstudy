@@ -538,6 +538,204 @@ def check_custom_properties(errors: list[str]) -> None:
         errors.append(f"CSS variable {name} is used in {used[name]} but never defined")
 
 
+# ── Arabic-display gate (Arabic shown in one place only: the Library
+# word card's "In Arabic" field in views/shared.js) ────────────────────
+# R1: a word's `.arabic` field interpolated (${…}) or assigned via
+#     textContent outside the single arabicLine() helper in
+#     views/shared.js, scanned over views/, core/, shell-*.js and
+#     app.js. Data-transport lines are not flagged because they never
+#     interpolate: the Backup CSV row in views/data.js (array join) and
+#     the share payload lines in views/share.js (delete out.arabic /
+#     walletAdd(… w.arabic)) carry the field as data, not display.
+#     User-content conditional lang attributes (VS.raw('lang="ar"…'))
+#     render the learner's own text and never interpolate `.arabic`, so
+#     R1 leaves them alone. Known limit: aliasing or concatenation
+#     (`const a = w.arabic`) evades a line-based scan — review catches it.
+# R2: no Arabic-script literal (or \u06XX escape) in the learning
+#     surfaces, except the allowlist below and comment text (// lines
+#     and /* … */ spans are stripped before scanning).
+# R3: no `cardFront` token anywhere under assets/js/ — Arabic-first
+#     study cards are abolished.
+# R4: banned docs claims in the app docs (never ../management).
+# Allowlist entries are permanent-legitimate only, DESIGN_TOKEN_ALLOWLIST
+# style: each entry is tied to its reason.
+ARABIC_R1_ALLOWLIST = [
+    # The single allowed rendering home, created by a later task: the
+    # Library card's "In Arabic" field goes through arabicLine() in
+    # views/shared.js. Exempt any line that calls/defines it there.
+    {"file": "assets/js/views/shared.js", "needle": "arabicLine: (w)"},
+    # The <input> for the arabic field itself in the AI-check rows
+    # (views/import-ai.js): editing the field, not rendering a meaning.
+    {"file": "assets/js/views/import-ai.js", "needle": 'data-ai-k="arabic"'},
+]
+ARABIC_R2_ALLOWLIST = [
+    # shell-menu.js is deliberately outside the R2 scan set: its Arabic
+    # strings are invisible menu-search keywords (the learner types Arabic
+    # to find an item), never rendered text.
+    # Share-the-app invitation texts in views/shared.js (APP_SHARE_AR,
+    # one per dialect, plus the email subject built from the same text):
+    # the D-005 marketing surface, not the learning environment. Each
+    # needle is a distinctive phrase from one legit line.
+    {"file": "assets/js/views/shared.js", "needle": "إذا كنت تتعلم الإنجليزية"},  # msa
+    {"file": "assets/js/views/shared.js", "needle": "لو بتتعلم إنجليزي"},  # eg
+    {"file": "assets/js/views/shared.js", "needle": "يحفظ الكلمات اللي تقابلك، ويرجّعها لك في الأيام"},  # gulf
+    {"file": "assets/js/views/shared.js", "needle": "إذا عم تتعلم إنجليزي"},  # lev
+    {"file": "assets/js/views/shared.js", "needle": "يحفظ الكلمات اللي تصادفك، ويرجّعها لك بالأيام"},  # iq
+    {"file": "assets/js/views/shared.js", "needle": "ليك في الأيام اللي بتنساها"},  # sd
+    {"file": "assets/js/views/shared.js", "needle": "إذا راك تتعلم إنجليزي"},  # mag
+    {"file": "assets/js/views/shared.js", "needle": 'channel === "email"'},  # email subject
+    # Arabic keyboard map in views/shared.js (AR_KEYS): the Arabic letters
+    # are source keys mapped to Latin keys, never displayed. Continuation
+    # lines start with a quoted key; the first line carries the declaration
+    # prefix, hence the optional `const AR_KEYS = { ` before the key.
+    {"file": "assets/js/views/shared.js",
+     "pattern": r'^(?:const AR_KEYS = \{ )?"[\u0600-\u06FF]":'},
+    # Schema alternateName for the brand on reading pages
+    # (tools/templates/page.html): machine-readable site identity, not a
+    # word meaning shown in the learning environment.
+    {"file": "tools/templates/page.html", "needle": "فوليش"},
+    # views/import-ai.js parses the learner's own typed text: splitting on
+    # the Arabic comma and joining an Arabic receipt back with it. Parsing
+    # and echoing the learner's text, not displaying a translation.
+    {"file": "assets/js/views/import-ai.js", "needle": r"[\n,،;]+"},
+    {"file": "assets/js/views/import-ai.js", "needle": '"، "'},
+    # Arabic-detection utilities in views/shared.js: script-range regexes
+    # and the keyboard digraph/fold they feed. They classify the
+    # learner's typing; nothing here is rendered.
+    {"file": "assets/js/views/shared.js", "pattern": r"^const ARABIC = "},
+    {"file": "assets/js/views/shared.js", "pattern": r"replace\(/لا/g"},
+    {"file": "assets/js/views/shared.js", "pattern": r"^const JOIN = "},
+    # \u06XX escape forms of the same detection ranges in shared.js.
+    {"file": "assets/js/views/shared.js", "pattern": r"\\u06[0-9A-Fa-f]{2}"},
+]
+_ARABIC_SCRIPT = re.compile("[\u0600-\u06FF]")
+_ARABIC_ESCAPE = re.compile(r"\\u06[0-9A-Fa-f]{2}")
+_ARABIC_FIELD = re.compile(r"\.arabic\b|\[\"arabic\"\]")
+_ARABIC_DOCS_NEEDLES = (
+    "Arabic only where it teaches",
+    "Arabic appears where it teaches",
+    "Arabic appears in meanings and traps",
+    "Arabic meaning on every card",
+    "Arabic-first explanations",
+    "Arabic as fallback",
+)
+
+
+def _arabic_allowlisted(allowlist: list[dict], rel: str, line: str) -> bool:
+    # Entries carry a literal "needle" or a "pattern" regex (matched
+    # against the stripped line, so ^ anchors at the first code char).
+    for a in allowlist:
+        if a["file"] != rel:
+            continue
+        if "needle" in a and a["needle"] in line:
+            return True
+        if "pattern" in a and re.search(a["pattern"], line.lstrip()):
+            return True
+    return False
+
+
+def check_arabic_display(errors: list[str]) -> None:
+    """Arabic translation is displayed only in the Library card's "In Arabic"."""
+    # R1 — `.arabic` interpolated into template/HTML output.
+    r1_files = (
+        sorted((ROOT / "assets" / "js" / "views").glob("*.js"))
+        + sorted((ROOT / "assets" / "js" / "core").glob("*.js"))
+        + sorted((ROOT / "assets" / "js").glob("shell-*.js"))
+        + [ROOT / "assets" / "js" / "app.js"]
+    )
+    for f in r1_files:
+        if not f.exists():
+            continue
+        rel = str(f.relative_to(ROOT))
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            # FACE.arabic is a font-face token (word-image canvas), not the
+            # word's arabic field. \b in _ARABIC_FIELD keeps arabicKeys /
+            # arabicWord (different properties) out.
+            scrubbed = re.sub(r"FACE\.arabic\b", "FACE.font", line)
+            if not _ARABIC_FIELD.search(scrubbed):
+                continue
+            # textContent assignment is rendering too, template or not.
+            if ".textContent" in scrubbed and "=" in scrubbed.split(".textContent", 1)[1]:
+                if not _arabic_allowlisted(ARABIC_R1_ALLOWLIST, rel, line):
+                    errors.append(
+                        f"{rel}:{n}: arabic-display R1 — .arabic rendered via textContent "
+                        "outside the Library card's arabicLine (views/shared.js)")
+                continue
+            if "${" not in line:
+                continue
+            # Any ${…arabic…} interpolation counts, marker or not, so a
+            # multi-line template cannot hide the interpolation on its
+            # own line. Limit: an alias (`const a = w.arabic; ${a}`) or
+            # string concatenation still evades this line-based gate —
+            # review must catch what the regex cannot.
+            if _arabic_allowlisted(ARABIC_R1_ALLOWLIST, rel, line):
+                continue
+            errors.append(
+                f"{rel}:{n}: arabic-display R1 — .arabic rendered into template/HTML "
+                "outside the Library card's arabicLine (views/shared.js)")
+    # R2 — Arabic-script literals.
+    r2_files = (
+        sorted((ROOT / "assets" / "js" / "views").glob("*.js"))
+        + [ROOT / "assets" / "js" / "shell-settings.js",
+           ROOT / "assets" / "js" / "app.js",
+           ROOT / "offline.html",
+           ROOT / "404.html",
+           ROOT / "tools" / "templates" / "page.html"]
+    )
+    for f in r2_files:
+        if not f.exists():
+            continue
+        rel = str(f.relative_to(ROOT))
+        in_block_comment = False
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            # Comment text is not display text: skip // lines and strip
+            # /* … */ spans (state carried across lines, so a block
+            # comment's continuation lines are skipped too).
+            work = line
+            if in_block_comment:
+                end = work.find("*/")
+                if end == -1:
+                    continue
+                work, in_block_comment = work[end + 2:], False
+                if not work.strip():
+                    continue
+            start = work.find("/*")
+            # A /* inside a string/regex on this line is not a comment
+            # opener: an odd quote count before it means we are mid-string.
+            if start != -1 and (work[:start].count('"') % 2 or work[:start].count("'") % 2 or work[:start].count("`") % 2):
+                start = -1
+            if start != -1:
+                close = work.find("*/", start)
+                if close == -1:
+                    in_block_comment, work = True, work[:start]
+                else:
+                    work = work[:start] + work[close + 2:]
+            if work.lstrip().startswith("//"):
+                continue
+            if (_ARABIC_SCRIPT.search(work) or _ARABIC_ESCAPE.search(work)) and not _arabic_allowlisted(ARABIC_R2_ALLOWLIST, rel, work):
+                errors.append(
+                    f"{rel}:{n}: arabic-display R2 — Arabic-script literal "
+                    "(allowed only in the Library card; share-app texts/menu keyword are allowlisted)")
+    # R3 — cardFront anywhere under assets/js/.
+    for f in sorted((ROOT / "assets" / "js").rglob("*.js")):
+        rel = str(f.relative_to(ROOT))
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            if "cardFront" in line:
+                errors.append(
+                    f"{rel}:{n}: arabic-display R3 — 'cardFront' (Arabic-first study cards are abolished)")
+    # R4 — banned docs claims, app docs only.
+    for rel in ("docs/PRODUCT.md", "docs/DESIGN.md", "features.md",
+                "facts.md", "README.md", "CONTRIBUTING.md"):
+        f = ROOT / rel
+        if not f.exists():
+            continue
+        for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+            for needle in _ARABIC_DOCS_NEEDLES:
+                if needle in line:
+                    errors.append(
+                        f"{rel}:{n}: arabic-display R4 — banned claim {needle!r}")
+
+
 # ── Design-token gate (DESIGN.md system rules, made enforceable) ─────
 # Warn-first ratchet (Phase 1b): the gate ran warn-only first (15 findings:
 # 8 provider hexes, 7 raw z-indexes), the tree was fixed to green, and it
@@ -722,6 +920,7 @@ def main(argv: list[str]) -> int:
     check_starters(errors)
     check_old_safari(errors)
     check_icons(errors)
+    check_arabic_display(errors)
     design_findings: list[str] = []
     check_design_tokens(design_findings)
     if DESIGN_TOKENS_WARN_ONLY:

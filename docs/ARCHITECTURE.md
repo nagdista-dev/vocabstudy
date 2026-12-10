@@ -107,10 +107,10 @@ the theme mirror) and
 | `core/study-time.js` | active study time + break reminder |
 | `core/importer.js` | `VS.importer` — parse pasted tables and word files |
 | `core/autofill.js` | `VS.google` — every call to Google's free translate endpoint (auto-fill, spelling, Arabic → English, From text) goes through `VS.google.json()`: a 429/403/5xx pauses Google for 10, then 30 minutes, callers fall back, and `status()` tells Settings. `VS.autofill` — fills a new word's details in the background (incl. `goes`: collocations from Datamuse); `senses(word)` for Other meanings. Each meaning gets its own Arabic (matched through Google's back-translations), and a word is flagged `check: { kind: "spelling" \| "meaning" }` when it is a likely typo or its meanings translate differently; `review()` flags typos saved before the check existed. A word filled while Google was down is `partial` (with `tries`): it is filled again from scratch when Google is back (if not studied yet), at most three times |
-| `core/spelling.js` | `VS.spelling` — "Did you mean receive?" before a word is added: words outside the 30,000-word list are checked with Google's spelling correction, or offline by edit distance against that list; `confirm(text, el)` asks under the add box; `chooseEnglish(ar, el)` turns Arabic typed in an add box into English choices (Google, ar→en), each with its Arabic back-translation |
+| `core/spelling.js` | `VS.spelling` — "Did you mean receive?" before a word is added: words outside the 30,000-word list are checked with Google's spelling correction, or offline by edit distance against that list; `confirm(text, el)` asks under the add box; `chooseEnglish(ar, el)` turns Arabic typed in an add box into English choices (Google, ar→en); the heading echoes the learner's typed Arabic and the choices are English words, with no app-added Arabic hint |
 | `core/grammar.js` | `VS.grammar.check(text)` — LanguageTool for Use it: grammar and spelling, online and optional; skipped quietly when offline |
 | `assets/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
-| `core/learner-profile.js` | `VS.myLevel()` / `VS.myDialect()` / `VS.levelProfile()` / `VS.levelPick()` — the learner's chosen level and Arabic dialect |
+| `core/learner-profile.js` | `VS.myLevel()` / `VS.myDialect()` / `VS.levelProfile()` / `VS.levelPick()` — the learner's chosen level and Arabic dialect (the picker and level chip display English names only; the dialect still anchors AI prompts for the stored Arabic meaning) |
 | `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
@@ -307,12 +307,13 @@ not rendered on any card face — the word page and Speak own them.
 ## The wallet (`core/store.js`, `views/wallet.js`)
 
 `state.wallet` is a list of `{ id, word, sentence, source, kind?, arabic?,
-folder, added }`, newest last, capped at 300. `state.walletFolders` is
+definition?, folder, added }`, newest last, capped at 300. `state.walletFolders` is
 `[{ id, name }]`, built-ins first (`general`, `shared`). `walletAdd(word,
 sentence, source, kind, arabic, folder)` refuses a word already in the library
 and reports a duplicate; the folder defaults to `shared` for a shared word and
-`general` otherwise; the Arabic may come from the learner (typed Arabic, or the
-gloss on a word card) or from the quiet lookup after an English word is typed.
+`general` otherwise; the stored Arabic may come from the learner (typed Arabic, or the
+gloss on a word card) or silently from auto-fill senses after an English word is typed
+(the slip displays the English definition, not that stored Arabic).
 `walletRemove` returns the entry for Undo; `walletClear(folderId)` returns
 everything removed from the whole wallet or one folder. `walletSetFolder` moves
 one entry and returns `{ from }` for Undo. `walletFolderCreate`,
@@ -332,11 +333,13 @@ tab, with a count badge), from the `NAV` link on desktop, and from the Library
 group in the Menu on every screen size. Progress is the fifth tab on both.
 `VS.walletCapture`
 is the one capture path shared by the wallet's pocket and Today's compact box:
-it resolves typed Arabic through `VS.spelling.chooseEnglish`, keeps the typed
-Arabic as the entry's meaning, refuses words already in the library or the
-wallet (with a toast that names the folder), plays the pop, offers Undo, and
-looks up the Arabic of a typed English word afterwards (`VS.arabicWord`,
-Auto-fill on and online only). The wallet searches past six entries and offers
+it keeps typed Arabic as the entry itself (English comes later through Make
+with AI or Add now, which opens the From-Arabic picker in the Add flow),
+refuses words already in the library or the wallet (with a toast that names
+the folder), plays the pop, offers Undo, and for a typed English word looks
+up its English definition afterwards via auto-fill `senses()` (Auto-fill on
+and online only) — storing the definition for the slip and the sense's
+Arabic silently for the later word card. The wallet searches past six entries and offers
 two doors per word through `VS.walletDraft`: `{ ai: true, items, tag }` opens
 Add → With AI with the words typed and their sentences and Arabic in
 `st.ai.ctx`, so `VS.aiPrompt` / `VS.aiPromptMany` carry them ("use THAT
@@ -356,16 +359,17 @@ them; the folder sheet stays open while `VS.confirm` deletes a folder.
 
 **The slip (v20).** `slip(e, i)` renders one `<article class="wallet-slip">`:
 a plain tabular index number (`wallet-slip-n`, no chip), a head with
-the word itself and a square speaker, `.wallet-translation` — a small
-uppercase **Translation** label above the Arabic — then the kept sentence as a
+the word itself and a square speaker, `.wallet-meaning` — a small
+uppercase **Meaning** label above the English definition when one is known —
+then the kept sentence as a
 serif margin quote (`wallet-sentence`) with the word marked, and one meta line
 where the folder is a quiet text button (`wallet-folder-tag`, opens the move
 sheet) followed by source and day. There is no footer hairline:
 `.wallet-actions` sits on spacing alone, with Make with AI, Add now and a quiet
-remove. Arabic can arrive after the slip is painted (auto-fill);
-`paintArabic()` replaces the text and, when the slip had none, inserts the
-whole `.wallet-translation` block, so the label never appears without its
-Arabic. The move sheet title and the remove confirm use `VS.cap(e.word)`,
+remove. The English definition can arrive after the slip is painted
+(auto-fill); `paintDefinition()` replaces the text and, when the slip had
+none, inserts the whole `.wallet-meaning` block, so the label never appears
+without its definition. The move sheet title and the remove confirm use `VS.cap(e.word)`,
 matching the headword on the slip. A word kept from a definition, a memory
 hook or a mistake reason stores that `kind` and the source word; `sourceLead`
 turns it into the slip's one line (`From the memory hook for …`, `From a
@@ -484,8 +488,9 @@ card renders the hook in its own
 hairline between them; the Memory chapter appears only when a hook exists.
 Both the hook and each mistake reason carry `data-sentence`, `data-source` and
 `data-kind` and pass `VS.ui.mixed(text, { tap: true })`, so every English word
-opens the same word popover for on-demand Arabic and **Keep in wallet**. Old
-Arabic hooks and reasons are left exactly as stored — the learner regenerates
+opens the same word popover for on-demand English meaning and **Keep in
+wallet**. Old stored hooks and reasons (the learner's own earlier text) are
+left exactly as stored — the learner regenerates
 them with the AI — and still render through the mixed-direction helper.
 
 A closed row is one line: `views/shared.js` adds the full text as a `title`,

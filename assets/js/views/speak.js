@@ -203,7 +203,7 @@
           ${VS.ui.activityHead({ back: s.scope.back, title: "Speak", sub: s.scope.title, index: s.index, total: s.words.length, combo: s.combo })}
           <div class="activity-stage stage-center">
           <section class="speak study-surface${speakFresh ? " speak-fresh" : ""}">
-            <p class="speak-ar" lang="ar" dir="rtl">${w.arabic}</p>
+            ${(w.definition || w.sense) ? html`<p class="speak-def" lang="en">${w.definition || w.sense}</p>` : ""}
             <p class="speak-word" lang="en"><span class="mark">${w.word}</span></p>
             <div class="row speak-sound">${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}
               <button class="btn btn-quiet" type="button" data-action="slow">${icon("clock", "icon-sm")} Slower</button></div>

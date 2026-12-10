@@ -216,7 +216,7 @@
                   ${r.context ? html`<p class="ai-row-context">${icon("book", "icon-sm")}<span ${VS.isArabicTyping(r.context) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>${r.context}</span></p>` : ""}
                   <div class="ai-row-fields">
                     <label class="ai-field"><span>Arabic</span>
-                      <input dir="rtl" lang="ar" data-ai-row="${i}" data-ai-k="arabic" value="${r.arabic || ""}" placeholder="المعنى بالعربية" aria-label="Arabic meaning of ${r.word}"></label>
+                      <input dir="rtl" lang="ar" data-ai-row="${i}" data-ai-k="arabic" value="${r.arabic || ""}" placeholder="Arabic meaning" aria-label="Arabic meaning of ${r.word}"></label>
                     <label class="ai-field"><span>Sense</span>
                       <input dir="auto" data-ai-row="${i}" data-ai-k="sense" value="${r.sense || ""}" placeholder="music" aria-label="Sense label for ${r.word}"></label>
                     <label class="ai-field is-wide"><span>Definition</span>
@@ -341,12 +341,12 @@
     if (m === "topic") return html`
       <div class="ai-in-row">
         <label class="ai-in ai-in-wide"><span class="sr-only">Topic</span>
-          <input dir="auto" data-ai-in="topic" value="${st.ai.topic}" placeholder="a job interview, travel, football, السفر…" autocomplete="off"></label>
+          <input dir="auto" data-ai-in="topic" value="${st.ai.topic}" placeholder="a job interview, football, travel…" autocomplete="off"></label>
         <label class="ai-in"><span>How many</span>${aiSelect("count", [5, 10, 15, 20], st.ai.count)}</label>
       </div>`;
     if (m === "arabic") return html`
       <label class="ai-add-words"><span class="sr-only">Arabic words</span>
-        <textarea rows="3" dir="rtl" lang="ar" data-ai-in="ar" placeholder="أجّل، فرصة، يستلف">${st.ai.ar}</textarea></label>`;
+        <textarea rows="3" dir="rtl" lang="ar" data-ai-in="ar" placeholder="Arabic words, one per line">${st.ai.ar}</textarea></label>`;
     return html`
       <label class="ai-add-words"><span class="sr-only">English words</span>
         <textarea id="aiWords" rows="3" dir="auto" data-ai-words spellcheck="false" autocapitalize="off"

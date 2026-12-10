@@ -114,12 +114,51 @@ settings.level = "B1";
 ok(!!VS.parseAiWord(ex(16)).example, "B1 parser keeps a 16-word example (at cap)");
 ok(!VS.parseAiWord(ex(17)).example, "B1 parser drops a 17-word example (over cap)");
 
-// No profile chosen yet: builders never throw; the dialect line stays empty
-// (every sending surface gates on the profile, so this is preview-only).
+// Parser language gate: an Arabic-script mistakeWhy or memory hook is dropped
+// (the trap/card itself is kept); English explanations stay.
+settings.level = "B1";
+settings.dialect = "eg";
+const arabicWhyCard = VS.parseAiWord([
+  "word: depend",
+  "definition: to rely on someone or something",
+  "wrong: It depends of the weather.",
+  "right: It depends on the weather.",
+  "why: «يعتمد على» is on, never of",
+].join("\n"));
+ok(!arabicWhyCard.mistakeWhy, "parser drops an Arabic-script mistakeWhy");
+ok(arabicWhyCard.mistakeWrong === "It depends of the weather." && arabicWhyCard.mistakeRight === "It depends on the weather.",
+  "parser keeps the trap sentences when mistakeWhy is dropped");
+const englishWhyCard = VS.parseAiWord([
+  "word: depend",
+  "definition: to rely on someone or something",
+  "wrong: It depends of the weather.",
+  "right: It depends on the weather.",
+  "why: Always depend on — never of, from or at.",
+].join("\n"));
+ok(englishWhyCard.mistakeWhy === "Always depend on — never of, from or at.", "parser keeps an English mistakeWhy");
+const arabicMemoryCard = VS.parseAiWord([
+  "word: depend",
+  "definition: to rely on someone or something",
+  "memory: تذكرها كصورة",
+].join("\n"));
+ok(!arabicMemoryCard.memory && arabicMemoryCard.word === "depend", "parser drops an Arabic-script memory hook, keeps the card");
+const arabicMistakeCard = VS.parseAiWord([
+  "word: depend",
+  "definition: to rely on someone or something",
+  "mistake: «يعتمد على»",
+].join("\n"));
+ok(!arabicMistakeCard.mistakeWhy, "parser drops Arabic-script why from the cleanMistake path");
+
+// Display labels are English only: the level chip names the dialect in English.
+const chip = String(VS.levelPick());
+ok(chip.includes("Egyptian Arabic"), "level chip shows the English dialect name");
+ok(!chip.includes('lang="ar"'), "level chip carries no lang=ar");
+
+// No profile chosen yet: builders never throw (every sending surface gates
+// on the profile, so this is preview-only).
 settings.level = "";
 settings.dialect = "";
 ok(typeof VS.aiPrompt({ word: "deliver" }) === "string", "unset profile: aiPrompt still builds");
-ok(VS.aiDialectLine() === "", "unset profile: no dialect line invented");
 ok(VS.levelProfile() === null, "unset profile: no level profile invented");
 
 // Anchorless dialect (Yemeni): the honest generic fallback, no invented anchors.

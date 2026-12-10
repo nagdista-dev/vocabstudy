@@ -32,13 +32,12 @@
     ["write", "Write a sentence", "Use each word yourself"],
     ["cards", "Cut-out cards", "Double-sided flashcards"],
   ];
-  const SHOW = [["ipa", "IPA"], ["definition", "Definition"], ["example", "Example"], ["arabic", "Arabic"], ["notes", "My notes"]];
+  const SHOW = [["ipa", "IPA"], ["definition", "Definition"], ["example", "Example"], ["notes", "My notes"]];
   const LAYOUT_VALUES = LAYOUTS.map((l) => l[0]);
   const SHOW_KEYS = SHOW.map((s) => s[0]);
   const LEVELS = ["all", "A", "B", "C"];
   const ORDERS = ["file", "az", "random", "weakest"];
   const LIMITS = ["all", "10", "20", "30", "50"];
-  const DIRS = ["en", "ar"];
   const SIZES = ["small", "normal", "large"];
 
   // Options persist while the app is open, so you can tweak and re-print,
@@ -46,8 +45,8 @@
   // source/query, which stay route-owned (fromRoute sets them per entry).
   const blankOpts = () => ({
     source: "all", query: "", level: "all", type: "all", order: "file", limit: "all",
-    layout: "sheet", direction: "en", size: "normal", nameLine: true, answers: true,
-    show: new Set(["ipa", "definition", "example", "arabic", "notes"]),
+    layout: "sheet", size: "normal", nameLine: true, answers: true,
+    show: new Set(["ipa", "definition", "example", "notes"]),
   });
   const opts = blankOpts();
   let lastRoute = "";
@@ -104,7 +103,6 @@
     const lim = typeof data.limit === "number" ? String(data.limit) : data.limit;
     if (LIMITS.includes(lim)) out.limit = lim;
     if (LAYOUT_VALUES.includes(data.layout)) out.layout = data.layout;
-    if (DIRS.includes(data.direction)) out.direction = data.direction;
     if (SIZES.includes(data.size)) out.size = data.size;
     if (Object.prototype.hasOwnProperty.call(data, "nameLine")) out.nameLine = data.nameLine === true;
     if (Object.prototype.hasOwnProperty.call(data, "answers")) out.answers = data.answers === true;
@@ -124,7 +122,7 @@
     const o = source && typeof source === "object" ? source : opts;
     return {
       level: o.level, type: o.type, order: o.order, limit: o.limit,
-      layout: o.layout, direction: o.direction, size: o.size,
+      layout: o.layout, size: o.size,
       nameLine: o.nameLine, answers: o.answers,
       show: o.show instanceof Set ? [...o.show] : (Array.isArray(o.show) ? o.show.slice() : []),
     };
@@ -147,7 +145,7 @@
     const clean = validatePrintOpts(data, liveTypesOf());
     if (!clean) return false;
     if (clean.layout !== undefined && !routeLayoutAtEntry) opts.layout = clean.layout;
-    ["level", "type", "order", "limit", "direction", "size", "nameLine", "answers"].forEach((k) => {
+    ["level", "type", "order", "limit", "size", "nameLine", "answers"].forEach((k) => {
       if (clean[k] !== undefined) opts[k] = clean[k];
     });
     if (clean.show !== undefined) opts.show = new Set(clean.show);
@@ -247,14 +245,13 @@
       const meaning = has("definition") || has("example") || has("notes");
       return html`
         <table class="p-table p-sheet">
-          <thead><tr><th>#</th><th>Word</th>${meaning ? html`<th>Meaning</th>` : ""}${has("arabic") ? html`<th class="p-ar-h" lang="ar" dir="rtl">بالعربي</th>` : ""}</tr></thead>
+          <thead><tr><th>#</th><th>Word</th>${meaning ? html`<th>Meaning</th>` : ""}</tr></thead>
           <tbody>
             ${words.map((w, i) => html`
               <tr>
                 <td class="p-n">${i + 1}</td>
                 <td class="p-word">${word(w)}${has("ipa") ? html`<span class="p-ipa ipa">${VS.ipaText(w)}</span>` : ""}<span class="p-meta">${w.type}${w.level ? " · " + w.level : ""}</span></td>
                 ${meaning ? html`<td class="p-def">${has("definition") ? w.definition : ""}${has("example") && w.example ? html`<i>${VS.ui.quote(w)}</i>` : ""}${note(w)}</td>` : ""}
-                ${has("arabic") ? html`<td class="p-ar" lang="ar" dir="rtl">${w.arabic}</td>` : ""}
               </tr>`)}
           </tbody>
         </table>`;
@@ -265,27 +262,25 @@
         <ol class="p-compact">
           ${words.map((w) => html`
             <li>${word(w)}${has("ipa") ? html` <span class="ipa">${VS.ipaText(w)}</span>` : ""}
-              ${has("arabic") ? html`<span class="p-ar" lang="ar" dir="rtl">${w.arabic}</span>` : ""}
               ${has("definition") ? html`<span class="p-meta">${w.definition}</span>` : ""}</li>`)}
         </ol>`;
     },
 
     test(words) {
-      const en = opts.direction === "en";
       return html`
         <p class="p-howto">Fold the page along the dashed line so the answers are hidden. Write your answer, unfold, tick the ones you got right.</p>
         <table class="p-table p-test">
-          <thead><tr><th>#</th><th>${en ? "Word" : "Meaning"}</th><th>Your answer</th><th class="p-fold"></th><th>${en ? "Meaning" : "Word"}</th><th>✓</th></tr></thead>
+          <thead><tr><th>#</th><th>Word</th><th>Your answer</th><th class="p-fold"></th><th>Meaning</th><th>✓</th></tr></thead>
           <tbody>
             ${words.map((w, i) => {
-              const ar = html`<span class="p-ar" lang="ar" dir="rtl">${w.arabic}</span>`;
+              const def = html`<span class="p-def">${w.definition}</span>`;
               return html`
                 <tr>
                   <td class="p-n">${i + 1}</td>
-                  <td class="p-prompt">${en ? html`${word(w)}<span class="p-meta">${w.type}</span>` : html`${ar}${has("definition") ? html`<span class="p-meta">${w.definition}</span>` : ""}`}</td>
+                  <td class="p-prompt">${word(w)}<span class="p-meta">${w.type}</span></td>
                   <td class="p-line"><span class="p-answer-rule"></span></td>
                   <td class="p-fold" aria-hidden="true"></td>
-                  <td class="p-answer">${en ? ar : word(w)}</td>
+                  <td class="p-answer">${has("definition") ? def : ""}</td>
                   <td class="p-tick"><span></span></td>
                 </tr>`;
             })}
@@ -301,7 +296,7 @@
         <p class="p-howto">Write the right word in each gap. Change its form if the sentence needs it (past tense, plural…).</p>
         <div class="p-bank"><b>Word bank</b>${VS.shuffle(items).map((x) => html`<span>${x.w.word}</span>`)}</div>
         <ol class="p-gaps">
-          ${items.map((x) => html`<li>${x.hit.before.trimEnd()}<span class="p-blank${tight(x.hit.after) ? " is-tight" : ""}"></span>${x.hit.after.trimStart()}${has("arabic") ? html` <span class="p-ar p-hint-ar" lang="ar" dir="rtl">(${x.w.arabic})</span>` : ""}</li>`)}
+          ${items.map((x) => html`<li>${x.hit.before.trimEnd()}<span class="p-blank${tight(x.hit.after) ? " is-tight" : ""}"></span>${x.hit.after.trimStart()}${has("definition") && (x.w.sense || x.w.definition) ? html` <span class="p-hint">(${x.w.sense || x.w.definition})</span>` : ""}</li>`)}
         </ol>
         ${skipped ? html`<p class="p-meta no-print">${VS.plural(skipped, "word")} left out: the example doesn't contain the word.</p>` : ""}
         ${answerKey("Answers", items.map((x) => x.hit.answer))}`;
@@ -318,7 +313,7 @@
         return html`
           <div class="p-match">
             <ol start="${gi * MATCH_GROUP + 1}">${g.map((w) => html`<li><span class="p-box"></span>${word(w)}</li>`)}</ol>
-            <ol type="a">${right.map((w) => html`<li><span class="p-ar" lang="ar" dir="rtl">${w.arabic}</span>${has("definition") ? html`<span class="p-meta">${w.definition}</span>` : ""}</li>`)}</ol>
+            <ol type="a">${right.map((w) => html`<li>${has("definition") ? html`<span class="p-def">${w.definition}</span>` : ""}</li>`)}</ol>
           </div>`;
       });
       return html`
@@ -333,8 +328,7 @@
         <ol class="p-write">
           ${words.map((w) => html`
             <li>
-              <div class="p-write-head">${word(w)}${has("ipa") ? html` <span class="ipa">${VS.ipaText(w)}</span>` : ""}
-                ${has("arabic") ? html`<span class="p-ar" lang="ar" dir="rtl">${w.arabic}</span>` : ""}</div>
+              <div class="p-write-head">${word(w)}${has("ipa") ? html` <span class="ipa">${VS.ipaText(w)}</span>` : ""}</div>
               ${has("definition") ? html`<span class="p-meta">${w.definition}</span>` : ""}
               ${has("example") && w.example ? html`<span class="p-meta"><i>e.g. “${w.example}”</i></span>` : ""}
               <span class="p-rule"></span><span class="p-rule"></span>
@@ -370,7 +364,6 @@
           <div class="p-cards p-backs">
             ${mirrored(page).map((w) => w
               ? html`<div class="p-card p-back">
-                  ${has("arabic") ? html`<span class="p-ar" lang="ar" dir="rtl">${w.arabic}</span>` : ""}
                   ${has("definition") ? html`<span class="p-def">${w.definition}</span>` : ""}
                   ${has("example") && w.example ? html`<i>${VS.ui.quote(w)}</i>` : ""}
                   ${note(w)}
@@ -399,8 +392,8 @@
     const types = [...new Set(VS.allWords().map((w) => w.type))].sort();
     const layout = opts.layout;
     const fields = {
-      sheet: SHOW, compact: [SHOW[0], SHOW[1], SHOW[3]], test: [SHOW[1]], gap: [SHOW[3]],
-      match: [SHOW[1]], write: SHOW.slice(0, 4), cards: SHOW,
+      sheet: SHOW, compact: [SHOW[0], SHOW[1]], test: [SHOW[1]], gap: [SHOW[1]],
+      match: [SHOW[1]], write: SHOW.slice(0, 3), cards: SHOW,
     }[layout];
     return html`
       <aside class="print-controls card no-print" aria-label="Print options">
@@ -430,7 +423,6 @@
               <button type="button" class="layout-opt" data-action="print-opt" data-name="layout" data-value="${v}" aria-pressed="${layout === v}">
                 <b>${name}</b><span>${desc}</span></button>`)}
           </div>
-          ${layout === "test" ? html`<div class="setting"><b>Direction</b>${seg("direction", [["en", "English → Arabic"], ["ar", "Arabic → English"]])}</div>` : ""}
         </fieldset>
 
         <fieldset><legend>Show</legend>

@@ -4,7 +4,7 @@
    Producing it from its meaning is what builds memory. So recall
    shows the *meaning* and asks for the *word*:
 
-     1. Read the Arabic meaning and the definition.
+     1. Read the English definition (or a sentence with a gap).
      2. Say or type the English word — from memory. Stuck? A hint gives
         the first letter, then a few more (and similar words).
      3. Reveal, compare, and grade yourself honestly:
@@ -92,18 +92,36 @@
     if (!queueIds || !queueIds.length) return null;   // an empty deal is not a session
     if (queueIds.some((id) => !wordExists(id))) return null;
     if (!Array.isArray(rec.cues) || rec.cues.length !== queueIds.length) return null;
-    const queue = queueIds.map((id) => VS.byId[id]);
-    const cues = queueIds.map((id, i) => {
-      const w = queue[i];
+    // Migrate legacy arabic cues to a meaning cue (text = the word's sense).
+    // (Pre-2026-12-10 cue style; drop this mapping once those snapshots age out.)
+    // A meaning cue is viable iff the word still has a definition, a sense,
+    // or cue text; a gap cue iff the word is still in its sentence. An
+    // unviable cue is re-picked; a word with no viable English cue at all
+    // (none of definition/sense/example/own sentence) drops from the
+    // restored queue rather than rendering an empty prompt.
+    const queue = [];
+    const cues = [];
+    const cueViable = (w, c) => !!c && (c.style === "gap" ? !!VS.findIn(w, c.text)
+      : c.style === "meaning" ? !!(w.definition || w.sense || c.text) : false);
+    queueIds.forEach((id, i) => {
+      const w = VS.byId[id];
       const c = rec.cues[i];
-      if (plainObj(c) && (c.style === "gap" || c.style === "meaning" || c.style === "arabic") &&
-          typeof c.text === "string" && typeof c.own === "string" &&
-          (c.style !== "gap" || VS.findIn(w, c.text))) {
-        return { style: c.style, text: c.text, own: c.own };
+      let cue = null;
+      if (plainObj(c) && typeof c.text === "string" && typeof c.own === "string") {
+        const style = c.style === "arabic" ? "meaning" : c.style;
+        const text = c.style === "arabic" ? (w.sense || "") : c.text;
+        if ((style === "gap" || style === "meaning") && cueViable(w, { style, text })) cue = { style, text, own: c.own };
       }
-      return pickCue(w);   // one unviable cue is re-picked, the round stands
+      if (!cue) {
+        const repicked = pickCue(w);
+        if (cueViable(w, repicked)) cue = repicked;
+      }
+      if (!cue) return;   // no English cue left for this word: drop it from the round
+      queue.push(w);
+      cues.push(cue);
     });
-    const inQueue = new Set(queueIds);   // results/gaps never outlive the round's own words
+    if (!queue.length) return null;
+    const inQueue = new Set(queue.map((w) => w.id));   // results/gaps never outlive the round's own words
     const results = new Map();
     if (plainObj(rec.results)) {
       Object.entries(rec.results).forEach(([id, g]) => {
@@ -122,13 +140,21 @@
       catch (e) { /* keep the queue-derived fallback */ }
     }
     const item = plainObj(rec.item) ? rec.item : {};
+    // Remap the saved index onto the retained queue; if the current word
+    // dropped out above, its draft/hints belonged to it — reset both.
+    const origIndex = clampInt(rec.index, 0, queueIds.length, 0);
+    const retainedIndex = queue.findIndex((w) => w.id === queueIds[origIndex]);
+    const currentDropped = retainedIndex < 0;
+    const index = currentDropped
+      ? Math.min(queueIds.slice(0, origIndex).filter((id) => inQueue.has(id)).length, queue.length)
+      : retainedIndex;
     const out = {
       scope, queue, cues,
       more: saneCount(rec.more, moreFallback),
-      index: clampInt(rec.index, 0, queueIds.length, 0),
+      index,
       revealed: false, typed: "", verdict: "", arabicKeys: false, enterDir: "",
-      draft: typeof item.draft === "string" ? item.draft.slice(0, 500) : "",
-      hints: clampInt(item.hints, 0, MAX_HINTS, 0),
+      draft: !currentDropped && typeof item.draft === "string" ? item.draft.slice(0, 500) : "",
+      hints: currentDropped ? 0 : clampInt(item.hints, 0, MAX_HINTS, 0),
       results,
       combo: clampInt(rec.combo, 0, 100000, 0),
       base: saneCount(rec.base, queueIds.length),
@@ -151,9 +177,31 @@
       return { style: "gap", text, own: w.mine.includes(text) ? "Your sentence" : "Where you met it" };
     }
     if (VS.findInExample(w) && (Math.random() < 0.5 || !w.definition)) return { style: "gap", text: w.example, own: "" };
-    // Recall is English (the Arabic belongs to Learn): the definition is the question.
-    // Only a word with no definition and no sentence falls back to its Arabic.
-    return { style: w.definition ? "meaning" : "arabic", text: "", own: "" };
+    // Recall is English only: the definition (or the word's short sense) is
+    // the question. A word with neither still has its sentences — a gap
+    // there, never an empty meaning prompt. (Words with none of these are
+    // excluded from the queue at deal time; see hasRecallCue.)
+    if (w.definition || w.sense) return { style: "meaning", text: w.sense || "", own: "" };
+    if (own.length) {
+      const text = own[Math.floor(Math.random() * own.length)];
+      return { style: "gap", text, own: w.mine.includes(text) ? "Your sentence" : "Where you met it" };
+    }
+    if (VS.findInExample(w)) return { style: "gap", text: w.example, own: "" };
+    return { style: "meaning", text: "", own: "" };
+  }
+
+  /* Queue eligibility: a word can be recalled only if it has an English
+     cue — its own kept sentences or context sentence with the word in it,
+     an example with the word in it, a definition, or a sense. Words with
+     none of these (auto-fill still pending) are excluded at deal time so
+     no card ever renders an empty prompt. Kept-anyway ("unsure") sentences
+     do not count: pickCue never uses them. */
+  function hasRecallCue(w) {
+    if (w.definition || w.sense) return true;
+    if (VS.findInExample(w)) return true;
+    const mine = (w.mine || []).filter((t) => !VS.sentenceUnsure(w, t));
+    if (mine.some((t) => VS.findIn(w, t))) return true;
+    return !!(w.context && VS.findIn(w, w.context));
   }
 
 
@@ -212,11 +260,8 @@
                    <span class="recall-len">${letterCount(w)}</span></p>
                  <p class="recall-gap">${gapText(w)}</p>
                  ${w.definition ? html`<p class="recall-clue"><span>Meaning</span>${w.definition}</p>` : ""}`
-          : cue.style === "meaning"
-            ? html`<p class="q-label">Which English word means… <span class="recall-len">${letterCount(w)}</span></p>
-                 <p class="recall-def recall-def-q">${w.definition}</p>`
-            : html`<p class="q-label">Which English word means… <span class="recall-len">${letterCount(w)}</span></p>
-                 <p class="recall-ar" lang="ar" dir="rtl">${w.arabic}</p>`}
+          : html`<p class="q-label">Which English word means… <span class="recall-len">${letterCount(w)}</span></p>
+                 <p class="recall-def recall-def-q">${cue.text || w.definition || w.sense}</p>`}
         ${w.sense ? html`<p class="hint">Sense: ${w.sense}</p>` : ""}
         ${hintMarkup(w)}
 
@@ -355,9 +400,12 @@
       // Quick 5 keeps its order (most important first) and includes weak words not yet due.
       const quick = scope && scope.kind === "quick";
       const words = !scope ? [] : quick ? scope.words : VS.store.dueWords(scope.words);
-      const queue = quick ? words.slice() : VS.shuffle(words).slice(0, RECALL_BATCH);
+      // Exclude words with no English cue at all (no own/context/example
+      // gap, no definition, no sense): they would render an empty prompt.
+      const eligible = words.filter(hasRecallCue);
+      const queue = quick ? eligible.slice() : VS.shuffle(eligible).slice(0, RECALL_BATCH);
       s = { scope, queue, cues: queue.map(pickCue),
-            more: quick ? 0 : Math.max(0, words.length - RECALL_BATCH),
+            more: quick ? 0 : Math.max(0, eligible.length - RECALL_BATCH),
             index: 0, revealed: false, typed: "", draft: "", verdict: "", hints: 0, enterDir: "", results: new Map(), combo: 0, undo: null, _sig: sig, _at: Date.now(), _gen: VS.sessions ? VS.sessions.generation() : 0 };
       s.base = s.queue.length;           // the round's words; forgotten ones come back as "to try again"
       saveRecall(false, false);   // debounced; never sync the stale DOM of the previous card
@@ -498,7 +546,7 @@
         s.combo = grade === "again" ? 0 : s.combo + 1;
         VS.sfx.play(grade === "again" ? "wrong" : "right");
         // A forgotten word comes back once at the end, so the session ends on success.
-        if (grade === "again" && s.queue.indexOf(w, s.index + 1) === -1) { s.queue.push(w); s.cues.push({ style: "meaning", text: "", own: "" }); }
+        if (grade === "again" && s.queue.indexOf(w, s.index + 1) === -1) { s.queue.push(w); s.cues.push(pickCue(w)); }
         // The next card enters from the side answered toward — only when
         // there is a next card (a re-queued forgotten word counts), never on the summary.
         if (s.index + 1 < s.queue.length) s.enterDir = grade !== "again" ? "recall-from-good" : "recall-from-again";

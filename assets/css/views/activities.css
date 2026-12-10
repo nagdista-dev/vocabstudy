@@ -46,8 +46,6 @@
   font-size: var(--text-2xs); font-weight: 700; letter-spacing: .08em;
   text-transform: uppercase; color: var(--ink-3); white-space: nowrap;
 }
-/* Arabic keeps its joined script: no letter-spacing, its own face. */
-.flash-side .is-ar { font-family: var(--font-arabic); letter-spacing: 0; font-size: calc(var(--text-xs) * var(--arabic-scale)); line-height: 1.7; }
 /* Type, level and frequency as one typographic run, not three chips. */
 .flash-badges { flex-wrap: wrap; justify-content: flex-end; gap: 0; }
 .flash-badges > * + *::before { content: "·"; margin-inline: 8px; color: var(--line-strong); font-weight: 400; }
@@ -90,16 +88,13 @@
   margin: 0; color: var(--ink-3); font-size: var(--text-sm); line-height: 1.45; text-align: start;
 }
 .flash-tip .icon { flex: none; }
-.flash-ar {
-  justify-self: start; max-width: 100%; text-align: start;
-  font-family: var(--font-arabic);
-  font-size: var(--text-word-ar); font-weight: 600; line-height: 1.7; letter-spacing: 0;
-  margin: 0; overflow-wrap: anywhere;
-}
 .flash-def {
   margin: 0; font-size: var(--text-lg); line-height: 1.55; color: var(--ink-2);
   max-width: 46ch; overflow-wrap: anywhere; text-wrap: pretty;
 }
+/* After Meet the definition is the prompt itself, so it reads at the
+   headword's weight of attention — a step up from body text, not poster size. */
+.flash-def-front { font-size: var(--text-xl); font-weight: 500; line-height: 1.4; color: var(--ink); }
 /* The example is a pull quote from a dictionary: serif italic, a highlighter
    rule in the margin — never a grey panel. Its label keeps it apart from the
    related words below it. */
@@ -145,7 +140,6 @@
 .recall { display: grid; min-width: 0; gap: var(--s-3); padding: var(--card-pad); }
 .recall-badges { gap: var(--s-2); }
 .recall-from { margin-inline-start: auto; overflow-wrap: anywhere; }
-.recall-ar { font-family: var(--font-arabic); font-size: var(--text-word-ar); font-weight: 600; line-height: 1.7; letter-spacing: 0; margin-top: var(--s-2); overflow-wrap: anywhere; }
 .recall-gap { font-size: var(--text-xl); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
 .recall-def { font-size: var(--text-lg); color: var(--ink-2); overflow-wrap: anywhere; }
 .recall-form { margin-top: var(--s-3); }
@@ -171,7 +165,6 @@
 .question .options { margin-top: 0; }
 .q-label { color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; }
 .q-def, .q-sentence { font-size: var(--text-xl); font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
-.q-ar { font-family: var(--font-arabic); font-size: var(--text-word-ar); font-weight: 600; line-height: 1.7; letter-spacing: 0; overflow-wrap: anywhere; }
 .q-word { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: 1.25; letter-spacing: .01em; overflow-wrap: anywhere; hyphens: auto; }
 .q-word-row { gap: var(--s-3); align-items: flex-start; }
 /* The word and its sense: two lines, like a dictionary entry — the sense
@@ -251,7 +244,6 @@
 .feedback.is-note { border-color: var(--note-line); background: var(--note-soft); }
 .feedback.is-note .feedback-title { color: var(--note-ink); }
 .feedback-word { font-family: var(--font-word); font-size: var(--text-lg); font-weight: 600; line-height: 1.3; letter-spacing: .01em; overflow-wrap: anywhere; }
-.feedback-ar { font-family: var(--font-arabic); font-size: calc(var(--text-md) * var(--arabic-scale)); font-weight: 600; line-height: 1.7; letter-spacing: 0; }
 .feedback-example { font-family: var(--font-ipa); font-style: italic; font-weight: 400; font-size: var(--text-md); line-height: 1.6; color: var(--ink-2); }
 
 /* Quiz feedback: a teacher's margin note ruled across the desk — no
@@ -268,12 +260,6 @@
 .feedback-quiz.is-settled .mark { animation: none; }
 .feedback-quiz-head { display: grid; gap: var(--s-1); }
 .feedback-quiz .feedback-title { display: flex; align-items: center; gap: var(--s-2); }
-/* The Arabic anchored under the word, at the same start edge — not
-   floating at the far end of an RTL line. */
-.feedback-quiz .feedback-ar {
-  text-align: left; font-family: var(--font-arabic); font-weight: 600;
-  font-size: calc(var(--text-md) * var(--arabic-scale)); line-height: 1.7; letter-spacing: 0; color: var(--ink);
-}
 .feedback-quiz .feedback-def { font-size: var(--text-md); line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
 /* The example as a margin quote, the study card's recipe. */
 .feedback-quiz .feedback-example {
@@ -289,7 +275,9 @@
 .spell { display: grid; gap: var(--s-3); padding: var(--card-pad); justify-items: center; text-align: center; }
 .spell-listen { display: flex; align-items: center; gap: var(--s-3); }
 .speak-xl { width: 76px; height: 76px; }
-.spell-ar { font-family: var(--font-arabic); font-size: var(--text-word-ar); font-weight: 600; line-height: 1.7; letter-spacing: 0; overflow-wrap: anywhere; }
+/* The prompt is an English definition/sense sentence, not a poster-size
+   gloss: body size, quiet ink, wrapped within reading width. */
+.spell-def { font-size: var(--text-lg); line-height: 1.55; color: var(--ink-2); overflow-wrap: anywhere; text-wrap: pretty; max-width: 46ch; margin: 0; }
 .spell-hint b { font-family: var(--font-word); letter-spacing: .12em; }
 .spell form { width: 100%; max-width: var(--form-narrow); }
 .field-xl input { height: 60px; font-size: var(--text-xl); line-height: 1.2; text-align: center; letter-spacing: .06em; font-family: var(--font-word); }
@@ -329,12 +317,11 @@
    appears in place and never pushes the board down. */
 .match-status {
   display: flex; align-items: flex-start; gap: var(--s-2); flex: 1 1 260px; min-width: 0;
-  min-height: calc(var(--text-md) * var(--arabic-scale) * 1.7 * 2); margin: 0;
+  min-height: calc(var(--text-md) * 1.45 * 2); margin: 0;
   font-size: var(--text-md); line-height: 1.45; color: var(--ink-2);
 }
 .match-status b { color: var(--ink); }
 .match-status .match-status-bad { color: var(--bad); }
-.match-status [lang="ar"] { font-family: var(--font-arabic); font-size: calc(var(--text-md) * var(--arabic-scale)); line-height: 1.7; letter-spacing: 0; }
 .match-status-icon { flex: none; display: grid; place-items: center; width: 22px; height: 1.45em; }
 .match-status-icon.is-good { color: var(--good); }
 .match-status-icon.is-bad { color: var(--bad); }
@@ -354,9 +341,8 @@
   text-transform: uppercase; color: var(--ink-3);
 }
 .match-cols-head span:last-child { text-align: end; }
-.match-cols-head [lang="ar"] { font-family: var(--font-arabic); letter-spacing: 0; line-height: 1.7; text-transform: none; }
 /* One shared row rhythm: both columns step to the same rows (subgrid),
-   even when an Arabic meaning wraps to two lines. */
+   even when a definition wraps to two lines. */
 .match-grid {
   display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-4);
   grid-template-rows: repeat(var(--match-rows, 6), minmax(64px, auto));
@@ -382,18 +368,20 @@
    bolder, with its sense quiet underneath — no brackets, like a word row. */
 .tile-word { font-family: var(--font-word); font-weight: 600; font-size: var(--text-md); line-height: 1.3; letter-spacing: .01em; color: var(--ink); overflow-wrap: anywhere; }
 .tile-sense { font-size: var(--text-sm); font-weight: 500; line-height: 1.4; color: var(--ink-2); overflow-wrap: anywhere; }
-.tile-artext { font-family: var(--font-arabic); font-weight: 600; font-size: calc(var(--text-md) * var(--arabic-scale)); line-height: 1.7; letter-spacing: 0; color: var(--ink); overflow-wrap: anywhere; }
+/* A definition is a sentence, not a gloss: body voice at body size, wrapping
+   freely (the shared subgrid rows grow with the tallest tile in the row). */
+.tile-deftext { font-weight: 500; font-size: var(--text-md); line-height: 1.4; color: var(--ink); overflow-wrap: anywhere; }
 /* The mark slot is always there, so a check or cross never shifts the text.
    Empty when idle; a dot when selected; ✓/✗ when the pair is settled. */
 .tile-mark { display: grid; place-items: center; width: 20px; height: 20px; color: var(--ink-3); }
 /* Settled and still readable: quiet ink, a green check in the margin. */
 .tile.is-done { border-color: var(--line); background: var(--surface); color: var(--ink-2); cursor: default; }
-.tile.is-done .tile-word, .tile.is-done .tile-artext { color: var(--ink-2); }
+.tile.is-done .tile-word, .tile.is-done .tile-deftext { color: var(--ink-2); }
 .tile.is-done .tile-mark { color: var(--good); }
 /* The moment it matched: full green, then the pop settles (motion.css
    plays it once; the settle render takes the tile to its quiet state). */
 .tile.just-matched { border-color: var(--good); background: var(--good-soft); }
-.tile.just-matched .tile-word, .tile.just-matched .tile-artext, .tile.just-matched .tile-mark { color: var(--good); }
+.tile.just-matched .tile-word, .tile.just-matched .tile-deftext, .tile.just-matched .tile-mark { color: var(--good); }
 /* A mistake is a margin note, not a red page — the .feedback.is-wrong
    recipe: the tile's own border, one red edge, neutral ground; the
    teaching line above carries the lesson. */
@@ -465,13 +453,13 @@
   .flash { min-height: min(58dvh, 520px); }
   .flash-main { gap: 14px; }
   .match-board { padding: var(--s-3); gap: var(--s-3); }
-  .match-status { flex-basis: 200px; min-height: calc(var(--text-md) * var(--arabic-scale) * 1.7 * 3); }   /* a long Arabic correction wraps further here; the count keeps the first line */
+  .match-status { flex-basis: 200px; min-height: calc(var(--text-md) * 1.45 * 3); }   /* a long definition wraps further here; the count keeps the first line */
   .match-grid { gap: var(--s-2); grid-template-rows: repeat(var(--match-rows, 6), minmax(58px, auto)); }
   .match-cols-head { gap: var(--s-2); padding-inline: var(--s-3); }
   .match-col { gap: var(--s-2); }
   .tile { min-height: 58px; padding: var(--s-2) var(--s-3); grid-template-columns: minmax(0, 1fr) 18px; }
-  /* The learned word keeps its size; the Arabic steps down with it. */
-  .tile-artext { font-size: calc(var(--text-sm) * var(--arabic-scale)); line-height: 1.7; letter-spacing: 0; }
+  /* The learned word keeps its size; the definition steps down with it. */
+  .tile-deftext { font-size: var(--text-sm); line-height: 1.4; }
   .summary { padding-top: var(--s-4); gap: var(--s-4); }
   .summary h1 { font-size: var(--text-2xl); }
   .summary-lead { font-size: var(--text-md); }
@@ -488,7 +476,10 @@
 
 /* ── Speak: say the word, the app listens ─────────────────────── */
 .speak { display: grid; justify-items: center; gap: var(--s-3); padding: var(--card-pad); text-align: center; }
-.speak-ar { font-family: var(--font-arabic); font-size: calc(var(--text-md) * var(--arabic-scale)); font-weight: 600; line-height: 1.7; letter-spacing: 0; color: var(--ink-2); }
+/* The definition line above the word: Latin body size in quiet ink (the
+   .spell-def recipe, in Speak's own section rather than a shared class —
+   the two prompt rules live far apart in this file). */
+.speak-def { font-size: var(--text-lg); font-weight: 500; line-height: 1.45; color: var(--ink-2); overflow-wrap: anywhere; max-width: 46ch; }
 .speak-word { font-family: var(--font-word); font-weight: 700; font-size: var(--text-word); line-height: 1.25; letter-spacing: .01em; overflow-wrap: anywhere; hyphens: auto; }
 .speak-fresh .speak-word .mark { animation: mark-draw var(--draw) var(--ease) var(--fast) both; background-repeat: no-repeat; }
 .speak-sound { justify-content: center; }
@@ -531,8 +522,6 @@
 .feedback-picked-label .icon { color: var(--bad); }
 .feedback-picked-word { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--s-2); margin: 0; }
 .feedback-picked-name { font-family: var(--font-word); font-weight: 600; font-size: var(--text-md); line-height: 1.3; letter-spacing: .01em; color: var(--ink); }
-.feedback-picked-sep { color: var(--line-strong); }
-.feedback-picked-word [lang="ar"] { font-family: var(--font-arabic); font-weight: 600; line-height: 1.7; letter-spacing: 0; color: var(--ink-2); }
 .feedback-picked-def { margin: 0; font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); max-width: 52ch; }
 
 /* Cards, quiz and recall: the extra teaching stays compact */
@@ -543,7 +532,6 @@
 .write { display: grid; min-width: 0; gap: var(--s-4); padding: var(--card-pad); }
 .write-word { display: grid; min-width: 0; gap: var(--s-2); }
 .write-headword { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: 1.25; letter-spacing: .01em; overflow-wrap: anywhere; hyphens: auto; }
-.write-ar { font-family: var(--font-arabic); font-size: calc(var(--text-md) * var(--arabic-scale)); font-weight: 600; line-height: 1.7; letter-spacing: 0; overflow-wrap: anywhere; }
 .write-def { color: var(--ink-2); }
 .write-example summary { cursor: pointer; font-weight: 600; color: var(--brand); min-height: var(--tap); display: flex; align-items: center; }
 .write-example[open] { display: grid; gap: var(--s-2); }
@@ -640,19 +628,13 @@
   .flash-extra .rel-label { padding-top: 0; }
 }
 
-/* Meet: the head of the entry, like a bilingual dictionary — the English
-   headword and its sound on the left, the Arabic meaning on the right edge of
-   the same row; the definition runs under both, full width. Phones stack them. */
+/* Meet: the head of the entry — the English headword and its sound; the
+   definition runs under it, full width. */
 .flash-headrow {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s-2) var(--s-5);
   width: 100%;
 }
-.flash-teach .flash-headrow .flash-ar {
-  margin: 0; justify-self: end; text-align: right; max-width: 16ch;
-  font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: 1.7; letter-spacing: 0; color: var(--ink);
-}
 .flash-teach .flash-def { max-width: 54ch; font-size: var(--text-lg); color: var(--ink-2); }
 @media (max-width: 599px) {
   .flash-headrow { grid-template-columns: minmax(0, 1fr); }
-  .flash-teach .flash-headrow .flash-ar { justify-self: start; text-align: start; max-width: none; }
 }

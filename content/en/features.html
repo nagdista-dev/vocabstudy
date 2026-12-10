@@ -42,9 +42,9 @@
   <section class="block" id="what">
     <div class="prose">
       <h2>What VOLISH is</h2>
-      <p>VOLISH is a free, open-source web app for Arabic speakers learning English. You add the words you actually meet, in a series, an article, a lesson or a work email. The app brings the Arabic meaning, an English definition, a real example, the IPA and a pronunciation. You write a sentence from your own life, then recall the word on spaced days until it stays.</p>
+      <p>VOLISH is a free, open-source web app for Arabic speakers learning English. You add the words you actually meet, in a series, an article, a lesson or a work email. The app brings an English definition, a real example, the IPA and a pronunciation, and stores the Arabic meaning for the Library word card. You write a sentence from your own life, then recall the word on spaced days until it stays.</p>
       <p>That learning loop is the centre. Around it sits a complete workspace: a place to keep words before you are ready to study them, paper worksheets for exams and classrooms, social cards for sharing a word, AI-assisted card creation, progress charts, tags, backup and themes.</p>
-      <p>The interface is in English on purpose: every screen is a small English exercise. Arabic appears where it teaches: the meaning of the word and the mistakes Arabic speakers make with it.</p>
+      <p>Learning is English immersion on purpose: every screen is a small English exercise, and definitions, examples and mistake explanations are in English. The Arabic meaning is shown only in the Library word card's “In Arabic” field.</p>
     </div>
   </section>
 
@@ -77,7 +77,7 @@
       <table class="table-simple">
         <thead><tr><th scope="col">Way in</th><th scope="col">What happens</th></tr></thead>
         <tbody>
-          <tr><th scope="row">Type a word</th><td>Type it in the add box and press Enter. The app fills in the Arabic, definition, example, type, IPA and common word partners.</td></tr>
+          <tr><th scope="row">Type a word</th><td>Type it in the add box and press Enter. The app fills in the definition, example, type, IPA and common word partners, and stores the Arabic meaning for the Library word card.</td></tr>
           <tr><th scope="row">From text</th><td>Paste an article, a subtitle file or an email, then tap the words you do not know. Each word keeps the sentence it came from.</td></tr>
           <tr><th scope="row">Import a list</th><td>In <b>Backup &amp; export</b>, choose a <span lang="en">.csv</span> or <span lang="en">.tsv</span> from Excel, Google Sheets or Notion. Columns can be in any order: word, Arabic, definition, example, type, level, IPA, tags. Only the word is required.</td></tr>
           <tr><th scope="row">Share from your phone</th><td>Select a word in a browser or another app, choose Share, then VOLISH. A short word goes to the wallet; a paragraph opens the From text picker.</td></tr>
@@ -126,11 +126,11 @@
           <tr><th scope="row">Today’s plan</th><td>Recall what is due, learn new words, then practise today’s words. The next step is always one tap away.</td></tr>
           <tr><th scope="row">Recall</th><td>Active recall on spaced days: 1, 3, 7, 14, 30 and 60. Produce the word from the meaning or from a sentence with a gap. Hints, “Almost”, and Undo are built in.</td></tr>
           <tr><th scope="row">Quick 5</th><td>A five-minute review of the ten words that matter most right now.</td></tr>
-          <tr><th scope="row">Meet</th><td>New words are taught before they are tested: meaning, Arabic, example and sound, then flip cards to check yourself.</td></tr>
-          <tr><th scope="row">Study cards</th><td>English-first or Arabic-first cards, with similar words and swipe gestures on a phone.</td></tr>
-          <tr><th scope="row">Quiz</th><td>Five question types: definition to word, Arabic to English, English to Arabic, fill the gap, and listening.</td></tr>
-          <tr><th scope="row">Spell</th><td>Spelling from sound, with letter-by-letter feedback.</td></tr>
-          <tr><th scope="row">Match</th><td>Pair words with meanings against the clock, in small rounds.</td></tr>
+          <tr><th scope="row">Meet</th><td>New words are taught before they are tested: word, English definition and sense, example, related words and sound, then flip cards to check yourself.</td></tr>
+          <tr><th scope="row">Study cards</th><td>After Meet, the front is the English definition and flipping reveals the English word, with similar words and swipe gestures on a phone. There is no Arabic-first setting.</td></tr>
+          <tr><th scope="row">Quiz</th><td>Four question types: definition to word, word to definition, fill the gap, and listening (pick the definition).</td></tr>
+          <tr><th scope="row">Spell</th><td>Spelling from sound, prompted by the English definition, with letter-by-letter feedback.</td></tr>
+          <tr><th scope="row">Match</th><td>Pair English words with English definitions against the clock, in small rounds.</td></tr>
           <tr><th scope="row">Use it</th><td>Write a sentence from your life. The app checks the word, the sentence, copying, and the 112 Arabic-speaker traps. LanguageTool can add a grammar check when you allow it.</td></tr>
           <tr><th scope="row">Speak</th><td>Say the word out loud and the app tells you what it heard. Off by default; turn it on in Settings.</td></tr>
           <tr><th scope="row">Tricky words</th><td>The words you keep missing get their own practice, separate from the normal review.</td></tr>
@@ -145,7 +145,7 @@
       <p class="sub">Seven layouts, A4, made on your device. No account, no export service.</p>
     </div>
     <div class="prose">
-      <p>Choose any filtered list, the words due today, your tricky words, today’s words, new words or the whole library. Then choose a layout and download a PDF or print. The PDF is made on your device, Arabic included, and works offline.</p>
+      <p>Choose any filtered list, the words due today, your tricky words, today’s words, new words or the whole library. Then choose a layout and download a PDF or print. The PDF is made on your device with English definitions, and works offline.</p>
     </div>
     <div class="table-wrap" tabindex="0" role="region" aria-label="Print layouts">
       <table class="table-simple">
@@ -161,7 +161,7 @@
         </tbody>
       </table>
     </div>
-    <p class="table-hint">Options include level and type filters, order, a word limit, English-to-Arabic or Arabic-to-English direction, and which fields appear: IPA, definition, example, Arabic and your notes.</p>
+    <p class="table-hint">Options include level and type filters, order, a word limit, and which fields appear: IPA, definition, example and your notes. There is no Arabic print option; meanings are English definitions.</p>
   </section>
 
   <section class="block" id="share">
@@ -171,9 +171,9 @@
     </div>
     <div class="prose">
       <h3>Card image</h3>
-      <p>Open any word and choose <b>Card image</b>. The app draws a finished card at full size: <b>Square</b> (1080 × 1080) for a post, or <b>Story</b> (1080 × 1920) for a story. Both come in Light or Night. The card includes the word, the learner’s sense label, IPA, type, level, Arabic, definition and example. It never includes your notes, your own sentences, tags or progress. A QR code opens VOLISH with the word ready to add.</p>
+      <p>Open any word and choose <b>Card image</b>. The app draws a finished card at full size: <b>Square</b> (1080 × 1080) for a post, or <b>Story</b> (1080 × 1920) for a story. Both come in Light or Night. The card picture includes the word, the learner’s sense label, IPA, type, level, definition and example — no Arabic on the picture. It never includes your notes, your own sentences, tags or progress. A QR code opens VOLISH with the word ready to add, and its payload carries the stored Arabic meaning as data for the recipient's Library card.</p>
       <h3>Share words</h3>
-      <p>Pick words from the library, one word’s page, or a filtered list. Add a title, your name and a short note. Choose what travels: Arabic, definition and example, part of speech, level and IPA, or where you met it. Then send a link, a QR code, a readable message, or a CSV file.</p>
+      <p>Pick words from the library, one word’s page, or a filtered list. Add a title, your name and a short note. Choose what travels in the link: the Arabic meaning as data for the recipient's word card, definition and example, part of speech, level and IPA, or where you met it. The readable message, CSV and previews are English only. Then send a link, a QR code, a readable message, or a CSV file.</p>
       <ul>
         <li><b>Up to 200 words</b> in one link. A QR is offered while the link fits one code.</li>
         <li><b>Nothing passes through a server.</b> The words live in the part of the link after the <span lang="en">#</span>, which browsers never send to a server.</li>
@@ -234,7 +234,7 @@
           <tr><th scope="row">Accent colour</th><td>Nine choices: Ink blue, Teal, Sky, Violet, Plum, Rose, Cocoa, Amber and Graphite.</td></tr>
           <tr><th scope="row">Text size</th><td>Normal, Large, Larger.</td></tr>
           <tr><th scope="row">Voice</th><td>American or British; slow, normal or fast; recorded voice on or off; say new words automatically; sound effects.</td></tr>
-          <tr><th scope="row">Study</th><td>New words per day (5, 10, 20, 30), round size (10, 20, 30), daily goal, card front (English or Arabic), which quiz types appear.</td></tr>
+          <tr><th scope="row">Study</th><td>New words per day (5, 10, 20, 30), round size (10, 20, 30), daily goal, which quiz types appear. (There is no Arabic-first card setting.)</td></tr>
           <tr><th scope="row">Reminders</th><td>A study reminder as a calendar event (.ics), and break reminders every 25 or 50 minutes.</td></tr>
           <tr><th scope="row">Accessibility</th><td>Built in: the Atkinson Hyperlegible reading face for look-alike letters, 44px targets, visible focus, full keyboard control, and reduced motion when your system asks for it.</td></tr>
         </tbody>
@@ -293,8 +293,8 @@
         <li><b>Stress you can see:</b> the dots a teacher draws on the board, read from the IPA.</li>
         <li><b>Arabic keyboard warning:</b> typed «ش» instead of “a”? You get a calm “switch your keyboard” message, not a wrong answer.</li>
         <li><b>Word frequency:</b> every word is graded from Top 1,000 to Rare using a 30,000-word list, so you can spend time on the words that pay back.</li>
-        <li><b>Your dialect and level:</b> the app asks for your Arabic dialect and CEFR level, and writes meanings and examples for them.</li>
-        <li><b>Arabic-first meanings:</b> the Arabic is the meaning, not a translation afterthought. The interface stays English on purpose.</li>
+        <li><b>Your dialect and level:</b> the app asks for your Arabic dialect and CEFR level, and writes new meanings for your dialect and examples for your level.</li>
+        <li><b>English-immersion learning:</b> definitions, examples and explanations are in English; the Arabic meaning is filled, stored and shown in the Library word card's “In Arabic” field. The interface stays English on purpose.</li>
       </ul>
     </div>
   </section>
@@ -310,13 +310,13 @@
         <li>No ready-made word lists or graded course from A1 to C1. The library starts empty, and you choose the words.</li>
         <li>No native iOS or Android app. It is an installable web app (PWA) that works in any modern browser.</li>
         <li>No automatic sync between devices. Moving is manual, by QR code or backup file.</li>
-        <li>The interface is English, not Arabic. Arabic lives in the meanings and the traps.</li>
+        <li>The interface is English, and learning is English immersion. The Arabic meaning is shown only in the Library word card's “In Arabic” field.</li>
         <li>It focuses on vocabulary. It supports writing and speaking, but it does not teach conversation or grammar from zero.</li>
         <li>The AI path needs an external AI chat. The app does not include a model.</li>
       </ul>
     </div>
     <div class="prose">
-      <p>It is also not a Quizlet class-set platform or an Anki deck manager. Those are built around decks and shared sets. VOLISH is built around the words you meet, the Arabic explanations you need, and the paper, cards and progress around them.</p>
+      <p>It is also not a Quizlet class-set platform or an Anki deck manager. Those are built around decks and shared sets. VOLISH is built around the words you meet, English explanations of the traps Arabic speakers make, and the paper, cards and progress around them.</p>
     </div>
   </section>
 

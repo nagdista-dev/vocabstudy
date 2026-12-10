@@ -231,6 +231,7 @@
     context: "context", sentence: "context", "where i met it": "context",
   };
   const AI_NONE = /^(?:—|–|-|n\/?a|none|null|nil|nothing|لا يوجد|لا|غير متاح|<.*>)$/i;
+  const hasArabic = (s) => /[\u0600-\u06FF]/.test(s || "");
 
   /**
    * A short sense label made from a definition, for answers that skip the
@@ -284,7 +285,8 @@
     Object.keys(raw).forEach((k) => {
       let v = clean(raw[k]);
       if (!v || AI_NONE.test(v)) return;                                  // "—" and the template itself are not values
-      if (k === "arabic" && !/[\u0600-\u06FF]/.test(v)) return;
+      if (k === "arabic" && !hasArabic(v)) return;
+      if ((k === "mistakeWhy" || k === "memory") && hasArabic(v)) return;   // explanations are English only
       if (k === "level") { v = v.toUpperCase().match(/[ABC][12]/); if (!v) return; v = v[0]; }
       if (k === "type") { const hit = VS.importer.TYPES.find((x) => x.toLowerCase() === v.toLowerCase()); if (!hit) return; v = hit; }
       if (k === "ipa") v = "/" + v.replace(/^\/+|\/+$/g, "") + "/";
@@ -306,7 +308,10 @@
     });
     if (out.mistake && !out.mistakeWrong && !out.mistakeRight && !out.mistakeWhy) {
       const m = VS.cleanMistake(out.mistake);
-      if (m) { out.mistakeWrong = m.wrong; out.mistakeRight = m.right; out.mistakeWhy = m.why; }
+      if (m) {
+        out.mistakeWrong = m.wrong; out.mistakeRight = m.right;
+        if (!hasArabic(m.why)) out.mistakeWhy = m.why;   // English-only explanations: keep the trap, drop an Arabic why
+      }
     }
     delete out.mistake;
     // The sense is the short label beside the headword. If an answer skipped

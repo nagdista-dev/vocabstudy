@@ -66,7 +66,7 @@ Everything serves long, focused sessions:
 | `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--surface)` / `var(--line)` / `var(--surface-2)` / `var(--brand-soft)` | sidebar aliases over the surface ladder — night follows free |
 | `--home-rail-w` / `--add-shelf-w` / `--wallet-rail-w` / `--print-side-w` | `320px` / `380px` / `340px` / `340px` (≥1200px: `272px` / `300px` / `280px` / `280px`) | right-rail widths on two-column screens; defaults are today's values at every width, retuned only in the sidebar band |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
-| `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | Arabic teaching text (Atkinson after Plex covers Latin strays inside Arabic runs) |
+| `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | The Library card's "In Arabic" field and the learner's own Arabic runs (notes, typed Arabic); Atkinson after Plex covers Latin strays inside Arabic runs |
 | `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
 | `--font-mono` | `ui-monospace, "Cascadia Mono", Consolas, monospace` | file types, reset counts, lost paths — the one mono stack, never spelled out again |
 | `--scrim` | `rgb(10 14 25 / .45)` | sheet and dialog backdrop |
@@ -165,7 +165,7 @@ right-answer streak (combo) is green.
 | Say | Means | Never |
 | --- | --- | --- |
 | Learn | the flash cards: Meet, then Check | Cards, Flashcards |
-| Recall | remember the English — meaning and gap cues first, Arabic as fallback | Review, Test |
+| Recall | remember the English — your sentence, gap and English-definition cues | Review, Test |
 | Quiz / Spell / Match / Speak / Use it | the other activities | — |
 | Due | a word whose day on the ruler has come | Overdue, Late |
 | New / Learning / Mastered | a word's status | Box 3, Level 2 |
@@ -208,11 +208,11 @@ Scale: tuned for phones — 13 / 15 / 17 / 20 / 24 / 30 / 32–48px (12px only f
 Settings → Text size multiplies everything (`--text-scale`: Normal, Large 1.12,
 Larger 1.25).
 
-**The word being learned has one size everywhere:** `--text-word` (English)
-and `--text-word-ar` (the Arabic prompt), in `tokens.css`, on every study
-face — Learn, Recall, Quiz, Spell, Speak, Use it, and the word dialog's
-title. No activity invents its own clamp; before this rule the same word
-measured 2.6rem in Use it, 2.8rem in Recall and 3.3rem in Learn. Headings
+**The word being learned has one size everywhere:** `--text-word`, in
+`tokens.css`, on every study face — Learn, Recall, Quiz, Spell, Speak,
+Use it, and the word dialog's title. No activity invents its own clamp;
+before this rule the same word measured 2.6rem in Use it, 2.8rem in Recall
+and 3.3rem in Learn. Headings
 are the same Atkinson face at the tiers above; labels and tags at 13–15px
 never exceed 600 (13px meta is 500), and nothing learner-facing carries
 negative letter-spacing.
@@ -233,7 +233,7 @@ learner learns to read them:
 | ○●○○ | word stress — the big dot is the stressed syllable | next to every IPA with two or more syllables |
 | "Top 3,000" | how common the word is — a quiet label, no meter | word list, word details, card front |
 | Highlighter on a word in a paragraph | "I'm keeping this one" | From text |
-| Arabic on a small soft chip inside English | a quoted Arabic word, isolated so it reads right in both directions | trap explanations |
+| Arabic on a small soft chip inside English | the learner's own quoted or typed Arabic word, isolated so it reads right in both directions | the learner's own text (notes, sentences) |
 
 Red and green still mean only wrong and right: a trap's mistake is wrong,
 its fix is right.
@@ -424,8 +424,8 @@ exception says so in its own comment where it happens.
   so its links are absolute and its CSS is inline: it must render even if
   every asset fails) and `offline.html`, the service worker's last
   fallback for an address this device has never opened. Both are
-  `noindex`, stay out of the sitemap and discovery files, and carry the
-  Arabic reassurance line under the English UI copy.
+  `noindex`, stay out of the sitemap and discovery files, and carry
+  English copy only.
 - The in-app 404 (`VS.views.notfound`) names the address as typed and
   aims the primary action at the learner's place: first run → Start,
   otherwise → Library.
@@ -464,8 +464,9 @@ exception says so in its own comment where it happens.
 
 - Words saved for later — typed here or kept while reading — are unscheduled
   and never mixed into recall scopes or counts.
-- One slip per word: its number, the word, its Arabic when known, the
-  where-you-met-it sentence, its source lead, the day, and its folder tag;
+- One slip per word: its number, the word, its English "Meaning" (definition)
+  when known, the where-you-met-it sentence, its source lead, the day, and
+  its folder tag;
   two doors (Make with AI, Add now) and remove. The bulk AI action is tonal,
   never the page's primary.
 - English is looked up only when Auto-fill is on (and online). Clear asks in
@@ -510,7 +511,7 @@ One primary nav per band — exactly one exposed "Main" landmark and one
   from the sidebar, so Print/Share/Backup still dot, sidebar places do
   not). The Menu dialog itself never carries `aria-current` — its current
   row is visual only (`.is-current`). The country stamp beside the
-  wordmark opens the same level-and-Arabic sheet as the profile chip.
+  wordmark opens the same level-and-dialect sheet as the profile chip.
   There are no breadcrumbs: the highlighted nav and each page's own title
   already say where you are.
 - The Menu opens as a bottom sheet below 1024px and as a floating panel
@@ -522,7 +523,7 @@ One primary nav per band — exactly one exposed "Main" landmark and one
 
 - Match: the board never jumps (option counts are fixed per screen size);
   a mismatch teaches the difference between the two words.
-- Quiz: question and options share one cream-paper board across five
+- Quiz: question and options share one cream-paper board across four
   question shapes. Every answer reveals the full word, and a wrong pick
   shows what that picked word means — the difference is the lesson.
 
@@ -566,11 +567,13 @@ One primary nav per band — exactly one exposed "Main" landmark and one
 
 ### Mixed direction
 
-- The interface is English/LTR built on logical properties; Arabic appears
-  only where it teaches (meanings, traps, quoted words), set RTL at
-  `--arabic-scale` (×1.12): line-height 1.7 in the app, 1.75 for guides
-  body and 1.40–1.50 for headings, letter-spacing 0 always — positive
-  tracking breaks joining. A quoted Arabic word inside English sits on a
+- The interface is English/LTR built on logical properties; learning is
+  English immersion, and the only app-supplied Arabic displayed is the
+  Library word card's "In Arabic" field, set RTL at `--arabic-scale`
+  (×1.12): line-height 1.7 in the app, 1.75 for guides body and 1.40–1.50
+  for headings, letter-spacing 0 always — positive tracking breaks
+  joining. The learner's own Arabic text (notes, typed Arabic) renders
+  RTL the same way, and a quoted Arabic word inside English sits on a
   small soft chip so both directions read correctly.
 - The font stacks are bidirectional, set by field rather than by a
   `[lang="ar"]` override (attribute selectors lost on specificity to the
@@ -644,10 +647,10 @@ never mid-activity, never as a floating card over work in progress. Tier 1
 stacked. The 1/day tier-2 cap binds session events (perfect/first-Learn
 via `mediumDate`); mastered milestones are exempt — once-ever, finite
 thresholds. Celebration copy is English only — the learner lives in English
-from first tap to celebration (founder ruling, 2026-12-09); Arabic stays
-where it teaches (meanings, traps, quoted words), never in chrome. The
-Celebrations setting gates the rain and
-the celebration blocks; a mastered milestone's information still shows,
+from first tap to celebration (founder ruling, 2026-12-09); the Arabic
+meaning is shown only in the Library word card's "In Arabic" field, never
+in chrome. The Celebrations setting gates the rain and the celebration
+blocks; a mastered milestone's information still shows,
 only its rain is off.
 
 The rain falls gently and evenly: mixed pieces — strips, dots and

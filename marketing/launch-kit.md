@@ -25,9 +25,9 @@ only distribution advantage a new, free product has.
 
 **Long:** أغلب تطبيقات المفردات تبدأ بقائمة جاهزة. ليس في فوليش قائمة من
 ألف كلمة: في أول استخدام يعرض خمس كلمات بداية لمستواك لتجرّب الطريقة، ويمكنك
-حذفها، وبعدها تختار كل كلمة بنفسك. تضيف الكلمة التي قابلتها في مسلسل أو مقال أو إيميل، فيجلب معناها بالعربي
-وتعريفها ومثالًا عليها ونطقها، ثم تكتب جملة من حياتك. بعد ذلك يعيدها عليك في
-اختبارات قصيرة بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30، ثم 60. مع شرح عربي
+حذفها، وبعدها تختار كل كلمة بنفسك. تضيف الكلمة التي قابلتها في مسلسل أو مقال أو إيميل، فيجلب تعريفها بالإنجليزية
+ومثالًا عليها ونطقها، ويحفظ معناها بالعربي لبطاقة المكتبة، ثم تكتب جملة من حياتك. بعد ذلك يعيدها عليك في
+اختبارات قصيرة بعد يوم، ثم 3 أيام، ثم 7، ثم 14، ثم 30، ثم 60. مع شرح بالإنجليزية
 لـ112 خطأ شائعًا عند العرب. مجاني ومفتوح المصدر، ويعمل بدون إنترنت.
 
 ### English
@@ -41,15 +41,16 @@ make, and recall them on spaced days. No account, no ads, offline.
 **Long:** Most vocabulary apps start with a ready-made list. VOLISH has no
 1,000-word list: first open offers five starter words for your level, which you
 can remove. You add a word you met in a series, an article or a work email, and it
-brings the Arabic meaning, an English definition, a real example and
-pronunciation. You write a sentence from your own life. Then it brings the
+brings an English definition, a real example and pronunciation, and stores
+the Arabic meaning for the Library word card. You write a sentence from your own life. Then it brings the
 word back in short recall tests after 1, 3, 7, 14, 30 and 60 days, with 112
 hand-written usage traps for Arabic speakers. Free, open source, and offline.
 
 ### The honest limits (say them before someone else does)
 
 - No 1,000-word list or graded course. First open offers five removable starter words for the chosen level; after that every word is one the learner adds.
-- The interface is English. Arabic is in the meanings and explanations.
+- English immersion: learning is in English, and the Arabic meaning is shown
+  only in the Library word card's "In Arabic" field.
 - No automatic sync between devices. Transfer is manual (QR or file).
 - It is an installable web app, not a native App Store or Google Play app.
 - It is a new, small, open-source project.
@@ -118,8 +119,9 @@ for other directories to list the app.
 - **Tagline (59 chars):** Keep the English words you meet. Free, offline, no account.
 - **Topics:** Education, Productivity, Open Source, Web App, Android
 - **Description (under 260 chars):** Free, open-source vocabulary app for
-  Arabic speakers. Add the words you actually meet, get Arabic meanings and
-  112 usage traps, then recall them on spaced days. Offline, no account, no ads.
+  Arabic speakers. Add the words you actually meet, learn them in English
+  with 112 traps for Arabic speakers (Arabic meaning in the Library card),
+  then recall them on spaced days. Offline, no account, no ads.
 - **Gallery:** logo, three screenshots (home, word card, recall), one GIF of
   adding a word, one 45–60 second video.
 - **First comment:** see section 6.4.
@@ -247,7 +249,8 @@ No face required: screen recording plus a clean voiceover is enough.
 
 4. **"تطبيق ببلاش وبدون حساب"**
    Hook: "عايز دفتر كلمات على موبايلك؟"
-   Show: add a word, Arabic meaning, example, pronunciation, install to home
+   Show: add a word, English definition, example, pronunciation (Arabic
+   meaning seen only on the Library word card), install to home
    screen, airplane mode.
    CTA: "الرابط في البايو."
 
@@ -306,7 +309,7 @@ Do not stuff keywords.
 
 **4/**
 وعشان إحنا عرب، فيه 112 مصيدة استخدام: depend on مش of، borrow وlend،
-actually مش «حاليًا»، advice مبتجمعش. الشرح بالعربي، والواجهة إنجليزي عمدًا.
+actually مش «حاليًا»، advice مبتجمعش. الشرح بالإنجليزية عن أخطاء العرب، والواجهة إنجليزي عمدًا.
 
 **5/**
 مجاني، مفتوح المصدر، بدون حساب، وبيشتغل بدون نت بعد أول زيارة. كلماتك على
@@ -319,7 +322,7 @@ actually مش «حاليًا»، advice مبتجمعش. الشرح بالعرب�
 اجتماع أو إيميل لها سياق في ذاكرتك، وهذا السياق أقوى ما يساعدك على تذكرها.
 
 بنيت فوليش لهذا السبب: تطبيق مجاني للعرب، تضيف الكلمة، تكتب جملة عنها،
-وتراجعها في أيام متباعدة. مع شرح عربي لـ112 خطأ شائعًا عند العرب، وبدون حساب
+وتراجعها في أيام متباعدة. مع شرح بالإنجليزية لـ112 خطأ شائعًا عند العرب، وبدون حساب
 أو إعلانات.
 
 مجاني ومفتوح المصدر، ويعمل بدون إنترنت. الرابط في التعليق الأول.
@@ -348,14 +351,15 @@ speakers, the hard part is often not the meaning; it's the usage: `depend on`
 vs `depend of`, `borrow` vs `lend`, `actually` vs "currently", `advice` as an
 uncountable noun.
 
-VOLISH has no 1,000-word list; first open offers five removable starter words. You add a word you actually met, get the Arabic
-meaning, a definition, an example and pronunciation, write a sentence from
+VOLISH has no 1,000-word list; first open offers five removable starter words. You add a word you actually met, get an English
+definition, an example and pronunciation (and the Arabic meaning stored
+for the Library card), write a sentence from
 your life, then recall it on days 1, 3, 7, 14, 30 and 60. It has 112
 hand-written usage traps, works offline, needs no account, and the code is MIT.
 
 It is not a course, it has no ready-made 1,000-word list, and the interface is English
 on purpose. If you teach Arabic speakers or learn English yourself, I'd love
-your feedback on the Arabic explanations and the review flow.
+your feedback on the English explanations of Arabic-speaker traps and the review flow.
 
 ### 6.5 Show HN (English)
 
@@ -368,8 +372,9 @@ running into: vocabulary apps assume the learner is English-first, so they
 teach a word and a translation, but not the usage that actually trips Arabic
 speakers up (`depend on`, `borrow/lend`, `actually`, uncountable `advice`).
 
-The app is a static PWA. You add a word you met, it fetches the Arabic meaning,
-an English definition, an example and pronunciation, you write a sentence,
+The app is a static PWA. You add a word you met, it fetches an English
+definition, an example and pronunciation, and stores the Arabic meaning
+for the Library word card, you write a sentence,
 and it schedules recall on days 1, 3, 7, 14, 30 and 60. There are 112
 hand-written usage traps. No account, no ads, and no server that stores your
 words; words live in the browser's IndexedDB database, and a service worker makes it work offline.
@@ -381,20 +386,21 @@ devices, and the UI is English by design. It is not a course.
 Code: https://github.com/nagdista-dev/volish
 App: https://volish.nagdista.com/
 
-I'd appreciate feedback on the spaced-review flow and the Arabic explanations,
-especially from teachers.
+I'd appreciate feedback on the spaced-review flow and the English explanations
+of traps Arabic speakers make, especially from teachers.
 
 ### 6.6 Directory blurb
 
 **English (short):**
 VOLISH is a free, open-source English vocabulary app for Arabic speakers.
-It combines active recall, spaced review (1–60 days), Arabic meanings, 112
-usage traps, offline support and no account. MIT licensed.
+It combines active recall, spaced review (1–60 days), English-immersion
+learning with 112 usage traps for Arabic speakers (the Arabic meaning is
+shown in the Library word card), offline support and no account. MIT licensed.
 
 **Arabic (short):**
 فوليش تطبيق مجاني ومفتوح المصدر لحفظ كلمات الإنجليزية للعرب. يجمع بين
-الاستدعاء النشط والمراجعة المتباعدة (1–60 يومًا)، مع معاني عربية و112 مصيدة
-استخدام، ويعمل بدون إنترنت وبدون حساب.
+الاستدعاء النشط والمراجعة المتباعدة (1–60 يومًا)، مع تعلم بالإنجليزية و112 مصيدة
+استخدام لأخطاء العرب (والمعنى بالعربي في بطاقة المكتبة)، ويعمل بدون إنترنت وبدون حساب.
 
 ### 6.7 WhatsApp / Telegram (short, personal)
 
@@ -420,7 +426,7 @@ groups.
 وفكرت أنه قد يفيد طلابك.
 
 التطبيق: الطالب يضيف الكلمة التي قابلها، يكتب جملة عنها، ويراجعها في أيام
-متباعدة. فيه شرح عربي لـ112 خطأ شائعًا عند العرب، ويعمل بدون إنترنت وبدون
+متباعدة. فيه شرح بالإنجليزية لـ112 خطأ شائعًا عند العرب، ويعمل بدون إنترنت وبدون
 حساب.
 
 مجاني ومفتوح المصدر، ومفيش أي مقابل. لو حابب، أرسل لك رابطًا مباشرًا أو نسخة
@@ -437,7 +443,7 @@ https://volish.nagdista.com/ar/
 
 ### 7.2 English teacher / newsletter email
 
-**Subject:** Free Arabic-first vocabulary resource for your students
+**Subject:** Free English-immersion vocabulary resource for your students
 
 Hi [Name],
 
@@ -465,7 +471,8 @@ https://volish.nagdista.com/en/
 
 > Hi [Name], I read [issue] and thought your readers learning English might
 > like this: a free, open-source vocabulary app for Arabic speakers, with
-> Arabic meanings, 112 usage traps, spaced review and offline support. No
+> English-immersion learning, 112 traps for Arabic speakers, spaced review
+> and offline support (Arabic meaning in the Library card). No
 > account, no ads. Link: https://volish.nagdista.com/en/ — happy to send
 > more detail if useful.
 

@@ -65,7 +65,7 @@
     st.collect.picked = new Set(picked);
     st.collect.join = v.join;
     st.collect.done = "";
-    if (picked.length) glossPicked();
+    if (picked.length) definitionPicked();
     return { text: v.text, source: v.source, picked, join: v.join };
   }
 
@@ -110,27 +110,40 @@
     return out.map((p) => ({ word: baseOfPhrase(p.text), context: sentenceAt(c.text, p.at) }));
   }
 
-  /* The meaning of each picked word, before it is added: one request for all
-     of them (only those words are sent), cached for the visit. Words already
-     in the library show the Arabic they have. */
-  const gloss = {};
-  async function glossPicked() {
+  /* The English definition of each picked word, before it is added: the
+     first sense's definition, cached for the visit in `defs`. Words already
+     in the library show the definition (or sense) they have. The first
+     sense's Arabic is cached beside it in `arabicData` as silent data only —
+     views/import.js collect-save reads it via `pickedArabic()` to tell a
+     genuinely new meaning from one already kept, and to carry it into the
+     word's data; it is never shown here. */
+  const defs = {};
+  const arabicData = {};   // silent Arabic data for import.js (see above); never rendered
+  const pickedArabic = (word) => arabicData[word] || "";
+  async function definitionPicked() {
     if (!VS.autofill.enabled() || !navigator.onLine) return;
-    const todo = pickedPhrases().map((p) => p.word).filter((w) => !(w in gloss) && !VS.findWord(w));
+    const seen = new Set(), todo = [];
+    pickedPhrases().forEach((p) => {
+      if (seen.has(p.word) || p.word in defs || VS.findWord(p.word)) return;
+      seen.add(p.word); todo.push(p);
+    });
     if (!todo.length) return;
-    todo.forEach((w) => { gloss[w] = ""; });
-    try {
-      const data = await VS.google.json({ sl: "en", tl: "ar", dt: ["t"], q: todo.join("\n") });
-      const lines = (data.sentences || []).map((x) => x.trans || "").join("").split("\n");
-      todo.forEach((w, i) => { gloss[w] = String(lines[i] || "").replace(/[.。]+$/, "").trim(); });
-    } catch (e) { todo.forEach((w) => delete gloss[w]); return; }
+    todo.forEach((p) => { defs[p.word] = ""; arabicData[p.word] = ""; });
+    for (const p of todo) {
+      try {
+        const senses = await VS.autofill.senses(p.word, p.context);
+        const m = (senses || [])[0] || {};
+        defs[p.word] = m.definition || "";
+        arabicData[p.word] = m.arabic || "";
+      } catch (e) { delete defs[p.word]; delete arabicData[p.word]; }
+    }
     const chips = VS.$(".collect-chips");
     if (chips) chips.outerHTML = String(chipsMarkup(pickedPhrases()));
   }
   const chipsMarkup = (phrases) => html`<p class="row collect-chips">${phrases.map((p) => {
     const known = VS.findWord(p.word);
-    const ar = known ? known.arabic : gloss[p.word];
-    return html`<span class="${known ? "collect-chip is-known" : "collect-chip"}"><b lang="en">${p.word}</b>${ar ? html`<bdi lang="ar" dir="rtl">${ar}</bdi>` : ""}</span>`;
+    const def = known ? (known.definition || known.sense) : defs[p.word];
+    return html`<span class="${known ? "collect-chip is-known" : "collect-chip"}"><b lang="en">${p.word}</b>${def ? html`<span class="collect-chip-def">${def}</span>` : ""}</span>`;
   })}</p>`;
 
   function collectPick() {
@@ -192,6 +205,6 @@
   /* Text shared to the app (core: VS.capture, read at start-up in app.js):
      a word or two goes to "Type" with its sentence; more goes to "From text". */
 
-  VS.importText = { tokens, sentenceAt, textTab, collectPick, glossPicked, pickedPhrases, gloss,
+  VS.importText = { tokens, sentenceAt, textTab, collectPick, definitionPicked, pickedPhrases, defs, pickedArabic,
                     validateCollectData, _collectDraftApply, collectDraftData };
 })();

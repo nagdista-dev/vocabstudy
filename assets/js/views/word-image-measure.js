@@ -20,10 +20,9 @@
       levelSize: 16, levelW: 58, levelH: 38,
       senseSize: 44, senseLh: 1.28, senseLines: 2, senseGap: 8,
       heroBodyGap: 34,
-      arMax: 88, arLines: 3, arLh: 1.55, arLabelSize: 22,
       defSize: 40, defLines: 4, defLh: 1.4, defLabelSize: 22,
       exSize: 36, exLines: 3, exLh: 1.4, exLabelSize: 22, exQuote: 46,
-      bodyGapAr: 28, bodyGapDef: 22, bodyScaleMin: 0.74,
+      bodyGapDef: 22, bodyScaleMin: 0.74,
       bodyMax: { 1: 1.36, 2: 1.28, 3: 1.22 },
       footerH: 172, stamp: 172, qr: 136,
       ctaSize: 46, subSize: 17, domainSize: 16,
@@ -41,10 +40,9 @@
       levelSize: 20, levelW: 70, levelH: 46,
       senseSize: 68, senseLh: 1.24, senseLines: 2, senseGap: 10,
       heroBodyGap: 42,
-      arMax: 126, arLines: 4, arLh: 1.6, arLabelSize: 30,
       defSize: 52, defLines: 6, defLh: 1.4, defLabelSize: 28,
       exSize: 48, exLines: 4, exLh: 1.4, exLabelSize: 28, exQuote: 58,
-      bodyGapAr: 44, bodyGapDef: 34, bodyScaleMin: 0.76,
+      bodyGapDef: 34, bodyScaleMin: 0.76,
       bodyMax: { 1: 1.75, 2: 1.65, 3: 1.52 },
       footerH: 234, stamp: 234, qr: 186,
       ctaSize: 60, subSize: 21, domainSize: 18,
@@ -124,9 +122,9 @@
   /* Instrument Serif is the written word: a broad-nib hand with the
      elegance of a book plate. Newsreader is the reading voice — the
      definition, the sense, the labels and the example. Caveat writes
-     only the two asides a person would add by hand; Aref Ruqaa writes
-     the Arabic; Atkinson is the printed wordmark and the rubber
-     postmark. */
+     only the two asides a person would add by hand; the Arabic face
+     below shapes any RTL text a field happens to carry; Atkinson is
+     the printed wordmark and the rubber postmark. */
   const FACE = {
     written: "'Instrument Serif', 'Newsreader', 'Noto Serif', Georgia, serif",
     body: "'Newsreader', 'Noto Serif', 'Doulos SIL', Georgia, serif",
@@ -141,19 +139,11 @@
   const px = (n) => Math.round(n * 100) / 100;
   const clip = (v, n) => String(v == null ? "" : v).replace(/\s+/g, " ").trim().slice(0, n);
 
-  /* Aref Ruqaa is a pen hand: dense harakat stack into a knot above a
-     word, the way a hurried note would not write them. The image is a
-     note, so it sets the bare consonants; the app keeps every vowel and
-     the QR payload still carries the exact entry. */
-  const bareArabic = (v) => String(v == null ? "" : v)
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
-    .replace(/\s+/g, " ")
-    .trim();
-
   /* Direction follows the letters that carry the sentence, not the
      first Arabic word inside an English example. A field is RTL only
-     when Arabic letters outnumber Latin ones, so "I said مرحبا" keeps
-     its LTR reading while a pure translation is set RTL. */
+     when Arabic letters outnumber Latin ones, so an English sentence
+     quoting one Arabic word keeps its LTR reading while a pure
+     translation is set RTL. */
   const ARABIC_RE = /[\u0590-\u08FF]/;
   const rtl = (t) => {
     const s = String(t || "");
@@ -468,51 +458,6 @@
     return { parts: list, w: total, h, dot: "·", dotGap: F.metaDot };
   }
 
-  function measureArabic(ctx, text, maxW, F, scale) {
-    const label = "in Arabic";
-    const note = bareArabic(text);
-    const labelSize = F.arLabelSize;
-    const labelFont = `italic 400 ${labelSize}px ${FACE.label}`;
-    ctx.font = labelFont;
-    const labelW = ctx.measureText(label).width;
-    const labelGapX = Math.round(labelSize * 1.5);
-    /* The label is a margin note on the same line as the word, not a
-       heading above it: the Arabic keeps the right edge, the English
-       label keeps the left one, and the row belongs to both. */
-    const textMaxW = Math.max(Math.round(maxW * 0.5), maxW - labelW - labelGapX);
-
-    let size = F.arMax * scale;
-    let raw = [];
-    for (; size >= F.arMax * scale * 0.68; size -= 1) {
-      ctx.font = `400 ${size}px ${FACE.arabic}`;
-      raw = wrap(ctx, note, textMaxW);
-      if (raw.length <= F.arLines) break;
-    }
-    ctx.font = `400 ${size}px ${FACE.arabic}`;
-    if (!raw.length) raw = wrap(ctx, note, textMaxW);
-
-    const clipped = raw.length > F.arLines;
-    const lines = clampLines(ctx, raw, F.arLines, textMaxW);
-    const lh = size * F.arLh;
-    let ascent = 0;
-    let descent = 0;
-    lines.forEach((line) => {
-      const m = ctx.measureText(line);
-      ascent = Math.max(ascent, m.actualBoundingBoxAscent || size * 0.78);
-      descent = Math.max(descent, m.actualBoundingBoxDescent || size * 0.22);
-    });
-    /* Measure the ink, not the line boxes: Arabic diacritics sit far
-       above the nominal line height. */
-    const textH = ascent + descent + Math.max(0, lines.length - 1) * lh;
-    return {
-      text, lines, size, lh, ascent, descent, textH,
-      label, labelSize, labelW, labelGapX,
-      textTop: 0,
-      h: textH,
-      textMaxW, clipped, rtl: true, inlineLabel: true,
-    };
-  }
-
   function attachLabel(block, label, labelSize) {
     if (!block) return block;
     const labelH = Math.round(labelSize * 1.35);
@@ -547,7 +492,7 @@
   }
 
   function layoutHero(ctx, data, F, box, heroY, footerY) {
-    const empty = !data.arabic && !data.definition && !data.example;
+    const empty = !data.definition && !data.example;
     const room = Math.max(0, footerY - heroY - (empty ? 54 : 96));
     const cap = F.wordMax * F.wordLh + F.accentGap;
     const maxWordH = Math.max(
@@ -577,7 +522,6 @@
 
   function measureBody(ctx, data, F, scale, includeExample) {
     const box = contentBox(F);
-    const ar = data.arabic ? measureArabic(ctx, data.arabic, box.w, F, scale) : null;
     const measureW = Math.round(box.w);
     const def = attachLabel(
       data.definition
@@ -607,19 +551,18 @@
     }
 
     const blocks = [];
-    if (ar) blocks.push({ kind: "ar", ...ar });
     if (def) blocks.push({ kind: "def", ...def });
     if (ex) blocks.push({ kind: "ex", ...ex });
     const gaps = [];
     for (let i = 0; i < blocks.length - 1; i++) {
-      gaps.push(blocks[i].kind === "ar" ? F.bodyGapAr * scale : F.bodyGapDef * scale);
+      gaps.push(F.bodyGapDef * scale);
     }
     const h = blocks.reduce((n, b) => n + b.h, 0) + gaps.reduce((n, g) => n + g, 0);
-    return { scale, ar, def, ex, blocks, gaps, h };
+    return { scale, def, ex, blocks, gaps, h };
   }
 
   function layoutBody(ctx, data, F, available, includeExample) {
-    const count = (data.arabic ? 1 : 0) + (data.definition ? 1 : 0) + (includeExample && data.example ? 1 : 0);
+    const count = (data.definition ? 1 : 0) + (includeExample && data.example ? 1 : 0);
     /* Story is a page, not a taller Square: when the sheet has room,
        the body is allowed to grow until it fills it, instead of leaving
        a quiet void above the closing. */
@@ -633,7 +576,7 @@
     for (let scale = bodyCap; scale >= F.bodyScaleMin - 0.001; scale -= 0.04) {
       const cand = measureBody(ctx, data, F, scale, includeExample);
       smallest = cand;
-      const clipped = [cand.ar, cand.def, cand.ex].some((b) => b && b.clipped);
+      const clipped = [cand.def, cand.ex].some((b) => b && b.clipped);
       if (clipped) continue;
       best = cand;
       if (cand.h <= available + 0.5) break;
@@ -646,12 +589,9 @@
 
     if (best.h > available + 0.5) {
       /* Even the smallest setting is too tall. Keep the whole meaning
-         rather than an ellipsis: one fewer line of Arabic and English. */
+         rather than an ellipsis: one fewer line of English. */
       const scale = F.bodyScaleMin;
       const box = contentBox(F);
-      const ar = data.arabic
-        ? measureArabic(ctx, data.arabic, box.w, { ...F, arLines: Math.max(1, F.arLines - 1) }, scale)
-        : null;
       const def = attachLabel(
         data.definition
           ? measureLines(ctx, data.definition, Math.round(box.w), F.defSize * scale, F.defLh, Math.max(1, F.defLines - 1), FACE.body, 400)
@@ -659,11 +599,10 @@
         "the meaning", F.defLabelSize || F.exLabelSize,
       );
       const blocks = [];
-      if (ar) blocks.push({ kind: "ar", ...ar });
       if (def) blocks.push({ kind: "def", ...def });
-      const gaps = blocks.length > 1 ? [F.bodyGapAr * scale] : [];
+      const gaps = blocks.length > 1 ? [F.bodyGapDef * scale] : [];
       best = {
-        scale, ar, def, ex: null, blocks, gaps,
+        scale, def, ex: null, blocks, gaps,
         h: blocks.reduce((n, b) => n + b.h, 0) + gaps.reduce((n, g) => n + g, 0),
       };
     }

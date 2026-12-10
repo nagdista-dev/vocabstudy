@@ -92,7 +92,6 @@
 .p-sense { color: #555; font-weight: 400; }
 .p-w { font-family: var(--font-word); font-size: 1.1em; font-weight: 600; }
 .p-ipa { display: block; font-family: var(--font-ipa); color: #444; font-size: 1em; letter-spacing: .01em; }
-.p-ar { font-family: var(--font-arabic); font-size: 1.12em; font-weight: 500; line-height: 1.7; letter-spacing: 0; }
 .p-note { display: block; margin-top: 3px; color: #5a4a00; font-size: .85em; }
 .p-n { color: #888; font-size: .85em; width: 2.2em; }
 .p-empty-note { color: #666; padding: 24px 0; }
@@ -104,7 +103,6 @@
 .p-table tr { break-inside: avoid; }
 .p-sheet .p-word { width: 26%; }
 .p-sheet .p-def i { display: block; color: #444; margin-top: 2px; }
-.p-sheet .p-ar, .p-ar-h { width: 22%; text-align: right; }
 
 .p-test .p-prompt { width: 30%; }
 .p-test .p-line { width: 28%; }
@@ -121,7 +119,6 @@
 .p-compact { columns: 2; column-gap: 10mm; padding-inline-start: 1.6em; line-height: 1.3; }
 .p-compact li { break-inside: avoid; padding: 2px 0; border-bottom: 1px solid #eee; }
 .p-compact .ipa { color: #555; font-size: .95em; letter-spacing: .01em; }
-.p-compact .p-ar { display: block; text-align: right; }
 
 /* Fill the gap */
 .p-bank { display: flex; flex-wrap: wrap; gap: 6px 10px; padding: 8px 10px; margin-bottom: 12px; border: 1.2px solid #999; border-radius: 6px; }
@@ -131,23 +128,19 @@
 .p-gaps li { break-inside: avoid; }
 .p-blank { display: inline-block; width: 30mm; border-bottom: 1.2px solid #444; margin: 0 4px; }
 .p-blank.is-tight { margin-inline-end: 0; }   /* "Eventually, …" not "____ ," */
-.p-hint-ar { color: #666; font-size: .95em; }
+.p-hint { color: #666; font-size: .95em; }
 
 /* Matching: words (numbers) | meanings (letters) */
 .p-match { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; padding: 4px 0 8px; border-bottom: 1px solid #ddd; margin-bottom: 8px; break-inside: avoid; }
 .p-match .p-meta { line-height: 1.3; }
 .p-match ol { display: grid; gap: 5px; padding-inline-start: 1.8em; }
 .p-box { display: inline-block; width: 18px; height: 18px; border: 1.2px solid #777; border-radius: 3px; vertical-align: middle; margin-inline-end: 8px; }
-/* Keep the Arabic meaning and its English definition on the same left
-   edge as the letter (a., b.), instead of floating Arabic to the far right. */
-.p-match .p-ar { display: block; text-align: left; }
 
 /* Write a sentence: two ruled lines per word, tight enough to keep the
    sheet to a sensible number of pages. */
 .p-write { display: grid; gap: 10px; padding-inline-start: 1.6em; }
 .p-write li { break-inside: avoid; }
 .p-write-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-.p-write-head .p-ar { margin-left: auto; }   /* the Arabic meaning sits at the right edge */
 .p-rule { display: block; height: 8mm; border-bottom: 1px solid #aaa; }
 
 /* Answer key: flows after the last question on a fold line. A learner can
@@ -176,7 +169,6 @@
    top cut line. */
 .p-card:nth-child(odd) { border-left: 1px dashed #999; }
 .p-front .p-w { font-size: 20pt; font-weight: 600; line-height: 1.1; }
-.p-back .p-ar { font-size: 15pt; font-weight: 500; line-height: 1.7; letter-spacing: 0; }
 .p-back .p-def { font-size: .95em; }
 .p-back i { font-size: .85em; color: #444; }
 

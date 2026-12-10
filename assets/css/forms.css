@@ -99,7 +99,7 @@
    wallet). It floats (fixed) next to the word with a pointer, never moves
    the text, and follows the word while the page scrolls. One elevation:
    a hairline border with the app's float shadow, like every menu.
-   The Arabic sits in the app's --note panel: this is the app speaking,
+   The meaning sits in the app's --note panel: this is the app speaking,
    not the learner's memory, so no highlighter yellow until it is kept. */
 .tap-word[aria-expanded="true"] {
   background: var(--brand-soft); color: var(--ink); border-radius: var(--r-sm);
@@ -157,14 +157,14 @@
   padding: var(--s-3) var(--s-3); border-radius: var(--r-md);
   background: var(--note-soft); color: var(--note-ink);
 }
-.word-pop-ar {
-  margin: 0; text-align: right; color: var(--ink); overflow-wrap: anywhere;
-  font-family: var(--font-arabic); font-weight: 600;
-  font-size: calc(var(--text-lg) * var(--arabic-scale)); line-height: 1.7;
+.word-pop-def {
+  margin: 0; text-align: start; color: var(--ink); overflow-wrap: anywhere;
+  font-weight: 600;
+  font-size: var(--text-md); line-height: 1.5;
 }
 /* Other meanings: one row per part of speech. The English label holds a
-   fixed column on the left (the interface is English); the Arabic terms
-   read right to left as separate chips, so each one is easy to pick out. */
+   fixed column on the left; the other definitions stack as Latin text
+   lines beside it, so each one is easy to pick out. */
 .word-pop-senses {
   display: grid; gap: var(--s-2); margin: 0; padding-top: var(--s-3);
   border-top: 1px solid var(--note-line);
@@ -177,20 +177,19 @@
   font-size: var(--text-xs); font-weight: 600; line-height: 1.4; color: var(--note);
   text-transform: lowercase; letter-spacing: .01em;
 }
-.word-pop-terms {
-  display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; margin: 0; min-width: 0;
+.word-pop-defs {
+  display: grid; gap: 4px; margin: 0; min-width: 0;
 }
-.word-pop-term {
-  display: inline-flex; align-items: center; padding: 2px 10px; border-radius: var(--r-sm);
-  background: var(--surface); border: 1px solid var(--note-line); color: var(--ink);
-  font-family: var(--font-arabic); font-size: calc(var(--text-xs) * var(--arabic-scale)); line-height: 1.7;
+.word-pop-def-item {
+  color: var(--ink);
+  font-size: var(--text-sm); line-height: 1.5;
   overflow-wrap: anywhere;
 }
 .word-pop-msg { margin: 0; color: var(--note-ink); font-size: var(--text-sm); }
 .word-pop-meaning.is-msg { justify-items: start; align-content: center; }
 .word-pop-retry { font-size: var(--text-sm); }
-/* Waiting: two still bars where the Arabic will be, right-aligned like it. No loop. */
-.word-pop-skel { display: grid; gap: 8px; justify-items: end; }
+/* Waiting: two still bars where the meaning will be. No loop. */
+.word-pop-skel { display: grid; gap: 8px; justify-items: start; }
 .word-pop-skel i { display: block; height: 14px; width: 46%; border-radius: var(--r-sm); background: var(--note-line); opacity: .7; }
 .word-pop-skel i + i { width: 72%; height: 10px; opacity: .45; }
 .word-pop-meaning.is-found { animation: fade-in var(--fast) var(--ease) both; }
@@ -205,7 +204,7 @@
 .word-pop-state.is-new .icon { color: var(--good); }
 .word-pop-state a { font-weight: 600; }
 
-/* Phones: wider, so the Arabic and the button breathe; Larger text never overflows. */
+/* Phones: wider, so the meaning and the button breathe; Larger text never overflows. */
 @media (max-width: 599px) {
   .word-pop { width: calc(100vw - 24px); max-width: 400px; }
 }

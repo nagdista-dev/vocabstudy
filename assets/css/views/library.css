@@ -386,7 +386,6 @@
 .sense-opt b { font-weight: 500; line-height: 1.45; }
 .sense-opt i { color: var(--ink-2); }
 .sense-type { font-size: var(--text-xs); color: var(--ink-3); font-weight: 600; }
-.sense-type [lang="ar"] { font-family: var(--font-arabic); font-size: calc(var(--text-sm) * var(--arabic-scale)); line-height: 1.7; color: var(--ink-2); }
 /* The weekly report on the home screen (Thursday, Friday): a reward, so it wears the highlighter */
 /* Thursday and Friday: a real card, with a gap from today's plan. The
    trophy gets a paper tile, the copy has room, and on a wide screen the

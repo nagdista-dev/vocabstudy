@@ -16,23 +16,26 @@ someone else.
 
 ## The promise
 "Your words, remembered for good — taught the way a good Arab teacher would."
-- The app and its interface are in English: every screen is practice. Arabic
-  appears where it teaches: the meaning of each word.
+- English immersion: every screen is practice. Definitions, examples, recall
+  cues and mistake explanations are in English; the Arabic meaning is shown
+  only in the Library word card's "In Arabic" field.
 - It knows the mistakes Arabs make: P/B, V/F, silent letters, false friends
-  (actually ≠ حالياً), an Arabic keyboard left on.
+  (actually ≠ currently), an Arabic keyboard left on.
 - It never feels like a machine: short human sentences, one clear next step.
 
 ## Surfaces and mode
 The whole app is an **Operate** surface: a study tool. Precision, calm and a
 clear next step outrank expression. Identity lives in details: the yellow
 highlighter on every word being learned, ink-blue actions, a hyperlegible
-face for English words and a well-sized Arabic face for meanings.
+face for English words and a well-sized Arabic face for the Library card's
+"In Arabic" field and the learner's own Arabic text.
 
 ## Principles
 1. One next step on every screen.
 2. Remember, not just recognise: active recall first.
 3. The learner's data never leaves the device.
-4. English interface; Arabic only where it teaches.
+4. English everywhere; the Arabic meaning appears in the Library word
+   card's "In Arabic" field, and nowhere else in the app.
 5. Open source and readable: plain HTML, CSS and JavaScript anyone can learn from.
 
 ## Surfaces

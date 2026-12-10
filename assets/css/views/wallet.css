@@ -191,18 +191,19 @@
 }
 /* The slip's speaker is the shared .speak-btn at the shared 44px size. */
 .wallet-slip-head .speak-btn { margin-inline-start: auto; }
-/* The meaning is labelled, so an Arabic line never floats unexplained. */
-.wallet-translation { display: grid; gap: 3px; margin-top: 2px; }
-.wallet-ar-label {
+/* The looked-up English meaning, labelled, under the headword. */
+.wallet-meaning { display: grid; gap: 3px; margin-top: 2px; }
+.wallet-def-label {
   margin: 0;
   color: var(--ink-3); font-size: var(--text-2xs); font-weight: 700;
   letter-spacing: .07em; text-transform: uppercase; line-height: 1.3;
 }
-.wallet-ar {
+.wallet-def {
   margin: 0; justify-self: start;
-  font-family: var(--font-arabic);
-  color: var(--ink); font-size: calc(var(--text-sm) * var(--arabic-scale));
-  font-weight: 500; line-height: 1.7; letter-spacing: 0;
+  font-family: var(--font-body);
+  color: var(--ink); font-size: var(--text-sm);
+  font-weight: 500; line-height: 1.55; letter-spacing: 0;
+  overflow-wrap: anywhere;
 }
 /* An Arabic slip has no English yet: the next step, said quietly under it. */
 .wallet-next {

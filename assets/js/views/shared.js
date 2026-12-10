@@ -8,19 +8,6 @@
   "use strict";
   const { html, icon } = VS;
 
-  /* The word card gives every kind of note its own chapter, so each trap
-     label needs the Arabic gloss that sits beside it. */
-  const TRAP_AR = {
-    custom: "غلطة تتجنّبها",
-    prep: "حروف الجر",
-    mix: "لا تخلط بينهم",
-    meaning: "فخ المعنى",
-    count: "غير معدود",
-    with: "الكلمة اللي معاها",
-    grammar: "القواعد",
-    tense: "الزمن",
-  };
-
   /** "2026-11-18" → "in 3 days" / "today" / "tomorrow" */
   function whenText(date) {
     const days = Math.round((new Date(date + "T12:00:00") - new Date(VS.todayKey() + "T12:00:00")) / 864e5);
@@ -920,7 +907,7 @@
     box.innerHTML = String(senses.length
       ? html`<ol class="senses">${senses.slice(0, 8).map((m, i) => html`
           <li><button type="button" class="sense-opt" data-action="word-sense-pick" data-index="${i}" aria-pressed="false">
-            <span class="sense-type">${m.type}${m.arabic ? html` · <bdi lang="ar" dir="rtl">${m.arabic}</bdi>` : ""}</span>
+            <span class="sense-type">${m.type}</span>
             <b>${m.definition || "(no definition)"}</b>
             ${m.example ? html`<i>“${m.example}”</i>` : ""}
           </button></li>`)}</ol>`
@@ -998,14 +985,13 @@
             <div class="meaning-body">
               <div class="meaning-head">
                 ${m.type ? html`<span class="meaning-type">${m.type}</span>` : ""}
-                ${m.arabic ? html`<bdi class="meaning-ar" lang="ar" dir="rtl">${m.arabic}</bdi>` : ""}
               </div>
               <p class="meaning-def">${m.definition}</p>
               ${m.example ? html`<p class="meaning-ex">“${m.example}”</p>` : ""}
               <div class="meaning-foot">${current
                 ? html`<span class="meaning-this">${icon("check", "icon-sm")} In use</span>`
                 : html`<button class="btn btn-tonal meaning-use" type="button" data-action="meaning-use" data-id="${w.id}" data-index="${i}"
-                    aria-label="Use this meaning: ${m.arabic || m.definition}">Use this meaning</button>`}</div>
+                    aria-label="Use this meaning: ${m.definition}">Use this meaning</button>`}</div>
             </div>
           </li>`;
         })}</ol>`
@@ -1206,11 +1192,11 @@
     if (flag) flag.remove();
   };
   /* A word met inside an example or a meaning. A tap opens a small card
-     under it with the word's Arabic already on its way, and one choice:
-     Keep in wallet. Nothing is kept until the learner asks: a stray tap
-     while reading must not fill the wallet. */
+     under it with the word's English meaning already on its way, and one
+     choice: Keep in wallet. Nothing is kept until the learner asks: a
+     stray tap while reading must not fill the wallet. */
   let pop = null, popFor = null, scrim = null, spot = null;
-  const arCache = {};
+  let popArabic = "", popDefinition = "";   // the main sense fetched for the open pop (silent card data on Keep)
   function closePop(back) {
     if (!pop) return;
     pop.remove(); pop = null;
@@ -1219,6 +1205,7 @@
     scrim = spot = null;
     if (popFor) { popFor.setAttribute("aria-expanded", "false"); if (back) popFor.focus({ preventScroll: true }); }
     popFor = null;
+    popArabic = ""; popDefinition = "";
   }
   function placePop() {
     if (!pop || !popFor) return;
@@ -1234,72 +1221,48 @@
     pop.classList.toggle("is-above", !below);
     pop.style.setProperty("--pop-x", Math.max(18, Math.min(w - 18, r.left + r.width / 2 - left)) + "px");
   }
-  /** The Arabic for one English word → { main, alts: [{ pos, terms }] }, or null.
-      Google first (it also gives the other meanings by part of speech),
-      MyMemory when Google is busy. Only the one word is sent. */
-  async function arabicWord(word) {
-    const k = word.toLowerCase();
-    if (arCache[k]) return arCache[k];
-    let out = null;
-    try {
-      const d = await VS.google.json({ sl: "en", tl: "ar", dt: ["t", "bd"], q: k }, 6000);
-      const main = (d.sentences || []).map((x) => x.trans || "").join("").trim();
-      // Other meanings by part of speech, each Arabic term once: "ريب شك"
-      // after "شك" adds nothing, so a term made only of words already shown is dropped.
-      const norm = (t) => String(t || "").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[إأآ]/g, "ا").trim();
-      const seenWords = new Set(norm(main).split(/\s+/));
-      const alts = (d.dict || []).map((x) => ({
-        pos: x.pos || "",
-        terms: (x.terms || []).filter((t) => {
-          const ws = norm(t).split(/\s+/).filter(Boolean);
-          if (!ws.length || ws.every((w) => seenWords.has(w))) return false;
-          ws.forEach((w) => seenWords.add(w));
-          return true;
-        }).slice(0, 4),
-      })).filter((x) => x.terms.length).slice(0, 3);
-      if (main) out = { main, alts };
-    } catch (e) {
-      try {
-        const res = await fetch("https://api.mymemory.translated.net/get?langpair=en|ar&q=" + encodeURIComponent(k));
-        const d = res.ok ? await res.json() : {};
-        const t = String((d.responseData && d.responseData.translatedText) || "").trim();
-        if (/[؀-ۿ]/.test(t)) out = { main: t, alts: [] };
-      } catch (e2) { /* both dictionaries are out of reach */ }
-    }
-    if (out) arCache[k] = out;
-    return out;
-  }
-  /** The wallet uses the same lookup for a word kept by hand (only while Auto-fill is on). */
-  VS.arabicWord = async (word) => {
-    if (!VS.autofill.enabled() || !navigator.onLine) return "";
-    const found = await arabicWord(word);
-    return found ? found.main : "";
-  };
-  /** The meaning panel: waiting, found, not found, or translation switched off. */
+  /** The meaning panel: waiting, found, not found, or auto-fill switched off.
+      The main English definition first; the other senses grouped by type
+      under it, each definition once (the old alts shape: pos → type,
+      terms → definitions). The main sense's Arabic is kept only as silent
+      data for a later Keep (popArabic). */
   async function fillMeaning(word) {
     const box = pop && pop.querySelector(".word-pop-meaning");
     if (!box) return;
     const say = (body, cls) => { box.className = "word-pop-meaning " + (cls || ""); box.innerHTML = String(body); placePop(); };
+    popArabic = ""; popDefinition = "";
     if (!VS.autofill.enabled()) {
-      say(html`<p class="word-pop-msg">Translation is off. Turn on <b>Auto-fill</b> in Settings to see the Arabic here.</p>`, "is-msg");
+      say(html`<p class="word-pop-msg">Auto-fill is off. Turn it on in Settings to see the meaning here.</p>`, "is-msg");
       return;
     }
-    if (!navigator.onLine) { say(html`<p class="word-pop-msg">You're offline — the Arabic will show when you're back online.</p>`, "is-msg"); return; }
-    const cached = arCache[word.toLowerCase()];
-    if (!cached) say(html`<span class="word-pop-skel" aria-hidden="true"><i></i><i></i></span><span class="sr-only">Translating…</span>`, "is-loading");
-    const found = cached || await arabicWord(word);
+    if (!navigator.onLine) { say(html`<p class="word-pop-msg">You're offline — the meaning will show when you're back online.</p>`, "is-msg"); return; }
+    say(html`<span class="word-pop-skel" aria-hidden="true"><i></i><i></i></span><span class="sr-only">Looking up…</span>`, "is-loading");
+    let senses = [];
+    try { senses = await VS.autofill.senses(word); } catch (e) { senses = []; }
     if (!pop || !box.isConnected) return;
-    if (!found) {
+    const mainIndex = senses.findIndex((s) => s && s.definition);
+    if (mainIndex < 0) {
       say(html`<p class="word-pop-msg">The dictionary didn't answer.</p>
         <button class="link-btn word-pop-retry" type="button" data-pop="retry">Try again</button>`, "is-msg");
       return;
     }
+    const main = senses[mainIndex];
+    popArabic = main.arabic || ""; popDefinition = main.definition || "";
+    const alts = [];
+    senses.forEach((s, i) => {
+      if (i === mainIndex || !s || !s.definition) return;
+      const pos = s.type || s.pos || "also";
+      let g = alts.find((a) => a.pos === pos);
+      if (!g) { g = { pos, terms: [] }; alts.push(g); }
+      if (!g.terms.includes(s.definition)) g.terms.push(s.definition);
+    });
+    const shownAlts = alts.slice(0, 3).map((a) => ({ pos: a.pos, terms: a.terms.slice(0, 4) }));
     say(html`
-      <p class="word-pop-ar" lang="ar" dir="rtl">${found.main}</p>
-      ${found.alts.length ? html`<dl class="word-pop-senses">${found.alts.map((a) => html`
+      <p class="word-pop-def">${main.definition}</p>
+      ${shownAlts.length ? html`<dl class="word-pop-senses">${shownAlts.map((a) => html`
         <div class="word-pop-sense">
           <dt class="word-pop-pos">${a.pos || "also"}</dt>
-          <dd class="word-pop-terms" lang="ar" dir="rtl">${a.terms.map((t) => html`<span class="word-pop-term">${t}</span>`)}</dd>
+          <dd class="word-pop-defs">${a.terms.map((t) => html`<span class="word-pop-def-item">${t}</span>`)}</dd>
         </div>`)}</dl>` : ""}`, "is-found");
   }
   VS.actions["word-pop"] = (el) => {
@@ -1337,9 +1300,10 @@
       if (b.dataset.pop === "retry") { fillMeaning(word); return; }
       const line = el.closest("[data-sentence]");
       const r = VS.store.walletAdd(word, line ? line.dataset.sentence : "", line ? line.dataset.source : "", line ? line.dataset.kind : "",
-        arCache[word.toLowerCase()] ? arCache[word.toLowerCase()].main : "");
+        popArabic || "");
       if (r.inLibrary) { VS.toast(`“${word}” is already one of your words.`); closePop(); return; }
       if (!r.ok) return;
+      if (popDefinition) VS.store.walletSetDefinition(r.entry.id, popDefinition);
       el.classList.add("is-kept");
       VS.app.bar();
       b.outerHTML = String(html`<p class="word-pop-state is-new">${icon("check", "icon-sm")} Kept in your wallet · <a href="#/wallet?folder=${encodeURIComponent(r.entry.folder)}">Open</a></p>`);
@@ -1586,6 +1550,20 @@
         so the headword is never bare. */
     senseOf: (w) => String(w.sense || VS.senseFrom(w.definition || "") || "").trim(),
 
+    /** One line of a definition: up to its first ";" or about 70 characters,
+        trailing full stop trimmed (callers add their own). Shared by Quiz
+        feedback and Match status/SR lines. */
+    shortDef(t) {
+      if (!t) return "";
+      const one = String(t).split(/;\s/)[0];
+      const cut = one.length > 72 ? one.slice(0, 70).replace(/\s+\S*$/, "") + "…" : one;
+      return cut.replace(/[.…]+$/, "");
+    },
+
+    /** The one place an app-fetched Arabic translation is shown: the word
+        card's "In Arabic" field. Everywhere else the Arabic stays data. */
+    arabicLine: (w) => (w && w.arabic ? html`<p lang="ar" dir="rtl">${w.arabic}</p>` : ""),
+
     /** Pronunciation tips for Arabic speakers (core/sound-traps.js): P/B, V/F, silent letters… */
     soundTraps(w, cls) {
       const tips = VS.soundTraps(w);
@@ -1819,7 +1797,6 @@
         <label class="note">
           <span class="note-head">
             <span class="note-label">${icon("bulb", "icon-sm")} My note</span>
-            <span class="note-ar" lang="ar" dir="rtl">ملاحظتك</span>
           </span>
           <textarea data-note="${w.id}" rows="2" maxlength="500" dir="auto" ${VS.isWhollyArabic(note) ? VS.raw('lang="ar"') : ""} aria-label="My note"
             placeholder="A memory trick: anything that helps you remember it">${note}</textarea>
@@ -1914,11 +1891,10 @@
         if (g) g.traps.push(t);
         else trapGroups.push({ kind: t.kind, label: t.label, traps: [t] });
       });
-      // Every chapter is named twice: the English word the app teaches in,
-      // and the Arabic gloss that says the same thing in the learner's head.
-      const sec = (key, title, ar, body) => html`
+      // Every chapter is named in English only.
+      const sec = (key, title, body) => html`
         <section class="word-card-sec" data-sec="${key}">
-          <h3 class="word-card-sec-title"><span class="word-card-sec-en">${title}</span><span class="word-card-sec-ar" lang="ar" dir="rtl">${ar}</span></h3>
+          <h3 class="word-card-sec-title">${title}</h3>
           ${body}
         </section>`;
       const example = w.example
@@ -1962,9 +1938,7 @@
                 <div class="word-card-ar">
                   <span class="word-card-ar-label">In Arabic</span>
                   <span class="word-card-ar-dot" aria-hidden="true">·</span>
-                  ${w.arabic
-                    ? html`<p lang="ar" dir="rtl">${w.arabic}</p>`
-                    : html`<p class="word-card-ar-empty">${VS.autofill.pending(w.id) ? (navigator.onLine ? "Filling in…" : "Fills in when online") : "No Arabic meaning yet."}</p>`}
+                  ${VS.ui.arabicLine(w) || html`<p class="word-card-ar-empty">${VS.autofill.pending(w.id) ? (navigator.onLine ? "Filling in…" : "Fills in when online") : "No Arabic meaning yet."}</p>`}
                 </div>
                 <div class="word-card-hero-foot">
                   ${w.tags.length ? html`<div class="word-tags word-card-tags">${VS.ui.tags(w)}</div>` : ""}
@@ -1982,7 +1956,7 @@
                 </div>
               </div>
 
-              ${sec("meaning", "Meaning", "المعنى", html`
+              ${sec("meaning", "Meaning", html`
                 ${w.definition
                   ? html`<p class="word-definition" dir="auto">${VS.ui.defTap(w)}</p>`
                   : html`<p class="hint">No definition yet.
@@ -1990,18 +1964,18 @@
                 ${VS.autofill.enabled() ? html`<button class="word-other" type="button" data-action="meaning-list" data-id="${w.id}" aria-expanded="false">${w.definition ? "Other meanings" : "Find a meaning"}</button>` : ""}
                 <div class="meanings" aria-live="polite"></div>`)}
 
-              ${sec("example", "Example", "المثال", example)}
+              ${sec("example", "Example", example)}
 
-              ${w.context ? sec("context", "In context", "في السياق", VS.ui.context(w)) : ""}
+              ${w.context ? sec("context", "In context", VS.ui.context(w)) : ""}
 
-              ${w.memory ? sec("memory", "Memory", "الذاكرة", html`
+              ${w.memory ? sec("memory", "Memory", html`
                 <div class="word-memory-hook">
                   ${icon("bulb", "icon-sm")}
                   <div><span>A way to remember</span><p dir="${VS.ui.textDir(w.memory)}"
                     data-sentence="${w.memory}" data-source="${w.word}" data-kind="memory">${VS.ui.mixed(w.memory, { tap: true })}</p></div>
                 </div>`) : ""}
 
-              ${sec("recall", "Recall", "التذكّر", html`
+              ${sec("recall", "Recall", html`
                 <div class="word-memory">
                   <div class="word-memory-head">
                     <span class="word-memory-label">${s === "new" ? "First recall" : "Next recall"}</span>
@@ -2015,17 +1989,17 @@
                   </div>
                 </div>`)}
 
-              ${sec("mine", "Your sentences", "جُملك", html`
+              ${sec("mine", "Your sentences", html`
                 ${mine.length ? VS.ui.mine(w, true, false) : html`<p class="hint">No sentences yet — write one and it can come back in Recall.</p>`}
                 <a class="word-write" href="#/word/write?id=${encodeURIComponent(w.id)}">${icon("pen", "icon-sm")} ${mine.length ? "Write another sentence" : "Write a sentence"}</a>`)}
 
-              ${trapGroups.map((g) => sec("trap-" + g.kind, g.label, TRAP_AR[g.kind] || "للمعرفة", html`
+              ${trapGroups.map((g) => sec("trap-" + g.kind, g.label, html`
                 <div class="usage">${g.traps.map((t) => VS.ui.usageTrap(w, t, false))}</div>`))}
 
-              ${related ? sec("related", "Related words", "كلمات مرتبطة", html`
+              ${related ? sec("related", "Related words", html`
                 <div class="word-card-rel">${VS.ui.goes(w)}${VS.ui.similar(w)}${VS.ui.opposites(w)}</div>`) : ""}
 
-              ${tips.length ? sec("sound", "Sounds", "النطق", VS.ui.soundTraps(w)) : ""}
+              ${tips.length ? sec("sound", "Sounds", VS.ui.soundTraps(w)) : ""}
 
               <section class="word-card-sec word-card-note" data-sec="note">
                 ${VS.ui.noteBox(w)}

@@ -604,22 +604,6 @@
     }
   }
 
-  function drawArabic(ctx, F, C, b, box) {
-    /* The label is a margin note centred against the word, not set on its
-       baseline: at 90–180px the Arabic would leave a caption at its feet. */
-    drawLabel(ctx, b, box.x, C, "left", b.y + b.textH * 0.5 + b.labelSize * 0.34);
-
-    ctx.font = `400 ${b.size}px ${VS.wordImageLayout.FACE.arabic}`;
-    ctx.fillStyle = C.ink;
-    ctx.direction = "rtl";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "alphabetic";
-    const top = b.y + b.textTop + b.ascent;
-    b.lines.forEach((line, i) => ctx.fillText(line, box.right, top + i * b.lh));
-    ctx.direction = "ltr";
-    ctx.textAlign = "left";
-  }
-
   function drawExample(ctx, F, C, b, box) {
     drawLabel(ctx, b, box.x, C);
 
@@ -664,8 +648,7 @@
   function drawBody(ctx, F, C, L) {
     const { body, box } = L;
     body.blocks.forEach((b) => {
-      if (b.kind === "ar") drawArabic(ctx, F, C, b, box);
-      else if (b.kind === "def") {
+      if (b.kind === "def") {
         drawLabel(ctx, b, box.x, C);
         drawText(ctx, b, box.x, box.w, C.ink);
       } else if (b.kind === "ex") drawExample(ctx, F, C, b, box);

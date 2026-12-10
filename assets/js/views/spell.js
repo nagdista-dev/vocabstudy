@@ -1,6 +1,6 @@
 /* views/spell.js — hear it, write it.
-   Spelling from sound joins the word's sound to its letters. The Arabic
-   meaning is shown so the learner knows *which* word they are writing.
+   Spelling from sound joins the word's sound to its letters. The English
+   definition is shown so the learner knows *which* word they are writing.
    A wrong answer shows a letter-by-letter comparison.
 
    Session persistence (core/sessions.js): the queue, position, typed
@@ -177,7 +177,7 @@
               <button class="speak-btn speak-xl" type="button" data-action="speak" data-say="${answer}" aria-label="Play the word">${icon("volume", "icon-lg")}</button>
               <button class="btn btn-quiet" type="button" data-action="slow">${icon("clock", "icon-sm")} Slower</button>
             </div>
-            <p class="spell-ar" lang="ar" dir="rtl">${w.arabic}</p>
+            ${(w.definition || w.sense) ? html`<p class="spell-def" lang="en">${w.definition || w.sense}</p>` : ""}
             <p class="hint spell-meta">${w.type} · ${answer.length} letters${answer.includes(" ") ? " · more than one word" : ""}</p>
             ${s.hints ? html`<p class="spell-hint">Starts with <b lang="en">${answer.slice(0, s.hints)}</b></p>` : ""}
 

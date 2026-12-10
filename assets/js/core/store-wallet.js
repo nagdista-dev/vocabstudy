@@ -182,6 +182,14 @@
       VS.store._save();
     },
 
+    /** Fill in a kept word's English definition later (looked up after it was kept). */
+    walletSetDefinition(id, definition) {
+      const e = (VS.store._state().wallet || []).find((x) => x.id === id);
+      if (!e || !definition || e.definition) return;
+      e.definition = String(definition).slice(0, 500);
+      VS.store._save();
+    },
+
     /** Take one word out; returns it so a toast can put it back. */
     walletRemove(id) {
       const list = VS.store._state().wallet || [];

@@ -61,9 +61,9 @@
     celebrated: { v: 1, streak: 0, goalDate: "", smallDate: "", smallCount: 0, mediumDate: "", firstLearn: false, box6Date: "", lastSeen: "" },
     best: {},                                      // "match" → best time in ms
     settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true, celebrations: true,
-                accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, cardFront: "ar", newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false,
+                accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false,
                 readingSize: "md", readingFace: "serif", readingLead: "normal", readingMarks: true,
-                quizTypes: ["meaning", "arabic", "english", "gap", "listen"] },
+                quizTypes: ["meaning", "wordmean", "gap", "listen"] },
   };
 
   const unpack = (p) => (Array.isArray(p) ? p : [p.box || 0, p.due || "", p.right || 0, p.wrong || 0]);

@@ -7,7 +7,7 @@
   "use strict";
   const { html, icon } = VS;
 
-  const QUIZ_TYPES = [["meaning", "Definition → word"], ["arabic", "Arabic → English"], ["english", "English → Arabic"],
+  const QUIZ_TYPES = [["meaning", "Definition → word"], ["wordmean", "Word → definition"],
                       ["gap", "Fill the gap"], ["listen", "Listening"]];
 
   /* Settings open on the four choices a new learner may want (accent, new
@@ -77,10 +77,8 @@
         <div class="setting"><b>Celebrations</b><div class="seg">${choice("celebrations", true, "On")}${choice("celebrations", false, "Off")}</div><span class="hint">Confetti and milestone moments when a word sticks, a streak grows, or a round is perfect. Separate from sound effects above.</span></div>
 
           <h3 class="sheet-group">Study</h3>
-        <div class="setting"><b>Study cards show first</b><div class="seg">${choice("cardFront", "en", "English word")}${choice("cardFront", "ar", "Arabic meaning")}</div>
-          <span class="hint">Arabic first makes you produce the English word — harder, and it sticks better.</span></div>
         <div class="setting"><b>Quiz questions</b>
-          <div class="checks">${QUIZ_TYPES.map(([v, l]) => html`<label class="check"><input type="checkbox" data-quiz-type value="${v}" ${(st.quizTypes || []).includes(v) ? VS.raw("checked") : ""}><span>${l}</span></label>`)}</div></div>
+          <div class="checks">${QUIZ_TYPES.map(([v, l]) => html`<label class="check"><input type="checkbox" data-quiz-type value="${v}" ${(st.quizTypes || []).map((t) => t === "english" ? "wordmean" : t === "arabic" ? "meaning" : t).includes(v) ? VS.raw("checked") : ""}><span>${l}</span></label>`)}</div></div>
         <div class="setting"><b>Auto-fill new words</b><div class="seg">${choice("autofill", true, "On")}${choice("autofill", false, "Off")}</div>
           <span class="hint">Fills in the Arabic, definition, example, pronunciation and the words it goes with, from free online dictionaries. Only the English word is sent. Off: no word leaves this device.</span></div>
         <div class="setting"><b>Grammar check</b><div class="seg">${choice("grammarOnline", true, "On")}${choice("grammarOnline", false, "Off")}</div>

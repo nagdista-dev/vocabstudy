@@ -10,24 +10,28 @@
 
 VOLISH is a free, open-source English vocabulary workspace for Arabic
 speakers. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). It is **not only a flashcard app**. The learner adds the words they
-actually meet, learns the Arabic meaning and the mistakes Arabic speakers make
-with them, and recalls them on spaced days. Around that review loop sit a
+actually meet, learns them in English (definition, example, sound) and the
+mistakes Arabic speakers make with them, and recalls them on spaced days.
+The Arabic meaning is filled and stored, shown only in the Library word
+card's "In Arabic" field. Around that review loop sit a
 wallet, print and PDF layouts, card images, sharing, AI-assisted cards,
 progress, tags, backup and themes.
 
 ## Core learning
 
-- Active recall from the meaning or from a sentence with a gap.
+- Active recall from your own sentence, a sentence with a gap, or the English definition.
 - Spaced review after 1, 3, 7, 14, 30 and 60 days.
 - 112 hand-written usage traps for Arabic speakers: prepositions,
   borrow/lend, actually, countable nouns, collocations and more.
 - Sound traps: P/B, V/F, silent letters, -ed endings, TH and extra vowels.
 - Stress marks read from the IPA.
 - A 30,000-word frequency list; every word is graded from Top 1,000 to Rare.
-- Arabic meanings, English definitions, real examples and pronunciation.
+- English definitions, real examples and pronunciation; Arabic meanings are
+  filled and stored for the Library word card's "In Arabic" field.
 - Personal sentences checked on the device for the word, sentence
   completeness, copying and the 112 traps.
-- CEFR level and Arabic dialect shape the meanings and examples.
+- CEFR level shapes definitions and examples; your Arabic dialect shapes
+  newly generated Arabic meanings.
 - Reopening the app from its icon returns to the last screen, including a
   mid-round activity whose round is still valid. Shared, backup, reset and
   transfer screens never auto-restore.
@@ -38,11 +42,14 @@ progress, tags, backup and themes.
 
 - Today's plan: recall, learn new words, then practise.
 - Recall, Quick 5 (the 10 most important words), Meet, study cards.
-- Quiz with five question types: definition to word, Arabic to English,
-  English to Arabic, fill the gap, listening.
-- Spelling, matching, Use it (write a sentence), Speak, and extra practice
-  for tricky words.
-- Study cards can start with the English word or the Arabic meaning.
+- Quiz with four question types: definition to word, word to definition,
+  fill the gap, and listening (pick the definition).
+- Spelling (hear the word, prompted by its English definition), matching
+  English words to English definitions, Use it (write a sentence), Speak
+  (say the word, its English definition shown), and extra practice for
+  tricky words.
+- After Meet, study cards start with the English definition; flipping
+  reveals the English word.
 - Cards, recall, quiz, spelling, writing, speaking and matching rounds resume
   after a refresh, navigating away and back, or closing and reopening the app:
   same words and order, at the same word, no answered word asked or graded again.
@@ -91,7 +98,7 @@ progress, tags, backup and themes.
 
 ## Print and PDF
 
-Seven A4 layouts, drawn on the device, Arabic included, working offline:
+Seven A4 layouts, drawn on the device with English definitions, working offline:
 
 1. Word sheet — every detail in a table.
 2. Compact list — word and meaning in columns.
@@ -103,22 +110,24 @@ Seven A4 layouts, drawn on the device, Arabic included, working offline:
 
 Sources include any filtered list, words due today, tricky words, today's
 words, new words, or the whole library. Options include level and type
-filters, order, word limit, English-to-Arabic or Arabic-to-English direction,
-and which fields appear. Print setup is kept for 7 days after the last
+filters, order, word limit, and which fields appear. Print setup is kept for 7 days after the last
 change.
 
 ## Card images and sharing
 
 - Card image at Square 1080 × 1080 or Story 1080 × 1920, in Light or Night.
-- The card shows the word, sense label, IPA, type, level, Arabic, definition
-  and example. It never includes notes, personal sentences, tags or progress.
-- A QR code on the card opens VOLISH with the word ready to add.
+- The card picture shows the word, sense label, IPA, type, level, definition
+  and example — no Arabic on the picture. It never includes notes, personal
+  sentences, tags or progress.
+- A QR code on the card opens VOLISH with the word ready to add; its payload
+  carries the stored Arabic meaning as data for the recipient's Library card.
 - Share up to 200 words by link, QR code, readable message or CSV file.
 - Nothing passes through a server: the words live after the `#` in the link.
 - The receiver sees the list first and can add the words, skip known ones, or
   save them to the wallet's Shared folder.
 - The share composer keeps picks, title, note and options across a refresh for
-  the same list link; a received list keeps picks, tag and Arabic choice across a
+  the same list link; a received list keeps picks, tag and the keep-Arabic
+  data choice across a
   refresh of the same link. Both clear once the words are added or kept.
 - “Share VOLISH” sends the app link with a short message.
 
@@ -182,7 +191,7 @@ change.
 - Voice: American or British; slow, normal or fast; recorded voice on or off;
   say new words automatically; sound effects.
 - Study: new words per day (5, 10, 20, 30), round size (10, 20, 30), daily
-  goal, card front (English or Arabic), quiz types.
+  goal, quiz types.
 - Reminders: a study reminder as a calendar event (.ics), and break reminders
   every 25 or 50 minutes.
 - Accessibility: Atkinson Hyperlegible Next as the one Latin UI face,
@@ -234,7 +243,8 @@ the first visit.
 - No ready-made word lists or graded course; the library starts empty.
 - No native iOS or Android app; it is an installable PWA.
 - No automatic sync; moving is manual by QR code or backup file.
-- The interface is English by design; Arabic lives in meanings and traps.
+- English immersion by design: learning is in English, and the Arabic meaning
+  is shown only in the Library word card's "In Arabic" field.
 - It focuses on vocabulary, not conversation or grammar from zero.
 - The AI path needs an external AI chat.
 
