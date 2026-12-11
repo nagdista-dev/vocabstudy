@@ -12,10 +12,10 @@ This guide walks you through it in order.
 ## Stage 1 — The big picture (30 minutes)
 
 1. Read `README.md` — it tells you what the site does.
-2. Open `tools/templates/page.html` — this is the only HTML written by hand.
+2. Open `app/page.html` — this is the only HTML written by hand.
    Notice the page is almost empty: `<main id="view">`, and JavaScript is
    what fills it.
-3. Run `python3 tools/build.py` and open the generated `index.html` (one page
+3. Run `python3 tools/build.py` and open the generated `_site/index.html` (one page
    holding the whole app). Compare it with the template: what changed?
    (the `{{…}}` placeholders were replaced).
 
@@ -24,7 +24,7 @@ instead of copying them.
 
 ## Stage 2 — The data (20 minutes)
 
-1. Open `assets/js/core/vs.js` and find `VS.addWords`. Every word is an object
+1. Open `app/js/core/vs.js` and find `VS.addWords`. Every word is an object
    with `word`, `definition` … and the app ships with no words at all: your
    library is yours from the first word.
 2. In the same file, notice that the `id` is the word itself (`borrow`,
@@ -46,7 +46,7 @@ instead of copying them.
 
 Read in exactly this order — it is the same as the load order:
 
-1. `assets/css/tokens.css` — every colour and size in one place (CSS
+1. `app/css/tokens.css` — every colour and size in one place (CSS
    variables). **Try:** change `--brand` to `#0f766e` and watch the whole
    site change.
 2. `base.css` — reset + fonts + `:focus-visible` + respecting reduced motion.

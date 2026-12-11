@@ -8,7 +8,7 @@ contribute.
 
 ```bash
 python3 tools/build.py        # check everything, generate index.html
-open index.html               # or double-click it — no server needed
+open _site/index.html         # or double-click it — no server needed
 ```
 
 ## Before you open a pull request
@@ -22,16 +22,16 @@ Then test the screens you changed at phone width (375px) and desktop width.
 
 ## Ground rules
 
-- **Edit sources, never generated files.** `index.html` and `sw.js` are
-  written by `tools/build.py`.
+- **Edit sources, never generated files.** `_site/index.html`, `_site/sw.js`
+  and the rest of `_site/` are written by `tools/build.py`.
 - **No words in the repository.** The app ships empty; learners build their
   own library in the app, and it stays on their device.
 - **Local first.** No servers, no accounts, no CDN. Anything that touches the
   network must be optional, say what it sends, and have a switch in Settings.
-- **One helper, one home.** Shared logic lives in `assets/js/core/`.
+- **One helper, one home.** Shared logic lives in `app/js/core/`.
   `check.py` fails if a view re-implements escaping, shuffling or storage.
 - **Design tokens only.** Colours, sizes and fonts come from
-  `assets/css/tokens.css`.
+  `app/css/tokens.css`.
 - **English immersion is the product:** render definitions in English
   everywhere; the Arabic meaning is displayed in exactly two places —
   the Library word card's "In Arabic" field, and the word/selection
@@ -44,7 +44,7 @@ Then test the screens you changed at phone width (375px) and desktop width.
 ## The best first contribution: a usage trap
 
 If you teach English to Arabic speakers, you know mistakes the app doesn't
-yet. Add one to `assets/js/core/usage-traps.js`:
+yet. Add one to `app/js/core/usage-traps.js`:
 
 ```js
 ["depend|dependent", "prep", "It depends of the weather.", "It depends on the weather.",
@@ -53,14 +53,14 @@ yet. Add one to `assets/js/core/usage-traps.js`:
 
 keys · kind (prep, mix, meaning, count, with, grammar) · what learners say ·
 what natives say · one line on why · a pattern that finds the mistake in a
-sentence. Then run `node tools/test_traps.js`: the pattern must catch your
+sentence. Then run `node tools/tests/test_traps.js`: the pattern must catch your
 wrong sentence, miss your right one, and leave everyday good English alone.
 
 ## Ideas that fit well
 
-- New question types for the quiz (see `views/quiz.js → promptMarkup`)
-- New print layouts (see `views/print.js`)
-- More sound traps for Arabic speakers (see `core/sound-traps.js`)
+- New question types for the quiz (see `app/js/views/quiz.js → promptMarkup`)
+- New print layouts (see `app/js/views/print.js`)
+- More sound traps for Arabic speakers (see `app/js/core/sound-traps.js`)
 - Other language pairs (only `arabic` would change — a `meaning` field is a
   good first refactor; the one-place display rule in `docs/PRODUCT.md`
   Principle 4 would apply to any successor meaning field)

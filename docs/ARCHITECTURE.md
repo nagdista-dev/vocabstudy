@@ -3,9 +3,9 @@
 ## The big picture
 
 ```text
-tools/templates/page.html ──build.py──▶ index.html   (the whole app)
-tools/templates/sw.js ──build.py──▶ sw.js           (offline cache list)
-tools/vendor.py (by hand) ──▶ assets/fonts/, assets/vendor/   (fonts, PDF maker)
+app/page.html ──build.py──▶ _site/index.html   (the whole app)
+app/sw.template.js ──build.py──▶ _site/sw.js           (offline cache list)
+tools/vendor.py (by hand) ──▶ app/fonts/, app/vendor/   (fonts, PDF maker)
 
 In the browser:  core/vs.js ─▶ core/* ─▶ views/* ─▶ app.js
                  core/db.js loads the learner's words from IndexedDB;
@@ -84,7 +84,7 @@ instead of defaulting over the database.
 `tools/check.py` bans `localStorage.`/`sessionStorage.`/`indexedDB`
 outside `core/db.js` (the bridge is exactly two touches: read, purge, plus
 the theme mirror) and
-`tools/test_db.js` pins the record mapping and the diff.
+`tools/tests/test_db.js` pins the record mapping and the diff.
 
 ## Load order (`tools/build.py → SCRIPTS`)
 
@@ -101,7 +101,7 @@ the theme mirror) and
 | `core/practice.js` | `VS.scope`, `VS.finishStep`, `VS.sessionWords`, `VS.distractors`, `VS.findInExample`, `VS.wordForms` / `VS.isWordForm` (strict forms for judging a typed answer: "took off" for "take off", never "user" for "use") |
 | `core/filters.js` | `VS.filters` — the library's filters and sorts, shared by every screen |
 | `core/sound-traps.js` | `VS.soundTraps(word)` — P/B, V/F, silent letters, -ed, th…; `VS.stress(ipa)` — syllables and the stressed one |
-| `core/usage-traps.js` | `VS.usageTraps(word)`, `VS.findUsageMistakes(text)` — 112 hand-written Arab-learner mistakes, each with a pattern (tested by `tools/test_traps.js`); the `tense` ones (yesterday + a present verb, "didn't went") are soft |
+| `core/usage-traps.js` | `VS.usageTraps(word)`, `VS.findUsageMistakes(text)` — 112 hand-written Arab-learner mistakes, each with a pattern (tested by `tools/tests/test_traps.js`); the `tense` ones (yesterday + a present verb, "didn't went") are soft |
 | `core/frequency.js` | `VS.frequency` — loads `assets/data/frequency.js` after start-up; `rank(word)` (best rank of the word's forms), `band(word)` → Top 1,000 … Rare |
 | `core/week.js` | `VS.week` — the Saturday–Friday week, its numbers and when the report is due; `VS.milestones` |
 | `core/study-time.js` | active study time + break reminder |
@@ -109,7 +109,7 @@ the theme mirror) and
 | `core/autofill.js` | `VS.google` — every call to Google's free translate endpoint (auto-fill, spelling, Arabic → English, From text) goes through `VS.google.json()`: a 429/403/5xx pauses Google for 10, then 30 minutes, callers fall back, and `status()` tells Settings. `VS.autofill` — fills a new word's details in the background (incl. `goes`: collocations from Datamuse); `senses(word)` for Other meanings. Each meaning gets its own Arabic (matched through Google's back-translations), and a word is flagged `check: { kind: "spelling" \| "meaning" }` when it is a likely typo or its meanings translate differently; `review()` flags typos saved before the check existed. A word filled while Google was down is `partial` (with `tries`): it is filled again from scratch when Google is back (if not studied yet), at most three times |
 | `core/spelling.js` | `VS.spelling` — "Did you mean receive?" before a word is added: words outside the 30,000-word list are checked with Google's spelling correction, or offline by edit distance against that list; `confirm(text, el)` asks under the add box; `chooseEnglish(ar, el)` turns Arabic typed in an add box into English choices (Google, ar→en); the heading echoes the learner's typed Arabic and the choices are English words, with no app-added Arabic hint |
 | `core/grammar.js` | `VS.grammar.check(text)` — LanguageTool for Use it: grammar and spelling, online and optional; skipped quietly when offline |
-| `assets/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
+| `app/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
 | `core/learner-profile.js` | `VS.myLevel()` / `VS.myDialect()` / `VS.levelProfile()` / `VS.levelPick()` — the learner's chosen level and Arabic dialect (the picker and level chip display English names only; the dialect still anchors AI prompts for the stored Arabic meaning) |
 | `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
@@ -158,7 +158,7 @@ a learner card beside them. The country is chosen with one native `<select>`
 over a document field; the card shows the country's ISO stamp, English and
 Arabic names, the dialect, the level stamp and the combined serial (`EG / A2`).
 The cards themselves are never previewed. The five starter cards come from
-`assets/data/starters.js` (`VS_STARTERS`), five complete entries for each of
+`app/data/starters.js` (`VS_STARTERS`), five complete entries for each of
 A1–C2, with Arabic, definition, example, IPA, type, memory hook, mistake and
 collocations. Nothing is fetched: the first lesson works offline.
 `VS.seedStarters(level)` deep-copies the starters and passes them
@@ -474,7 +474,7 @@ Arabic, anchored by three spoken function words for the major dialects),
 never news fusha, unless the learner chose Modern Standard Arabic; the
 topic prompt additionally caps the *chosen words* at the learner's level.
 The pairs prompt (`views/pairs.js`) reuses the same learner and dialect
-lines. `tools/test_ai_prompt.js` (run by `tools/check.py`)
+lines. `tools/tests/test_ai_prompt.js` (run by `tools/check.py`)
 pins the rebuild-at-send behaviour.
 The review marks each row **Ready**, **Another meaning**, **In your library**
 or **Needs Arabic** using the same Arabic-aware duplicate rule as the store; a
@@ -509,8 +509,8 @@ removes a sheet that is already open.
 ## Installable app (PWA)
 
 `manifest.webmanifest` names the app and its icons (`tools/build_icons.py`
-renders them from `assets/favicon.svg`). `tools/build.py` writes `sw.js` from
-`tools/templates/sw.js` with the exact list of files to keep offline, fonts
+renders them from `app/favicon.svg`). `tools/build.py` writes `sw.js` from
+`app/sw.template.js` with the exact list of files to keep offline, fonts
 and the PDF maker included. Pages load network-first;
 versioned styles and scripts load cache-first. The service worker only runs
 over http(s); opened as a file the app works without it.
@@ -519,7 +519,7 @@ over http(s); opened as a file the app works without it.
 
 | Command | Does |
 | --- | --- |
-| `python3 tools/build.py` | write `index.html` and `sw.js`, then run the checks |
+| `python3 tools/build.py` | write `_site/index.html` and `_site/sw.js`, then run the checks |
 | `python3 tools/check.py` | missing files, classes without CSS, duplicated helpers |
 | `python3 tools/vendor.py` | download the fonts and the PDF maker into the project (run by hand, commit the result) |
 | `python3 tools/build_icons.py` | app icons from the brand mark |
@@ -527,11 +527,11 @@ over http(s); opened as a file the app works without it.
 
 ## Conventions
 
-- **Edit sources, not outputs:** `assets/`, `tools/templates/`.
+- **Edit sources, not outputs:** `app/`, `website/` (outputs land in `_site/`).
 - **One helper, one home.** Escaping, shuffling, storage, dates and filters live in `core/`.
   `check.py` fails if a view re-implements them.
-- **New screen:** add `assets/js/views/name.js`, add it to `SCRIPTS` in
+- **New screen:** add `app/js/views/name.js`, add it to `SCRIPTS` in
   `tools/build.py`, add its route in `app.js → parse()`, add CSS to
-  `assets/css/views/`.
-- **Colours, sizes, fonts** only through tokens (`assets/css/tokens.css`).
+  `app/css/views/`.
+- **Colours, sizes, fonts** only through tokens (`app/css/tokens.css`).
 - **Comments say why**, not what. Names say what.

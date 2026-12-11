@@ -23,7 +23,7 @@ Everything serves long, focused sessions:
   quiet-fill grey).
   Paper and PDFs are always light. The theme choice is mirrored to
   `localStorage` (`volish-theme` / `volish-accent`, written by
-  `applySettings`) so a tiny script in `<head>` (`tools/templates/page.html`,
+  `applySettings`) so a tiny script in `<head>` (`app/page.html`,
   the guides generator, `about.html`, and inline in `404.html` /
   `offline.html`) applies it before the first paint — no white flash,
   and the static pages follow the learner's own choice, not just the
@@ -50,11 +50,11 @@ Everything serves long, focused sessions:
   typed word). Scarcity is what makes the spend read.
 - **Motion answers the learner** and finishes in under a second. Nothing loops —
   except the mic while it is listening (Speak), which is a live status.
-- **Local first.** Fonts ship with the app (`assets/fonts`, `tools/vendor.py`);
+- **Local first.** Fonts ship with the app (`app/fonts`, `tools/vendor.py`);
   no font server, no CDN.
 - **Breaks are built in** (Settings → Break reminder, default every 50 minutes).
 
-## Tokens (`assets/css/tokens.css`)
+## Tokens (`app/css/tokens.css`)
 
 | Token | Value | Use |
 | --- | --- | --- |
@@ -87,7 +87,7 @@ Everything serves long, focused sessions:
 | `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
 | `--font-mono` | `ui-monospace, "Cascadia Mono", Consolas, monospace` | file types, reset counts, lost paths — the one mono stack, never spelled out again |
 | `--scrim` | `rgb(10 14 25 / .45)` | sheet and dialog backdrop |
-## The system (`assets/css/system.css`, v10 V3)
+## The system (`app/css/system.css`, v10 V3)
 
 One rule per concern, written once. Screens use them; they never restate them.
 
@@ -384,7 +384,7 @@ a place to go back to), and all chrome hides (`body[data-mode="start"]`).
   session draft (`volish-start-draft`, the sanctioned exception in
   `tools/check.py`), which survives a tab restore/duplicate — not a
   fresh tab. Submit seeds the five complete starters
-  (`assets/data/starters.js`, offline; every starter carries a ≤4-word
+  (`app/data/starters.js`, offline; every starter carries a ≤4-word
   `sense` and a ≥4-word definition ending in terminal punctuation, verified
   by `tools/check.py`) only if the library is empty; on failure it stays
   here with a toast. Returning learners get "Save and go to Library"
@@ -399,7 +399,7 @@ a place to go back to), and all chrome hides (`body[data-mode="start"]`).
 
 ## The About page (`about.html`)
 
-The only Arabic-first, static surface (`assets/css/about.css`, no app JS):
+The only Arabic-first, static surface (`website/css/about.css`, no app JS):
 sticky paper header (centred brand row, centred section nav), a two-column
 hero whose preview is a CSS-drawn mini home screen (decorative, `aria-hidden`,
 so it can never drift from the real UI), numbered step cards, a six-tick
@@ -445,7 +445,7 @@ exception says so in its own comment where it happens.
 
 ### System states: loading, offline, not found
 
-- Boot is a full-screen splash, not a blank page (`tools/templates/page.html` +
+- Boot is a full-screen splash, not a blank page (`app/page.html` +
   `.boot` in shell.css): while `body.splashing` is on, the app bar and the
   tab bar are hidden and the splash fills the screen — brand mark and
   wordmark, one random English motto from a list of 14, never the
@@ -695,7 +695,7 @@ anywhere (see the table). Hidden copies are
   are the intentional exception: they set the exported artifact, not the
   UI (Atkinson Hyperlegible Next / IBM Plex Sans Arabic).
 
-## Motion (`assets/css/motion.css`)
+## Motion (`app/css/motion.css`)
 
 Motion shows what just happened and is over in under a second — with one
 documented exception family: the celebration rain tiers (see Celebrations

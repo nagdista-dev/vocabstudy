@@ -10,6 +10,6 @@ runs tools/check.py) enforces this — a new Arabic display fails the build
 on purpose.
 
 - Build/check: `python3 tools/build.py`; `python3 tools/check.py`.
-- Edit sources under assets/, never generated files.
+- Edit sources under app/ and website/, never generated files (_site/).
 - Ground rules: [CONTRIBUTING.md](CONTRIBUTING.md); product principles:
   [docs/PRODUCT.md](docs/PRODUCT.md).

@@ -3,8 +3,8 @@
 
     python3 tools/seo_check.py
 
-Run after `python3 tools/build.py` (or `--site`). It reads the generated
-pages, the sitemap and the discovery files, and fails on the mistakes that
+Run after `python3 tools/build.py`. It reads the generated pages in
+_site/, the sitemap and the discovery files, and fails on the mistakes that
 cost indexing: a missing canonical, a broken internal link, a duplicate
 title, a page that is in the sitemap but not on disk, hreflang that does not
 reciprocate, invalid JSON-LD, or accidental bidi control characters.
@@ -23,6 +23,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "_site"   # reads the generated site, never the sources
 SITE = "https://volish.nagdista.com"
 SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 XHTML_NS = "http://www.w3.org/1999/xhtml"
@@ -62,7 +63,7 @@ BIDI = re.compile(r"[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]")
 
 
 def read(rel: str) -> str:
-    return (ROOT / rel).read_text(encoding="utf-8")
+    return (OUT / rel).read_text(encoding="utf-8")
 
 
 def url_for(rel: str) -> str:
@@ -76,11 +77,11 @@ def file_for(url: str) -> Path | None:
         return None
     path = url[len(SITE):].split("#")[0].split("?")[0]
     if path in ("", "/"):
-        return ROOT / "index.html"
+        return OUT / "index.html"
     path = path.lstrip("/")
     if path.endswith("/"):
         path += "index.html"
-    return ROOT / path
+    return OUT / path
 
 
 def tag_attr(tag: str, name: str) -> str | None:
@@ -130,10 +131,10 @@ def internal_links(rel: str, text: str) -> list[tuple[str, str]]:
 
 def check_structure(errors: list[str]) -> None:
     for rel in REQUIRED:
-        if not (ROOT / rel).exists():
+        if not (OUT / rel).exists():
             errors.append(f"missing required file: {rel}")
     for rel in PAGES:
-        if not (ROOT / rel).exists():
+        if not (OUT / rel).exists():
             errors.append(f"missing page (run the build): {rel}")
 
 
@@ -141,7 +142,7 @@ def check_pages(errors: list[str]) -> None:
     titles: Counter[str] = Counter()
     descriptions: Counter[str] = Counter()
     for rel in PAGES:
-        if not (ROOT / rel).exists():
+        if not (OUT / rel).exists():
             continue
         text = read(rel)
         name = rel
@@ -195,7 +196,7 @@ def check_pages(errors: list[str]) -> None:
             errors.append(f"{name}: no canonical link")
         elif not canonical.startswith(SITE + "/"):
             errors.append(f"{name}: canonical is not on the canonical domain: {canonical}")
-        elif file_for(canonical) != (ROOT / rel).resolve():
+        elif file_for(canonical) != (OUT / rel).resolve():
             errors.append(f"{name}: canonical points elsewhere: {canonical}")
 
         for block in re.findall(r'<script\s+type="application/ld\+json">(.*?)</script>', text, re.S | re.I):
@@ -216,7 +217,7 @@ def check_pages(errors: list[str]) -> None:
         for href, path in internal_links(rel, text):
             if not path:
                 continue
-            target = ROOT / path.lstrip("/")
+            target = OUT / path.lstrip("/")
             if path.endswith("/"):
                 target = target / "index.html"
             if not target.exists():
@@ -232,7 +233,7 @@ def check_pages(errors: list[str]) -> None:
 
 def check_hreflang(errors: list[str]) -> None:
     for ar_rel, en_rel in PAIRS:
-        if not ((ROOT / ar_rel).exists() and (ROOT / en_rel).exists()):
+        if not ((OUT / ar_rel).exists() and (OUT / en_rel).exists()):
             continue
         ar = alt_links(read(ar_rel))
         en = alt_links(read(en_rel))
@@ -249,7 +250,7 @@ def check_hreflang(errors: list[str]) -> None:
 
 
 def check_sitemap(errors: list[str]) -> None:
-    path = ROOT / "sitemap.xml"
+    path = OUT / "sitemap.xml"
     if not path.exists():
         return
     try:
@@ -307,19 +308,19 @@ def check_sitemap(errors: list[str]) -> None:
 
 
 def check_discovery(errors: list[str]) -> None:
-    robots = read("robots.txt") if (ROOT / "robots.txt").exists() else ""
+    robots = read("robots.txt") if (OUT / "robots.txt").exists() else ""
     if f"Sitemap: {SITE}/sitemap.xml" not in robots:
         errors.append("robots.txt: does not point to the canonical sitemap")
     if re.search(r"^Disallow:\s*/\s*$", robots, re.M):
         errors.append("robots.txt: blocks the whole site")
 
-    llms = read("llms.txt") if (ROOT / "llms.txt").exists() else ""
+    llms = read("llms.txt") if (OUT / "llms.txt").exists() else ""
     for url in re.findall(re.escape(SITE) + r"[^\s)\]>\"']*", llms):
         target = file_for(url)
         if target is None or not target.exists():
             errors.append(f"llms.txt: link has no file on disk: {url}")
 
-    full = read("llms-full.txt") if (ROOT / "llms-full.txt").exists() else ""
+    full = read("llms-full.txt") if (OUT / "llms-full.txt").exists() else ""
     if len(full) < 5000:
         errors.append(f"llms-full.txt: only {len(full)} bytes; expected the full text")
     for rel in PAGES:
@@ -333,7 +334,7 @@ def check_system_pages(errors: list[str]) -> None:
     that): both must exist, say noindex, and never canonicalise to a page
     they are not."""
     for rel in ("404.html", "offline.html"):
-        if not (ROOT / rel).exists():
+        if not (OUT / rel).exists():
             errors.append(f"{rel}: missing — GitHub Pages serves it for unknown addresses")
             continue
         text = read(rel)
@@ -344,7 +345,7 @@ def check_system_pages(errors: list[str]) -> None:
 
 
 def check_about(errors: list[str]) -> None:
-    if not (ROOT / "about.html").exists():
+    if not (OUT / "about.html").exists():
         return
     text = read("about.html")
     if "ar/" not in text:

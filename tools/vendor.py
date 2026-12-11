@@ -8,12 +8,12 @@ VOLISH works fully on your device: no server, no CDN. This script is
 the only thing that downloads, and you run it by hand when a font or the
 PDF library should change. It writes:
 
-    assets/fonts/*.woff2          the self-hosted families (OFL licence), per-family subsets
+    app/fonts/*.woff2          the self-hosted families (OFL licence), per-family subsets
                                   (Latin/Arabic, plus Greek for Noto Serif normal)
-    assets/css/fonts.css          their @font-face rules (loaded first by the page)
-    assets/vendor/html2pdf.bundle.min.js   the PDF maker used by Print (MIT licence)
-    assets/vendor/qrcode.js        draws QR codes for "Move to another device" (MIT licence)
-    assets/vendor/jsQR.js          reads QR codes from the camera there (Apache-2.0 licence)
+    app/css/fonts.css          their @font-face rules (loaded first by the page)
+    app/vendor/html2pdf.bundle.min.js   the PDF maker used by Print (MIT licence)
+    app/vendor/qrcode.js        draws QR codes for "Move to another device" (MIT licence)
+    app/vendor/jsQR.js          reads QR codes from the camera there (Apache-2.0 licence)
 
 Commit the results. tools/build.py never touches the network.
 """
@@ -28,9 +28,9 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FONTS = ROOT / "assets" / "fonts"
-VENDOR = ROOT / "assets" / "vendor"
-CSS = ROOT / "assets" / "css" / "fonts.css"
+FONTS = ROOT / "app" / "fonts"
+VENDOR = ROOT / "app" / "vendor"
+CSS = ROOT / "app" / "css" / "fonts.css"
 
 GOOGLE = ("https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700"
           "&family=Noto+Serif:ital,wght@0,400;1,400"
@@ -159,14 +159,14 @@ def fonts() -> None:
     CSS.write_text("\n".join(out), encoding="utf-8")
     _check_noto_serif_cmap()
     size = sum(p.stat().st_size for p in FONTS.glob("*.woff2")) // 1024
-    print(f"fonts: {blocks} blocks, {len(by_hash)} files, {size} KB → assets/fonts/, rules in assets/css/fonts.css")
+    print(f"fonts: {blocks} blocks, {len(by_hash)} files, {size} KB → app/fonts/, rules in app/css/fonts.css")
 
 
 def pdf_lib() -> None:
     VENDOR.mkdir(parents=True, exist_ok=True)
     data = get(PDF_LIB)
     (VENDOR / "html2pdf.bundle.min.js").write_bytes(data)
-    print(f"pdf maker: {len(data) // 1024} KB → assets/vendor/html2pdf.bundle.min.js")
+    print(f"pdf maker: {len(data) // 1024} KB → app/vendor/html2pdf.bundle.min.js")
 
 
 def qr_libs() -> None:
@@ -174,7 +174,7 @@ def qr_libs() -> None:
     for name, url in QR_LIBS.items():
         data = get(url)
         (VENDOR / name).write_bytes(data)
-        print(f"qr: {name} {len(data) // 1024} KB → assets/vendor/{name}")
+        print(f"qr: {name} {len(data) // 1024} KB → app/vendor/{name}")
 
 
 if __name__ == "__main__":

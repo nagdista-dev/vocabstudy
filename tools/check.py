@@ -5,7 +5,7 @@
 
 ERRORS: a file the page or the offline list needs is missing, a class in the
 markup has no CSS rule, a screen re-implements a helper that lives in
-core/, or a usage trap's pattern misses its own mistake (tools/test_traps.js,
+core/, or a usage trap's pattern misses its own mistake (tools/tests/test_traps.js,
 run when Node is installed). The app ships with no words, so there is no
 word data to check.
 """
@@ -20,25 +20,26 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "_site"   # the generated site: output checks read it, never the sources
 
 
 def check_pages(errors: list[str]) -> None:
-    if not (ROOT / "index.html").exists():
-        errors.append("index.html is missing — run python3 tools/build.py")
-    sw = ROOT / "sw.js"
+    if not (OUT / "index.html").exists():
+        errors.append("_site/index.html is missing — run python3 tools/build.py")
+    sw = OUT / "sw.js"
     if not sw.exists():
-        errors.append("sw.js is missing — run python3 tools/build.py")
+        errors.append("_site/sw.js is missing — run python3 tools/build.py")
     else:
         # One missing file in the precache list breaks offline install of the app.
         listed = re.search(r"const PRECACHE = (\[.*?\]);", sw.read_text(encoding="utf-8"), re.S)
         for f in json.loads(listed.group(1)) if listed else []:
-            if not (ROOT / f.split("?")[0]).exists():
+            if not (OUT / f.split("?")[0]).exists():
                 errors.append(f"sw.js precaches a missing file: {f}")
-    manifest = ROOT / "manifest.webmanifest"
+    manifest = OUT / "manifest.webmanifest"
     for icon in json.loads(manifest.read_text(encoding="utf-8")).get("icons", []) if manifest.exists() else []:
-        if not (ROOT / icon["src"]).exists():
+        if not (OUT / icon["src"]).exists():
             errors.append(f"manifest.webmanifest: missing icon {icon['src']}")
-    for page in [ROOT / "index.html"]:
+    for page in [OUT / "index.html"]:
         if not page.exists():
             continue
         for ref in re.findall(r'(?:src|href)="((?:\.\./)?(?:assets|data)/[^"?]+)', page.read_text(encoding="utf-8")):
@@ -46,7 +47,7 @@ def check_pages(errors: list[str]) -> None:
                 errors.append(f"{page.relative_to(ROOT)}: missing file {ref}")
     # One helper, one home: these must not be redefined outside core/.
     # (Web storage is banned repo-wide by check_storage; core/db.js is its only home.)
-    for js in (ROOT / "assets" / "js" / "views").glob("*.js"):
+    for js in (ROOT / "app" / "js" / "views").glob("*.js"):
         text = js.read_text(encoding="utf-8")
         for helper in ("function escape", "replace(/[&<>", "Math.random() - .5"):
             if helper in text:
@@ -59,10 +60,11 @@ UNSTYLED_OK = {"forecast", "target", "print-preview", "spell-meta", "import-mine
 
 def check_styles(errors: list[str]) -> None:
     """Every class the markup uses must have a CSS rule — catches styles lost in edits."""
-    css = " ".join(p.read_text(encoding="utf-8") for p in (ROOT / "assets" / "css").rglob("*.css"))
+    css = " ".join(p.read_text(encoding="utf-8") for p in
+                   list((ROOT / "app" / "css").rglob("*.css")) + list((ROOT / "website" / "css").rglob("*.css")))
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     defined = set(re.findall(r"\.(-?[A-Za-z_][\w-]*)", css))
-    sources = list((ROOT / "assets" / "js").rglob("*.js")) + [ROOT / "tools" / "templates" / "page.html"]
+    sources = list((ROOT / "app" / "js").rglob("*.js")) + [ROOT / "app" / "page.html"]
     for src in sources:
         text = src.read_text(encoding="utf-8")
         for m in re.finditer(r'class="([^"]*)"', text):
@@ -127,9 +129,9 @@ def check_system_pages(errors: list[str]) -> None:
     design tokens are checked against assets/css/tokens.css here."""
     tokens_light: dict[str, str] = {}
     tokens_night: dict[str, str] = {}
-    tokens_path = ROOT / "assets" / "css" / "tokens.css"
+    tokens_path = ROOT / "app" / "css" / "tokens.css"
     if not tokens_path.exists():
-        errors.append("assets/css/tokens.css is missing — cannot check 404/offline token sync")
+        errors.append("app/css/tokens.css is missing — cannot check 404/offline token sync")
     else:
         tokens_css = re.sub(r"/\*.*?\*/", "", tokens_path.read_text(encoding="utf-8"), flags=re.S)
         tokens_light, _ = _css_custom_properties(_first_css_block(tokens_css, r":root\s*\{"))
@@ -143,9 +145,9 @@ def check_system_pages(errors: list[str]) -> None:
             block, _ = _css_custom_properties(_css_block_body(tokens_css, match.end() - 1))
             tokens_night.update(block)
         if not tokens_light or not tokens_night:
-            errors.append("assets/css/tokens.css: could not parse its light/night token blocks")
+            errors.append("app/css/tokens.css: could not parse its light/night token blocks")
     for name in ("404.html", "offline.html"):
-        page = ROOT / name
+        page = ROOT / "app" / name
         if not page.exists():
             errors.append(f"{name} is missing — the site needs its error pages")
             continue
@@ -191,15 +193,15 @@ def check_fonts(errors: list[str]) -> None:
     A missing file breaks the face silently; a missing glyph renders the IPA
     with a fallback box. fontTools is optional: without it the cmap half warns
     instead of failing."""
-    fonts_css = ROOT / "assets" / "css" / "fonts.css"
+    fonts_css = ROOT / "app" / "css" / "fonts.css"
     if not fonts_css.exists():
-        errors.append("assets/css/fonts.css is missing — cannot check shipped fonts")
+        errors.append("app/css/fonts.css is missing — cannot check shipped fonts")
         return
     css = fonts_css.read_text(encoding="utf-8")
     urls = sorted(set(re.findall(r"url\(\s*['\"]?(\.\./fonts/[^'\")\s]+)['\"]?\s*\)", css)))
     for url in urls:
         if not (fonts_css.parent / url).resolve().exists():
-            errors.append(f"assets/css/fonts.css: missing font file {url}")
+            errors.append(f"app/css/fonts.css: missing font file {url}")
     try:
         from fontTools.ttLib import TTFont
     except ImportError:
@@ -225,11 +227,11 @@ def check_fonts(errors: list[str]) -> None:
             finally:
                 font.close()
         except Exception as exc:
-            errors.append(f"assets/css/fonts.css: could not read {url} ({exc})")
+            errors.append(f"app/css/fonts.css: could not read {url} ({exc})")
     missing = sorted(required - covered)
     if missing:
         listing = ", ".join(f"U+{cp:04X}" for cp in missing)
-        errors.append(f"assets/css/fonts.css: Noto Serif cmap missing {listing}")
+        errors.append(f"app/css/fonts.css: Noto Serif cmap missing {listing}")
 
 
 def check_traps(errors: list[str]) -> None:
@@ -237,7 +239,7 @@ def check_traps(errors: list[str]) -> None:
     node = shutil.which("node")
     if not node:
         return
-    run = subprocess.run([node, str(ROOT / "tools" / "test_traps.js")], capture_output=True, text=True)
+    run = subprocess.run([node, str(ROOT / "tools" / "tests" / "test_traps.js")], capture_output=True, text=True)
     if run.returncode:
         fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
         if fails:
@@ -253,7 +255,7 @@ def check_tapwords(errors: list[str]) -> None:
     node = shutil.which("node")
     if not node:
         return
-    run = subprocess.run([node, str(ROOT / "tools" / "test_tapwords.js")], capture_output=True, text=True)
+    run = subprocess.run([node, str(ROOT / "tools" / "tests" / "test_tapwords.js")], capture_output=True, text=True)
     if run.returncode:
         fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
         if fails:
@@ -265,7 +267,7 @@ def check_tapwords(errors: list[str]) -> None:
 
 def check_arabic_gate(errors: list[str]) -> None:
     """The Arabic-display gate itself, driven both directions on fixtures."""
-    run = subprocess.run([sys.executable, str(ROOT / "tools" / "test_arabic_gate.py")], capture_output=True, text=True)
+    run = subprocess.run([sys.executable, str(ROOT / "tools" / "tests" / "test_arabic_gate.py")], capture_output=True, text=True)
     if run.returncode:
         fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
         if fails:
@@ -280,7 +282,7 @@ def check_pairs(errors: list[str]) -> None:
     node = shutil.which("node")
     if not node:
         return
-    run = subprocess.run([node, str(ROOT / "tools" / "test_pairs.js")], capture_output=True, text=True)
+    run = subprocess.run([node, str(ROOT / "tools" / "tests" / "test_pairs.js")], capture_output=True, text=True)
     if run.returncode:
         fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
         if fails:
@@ -296,7 +298,7 @@ def check_ai_prompt(errors: list[str]) -> None:
     if not node:
         return
     try:
-        run = subprocess.run([node, str(ROOT / "tools" / "test_ai_prompt.js")], capture_output=True, text=True, timeout=40)
+        run = subprocess.run([node, str(ROOT / "tools" / "tests" / "test_ai_prompt.js")], capture_output=True, text=True, timeout=40)
     except subprocess.TimeoutExpired:
         errors.append("test_ai_prompt.js: timed out")
         return
@@ -311,9 +313,9 @@ def check_ai_prompt(errors: list[str]) -> None:
 
 def check_icons(errors: list[str]) -> None:
     """Every icon("name") used in the app exists in core/icons.js (a missing one renders as an empty gap)."""
-    src = (ROOT / "assets" / "js" / "core" / "icons.js").read_text(encoding="utf-8")
+    src = (ROOT / "app" / "js" / "core" / "icons.js").read_text(encoding="utf-8")
     known = set(re.findall(r"^\s+\"?([a-z][a-z-]*)\"?:\s*'", src, re.M))
-    for f in sorted((ROOT / "assets" / "js").rglob("*.js")):
+    for f in sorted((ROOT / "app" / "js").rglob("*.js")):
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             for name in re.findall(r"icon\(\s*\"([a-z][a-z-]*)\"", line):
                 if name not in known:
@@ -323,7 +325,7 @@ def check_icons(errors: list[str]) -> None:
 def check_starters(errors: list[str]) -> None:
     """The first five words are complete for every level: no half card reaches a learner."""
     node = shutil.which("node")
-    path = ROOT / "assets" / "data" / "starters.js"
+    path = ROOT / "app" / "data" / "starters.js"
     if not node or not path.exists():
         return
     script = (
@@ -361,7 +363,7 @@ console.log(bad.join('\n'));
 
 def check_old_safari(errors: list[str]) -> None:
     """No regex lookbehind in the app's JS: Safari before 16.4 can't parse it and the whole file stops working."""
-    for f in sorted((ROOT / "assets" / "js").rglob("*.js")):
+    for f in sorted((ROOT / "app" / "js").rglob("*.js")):
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             if "(?<=" in line or "(?<!" in line:
                 errors.append(f"{f.relative_to(ROOT)}:{n}: regex lookbehind breaks older iPhones")
@@ -370,7 +372,7 @@ def check_old_safari(errors: list[str]) -> None:
 def check_overrides(errors: list[str]) -> None:
     """Every hand-checked meaning (assets/data/overrides.js) is complete: no half entries reach a learner."""
     node = shutil.which("node")
-    path = ROOT / "assets" / "data" / "overrides.js"
+    path = ROOT / "app" / "data" / "overrides.js"
     if not node or not path.exists():
         return
     script = (
@@ -395,9 +397,9 @@ def check_storage(errors: list[str]) -> None:
     """One database, one home: no web storage anywhere in the shipped app
     except the one-time legacy bridge in core/db.js, and no IndexedDB
     outside core/db.js. A new touchpoint has to argue its way in here."""
-    db_js = ROOT / "assets" / "js" / "core" / "db.js"
-    targets = sorted((ROOT / "assets" / "js").rglob("*.js")) + [
-        ROOT / "tools" / "templates" / "page.html",
+    db_js = ROOT / "app" / "js" / "core" / "db.js"
+    targets = sorted((ROOT / "app" / "js").rglob("*.js")) + [
+        ROOT / "app" / "page.html",
         ROOT / "tools" / "seed_learner.js",
     ]
     for f in targets:
@@ -416,7 +418,7 @@ def check_storage(errors: list[str]) -> None:
             # learner in an empty library). Session-scoped, cleared on
             # finish, and both the literal key and sessionStorage must
             # be on the line.
-            if f == ROOT / "assets" / "js" / "views" / "start.js" and "volish-start-draft" in line and "sessionStorage" in line:
+            if f == ROOT / "app" / "js" / "views" / "start.js" and "volish-start-draft" in line and "sessionStorage" in line:
                 continue
             for token in ("localStorage.", "localStorage[", "sessionStorage.", "sessionStorage[", "indexedDB"):
                 if token in line:
@@ -430,7 +432,7 @@ def check_storage(errors: list[str]) -> None:
     if db_js.exists():
         bridge = db_js.read_text(encoding="utf-8").count("localStorage.")
         if bridge != 5:
-            errors.append(f"assets/js/core/db.js: has {bridge} localStorage touch(es), expected 5 (legacy bridge read+purge, theme mirror x2, motto mirror x1)")
+            errors.append(f"app/js/core/db.js: has {bridge} localStorage touch(es), expected 5 (legacy bridge read+purge, theme mirror x2, motto mirror x1)")
 
 
 def check_store(errors: list[str]) -> None:
@@ -438,7 +440,7 @@ def check_store(errors: list[str]) -> None:
     node = shutil.which("node")
     if not node:
         return
-    run = subprocess.run([node, str(ROOT / "tools" / "test_store.js")], capture_output=True, text=True)
+    run = subprocess.run([node, str(ROOT / "tools" / "tests" / "test_store.js")], capture_output=True, text=True)
     if run.returncode:
         fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line or "CRASHED" in line]
         errors.extend(fails or ["test_store.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
@@ -449,7 +451,7 @@ def check_db(errors: list[str]) -> None:
     node = shutil.which("node")
     if not node:
         return
-    run = subprocess.run([node, str(ROOT / "tools" / "test_db.js")], capture_output=True, text=True)
+    run = subprocess.run([node, str(ROOT / "tools" / "tests" / "test_db.js")], capture_output=True, text=True)
     if run.returncode:
         fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
         if fails:
@@ -463,9 +465,9 @@ def check_sessions(errors: list[str]) -> None:
     """Session snapshots, route signatures, browse state and form drafts
     (core/sessions.js) behave as pinned; a missing test file is an error,
     not a silent pass."""
-    test = ROOT / "tools" / "test_sessions.js"
+    test = ROOT / "tools" / "tests" / "test_sessions.js"
     if not test.exists():
-        errors.append("tools/test_sessions.js is missing")
+        errors.append("tools/tests/test_sessions.js is missing")
         return
     node = shutil.which("node")
     if not node:
@@ -483,11 +485,11 @@ def check_sessions(errors: list[str]) -> None:
 def check_boot(errors: list[str]) -> None:
     """Boot hardening: a failed normalize blocks flushing, the whole-library
     guard refuses accidental deletes, Start over still clears, and a
-    surviving legacy blob merges then purges (tools/test_boot.js)."""
+    surviving legacy blob merges then purges (tools/tests/test_boot.js)."""
     node = shutil.which("node")
     if not node:
         return
-    run = subprocess.run([node, str(ROOT / "tools" / "test_boot.js")], capture_output=True, text=True)
+    run = subprocess.run([node, str(ROOT / "tools" / "tests" / "test_boot.js")], capture_output=True, text=True)
     if run.returncode:
         fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line or "CRASHED" in line]
         errors.extend(fails or ["test_boot.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
@@ -495,9 +497,9 @@ def check_boot(errors: list[str]) -> None:
 
 def check_celebrate(errors: list[str]) -> None:
     """Celebration detection (wins and milestones) behaves as pinned."""
-    test = ROOT / "tools" / "test_celebrate.js"
+    test = ROOT / "tools" / "tests" / "test_celebrate.js"
     if not test.exists():
-        errors.append("tools/test_celebrate.js is missing")
+        errors.append("tools/tests/test_celebrate.js is missing")
         return
     node = shutil.which("node")
     if not node:
@@ -510,9 +512,9 @@ def check_celebrate(errors: list[str]) -> None:
 
 def check_notify(errors: list[str]) -> None:
     """Toast/notify behaviour (queue, freeze, seam, durations) as pinned."""
-    test = ROOT / "tools" / "test_notify.js"
+    test = ROOT / "tools" / "tests" / "test_notify.js"
     if not test.exists():
-        errors.append("tools/test_notify.js is missing")
+        errors.append("tools/tests/test_notify.js is missing")
         return
     node = shutil.which("node")
     if not node:
@@ -530,10 +532,10 @@ def check_js_syntax(errors: list[str]) -> None:
     if not node:
         errors.append("Node.js is required to check JavaScript syntax and run the Node tests")
         return
-    files = (sorted((ROOT / "assets").glob("js/**/*.js")) + sorted((ROOT / "assets").glob("data/*.js"))
-             + sorted((ROOT / "assets").glob("vendor/*.js")))
-    if (ROOT / "sw.js").exists():  # the generated service worker (its template carries {{PRECACHE}})
-        files.append(ROOT / "sw.js")
+    files = (sorted((ROOT / "app").glob("js/**/*.js")) + sorted((ROOT / "app").glob("data/*.js"))
+             + sorted((ROOT / "app").glob("vendor/*.js")))
+    if (OUT / "sw.js").exists():  # the generated service worker (its template carries {{PRECACHE}})
+        files.append(OUT / "sw.js")
     for js in files:
         try:
             run = subprocess.run([node, "--check", str(js)], capture_output=True, text=True, timeout=30)
@@ -550,15 +552,15 @@ def check_custom_properties(errors: list[str]) -> None:
     (The --card-paper rename shipped green without this: classes were
     checked, custom-property resolution was not.)"""
     defined: set[str] = set()
-    for css in sorted((ROOT / "assets" / "css").glob("**/*.css")):
+    for css in sorted((ROOT / "app" / "css").glob("**/*.css")) + sorted((ROOT / "website" / "css").glob("**/*.css")):
         defined |= set(re.findall(r"(--[a-z0-9-]+)\s*:", css.read_text(encoding="utf-8")))
     used: dict[str, str] = {}
     inline: set[str] = set()
-    for f in sorted((ROOT / "assets").glob("js/**/*.js")) + sorted((ROOT / "assets").glob("data/*.js")):
+    for f in sorted((ROOT / "app").glob("js/**/*.js")) + sorted((ROOT / "app").glob("data/*.js")):
         text = f.read_text(encoding="utf-8")
         inline |= set(re.findall(r"(--[a-z0-9-]+)\s*:", text))
         inline |= set(re.findall(r"setProperty\(\s*['\"](--[a-z0-9-]+)['\"]", text))
-    for f in sorted((ROOT / "assets" / "css").glob("**/*.css")) + sorted((ROOT / "assets").glob("js/**/*.js")) + sorted((ROOT / "assets").glob("data/*.js")):
+    for f in sorted((ROOT / "app" / "css").glob("**/*.css")) + sorted((ROOT / "website" / "css").glob("**/*.css")) + sorted((ROOT / "app").glob("js/**/*.js")) + sorted((ROOT / "app").glob("data/*.js")):
         for name in re.findall(r"var\(\s*(--[a-z0-9-]+)", f.read_text(encoding="utf-8")):
             used.setdefault(name, str(f.relative_to(ROOT)))
     for name in sorted(set(used) - defined - inline):
@@ -592,28 +594,28 @@ ARABIC_R1_ALLOWLIST = [
     # The single allowed rendering home, created by a later task: the
     # Library card's "In Arabic" field goes through arabicLine() in
     # views/shared.js. Exempt any line that calls/defines it there.
-    {"file": "assets/js/views/shared.js", "needle": "arabicLine: (w)"},
+    {"file": "app/js/views/shared.js", "needle": "arabicLine: (w)"},
     # The lookup popup's Arabic primary line (views/word-pop.js, D-019):
     # shown when the learner opens the lookup (tap a word or choose
     # Translate in the selection toolbar), English definition secondary
     # below it — never ambient, never a persisted display preference.
-    {"file": "assets/js/views/word-pop.js", "needle": "popArabicLine: (sense)"},
+    {"file": "app/js/views/word-pop.js", "needle": "popArabicLine: (sense)"},
     # The <input> for the arabic field itself in the AI-check rows
     # (views/import-ai.js): editing the field, not rendering a meaning.
-    {"file": "assets/js/views/import-ai.js", "needle": 'data-ai-k="arabic"'},
+    {"file": "app/js/views/import-ai.js", "needle": 'data-ai-k="arabic"'},
 ]
 ARABIC_R2_ALLOWLIST = [
     # POS labels in the lookup popup (views/word-pop.js, D-019 beginner
     # aid): the single enumerated POP_POS_AR line only. The full-line
     # shape names every key in order, so any added/unlisted key or any
     # other Arabic literal in the file fails closed.
-    {"file": "assets/js/views/word-pop.js",
+    {"file": "app/js/views/word-pop.js",
      "pattern": r'^const POP_POS_AR = \{ noun: "[^"]+", verb: "[^"]+", adjective: "[^"]+", adverb: "[^"]+", pronoun: "[^"]+", preposition: "[^"]+", conjunction: "[^"]+", interjection: "[^"]+", exclamation: "[^"]+", article: "[^"]+", determiner: "[^"]+", abbreviation: "[^"]+", idiom: "[^"]+", phrase: "[^"]+", "phrasal verb": "[^"]+" \};$'},
     # Arabic help lines in the lookup popup (views/word-pop.js, Stage-2):
     # the single enumerated frozen POP_HELP line only, same fail-closed
     # full-line shape. Home #2 now also carries short help lines when a
     # lookup cannot be completed (or no gloss exists) — nowhere else.
-    {"file": "assets/js/views/word-pop.js",
+    {"file": "app/js/views/word-pop.js",
      "pattern": r'^const POP_HELP = Object\.freeze\(\{ autofillOff: "[^"]+", offline: "[^"]+", noWord: "[^"]+", noPhrase: "[^"]+", noGloss: "[^"]+", inBox: "[^"]+", tapOneWord: "[^"]+" \}\);$'},
     # shell-menu.js is deliberately outside the R2 scan set: its Arabic
     # strings are invisible menu-search keywords (the learner types Arabic
@@ -622,37 +624,37 @@ ARABIC_R2_ALLOWLIST = [
     # one per dialect, plus the email subject built from the same text):
     # the D-005 marketing surface, not the learning environment. Each
     # needle is a distinctive phrase from one legit line.
-    {"file": "assets/js/views/shared.js", "needle": "إذا كنت تتعلم الإنجليزية"},  # msa
-    {"file": "assets/js/views/shared.js", "needle": "لو بتتعلم إنجليزي"},  # eg
-    {"file": "assets/js/views/shared.js", "needle": "يحفظ الكلمات اللي تقابلك، ويرجّعها لك في الأيام"},  # gulf
-    {"file": "assets/js/views/shared.js", "needle": "إذا عم تتعلم إنجليزي"},  # lev
-    {"file": "assets/js/views/shared.js", "needle": "يحفظ الكلمات اللي تصادفك، ويرجّعها لك بالأيام"},  # iq
-    {"file": "assets/js/views/shared.js", "needle": "ليك في الأيام اللي بتنساها"},  # sd
-    {"file": "assets/js/views/shared.js", "needle": "إذا راك تتعلم إنجليزي"},  # mag
-    {"file": "assets/js/views/shared.js", "needle": 'channel === "email"'},  # email subject
+    {"file": "app/js/views/shared.js", "needle": "إذا كنت تتعلم الإنجليزية"},  # msa
+    {"file": "app/js/views/shared.js", "needle": "لو بتتعلم إنجليزي"},  # eg
+    {"file": "app/js/views/shared.js", "needle": "يحفظ الكلمات اللي تقابلك، ويرجّعها لك في الأيام"},  # gulf
+    {"file": "app/js/views/shared.js", "needle": "إذا عم تتعلم إنجليزي"},  # lev
+    {"file": "app/js/views/shared.js", "needle": "يحفظ الكلمات اللي تصادفك، ويرجّعها لك بالأيام"},  # iq
+    {"file": "app/js/views/shared.js", "needle": "ليك في الأيام اللي بتنساها"},  # sd
+    {"file": "app/js/views/shared.js", "needle": "إذا راك تتعلم إنجليزي"},  # mag
+    {"file": "app/js/views/shared.js", "needle": 'channel === "email"'},  # email subject
     # Arabic keyboard map in views/shared.js (AR_KEYS): the Arabic letters
     # are source keys mapped to Latin keys, never displayed. Continuation
     # lines start with a quoted key; the first line carries the declaration
     # prefix, hence the optional `const AR_KEYS = { ` before the key.
-    {"file": "assets/js/views/shared.js",
+    {"file": "app/js/views/shared.js",
      "pattern": r'^(?:const AR_KEYS = \{ )?"[\u0600-\u06FF]":'},
     # Schema alternateName for the brand on reading pages
-    # (tools/templates/page.html): machine-readable site identity, not a
+    # (app/page.html): machine-readable site identity, not a
     # word meaning shown in the learning environment.
-    {"file": "tools/templates/page.html", "needle": "فوليش"},
+    {"file": "app/page.html", "needle": "فوليش"},
     # views/import-ai.js parses the learner's own typed text: splitting on
     # the Arabic comma and joining an Arabic receipt back with it. Parsing
     # and echoing the learner's text, not displaying a translation.
-    {"file": "assets/js/views/import-ai.js", "needle": r"[\n,،;]+"},
-    {"file": "assets/js/views/import-ai.js", "needle": '"، "'},
+    {"file": "app/js/views/import-ai.js", "needle": r"[\n,،;]+"},
+    {"file": "app/js/views/import-ai.js", "needle": '"، "'},
     # Arabic-detection utilities in views/shared.js: script-range regexes
     # and the keyboard digraph/fold they feed. They classify the
     # learner's typing; nothing here is rendered.
-    {"file": "assets/js/views/shared.js", "pattern": r"^const ARABIC = "},
-    {"file": "assets/js/views/shared.js", "pattern": r"replace\(/لا/g"},
-    {"file": "assets/js/views/shared.js", "pattern": r"^const JOIN = "},
+    {"file": "app/js/views/shared.js", "pattern": r"^const ARABIC = "},
+    {"file": "app/js/views/shared.js", "pattern": r"replace\(/لا/g"},
+    {"file": "app/js/views/shared.js", "pattern": r"^const JOIN = "},
     # \u06XX escape forms of the same detection ranges in shared.js.
-    {"file": "assets/js/views/shared.js", "pattern": r"\\u06[0-9A-Fa-f]{2}"},
+    {"file": "app/js/views/shared.js", "pattern": r"\\u06[0-9A-Fa-f]{2}"},
 ]
 _ARABIC_SCRIPT = re.compile("[\u0600-\u06FF]")
 _ARABIC_ESCAPE = re.compile(r"\\u06[0-9A-Fa-f]{2}")
@@ -684,10 +686,10 @@ def check_arabic_display(errors: list[str]) -> None:
     """Arabic translation is displayed only in its two sanctioned homes (D-019)."""
     # R1 — `.arabic` interpolated into template/HTML output.
     r1_files = (
-        sorted((ROOT / "assets" / "js" / "views").glob("*.js"))
-        + sorted((ROOT / "assets" / "js" / "core").glob("*.js"))
-        + sorted((ROOT / "assets" / "js").glob("shell-*.js"))
-        + [ROOT / "assets" / "js" / "app.js"]
+        sorted((ROOT / "app" / "js" / "views").glob("*.js"))
+        + sorted((ROOT / "app" / "js" / "core").glob("*.js"))
+        + sorted((ROOT / "app" / "js").glob("shell-*.js"))
+        + [ROOT / "app" / "js" / "app.js"]
     )
     for f in r1_files:
         if not f.exists():
@@ -721,12 +723,12 @@ def check_arabic_display(errors: list[str]) -> None:
                 "outside the sanctioned arabicLine/popArabicLine helpers")
     # R2 — Arabic-script literals.
     r2_files = (
-        sorted((ROOT / "assets" / "js" / "views").glob("*.js"))
-        + [ROOT / "assets" / "js" / "shell-settings.js",
-           ROOT / "assets" / "js" / "app.js",
-           ROOT / "offline.html",
-           ROOT / "404.html",
-           ROOT / "tools" / "templates" / "page.html"]
+        sorted((ROOT / "app" / "js" / "views").glob("*.js"))
+        + [ROOT / "app" / "js" / "shell-settings.js",
+           ROOT / "app" / "js" / "app.js",
+           ROOT / "app" / "offline.html",
+           ROOT / "app" / "404.html",
+           ROOT / "app" / "page.html"]
     )
     for f in r2_files:
         if not f.exists():
@@ -763,15 +765,15 @@ def check_arabic_display(errors: list[str]) -> None:
                     f"{rel}:{n}: arabic-display R2 — Arabic-script literal "
                     "(allowed only in the Library card; share-app texts/menu keyword are allowlisted)")
     # R3 — cardFront anywhere under assets/js/.
-    for f in sorted((ROOT / "assets" / "js").rglob("*.js")):
+    for f in sorted((ROOT / "app" / "js").rglob("*.js")):
         rel = str(f.relative_to(ROOT))
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
             if "cardFront" in line:
                 errors.append(
                     f"{rel}:{n}: arabic-display R3 — 'cardFront' (Arabic-first study cards are abolished)")
     # R4 — banned docs claims, app docs only.
-    for rel in ("docs/PRODUCT.md", "docs/DESIGN.md", "features.md",
-                "facts.md", "README.md", "CONTRIBUTING.md"):
+    for rel in ("docs/PRODUCT.md", "docs/DESIGN.md", "website/features.md",
+                "website/facts.md", "README.md", "CONTRIBUTING.md"):
         f = ROOT / rel
         if not f.exists():
             continue
@@ -795,15 +797,15 @@ _DESIGN_MEDIA_WIDTHS = {374, 599, 600, 1023, 1024, 1199, 1200}
 _DESIGN_MEDIA_HEIGHTS = {540, 820, 821}
 _DESIGN_CONTAINER_WIDTHS = {420, 680, 680.01}
 _DESIGN_LAZY_EXCLUDED = {
-    "assets/css/views/print.css", "assets/css/views/word-image.css",
-    "assets/css/views/share.css", "assets/css/views/pairs.css",
+    "app/css/views/print.css", "app/css/views/word-image.css",
+    "app/css/views/share.css", "app/css/views/pairs.css",
 }
 # Explicit allowlist — each entry is tied to its DESIGN.md exception.
 DESIGN_TOKEN_ALLOWLIST = [
     # Confetti sits above the dialog layer: the documented inherited wart
     # ("Two inherited exceptions … fix them together" — DESIGN.md,
     # Celebrations). Phase 3 removes it with the --good strip fix.
-    {"file": "assets/css/motion.css", "kind": "z-index",
+    {"file": "app/css/motion.css", "kind": "z-index",
      "value": "calc(var(--z-dialog) + 10)"},
 ]
 
@@ -848,7 +850,7 @@ def _design_styles_scope() -> list[str]:
                       if isinstance(e, ast.Constant) and isinstance(e.value, str)]
             break
     return [s for s in styles if s.rsplit("/", 1)[-1] != "tokens.css"
-            and s not in _DESIGN_LAZY_EXCLUDED and s != "assets/css/about.css"]
+            and s not in _DESIGN_LAZY_EXCLUDED]
 
 
 def check_design_tokens(errors: list[str]) -> None:

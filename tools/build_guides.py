@@ -4,15 +4,15 @@
     python3 tools/build_guides.py
 
 Source of truth:
-    tools/templates/guide.html      the shell (head, header, footer are built here)
-    content/<lang>/<slug>.html      the article body, plain HTML
+    website/guide.html              the shell (head, header, footer are built here)
+    website/content/<lang>/<slug>.html   the article body, plain HTML
     PAGES (below)                   title, description, pairing, schema kind
 
-Generated (do not edit by hand):
-    ar/index.html, ar/<slug>/index.html
-    en/index.html, en/<slug>/index.html
-    sitemap.xml
-    llms-full.txt
+Generated into _site/ (do not edit by hand):
+    _site/ar/index.html, _site/ar/<slug>/index.html
+    _site/en/index.html, _site/en/<slug>/index.html
+    _site/sitemap.xml
+    _site/llms-full.txt
 
 The app itself is still built by tools/build.py; that script calls build() so
 GitHub Actions regenerates these pages on every deploy.
@@ -28,7 +28,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-TEMPLATE = ROOT / "tools" / "templates" / "guide.html"
+TEMPLATE = ROOT / "website" / "guide.html"
 SITE = "https://volish.nagdista.com"
 UPDATED = "2026-12-01"
 OG_IMAGE = SITE + "/assets/icons/og.png"
@@ -40,7 +40,7 @@ PAGES = [
     {
         "lang": "ar",
         "slug": "",
-        "body": "content/ar/index.html",
+        "body": "website/content/ar/index.html",
         "title": "فوليش — تطبيق حفظ كلمات الإنجليزية للعرب | مجاني",
         "desc": "تطبيق مجاني لحفظ كلمات الإنجليزية للعرب: محفظة كلمات، سبعة قوالب طباعة وPDF، صور بطاقات، بناء بالذكاء الاصطناعي، مراجعة متباعدة، استريك، وسوم، ونسخ احتياطي.",
         "kicker": "دليل فوليش · عربي أولًا",
@@ -56,7 +56,7 @@ PAGES = [
     {
         "lang": "ar",
         "slug": "best-vocabulary-apps",
-        "body": "content/ar/best-vocabulary-apps.html",
+        "body": "website/content/ar/best-vocabulary-apps.html",
         "title": "أفضل تطبيقات حفظ كلمات الإنجليزية للعرب (مقارنة 2026)",
         "desc": "مقارنة صريحة بين فوليش وAnki وMemrise وQuizlet وDuolingo وLanGeek: المعنى بالعربي، السياق، المراجعة المتباعدة، العمل بدون إنترنت، والسعر.",
         "kicker": "مقارنة · 6 تطبيقات · 5 معايير",
@@ -80,7 +80,7 @@ PAGES = [
     {
         "lang": "ar",
         "slug": "how-to-memorize-english-words",
-        "body": "content/ar/how-to-memorize-english-words.html",
+        "body": "website/content/ar/how-to-memorize-english-words.html",
         "title": "كيف تحفظ كلمات الإنجليزية وتثبت في ذاكرتك (دليل عملي 2026)",
         "desc": "طريقة عملية لحفظ كلمات الإنجليزية: استدعاء نشط، تكرار متباعد، جملة شخصية، ونطق. مع خطة أسبوعية 20 دقيقة وأخطاء شائعة يجب تجنبها.",
         "kicker": "دليل الحفظ · 7 تقنيات · خطة أسبوعية",
@@ -96,7 +96,7 @@ PAGES = [
     {
         "lang": "ar",
         "slug": "volish-vs-anki",
-        "body": "content/ar/volish-vs-anki.html",
+        "body": "website/content/ar/volish-vs-anki.html",
         "title": "فوليش ولا Anki؟ مقارنة صريحة للمتعلم العربي",
         "desc": "أيهما أفضل لك: فوليش أم Anki؟ مقارنة في السعر، المحتوى العربي، المراجعة المتباعدة، العمل بدون إنترنت، والتخصيص، مع توصية واضحة لكل نوع متعلم.",
         "kicker": "مقارنة · قرار في 5 دقائق",
@@ -112,7 +112,7 @@ PAGES = [
     {
         "lang": "ar",
         "slug": "features",
-        "body": "content/ar/features.html",
+        "body": "website/content/ar/features.html",
         "title": "كل مميزات فوليش: المحفظة والطباعة والبطاقات",
         "desc": "ليست فلاش كاردز فقط: محفظة كلمات بمجلدات، سبعة قوالب طباعة وPDF، صور بطاقات، بناء بالذكاء الاصطناعي، استريك ودقة، وسوم، نسخ احتياطي، وثيمات.",
         "kicker": "دليل المميزات · كل شيء في صفحة",
@@ -128,7 +128,7 @@ PAGES = [
     {
         "lang": "ar",
         "slug": "vocabulary-app-without-internet",
-        "body": "content/ar/vocabulary-app-without-internet.html",
+        "body": "website/content/ar/vocabulary-app-without-internet.html",
         "title": "تطبيق مفردات إنجليزية يعمل بدون نت للعرب (دليل 2026)",
         "desc": "دليل عملي لحفظ كلمات الإنجليزية بدون إنترنت للعرب: تطبيق يعمل بعد الزيارة الأولى، بلا حساب ولا إعلانات، مع مراجعة متباعدة وشرح عربي. محدّث 1 ديسمبر 2026.",
         "kicker": "دليل عملي · بدون نت · للعرب",
@@ -144,7 +144,7 @@ PAGES = [
     {
         "lang": "en",
         "slug": "",
-        "body": "content/en/index.html",
+        "body": "website/content/en/index.html",
         "title": "VOLISH — English Vocabulary App for Arabic Speakers",
         "desc": "Free English vocabulary workspace for Arabic speakers: a wallet, seven print layouts, card images, spaced recall, progress and backup. No account, offline.",
         "kicker": "VOLISH guide · Arabic-first",
@@ -160,7 +160,7 @@ PAGES = [
     {
         "lang": "en",
         "slug": "best-vocabulary-apps",
-        "body": "content/en/best-vocabulary-apps.html",
+        "body": "website/content/en/best-vocabulary-apps.html",
         "title": "Best Vocabulary Apps for Arabic Speakers (2026 Comparison)",
         "desc": "An honest comparison of VOLISH, Anki, Memrise, Quizlet, Duolingo and LanGeek for Arabic speakers: Arabic support, context, review, offline use and price.",
         "kicker": "Comparison · 6 apps · 5 criteria",
@@ -184,7 +184,7 @@ PAGES = [
     {
         "lang": "en",
         "slug": "how-to-memorize-english-words",
-        "body": "content/en/how-to-memorize-english-words.html",
+        "body": "website/content/en/how-to-memorize-english-words.html",
         "title": "How to Memorize English Words So They Stay (Practical Guide)",
         "desc": "A practical method for Arabic speakers: active recall, spaced repetition, personal sentences and pronunciation, with a weekly plan and common mistakes.",
         "kicker": "Study guide · 7 techniques · weekly plan",
@@ -200,7 +200,7 @@ PAGES = [
     {
         "lang": "en",
         "slug": "volish-vs-anki",
-        "body": "content/en/volish-vs-anki.html",
+        "body": "website/content/en/volish-vs-anki.html",
         "title": "VOLISH vs Anki: Which Fits Arabic Speakers?",
         "desc": "VOLISH or Anki? A fair comparison of price, Arabic support, spaced repetition, offline use and customization, with a clear recommendation for each learner.",
         "kicker": "Comparison · a decision in 5 minutes",
@@ -216,7 +216,7 @@ PAGES = [
     {
         "lang": "en",
         "slug": "features",
-        "body": "content/en/features.html",
+        "body": "website/content/en/features.html",
         "title": "VOLISH Features: Wallet, PDF, Card Images and AI",
         "desc": "Not just flashcards: a wallet with folders, seven print and PDF layouts, card images, AI-assisted cards, streaks, tags, backup and themes in VOLISH.",
         "kicker": "Feature catalogue · everything in one page",
@@ -232,7 +232,7 @@ PAGES = [
     {
         "lang": "en",
         "slug": "vocabulary-app-without-internet",
-        "body": "content/en/vocabulary-app-without-internet.html",
+        "body": "website/content/en/vocabulary-app-without-internet.html",
         "title": "Offline Vocabulary App for Arabic Speakers (2026 Guide)",
         "desc": "A practical guide to offline English vocabulary study for Arabic speakers: works after the first visit, no account or ads, with spaced review and Arabic meanings.",
         "kicker": "Practical guide · offline · Arabic-first",
@@ -333,10 +333,15 @@ def head_html(page: dict) -> str:
     en_url = url if not is_ar else pair_url
     ar_url = url if is_ar else pair_url
     og_type = "website" if page["kind"] == "hub" else "article"
+    # (source, published URL): fonts/tokens live in app/, the reading-page
+    # styles in website/css/ — all of them ship under assets/css/.
     css = "\n".join(
-        f'<link rel="stylesheet" href="{{{{ROOT}}}}{p}?v={version(p)}">'
-        for p in ("assets/css/fonts.css", "assets/css/tokens.css",
-                  "assets/css/about.css", "assets/css/guide.css", "assets/css/footer.css")
+        f'<link rel="stylesheet" href="{{{{ROOT}}}}{url}?v={version(src)}">'
+        for src, url in (("app/css/fonts.css", "assets/css/fonts.css"),
+                         ("app/css/tokens.css", "assets/css/tokens.css"),
+                         ("website/css/about.css", "assets/css/about.css"),
+                         ("website/css/guide.css", "assets/css/guide.css"),
+                         ("website/css/footer.css", "assets/css/footer.css"))
     )
     schema = json.dumps(schema_graph(page), ensure_ascii=False, indent=2)
     return f"""<meta charset="utf-8">
@@ -711,7 +716,7 @@ def render(page: dict) -> str:
     return shell
 
 
-def build_sitemap() -> None:
+def build_sitemap(out_dir: Path) -> None:
     entries: list[tuple[str, str, list[tuple[str, str]] | None]] = [
         (SITE + "/", "2026-12-10", [("en", SITE + "/"), ("x-default", SITE + "/")]),
         (SITE + "/about.html", "2026-12-10", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
@@ -725,7 +730,7 @@ def build_sitemap() -> None:
             ("en", pair_url if is_ar else url),
             ("x-default", pair_url if is_ar else url),
         ]
-        entries.append((url, page.get("modified") or lastmod(page["body"], "tools/templates/guide.html"), alternates))
+        entries.append((url, page.get("modified") or lastmod(page["body"], "website/guide.html"), alternates))
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
@@ -738,7 +743,7 @@ def build_sitemap() -> None:
             lines.append(f'    <xhtml:link rel="alternate" hreflang="{lang}" href="{esc(href)}"/>')
         lines.append("  </url>")
     lines.append("</urlset>")
-    (ROOT / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (out_dir / "sitemap.xml").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 class TextExtractor(HTMLParser):
@@ -779,7 +784,7 @@ def plain_text(fragment: str) -> str:
     return re.sub(r"\n{3,}", "\n\n", "\n".join(line for line in lines if line)).strip()
 
 
-def build_llms_full() -> None:
+def build_llms_full(out_dir: Path) -> None:
     parts = [
         "# VOLISH — full text",
         "",
@@ -799,7 +804,7 @@ def build_llms_full() -> None:
             "",
         ]
 
-    about = ROOT / "about.html"
+    about = ROOT / "website" / "about.html"
     if about.exists():
         text = about.read_text(encoding="utf-8")
         match = re.search(r"<main\b[^>]*>(.*?)</main>", text, re.S | re.I)
@@ -813,10 +818,10 @@ def build_llms_full() -> None:
                 "",
             ]
 
-    (ROOT / "llms-full.txt").write_text("\n".join(parts), encoding="utf-8")
+    (out_dir / "llms-full.txt").write_text("\n".join(parts), encoding="utf-8")
 
 
-def build_redirect_stubs() -> None:
+def build_redirect_stubs(out_dir: Path) -> None:
     # Former slug (pre-2026-12-09 rename): GitHub Pages has no true 301, so
     # each old path gets a meta-refresh stub to the new page. Stubs are not
     # in PAGES or the sitemap.
@@ -839,22 +844,24 @@ def build_redirect_stubs() -> None:
 <body><p>{moved} <a href="{target}">{label}</a>.</p></body>
 </html>
 """
-        out = ROOT / lang / "vocabstudy-vs-anki" / "index.html"
+        out = out_dir / lang / "vocabstudy-vs-anki" / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html, encoding="utf-8")
-        flat = ROOT / lang / "vocabstudy-vs-anki.html"
+        flat = out_dir / lang / "vocabstudy-vs-anki.html"
         flat.parent.mkdir(parents=True, exist_ok=True)
         flat.write_text(html, encoding="utf-8")
 
 
-def build() -> None:
+def build(out_dir: Path | None = None) -> None:
+    """Generate the reading pages into out_dir (default: _site/)."""
+    out_dir = out_dir or (ROOT / "_site")
     for page in PAGES:
-        out = ROOT / output_path(page)
+        out = out_dir / output_path(page)
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(render(page), encoding="utf-8")
-    build_redirect_stubs()
-    build_sitemap()
-    build_llms_full()
+    build_redirect_stubs(out_dir)
+    build_sitemap(out_dir)
+    build_llms_full(out_dir)
     print(f"built {len(PAGES)} reading pages · sitemap.xml · llms-full.txt")
 
 

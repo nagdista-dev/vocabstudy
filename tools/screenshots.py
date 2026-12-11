@@ -79,9 +79,11 @@ def main(argv: list[str]) -> int:
         Path(profile_dir).mkdir(parents=True, exist_ok=True)
         profile_args = [f"--user-data-dir={profile_dir}"]
     OUT.mkdir(exist_ok=True)
+    if not (ROOT / "_site" / "index.html").exists():
+        raise SystemExit("_site/ is missing — run python3 tools/build.py first (screenshots serve _site/)")
     # Threaded: the browser fetches ~50 assets in parallel; a single-threaded
     # server starves the boot (and the IndexedDB load behind it) on big windows.
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT / "_site")))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     port = server.server_address[1]
     wanted = {k: v for k, v in SCREENS.items() if not filters or any(a in k for a in filters)}

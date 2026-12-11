@@ -39,10 +39,11 @@ jobs:
       - name: Refresh articles
         run: python3 tools/articles.py
         continue-on-error: true
-      # build.py knows which files the app needs (SITE_FILES) and puts them in _site/,
-      # then runs the app check and the SEO/GEO check. A red check blocks the deploy.
+      # build.py generates the whole site into _site/ (app sources ship as
+      # assets/, website sources keep their published names), then runs the
+      # app check and the SEO/GEO check. A red check blocks the deploy.
       - name: Check and build
-        run: python3 tools/build.py --site
+        run: python3 tools/build.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

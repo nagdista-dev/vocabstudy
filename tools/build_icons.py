@@ -3,14 +3,14 @@
 
     python3 tools/build_icons.py
 
-Writes assets/icons/:
+Writes app/icons/:
     icon-192.png, icon-512.png      the mark on its rounded tile
     maskable-512.png                full-bleed tile with the mark inside the
                                     safe zone (Android crops it into its own shape)
     apple-touch-icon.png (180)      iOS home screen
     og.png (1200×630)               the picture a shared link shows (about.html,
                                     index.html): the mark, the name, the promise
-Run it only when assets/favicon.svg changes. Needs google-chrome or chromium.
+Run it only when app/favicon.svg changes. Needs google-chrome or chromium.
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets" / "icons"
-MARK = (ROOT / "assets" / "favicon.svg").read_text(encoding="utf-8")
+OUT = ROOT / "app" / "icons"
+MARK = (ROOT / "app" / "favicon.svg").read_text(encoding="utf-8")
 BRAND = "#2b48d6"
 
 
@@ -39,7 +39,7 @@ display:grid;place-items:center;overflow:hidden">
 def og_page() -> str:
     """The share card: paper, the mark, the name and the promise — the Arabic
     line with the highlighter on what matters, as on about.html."""
-    fonts = (ROOT / "assets" / "fonts").as_uri()
+    fonts = (ROOT / "app" / "fonts").as_uri()
     mark = MARK.replace('<svg ', '<svg width="100%" height="100%" ', 1)
     return f"""<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>
 @font-face {{ font-family: Plex; font-weight: 600; src: url({fonts}/ibm-plex-sans-arabic-600-normal-arabic.woff2); }}

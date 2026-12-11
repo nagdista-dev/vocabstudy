@@ -1,0 +1,36 @@
+/* app/css/desktop.css — the wordmark and the desktop bar's one-line layout.
+   Extracted from components.css in the 2026-12-09 reorganization;
+   load order preserved (see tools/build.py STYLES). */
+
+/* ── The wordmark ─────────────────────────────────────────────────────
+   Just the name beside the mark: the bar keeps its room for the
+   destinations. */
+.brand-text { display: inline-flex; align-items: center; line-height: 1; }
+.brand-name { line-height: 1.1; }
+
+/* ── The desktop bar: one line of destinations and one action ─────────
+   The wordmark on the left; beside it Library, Recall, Add, Wallet
+   and Progress. The Menu sits alone at the right edge for everything else.
+   The breadcrumbs leave the bar: the highlighted nav link and each
+   page's own title already say where you are (phones never showed them). */
+@media (min-width: 1024px) {
+  .app-bar-inner { gap: var(--s-3); }
+  /* The destinations stand beside the wordmark; the Menu holds the right
+     edge, so the eye reads left to right: who, where, what to do. */
+  .bar-nav { margin-inline-start: var(--s-4); }
+  .bar-nav .bar-ico { display: none; }
+  .bar-link { padding-inline: var(--s-2); }
+  .bar-actions { margin-inline-start: auto; }
+}
+/* A narrower desktop (1024–1199px): a little less air on each side of
+   every link, so the five words never wrap. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .bar-nav { margin-inline-start: var(--s-3); }
+  .bar-link { padding-inline: 8px; }
+}
+/* Wide desktop (≥1200px): the sidebar replaces the top-bar destinations —
+   one "Main" landmark per band, never two (plan §5.1). The bar goes slim:
+   brand, country stamp and the Menu trigger only. */
+@media (min-width: 1200px) {
+  .bar-nav { display: none; }
+}

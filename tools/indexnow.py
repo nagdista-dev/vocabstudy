@@ -7,7 +7,7 @@
 IndexNow is a plain HTTP POST; no account and no SDK. Google does not use it,
 so Search Console is still the Google path.
 
-The key is read from the single `<32 hex>.txt` file in the repo root, which is
+The key is read from the single `<32 hex>.txt` file in website/, which is
 also deployed with the site so the search engines can verify ownership.
 """
 
@@ -34,24 +34,24 @@ ENDPOINTS = [
 def find_key() -> str:
     keys = [
         path.stem
-        for path in ROOT.glob("*.txt")
+        for path in (ROOT / "website").glob("*.txt")
         if re.fullmatch(r"[0-9a-f]{32}", path.stem)
     ]
     if not keys:
-        raise SystemExit("no IndexNow key file found (expected <32 hex>.txt in the repo root)")
+        raise SystemExit("no IndexNow key file found (expected <32 hex>.txt in website/)")
     if len(keys) > 1:
         raise SystemExit(f"more than one IndexNow key file found: {sorted(keys)}")
     key = keys[0]
-    content = (ROOT / f"{key}.txt").read_text(encoding="utf-8").strip()
+    content = (ROOT / "website" / f"{key}.txt").read_text(encoding="utf-8").strip()
     if content != key:
         raise SystemExit(f"{key}.txt must contain exactly the key, found {content!r}")
     return key
 
 
 def sitemap_urls() -> list[str]:
-    path = ROOT / "sitemap.xml"
+    path = ROOT / "_site" / "sitemap.xml"
     if not path.exists():
-        raise SystemExit("sitemap.xml is missing; run tools/build.py first")
+        raise SystemExit("_site/sitemap.xml is missing; run tools/build.py first")
     tree = ET.parse(path)
     urls = [
         loc.text.strip()
