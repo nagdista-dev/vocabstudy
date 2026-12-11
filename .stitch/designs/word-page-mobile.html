@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VOLISH — borrow</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Noto+Serif:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#dee0ff",
+            "on-background": "#101b31",
+            "surface-container-low": "#f1f3ff",
+            "on-secondary-container": "#756100",
+            "on-surface": "#101b31",
+            "tertiary-container": "#3a5a8b",
+            "on-secondary-fixed": "#221b00",
+            "outline-variant": "#c5c5d7",
+            "outline": "#757686",
+            "on-tertiary-fixed-variant": "#254777",
+            "primary": "#002bbd",
+            "on-primary-container": "#c7cdff",
+            "error": "#ba1a1a",
+            "on-tertiary-container": "#bad2ff",
+            "tertiary-fixed": "#d6e3ff",
+            "primary-container": "#2b48d6",
+            "inverse-primary": "#bac3ff",
+            "secondary-container": "#fdde64",
+            "on-tertiary-fixed": "#001b3c",
+            "secondary-fixed": "#ffe16d",
+            "surface-tint": "#324edb",
+            "surface-container-highest": "#d8e2ff",
+            "error-container": "#ffdad6",
+            "tertiary-fixed-dim": "#a8c8ff",
+            "on-error-container": "#93000a",
+            "on-secondary-fixed-variant": "#544600",
+            "on-tertiary": "#ffffff",
+            "tertiary": "#204272",
+            "inverse-surface": "#253047",
+            "on-primary-fixed-variant": "#0a31c4",
+            "surface-container-high": "#e0e8ff",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#e2c54e",
+            "inverse-on-surface": "#edf0ff",
+            "surface-container": "#e9edff",
+            "surface-container-lowest": "#ffffff",
+            "on-surface-variant": "#444655",
+            "surface-variant": "#d8e2ff",
+            "surface-bright": "#f9f9ff",
+            "surface": "#f9f9ff",
+            "on-primary-fixed": "#00105b",
+            "secondary": "#705d00",
+            "background": "#f9f9ff",
+            "on-error": "#ffffff",
+            "primary-fixed-dim": "#bac3ff",
+            "on-secondary": "#ffffff",
+            "surface-dim": "#cfdaf7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "24px",
+            "gutter": "16px",
+            "space-md": "16px",
+            "space-xs": "4px",
+            "margin": "16px",
+            "space-sm": "8px",
+            "space-xl": "32px"
+          },
+          "fontFamily": {
+            "bodyLg": ["Atkinson Hyperlegible Next"],
+            "sectionTitle": ["Atkinson Hyperlegible Next"],
+            "badgeNum": ["Atkinson Hyperlegible Next"],
+            "bodySm": ["Atkinson Hyperlegible Next"],
+            "titleMd": ["Atkinson Hyperlegible Next"],
+            "word": ["Atkinson Hyperlegible Next"],
+            "buttonLg": ["Atkinson Hyperlegible Next"],
+            "chip": ["Atkinson Hyperlegible Next"],
+            "startExample": ["Atkinson Hyperlegible Next"],
+            "bodyMd": ["Atkinson Hyperlegible Next"],
+            "hero": ["Atkinson Hyperlegible Next"],
+            "pageTitle": ["Atkinson Hyperlegible Next"],
+            "example": ["Noto Serif"],
+            "arabic": ["IBM Plex Sans Arabic"],
+            "label": ["Atkinson Hyperlegible Next"],
+            "ipa": ["Noto Serif"],
+            "meta": ["Atkinson Hyperlegible Next"],
+            "button": ["Atkinson Hyperlegible Next"]
+          },
+          "fontSize": {
+            "bodyLg": ["17px", { "lineHeight": "1.55", "letterSpacing": "0em", "fontWeight": "400" }],
+            "sectionTitle": ["24px", { "lineHeight": "1.3", "letterSpacing": "0.005em", "fontWeight": "600" }],
+            "badgeNum": ["12px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "bodySm": ["15px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+            "titleMd": ["20px", { "lineHeight": "1.3", "letterSpacing": "0.005em", "fontWeight": "600" }],
+            "word": ["48px", { "lineHeight": "1.25", "letterSpacing": "0.01em", "fontWeight": "700" }],
+            "buttonLg": ["17px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "chip": ["13px", { "lineHeight": "1.3", "letterSpacing": "0em", "fontWeight": "600" }],
+            "startExample": ["17px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+            "bodyMd": ["17px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "500" }],
+            "hero": ["32px", { "lineHeight": "1.25", "letterSpacing": "0em", "fontWeight": "700" }],
+            "pageTitle": ["30px", { "lineHeight": "1.25", "letterSpacing": "0em", "fontWeight": "700" }],
+            "example": ["15px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+            "arabic": ["19px", { "lineHeight": "1.7", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label": ["15px", { "lineHeight": "1.3", "letterSpacing": "0em", "fontWeight": "600" }],
+            "ipa": ["17px", { "lineHeight": "1.4", "letterSpacing": "0em", "fontWeight": "400" }],
+            "meta": ["13px", { "lineHeight": "1.5", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "button": ["15px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased overflow-x-hidden">
+<!-- 1. Compact Top Bar -->
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm shadow-sm">
+<div class="max-w-md mx-auto flex items-center justify-between px-space-md h-14">
+<button aria-label="Back" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-on-surface hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<span class="font-titleMd text-titleMd font-bold tracking-tight text-primary">VOLISH</span>
+<button aria-label="Menu" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-on-surface hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+</div>
+</header>
+<!-- Main Single-Column Study Canvas -->
+<main class="max-w-md mx-auto px-space-md pt-space-lg pb-40 space-y-space-lg">
+<!-- 2. Word Header Block -->
+<section class="space-y-space-sm">
+<h1 class="font-word text-word text-on-surface tracking-tight">borrow</h1>
+<p class="font-bodyLg text-bodyLg text-on-surface-variant">
+        to take something that belongs to someone else and use it for a while, then return it
+      </p>
+<div class="flex flex-wrap items-center gap-space-sm pt-space-xs">
+<span class="font-ipa text-ipa text-on-surface-variant mr-1">/ˈbɒr.oʊ/</span>
+<button aria-label="Listen to pronunciation" class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm hover:bg-primary-container active:scale-95 transition-all duration-150" onclick="playAudio(this)" type="button">
+<span class="material-symbols-outlined">volume_up</span>
+</button>
+<button class="min-h-[44px] px-space-md rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface font-button text-button flex items-center gap-space-xs hover:bg-surface-container-low active:scale-95 transition-all duration-150" onclick="copyWord(this)" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+<span>Copy</span>
+</button>
+</div>
+<p class="font-meta text-meta text-outline pt-space-xs">
+        A2 · Verb · Top 3,000
+      </p>
+</section>
+<!-- 3. Status Strip -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/70 space-y-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container inline-block"></span>
+<span class="font-label text-label text-on-surface">Learning</span>
+</div>
+<span class="font-meta text-meta text-on-surface-variant">Box 3 of 6 · Due tomorrow</span>
+</div>
+<div class="flex items-center justify-between pt-space-xs font-badgeNum text-badgeNum text-outline">
+<span class="w-7 h-7 flex items-center justify-center">1</span>
+<span class="text-outline-variant">·</span>
+<span class="w-7 h-7 flex items-center justify-center">3</span>
+<span class="text-outline-variant">·</span>
+<span class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center">7</span>
+<span class="text-outline-variant">·</span>
+<span class="w-7 h-7 flex items-center justify-center">14</span>
+<span class="text-outline-variant">·</span>
+<span class="w-7 h-7 flex items-center justify-center">30</span>
+<span class="text-outline-variant">·</span>
+<span class="w-7 h-7 flex items-center justify-center">60</span>
+</div>
+</section>
+<!-- 4. Translation Section (Arabic ONLY here) -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/70 space-y-space-sm">
+<div class="flex items-center justify-between">
+<h2 class="font-label text-label text-on-surface-variant">Translation</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-chip text-chip">verb</span>
+</div>
+<div class="pt-space-xs" dir="rtl" lang="ar">
+<p class="font-arabic text-hero text-on-surface font-semibold">يستعير</p>
+</div>
+</section>
+<!-- 5. Meaning Section -->
+<section class="space-y-space-xs px-space-xs">
+<h2 class="font-label text-label text-on-surface-variant">Meaning</h2>
+<p class="font-bodyLg text-bodyLg text-on-surface">
+        To take and use something that belongs to someone else, intending to return it later.
+      </p>
+</section>
+<!-- 6. Example -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/70">
+<p class="font-example text-titleMd italic text-on-surface leading-relaxed">
+        “Can I <span class="text-primary font-semibold not-italic">borrow</span> your pen for a moment?”
+      </p>
+</section>
+<!-- 7. Memory Hook -->
+<section class="bg-secondary-container/45 rounded-xl p-space-md border border-secondary-fixed-dim/60 space-y-space-xs">
+<div class="flex items-center gap-space-xs text-on-secondary-fixed-variant">
+<span class="material-symbols-outlined text-[18px]">lightbulb</span>
+<h2 class="font-label text-label">Memory hook</h2>
+</div>
+<p class="font-bodyMd text-bodyMd text-on-secondary-fixed">
+        Borrow today, bring it back soon — you owe the return.
+      </p>
+</section>
+<!-- 8. Usage Trap -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md border border-outline-variant/70 space-y-space-sm">
+<h2 class="font-label text-label text-on-surface-variant">A mistake to avoid</h2>
+<div class="space-y-space-sm pt-space-xs">
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-error text-[20px] mt-0.5">close</span>
+<p class="font-bodySm text-bodySm text-on-surface">
+            I <span class="line-through text-error decoration-error">borrowed him</span> my book.
+          </p>
+</div>
+<div class="flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px] mt-0.5">check</span>
+<p class="font-bodySm text-bodySm text-on-surface">
+            He borrowed my book from me.
+          </p>
+</div>
+</div>
+</section>
+<!-- 9. Secondary Actions List & Tags -->
+<section class="space-y-space-md">
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant/70 divide-y divide-outline-variant/50 overflow-hidden">
+<button class="w-full min-h-[48px] px-space-md flex items-center justify-between text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors" onclick="playAudio(this)" type="button">
+<span class="flex items-center gap-space-sm font-bodyMd text-bodyMd">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">volume_up</span>
+<span>Listen</span>
+</span>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+<button class="w-full min-h-[48px] px-space-md flex items-center justify-between text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors" onclick="copyWord(this)" type="button">
+<span class="flex items-center gap-space-sm font-bodyMd text-bodyMd">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">content_copy</span>
+<span>Copy</span>
+</span>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+<button class="w-full min-h-[48px] px-space-md flex items-center justify-between text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors" type="button">
+<span class="flex items-center gap-space-sm font-bodyMd text-bodyMd">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">image</span>
+<span>Card image</span>
+</span>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+<button class="w-full min-h-[48px] px-space-md flex items-center justify-between text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors" type="button">
+<span class="flex items-center gap-space-sm font-bodyMd text-bodyMd">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">edit_note</span>
+<span>Use it</span>
+</span>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+<button class="w-full min-h-[48px] px-space-md flex items-center justify-between text-on-surface hover:bg-surface-container-low active:bg-surface-container transition-colors" onclick="window.print()" type="button">
+<span class="flex items-center gap-space-sm font-bodyMd text-bodyMd">
+<span class="material-symbols-outlined text-on-surface-variant text-[20px]">print</span>
+<span>Print</span>
+</span>
+<span class="material-symbols-outlined text-outline text-[18px]">chevron_right</span>
+</button>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-chip text-chip">everyday</span>
+<span class="px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-chip text-chip">verbs</span>
+</div>
+</section>
+</main>
+<!-- 10. Sticky Bottom Action Bar -->
+<footer class="fixed bottom-0 left-0 right-0 z-50 bg-surface/95 backdrop-blur-md shadow-[0_-4px_16px_rgba(16,27,49,0.06)]">
+<div class="max-w-md mx-auto px-space-md pt-space-sm pb-space-md space-y-space-sm">
+<div class="flex justify-center">
+<a class="min-h-[36px] px-space-sm inline-flex items-center gap-1.5 font-button text-button text-primary hover:underline" href="#library">
+<span class="material-symbols-outlined text-[18px]">library_books</span>
+<span>Open in library</span>
+</a>
+</div>
+<div class="flex items-center gap-space-sm">
+<button aria-label="Listen" class="min-w-[52px] h-[52px] rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface flex items-center justify-center hover:bg-surface-container-low active:scale-95 transition-all duration-150" onclick="playAudio(this)" type="button">
+<span class="material-symbols-outlined">volume_up</span>
+</button>
+<button aria-label="Copy" class="min-w-[52px] h-[52px] rounded-xl bg-surface-container-lowest border border-outline-variant text-on-surface flex items-center justify-center hover:bg-surface-container-low active:scale-95 transition-all duration-150" onclick="copyWord(this)" type="button">
+<span class="material-symbols-outlined">content_copy</span>
+</button>
+<button class="flex-1 h-[52px] rounded-xl bg-primary text-on-primary font-buttonLg text-buttonLg flex items-center justify-center gap-space-xs hover:bg-primary-container active:scale-95 transition-all duration-150" onclick="toggleWallet(this)" type="button">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+<span>Keep in wallet</span>
+</button>
+</div>
+</div>
+</footer>
+<script>
+    function playAudio(btn) {
+      btn.classList.add('ring-2', 'ring-primary');
+      setTimeout(() => btn.classList.remove('ring-2', 'ring-primary'), 450);
+    }
+
+    function copyWord(btn) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText('borrow').catch(() => {});
+      }
+      const label = btn.querySelector('span:last-child');
+      if (label && label.textContent === 'Copy') {
+        label.textContent = 'Copied';
+        setTimeout(() => { label.textContent = 'Copy'; }, 1200);
+      }
+    }
+
+    function toggleWallet(btn) {
+      const label = btn.querySelector('span:last-child');
+      if (label.textContent === 'Keep in wallet') {
+        label.textContent = 'Saved in wallet';
+      } else {
+        label.textContent = 'Keep in wallet';
+      }
+    }
+  </script>
+</body></html>

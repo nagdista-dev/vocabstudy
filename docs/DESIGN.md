@@ -70,11 +70,11 @@ Everything serves long, focused sessions:
 | `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
-| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards, the word dialog and Articles — defined once in tokens.css |
+| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards, the word page and Articles — defined once in tokens.css |
 | `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding |
 | `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / Articles / reset + first-run tablet page |
-| `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word dialog / print controls + sheet / the Spell form / system states |
+| `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
 | `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
 | `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
 | `--rail-w` / `--rail-offset` | `240px` / `0px` (→ `240px` at ≥1200px) | the ≥1200 sidebar's width and the layout shift it causes on `#view` and the app-bar frame; splash/start force the offset back to 0 |
@@ -474,26 +474,28 @@ exception says so in its own comment where it happens.
   aims the primary action at the learner's place: first run → Start,
   otherwise → Library.
 
-### The word page (a dialog over the list)
+### The word page (`#/word?id=…`, a page of its own)
 
-- A native dialog over the list, never a page route: opening and closing
-  keep the learner's scroll place, and focus returns to the triggering row.
-  Browse scroll places are captured trailing-edge (`sessions.js`
-  `trailingCapture`, flushed on pagehide before the save debounce), so the
-  final position — the top included — is never dropped; a reload restores
-  the true last place.
+- A full page route, not a dialog: Back returns through history
+  (`VS.backOr`), and the learner keeps their place anyway — browse scroll
+  places are captured trailing-edge (`sessions.js` `trailingCapture`,
+  flushed on pagehide before the save debounce), so the final position —
+  the top included — is never dropped; a reload restores the true last
+  place. Focus returns to the triggering row through a one-shot token
+  (`VS._wordReturnFocusId`) consumed by the library/pairs mount.
 - One chapter per note kind (mistakes, grammar, related words, sounds);
   languages are separated by whitespace, not rules. Empty chapters keep one
   order: `No definition yet. Add a definition`, `Find a meaning`,
   `No example yet. Add an example`, then `More examples`.
-- Delete turns red only on hover/focus. The sheet animates transform only
-  (`card-rise` / `card-up`), never opacity; reduced motion removes it.
+- Delete turns red only on hover/focus. The page arrives with the shared
+  `.view-enter` lift; reduced motion removes it.
 
-### The word pop (`word-pop.js` / `selection-pop.js`, D-019)
+### The word lookup page (`word-pop.js` / `selection-pop.js`, D-019)
 
-- One small card for a tapped word (`.tap-word`, any Latin token — one
-  letter included — with a solid hairline underline) and for a selection
-  after its Translate tap (see the bar below): headword (plus its IPA when a known word already has one),
+- A full page (`#/lookup?…`) for a tapped word (`.tap-word`, any Latin
+  token — one letter included — with a solid hairline underline) and for a
+  selection after its Translate tap (see the bar below): headword (plus
+  its IPA when a known word already has one),
   Listen, Copy, then flat labelled sections divided by 1px `--line`
   hairlines — no nested panel. **Translation** carries the Arabic gloss
   as the primary line (`lang="ar"`, RTL, `--font-arabic` at
@@ -506,10 +508,9 @@ exception says so in its own comment where it happens.
   follows with the English definition secondary (primary when there
   is no gloss) — main sense only: alt senses and example aids are
   not rendered (founder simplification; learning lives in
-  wallet → library); loading and error states sit flat inside Meaning. Sections and foot settle in once per open (180ms, delays
-  30/60/90ms, transform/opacity only on `--ease`; off under reduced
-  motion) over the popover's own entrance. One alignment system:
-  every section shares the popover's `var(--s-3)` inset, each hairline
+  wallet → library); loading and error states sit flat inside Meaning.
+  The page arrives with the shared `.view-enter` lift. One alignment
+  system: every section shares the page's `var(--s-3)` inset, each hairline
   sits `var(--s-3)` from the content above and below, and alignment is
   language-zoned — Translation is an RTL zone (label and gloss
   start-aligned right), Meaning and the headword are LTR (start-aligned
@@ -517,27 +518,27 @@ exception says so in its own comment where it happens.
   footer choice in the full tier — and it stores the English word (+
   where you met it) only: gloss and definition are lookup display,
   filled later at Add-to-library time.
-  When a lookup cannot complete — or no gloss exists — the popup shows
-  a short Arabic help line under the simple English message (inside
+  When a lookup cannot complete — or no gloss exists — the lookup page
+  shows a short Arabic help line under the simple English message (inside
   Meaning, box-announced; the success announcer stays silent there).
 - Selection is two-step: a persistent bar (`selection-pop.js`, one
   singleton row anchored above the selection) offers Translate (text
   button), Listen, Copy, a Keep/Open slot and Close for full selections
   (1–5 words, ≤80 chars) — no lookup fetch happens until Translate is
-  tapped, which opens this card (scrim included; the spot clone stays
-  tap-mode only). Compact (6–20 words or 81–300 chars) and field
-  (inside an input, textarea or editable region, fine pointer or
-  keyboard only) bars carry Listen + Copy + Close and a one-line hint
-  only — no card ever opens for them; longer or Latin-less selections
-  show nothing. Neither stage moves focus; a press inside the bar/card
-  never collapses the selection it anchors to, and an explicit dismiss
+  tapped, which navigates to the lookup page. Compact (6–20 words or
+  81–300 chars) and field (inside an input, textarea or editable region,
+  fine pointer or keyboard only) bars carry Listen + Copy + Close and a
+  one-line hint only — no page ever opens for them; longer or Latin-less
+  selections show nothing. The bar moves no focus; Translate navigates,
+  which focuses the page's headword like every page. A press inside the
+  bar never collapses the selection it anchors to, and an explicit dismiss
   holds that exact selection until it changes or collapses. Failure
   states (offline, not found, meanings switched off) keep simple
   action-first messages inside Meaning, with Listen/Copy/Keep usable.
 - Graded pre-answer faces (`data-no-lookup`: Learn fronts, Recall, Quiz,
   Spell, Speak, Use it, Match prompts) never open it — tap-words there are
   inert and selection is suppressed. Teaching and post-answer faces keep
-  the full popup.
+  the full lookup page.
 
 ### Add words (`#/add`)
 
@@ -684,7 +685,7 @@ anywhere (see the table). Hidden copies are
 - The interface is English/LTR built on logical properties; learning is
   English immersion, and the app-supplied Arabic displayed is the
   Library word card's "In Arabic" field plus the Arabic primary line
-  inside the lookup popup when the learner opens it (D-019) — exactly
+  inside the lookup page when the learner opens it (D-019) — exactly
   those two homes — set RTL at `--arabic-scale`
   (×1.12): line-height 1.7 in the app, 1.75 for guides body and 1.40–1.50
   for headings, letter-spacing 0 always — positive tracking breaks
@@ -765,7 +766,7 @@ via `mediumDate`); mastered milestones are exempt — once-ever, finite
 thresholds. Celebration copy is English only — the learner lives in English
 from first tap to celebration (founder ruling, 2026-12-09); the Arabic
 meaning is shown in the Library word card's "In Arabic" field and the
-lookup popup when opened — those two only — never in chrome. The
+lookup page when opened — those two only — never in chrome. The
 Celebrations
 setting gates the rain and the celebration
 blocks; a mastered milestone's information still shows,

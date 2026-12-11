@@ -57,7 +57,7 @@
 
   /** A delay note has done its job once the voice actually starts. */
   function hideDelayNote() {
-    const note = document.querySelector("#wordCard[open] .word-card-toast");
+    const note = document.querySelector("#view .word-card-toast");
     if (note && note.dataset.kind === "delay") note.hidden = true;
   }
 
@@ -145,9 +145,7 @@
     audio.play().catch(fallback);
   }
 
-  const settingsAction = () => (VS.actions && VS.actions["open-settings"]
-    ? { label: "Settings", run: () => VS.actions["open-settings"]() }
-    : null);
+  const settingsAction = () => ({ label: "Settings", run: () => { location.hash = "#/settings"; } });
 
   VS.speech = {
     supported: !!synth,

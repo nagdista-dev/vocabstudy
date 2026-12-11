@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>VOLISH — Wallet</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary-fixed": "#dee0ff",
+            "surface-bright": "#f9f9ff",
+            "on-primary-container": "#c7cdff",
+            "background": "#f9f9ff",
+            "surface-container-lowest": "#ffffff",
+            "tertiary-container": "#3a5a8b",
+            "outline-variant": "#c5c5d7",
+            "error-container": "#ffdad6",
+            "inverse-on-surface": "#edf0ff",
+            "secondary-fixed": "#ffe16d",
+            "tertiary": "#204272",
+            "on-tertiary-fixed-variant": "#254777",
+            "surface-tint": "#324edb",
+            "inverse-primary": "#bac3ff",
+            "on-tertiary-container": "#bad2ff",
+            "surface-container-highest": "#d8e2ff",
+            "on-error-container": "#93000a",
+            "on-primary": "#ffffff",
+            "primary-container": "#2b48d6",
+            "tertiary-fixed-dim": "#a8c8ff",
+            "surface": "#f9f9ff",
+            "on-secondary-fixed": "#221b00",
+            "secondary-container": "#fdde64",
+            "surface-container-high": "#e0e8ff",
+            "outline": "#757686",
+            "error": "#ba1a1a",
+            "inverse-surface": "#253047",
+            "on-primary-fixed-variant": "#0a31c4",
+            "on-secondary-container": "#756100",
+            "on-secondary-fixed-variant": "#544600",
+            "surface-dim": "#cfdaf7",
+            "primary-fixed-dim": "#bac3ff",
+            "on-tertiary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#f1f3ff",
+            "on-primary-fixed": "#00105b",
+            "secondary-fixed-dim": "#e2c54e",
+            "on-background": "#101b31",
+            "on-surface": "#101b31",
+            "tertiary-fixed": "#d6e3ff",
+            "secondary": "#705d00",
+            "on-surface-variant": "#444655",
+            "primary": "#002bbd",
+            "on-tertiary-fixed": "#001b3c",
+            "surface-container": "#e9edff",
+            "surface-variant": "#d8e2ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-md": "16px",
+            "gutter": "16px",
+            "space-xl": "32px",
+            "margin": "16px",
+            "space-xs": "4px",
+            "space-sm": "8px",
+            "space-lg": "24px"
+          },
+          "fontFamily": {
+            "button": ["Atkinson Hyperlegible Next"],
+            "chip": ["Atkinson Hyperlegible Next"],
+            "hero": ["Atkinson Hyperlegible Next"],
+            "buttonLg": ["Atkinson Hyperlegible Next"],
+            "bodyLg": ["Atkinson Hyperlegible Next"],
+            "bodyMd": ["Atkinson Hyperlegible Next"],
+            "sectionTitle": ["Atkinson Hyperlegible Next"],
+            "bodySm": ["Atkinson Hyperlegible Next"],
+            "badgeNum": ["Atkinson Hyperlegible Next"],
+            "label": ["Atkinson Hyperlegible Next"],
+            "word": ["Atkinson Hyperlegible Next"],
+            "meta": ["Atkinson Hyperlegible Next"],
+            "pageTitle": ["Atkinson Hyperlegible Next"],
+            "titleMd": ["Atkinson Hyperlegible Next"]
+          },
+          "fontSize": {
+            "button": ["15px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "chip": ["13px", { "lineHeight": "1.3", "letterSpacing": "0em", "fontWeight": "600" }],
+            "hero": ["32px", { "lineHeight": "1.25", "letterSpacing": "0em", "fontWeight": "700" }],
+            "buttonLg": ["17px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "bodyLg": ["17px", { "lineHeight": "1.55", "letterSpacing": "0em", "fontWeight": "400" }],
+            "bodyMd": ["17px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "500" }],
+            "sectionTitle": ["24px", { "lineHeight": "1.3", "letterSpacing": "0.005em", "fontWeight": "600" }],
+            "bodySm": ["15px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+            "badgeNum": ["12px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "label": ["15px", { "lineHeight": "1.3", "letterSpacing": "0em", "fontWeight": "600" }],
+            "word": ["48px", { "lineHeight": "1.25", "letterSpacing": "0.01em", "fontWeight": "700" }],
+            "meta": ["13px", { "lineHeight": "1.5", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "pageTitle": ["30px", { "lineHeight": "1.25", "letterSpacing": "0em", "fontWeight": "700" }],
+            "titleMd": ["20px", { "lineHeight": "1.3", "letterSpacing": "0.005em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .shadow-volish-1 {
+      box-shadow: 0 1px 2px rgb(20 27 45 / 0.06), 0 1px 1px rgb(20 27 45 / 0.04);
+    }
+    .shadow-volish-2 {
+      box-shadow: 0 10px 30px -12px rgb(20 27 45 / 0.25), 0 2px 6px rgb(20 27 45 / 0.06);
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface font-bodySm text-bodySm antialiased selection:bg-secondary-fixed selection:text-on-secondary-fixed overflow-x-hidden">
+<!-- 1. App Bar -->
+<header class="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm shadow-volish-1">
+<div class="flex justify-between items-center w-full px-space-md h-14 max-w-6xl mx-auto">
+<div class="flex items-center gap-2.5">
+<span class="material-symbols-outlined text-primary text-[22px]" data-icon="auto_stories">auto_stories</span>
+<span class="font-titleMd text-titleMd font-bold text-primary tracking-tight">VOLISH</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-low text-on-surface-variant font-meta text-meta -rotate-2 border border-outline-variant/60">Egypt</span>
+</div>
+<button aria-label="Menu" class="inline-flex items-center gap-1.5 min-h-[44px] px-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-150 font-label text-label" type="button">
+<span class="font-label text-label">Menu</span>
+<span class="material-symbols-outlined text-[22px]" data-icon="menu">menu</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="w-full max-w-[660px] mx-auto px-gutter pt-space-lg pb-32 space-y-space-lg">
+<!-- 2. Page Header -->
+<section class="space-y-space-sm">
+<h1 class="font-pageTitle text-pageTitle text-on-surface">Wallet</h1>
+<p class="font-bodyMd text-bodyMd text-on-surface-variant">12 words waiting. Add one when you are ready — nothing here is studied until you do.</p>
+<div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 pt-1 font-meta text-meta text-on-surface-variant">
+<span>12 waiting in total</span>
+<span aria-hidden="true" class="text-outline-variant">·</span>
+<span>7 with a sentence</span>
+<span aria-hidden="true" class="text-outline-variant">·</span>
+<span>2 Arabic slips awaiting English</span>
+<span aria-hidden="true" class="text-outline-variant">·</span>
+<span>5 meanings found</span>
+</div>
+</section>
+<!-- 3. Folder Chips Row -->
+<section class="relative -mx-gutter px-gutter">
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar pr-10 py-1">
+<button class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-primary text-on-primary font-chip text-chip shadow-volish-1 active:scale-95 transition-all duration-150" type="button">
+<span>All</span>
+<span class="font-badgeNum text-badgeNum opacity-90">12</span>
+</button>
+<button class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span>General</span>
+<span class="font-badgeNum text-badgeNum text-on-surface-variant">6</span>
+</button>
+<button class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span>Shared</span>
+<span class="font-badgeNum text-badgeNum text-on-surface-variant">2</span>
+</button>
+<button class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span>Film</span>
+<span class="font-badgeNum text-badgeNum text-on-surface-variant">3</span>
+</button>
+<button class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span>Work</span>
+<span class="font-badgeNum text-badgeNum text-on-surface-variant">1</span>
+</button>
+<button class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3.5 rounded-full bg-surface border border-dashed border-outline text-on-surface-variant font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+<span>New folder</span>
+</button>
+<button class="shrink-0 inline-flex items-center gap-1 min-h-[44px] px-3 rounded-full text-on-surface-variant font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="tune">tune</span>
+<span>Manage folders</span>
+</button>
+</div>
+<div class="pointer-events-none absolute top-0 right-0 bottom-0 w-10 bg-gradient-to-l from-background to-transparent"></div>
+</section>
+<!-- 4. Keep a Word Pocket -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-volish-1 space-y-space-md">
+<div class="flex items-center justify-between gap-2">
+<h2 class="font-titleMd text-titleMd text-on-surface">Keep a word</h2>
+<span class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-low text-on-surface-variant font-meta text-meta">12 saved</span>
+</div>
+<!-- Saving to dropdown -->
+<div class="flex items-center justify-between gap-3">
+<label class="font-label text-label text-on-surface-variant" for="pocket-folder">Saving to</label>
+<button class="inline-flex items-center justify-between gap-2 min-h-[44px] px-3.5 rounded-lg bg-surface border border-outline-variant text-on-surface font-label text-label hover:bg-surface-container-low active:scale-95 transition-all duration-150" id="pocket-folder" type="button">
+<span>General</span>
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+<!-- Word input + Save button -->
+<div class="flex items-stretch gap-2">
+<input class="flex-1 min-w-0 min-h-[46px] px-3.5 rounded-lg bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/70 font-bodySm text-bodySm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="Word or phrase" type="text"/>
+<button class="shrink-0 inline-flex items-center justify-center gap-1.5 min-h-[46px] px-4 rounded-lg bg-primary text-on-primary font-button text-button hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="add">add</span>
+<span>Save</span>
+</button>
+</div>
+<!-- Expanded "Add where you met it" -->
+<div class="space-y-2 pt-1">
+<button class="inline-flex items-center gap-1.5 min-h-[44px] text-primary font-label text-label hover:underline" id="expander-btn" type="button">
+<span>Add where you met it</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="expand_less">expand_less</span>
+</button>
+<div class="space-y-1.5" id="expander-panel">
+<textarea class="w-full px-3.5 py-2.5 rounded-lg bg-surface border border-outline-variant text-on-surface placeholder:text-on-surface-variant/70 font-bodySm text-bodySm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none" placeholder="Where you met it — the sentence you read or heard (optional)" rows="2"></textarea>
+<p class="font-meta text-meta text-on-surface-variant">English or Arabic — Arabic is saved exactly as you write it.</p>
+</div>
+</div>
+<!-- Pocket foot -->
+<div class="pt-2 border-t border-outline-variant/60 space-y-2">
+<button class="w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-lg bg-surface border border-primary text-primary font-button text-button hover:bg-primary-fixed/40 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="bolt">bolt</span>
+<span>Make all 12 with AI</span>
+</button>
+<p class="text-center font-meta text-meta text-on-surface-variant">One prompt for the words here. Each word keeps its sentence.</p>
+</div>
+</section>
+<!-- 5. Tools Block -->
+<section class="space-y-space-sm">
+<!-- Search field -->
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-3.5 text-on-surface-variant text-[20px] pointer-events-none" data-icon="search">search</span>
+<input class="w-full min-h-[46px] pl-10 pr-24 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface placeholder:text-on-surface-variant/70 font-bodySm text-bodySm focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" id="wallet-search" placeholder="Search your wallet" type="text"/>
+<div class="absolute right-2 flex items-center gap-1.5">
+<span class="font-meta text-meta text-on-surface-variant">4 of 12</span>
+<button aria-label="Clear search" class="inline-flex items-center justify-center w-9 h-9 rounded-full text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="close">close</span>
+</button>
+</div>
+</div>
+<!-- Sort dropdown -->
+<div class="flex items-center justify-between">
+<button class="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span>Newest first</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant" data-icon="expand_more">expand_more</span>
+</button>
+</div>
+<!-- Quick-filter chips row -->
+<div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 -mx-gutter px-gutter">
+<button class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-primary text-on-primary font-chip text-chip active:scale-95 transition-all duration-150" type="button">
+<span>All</span>
+<span class="font-badgeNum text-badgeNum opacity-90">12</span>
+</button>
+<button class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span>English</span>
+<span class="font-badgeNum text-badgeNum text-on-surface-variant">10</span>
+</button>
+<button class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span>Arabic</span>
+<span class="font-badgeNum text-badgeNum text-on-surface-variant">2</span>
+</button>
+<button class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span>With sentence</span>
+<span class="font-badgeNum text-badgeNum text-on-surface-variant">7</span>
+</button>
+<button class="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-3.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span>With meaning</span>
+<span class="font-badgeNum text-badgeNum text-on-surface-variant">5</span>
+</button>
+</div>
+<!-- Compact bulk selection bar -->
+<div class="bg-primary-fixed/60 border border-primary-fixed-dim rounded-xl p-3 space-y-2.5">
+<div class="flex items-center justify-between gap-2">
+<span class="font-label text-label text-on-primary-fixed">2 selected</span>
+<button class="min-h-[44px] px-4 rounded-lg bg-primary text-on-primary font-button text-button hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">Add all</button>
+</div>
+<div class="flex flex-wrap items-center gap-1.5">
+<button class="min-h-[44px] px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">Make with AI</button>
+<button class="min-h-[44px] px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface font-chip text-chip hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">Move</button>
+<button class="min-h-[44px] px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-error font-chip text-chip hover:bg-error-container/40 active:scale-95 transition-all duration-150" type="button">Remove</button>
+<button class="min-h-[44px] px-2.5 text-on-surface-variant font-chip text-chip hover:text-on-surface ml-auto" type="button">Clear selection</button>
+</div>
+</div>
+</section>
+<!-- 6. Word Slip Cards -->
+<section class="space-y-space-md">
+<!-- Slip 01 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-volish-1 space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<input aria-label="Select slip 01" checked="" class="w-5 h-5 rounded border-outline text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<span class="font-meta text-meta text-on-surface-variant">01</span>
+<h3 class="font-sectionTitle text-sectionTitle text-on-surface truncate">borrow</h3>
+</div>
+<button aria-label="Listen to borrow" class="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-low text-primary hover:bg-primary-fixed active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="volume_up">volume_up</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-chip text-chip">Meaning found</span>
+</div>
+<div class="space-y-1">
+<span class="block font-meta text-meta text-on-surface-variant uppercase tracking-wide">Meaning</span>
+<p class="font-bodySm text-bodySm text-on-surface">To take something from someone and return it later.</p>
+</div>
+<blockquote class="pl-3 border-l-2 border-outline-variant font-bodySm text-bodySm text-on-surface-variant italic">
+          "Can I <mark class="bg-secondary-fixed text-on-secondary-fixed px-1 rounded not-italic font-medium">borrow</mark> your notes for tomorrow's class?"
+        </blockquote>
+<div class="flex flex-wrap items-center gap-2 pt-1 font-meta text-meta text-on-surface-variant">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-chip text-chip">General</span>
+<span>From the example · Saved 9 Dec</span>
+</div>
+<div class="flex items-center gap-2 pt-2 border-t border-outline-variant/60">
+<button class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-surface border border-primary text-primary font-button text-button hover:bg-primary-fixed/40 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="bolt">bolt</span>
+<span>Make with AI</span>
+</button>
+<button class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-primary text-on-primary font-button text-button hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+<span>Add now</span>
+</button>
+<button aria-label="More actions for borrow" class="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-lg text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+</article>
+<!-- Slip 02 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-volish-1 space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<input aria-label="Select slip 02" checked="" class="w-5 h-5 rounded border-outline text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<span class="font-meta text-meta text-on-surface-variant">02</span>
+<h3 class="font-sectionTitle text-sectionTitle text-on-surface truncate">eventually</h3>
+</div>
+<button aria-label="Listen to eventually" class="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-low text-primary hover:bg-primary-fixed active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="volume_up">volume_up</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-primary-fixed text-on-primary-fixed-variant font-chip text-chip">Meaning found</span>
+</div>
+<div class="space-y-1">
+<span class="block font-meta text-meta text-on-surface-variant uppercase tracking-wide">Meaning</span>
+<p class="font-bodySm text-bodySm text-on-surface">In the end, after some time.</p>
+</div>
+<blockquote class="pl-3 border-l-2 border-outline-variant font-bodySm text-bodySm text-on-surface-variant italic">
+          "<mark class="bg-secondary-fixed text-on-secondary-fixed px-1 rounded not-italic font-medium">Eventually</mark>, she found a quiet place to study."
+        </blockquote>
+<div class="flex flex-wrap items-center gap-2 pt-1 font-meta text-meta text-on-surface-variant">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-chip text-chip">Work</span>
+<span>From the article · Saved 8 Dec</span>
+</div>
+<div class="flex items-center gap-2 pt-2 border-t border-outline-variant/60">
+<button class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-surface border border-primary text-primary font-button text-button hover:bg-primary-fixed/40 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="bolt">bolt</span>
+<span>Make with AI</span>
+</button>
+<button class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-primary text-on-primary font-button text-button hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+<span>Add now</span>
+</button>
+<button aria-label="More actions for eventually" class="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-lg text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+</article>
+<!-- Slip 03 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-volish-1 space-y-3">
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-2.5">
+<input aria-label="Select slip 03" class="w-5 h-5 rounded border-outline text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<span class="font-meta text-meta text-on-surface-variant">03</span>
+</div>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-surface font-chip text-chip">Arabic — English next</span>
+</div>
+<div class="py-1 text-right" dir="rtl">
+<h3 class="font-word text-word text-on-surface leading-tight">حساس</h3>
+</div>
+<div class="flex items-center gap-2 px-3 py-2 rounded-lg bg-surface-container-low text-on-surface-variant font-bodySm text-bodySm">
+<span class="material-symbols-outlined text-[18px] text-primary shrink-0" data-icon="arrow_forward">arrow_forward</span>
+<span>English comes next — Make with AI or Add now.</span>
+</div>
+<div class="flex flex-wrap items-center gap-2 pt-1 font-meta text-meta text-on-surface-variant">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-chip text-chip">General</span>
+<span>Saved today</span>
+</div>
+<div class="flex items-center gap-2 pt-2 border-t border-outline-variant/60">
+<button class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-surface border border-primary text-primary font-button text-button hover:bg-primary-fixed/40 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="bolt">bolt</span>
+<span>Make with AI</span>
+</button>
+<button class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-primary text-on-primary font-button text-button hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+<span>Add now</span>
+</button>
+<button aria-label="More actions for slip 03" class="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-lg text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+</article>
+<!-- Slip 04 -->
+<article class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-volish-1 space-y-3">
+<div class="flex items-start justify-between gap-2">
+<div class="flex items-center gap-2.5 min-w-0">
+<input aria-label="Select slip 04" class="w-5 h-5 rounded border-outline text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+<span class="font-meta text-meta text-on-surface-variant">04</span>
+<h3 class="font-sectionTitle text-sectionTitle text-on-surface truncate">a deadline</h3>
+</div>
+<button aria-label="Listen to a deadline" class="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-low text-primary hover:bg-primary-fixed active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="volume_up">volume_up</span>
+</button>
+</div>
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-surface-container-low text-on-surface-variant font-chip text-chip">Just a word</span>
+</div>
+<div class="flex flex-wrap items-center gap-2 pt-1 font-meta text-meta text-on-surface-variant">
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container-low text-on-surface font-chip text-chip">Shared</span>
+<span>Shared by Sara · Saved 2 Dec</span>
+</div>
+<div class="flex items-center gap-2 pt-2 border-t border-outline-variant/60">
+<button class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-surface border border-primary text-primary font-button text-button hover:bg-primary-fixed/40 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="bolt">bolt</span>
+<span>Make with AI</span>
+</button>
+<button class="flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-primary text-on-primary font-button text-button hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add">add</span>
+<span>Add now</span>
+</button>
+<button aria-label="More actions for a deadline" class="shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-lg text-on-surface-variant hover:bg-surface-container-low active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[22px]" data-icon="more_horiz">more_horiz</span>
+</button>
+</div>
+</article>
+</section>
+<!-- 7. No-Results State Preview -->
+<section class="pt-4 border-t border-outline-variant/60 space-y-3">
+<p class="font-meta text-meta text-on-surface-variant">No-results state, shown as it would replace the list</p>
+<div class="border border-dashed border-outline rounded-xl bg-surface-container-low/50 p-space-lg text-center space-y-3">
+<h3 class="font-titleMd text-titleMd text-on-surface">Nothing matches "deadlinn"</h3>
+<p class="font-bodySm text-bodySm text-on-surface-variant max-w-xs mx-auto">Check the spelling, or clear the search to see all 12 words.</p>
+<div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+<button class="min-h-[44px] px-4 rounded-lg bg-surface border border-primary text-primary font-button text-button hover:bg-primary-fixed/40 active:scale-95 transition-all duration-150" type="button">Clear search</button>
+<button class="min-h-[44px] px-4 rounded-lg bg-primary text-on-primary font-button text-button hover:bg-primary-container active:scale-95 transition-all duration-150" type="button">Show all words</button>
+</div>
+</div>
+</section>
+<!-- 8. Page Footer -->
+<footer class="pt-4 pb-6 text-center space-y-2">
+<p class="font-meta text-meta text-on-surface-variant">Saved on this device, inside your backup.</p>
+<button class="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-lg text-error font-button text-button hover:bg-error-container/30 active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="delete">delete</span>
+<span>Clear wallet</span>
+</button>
+</footer>
+</main>
+<!-- 9. Bottom Tab Bar -->
+<nav aria-label="Primary" class="fixed bottom-0 left-0 w-full z-50 bg-surface/95 backdrop-blur-sm shadow-[0_-2px_10px_rgb(20_27_45/0.06)] flex justify-around items-center px-space-sm py-space-xs">
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="library_books">library_books</span>
+<span class="font-chip text-chip mt-0.5">Library</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="psychology">psychology</span>
+<span class="font-chip text-chip mt-0.5">Recall</span>
+</a>
+<a aria-label="Add" class="flex flex-col items-center justify-center -mt-4 bg-primary text-on-primary rounded-full w-[54px] h-[54px] shadow-volish-2 hover:bg-primary-container active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[26px]" data-icon="add_circle">add_circle</span>
+<span class="font-badgeNum text-badgeNum leading-none mt-0.5">Add</span>
+</a>
+<a aria-current="page" class="flex flex-col items-center justify-center bg-primary-fixed text-primary rounded-xl px-3 py-1.5 active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="account_balance_wallet" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+<span class="font-chip text-chip mt-0.5">Wallet</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant px-3 py-1.5 rounded-xl hover:bg-surface-container-low hover:text-on-surface active:scale-95 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[22px]" data-icon="trending_up">trending_up</span>
+<span class="font-chip text-chip mt-0.5">Progress</span>
+</a>
+</nav>
+</body></html>

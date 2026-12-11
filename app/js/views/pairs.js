@@ -741,6 +741,14 @@
     },
 
     mount(root, p) {
+      // Coming back from a word page: land the keyboard on the word's
+      // button (VS.openWordCard left its id; consumed once, here).
+      if (VS._wordReturnFocusId) {
+        const rid = VS._wordReturnFocusId;
+        VS._wordReturnFocusId = null;
+        const btn = root.querySelector('[data-action="pair-open-word"][data-id="' + CSS.escape(String(rid)) + '"]');
+        if (btn) btn.focus({ preventScroll: true });
+      }
       if (p.mode !== "new") return;
       rootEl = root;
       const form = root.querySelector("[data-form='pairs-new']");

@@ -1,49 +1,43 @@
-/* word-card.css — one word, opened over the list.
-   A native <dialog> in the top layer: the list behind keeps its place, the
-   card traps focus while it is open, Esc closes it, and focus returns to the
-   row that asked for it (views/shared.js).
+/* word-card.css — one word, its own page (#/word?id=…, views/shared.js).
+   The card markup lives in the page flow now: no dialog, no backdrop, no
+   scroll lock — the window scrolls, the chapters follow one another, and
+   the Back row (or the head's Close) returns via VS.backOr in app.js.
 
    The card is a page from a learner's notebook: a cream bilingual hero, one
    hairline between chapters, a serif example, and the learner's own words on
-   the same paper. On a phone it is a bottom sheet; on a computer a centred
-   page. */
+   the same paper. */
 
-/* The page behind never scrolls under the card. */
-html.word-card-open,
-html.word-card-open body { overflow: hidden; }
+/* The reading column: the old dialog's measure, as a page on --paper. */
+.page.word-page { max-width: var(--word-dialog-max); }
 
 .word-card {
-  margin: auto;
-  width: min(var(--word-dialog-max), calc(100vw - 40px));
-  max-width: none;
-  max-height: none;
-  padding: 0;
-  border: 0;
-  background: transparent;
+  display: grid;
+  gap: var(--s-4);
   color: var(--ink);
-  overflow: visible;
 }
-/* Only an open dialog is laid out: a bare .word-card rule would show the
-   closed one, because it would beat the browser's dialog:not([open]). */
-.word-card[open] { display: flex; }
-/* The dialog itself is the programmatic landing spot on open: it wears
-   the ring inside its own edge so keyboard users can see where they are. */
-.word-card:focus,
-.word-card:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
-.word-card::backdrop { background: rgb(10 14 25 / .5); }
+
+/* Back to wherever the word was opened from (history, else the Library). */
+.word-back-row { display: flex; align-items: center; }
+.word-back {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: var(--tap); padding: 0;
+  border: 0; background: none; cursor: pointer;
+  font: inherit; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2);
+}
+.word-back:hover { color: var(--brand); }
 
 .word-card-shell {
   /* Cream paper for the head, the hero and the learner's blocks; the chapters
      between them stay white so the page breathes. At night the same material
      becomes the quiet raised surface, never a glowing cream. */
+  /* Natural page flow: no max-height and no inner scroller — the window
+     scrolls, so the sheet sits on the paper like every other page surface. */
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
   width: 100%;
-  max-height: min(88dvh, 920px);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-lg);
   background: var(--surface);
-  box-shadow: 0 34px 90px -32px rgb(var(--shadow-rgb) / .55), 0 8px 26px -14px rgb(var(--shadow-rgb) / .3);
+  box-shadow: var(--shadow-2);
   overflow: hidden;
 }
 
@@ -67,8 +61,10 @@ html.word-card-open body { overflow: hidden; }
 .word-card-close .icon { width: 18px; height: 18px; }
 .word-card-close:hover { background: var(--surface); color: var(--ink); }
 
-/* ── Body: one reading column, scrolled under a fixed head ──────── */
-.word-card-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+/* ── Body: one reading column in the page flow ──────────────────── */
+/* No inner scroll: the window is the scroller now (refreshWordCard keeps
+   window.scrollY across redraws in views/shared.js). */
+.word-card-body { min-height: 0; }
 .word-card-body:focus { outline: none; }
 /* The card's own spacing lives on the hero and the chapters; the shared
    .word-entry gap would double it. */
@@ -187,10 +183,10 @@ html.word-card-open body { overflow: hidden; }
 .word-card-delete { color: var(--ink-3); }
 .word-card-delete:hover { color: var(--bad); }
 
-/* The card's own toast: the global one lives outside the modal dialog and is
-   invisible on a phone. Fixed inside the top layer, it stays above the card. */
+/* The word page's own toast: fixed above the tab bar (≤1023px below), so
+   speech errors and AI updates are seen exactly where they happen. */
 .word-card-toast {
-  position: fixed; z-index: var(--z-sticky); left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom));
+  position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(var(--s-5) + env(safe-area-inset-bottom));
   display: flex; align-items: center; gap: var(--s-2);
   width: min(var(--sheet-narrow), calc(100vw - 32px)); transform: translateX(-50%);
   padding: var(--s-3) var(--s-4); border-radius: var(--r-md);
@@ -212,6 +208,10 @@ html.word-card-open body { overflow: hidden; }
    the global toast); the yellow action keeps its contrast on the dark fill. */
 :root[data-theme="night"] .word-card-toast {
   background: var(--surface-3); color: var(--ink); border: 1px solid var(--line-strong);
+}
+/* Above the phone/tablet tab bar, like the global toast (overlays.css). */
+@media (max-width: 1023px) {
+  .word-card-toast { bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom)); }
 }
 
 /* ── Chapters: one hairline between them, nothing else ──────────── */
@@ -412,16 +412,10 @@ html.word-card-open body { overflow: hidden; }
 .word-ai > * { min-width: 0; }
 .word-ai .row { margin-top: var(--s-1); }
 
-/* ── Phone: a sheet from the thumb, one column ──────────────────── */
+/* ── Phone: the same page, one column ───────────────────────────── */
+/* Page flow at phone width too: the shell keeps its full radius and edge
+   (no sheet's bottom seam, no inner scroller, no sheet animation). */
 @media (max-width: 599px) {
-  .word-card { width: 100%; max-width: none; margin: auto 0 0; }
-  .word-card-shell {
-    max-height: 92dvh;
-    border-bottom: 0;
-    border-radius: var(--r-lg) var(--r-lg) 0 0;
-    padding-bottom: env(safe-area-inset-bottom);
-    animation-name: card-up;
-  }
   .word-card-head { min-height: 52px; padding: 4px 6px 4px var(--gutter); }
   .word-card-hero {
     grid-template-columns: minmax(0, 1fr);

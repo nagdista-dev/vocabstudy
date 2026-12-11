@@ -142,6 +142,9 @@ the theme mirror) and
 | `#/transfer` | move to another device by QR code | everything |
 | `#/print/<scope>[/layout][?filters]` | print / PDF | recall, tricky, all, today, new or pick |
 | `#/image?id=<word>` | Card studio: shape, paper, focus, 2× PNG | that word |
+| `#/word?id=<wordId>` | one word's full page (bare `#/word` only — `#/word/<mode>` stays the per-word activity) | that word |
+| `#/lookup?word=…` | a tapped/selected word's lookup: Arabic gloss primary, English definition secondary | — |
+| `#/settings` | settings as a page (level & Arabic, sound, study, look, reset) | — |
 
 ## First run (`#/start`)
 
@@ -488,7 +491,7 @@ card renders the hook in its own
 hairline between them; the Memory chapter appears only when a hook exists.
 Both the hook and each mistake reason carry `data-sentence`, `data-source` and
 `data-kind` and pass `VS.ui.mixed(text, { tap: true })`, so every English word
-opens the same word popover for on-demand English meaning and **Keep in
+opens the same lookup page for on-demand English meaning and **Keep in
 wallet**. Old stored hooks and reasons (the learner's own earlier text) are
 left exactly as stored — the learner regenerates
 them with the AI — and still render through the mixed-direction helper.

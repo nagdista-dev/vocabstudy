@@ -49,7 +49,7 @@ STYLES = [
     "app/css/views/data.css",
     "app/css/views/wallet.css",
     "app/css/views/reset.css",
-    "app/css/word-card.css",     # the word, opened over the list (a native dialog)
+    "app/css/word-card.css",     # the word page (#/word?id=…, a page of its own)
     "app/css/motion.css",
     "app/css/celebrate.css",      # celebration overlay (detected wins and milestones)
     "app/css/system.css",        # the floors: 44px targets, visible focus, one stacking order (v10)
@@ -88,7 +88,7 @@ SCRIPTS = [
     "app/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
     "app/js/core/ai-prompt.js",        # AI prompt builders + answer parsers (split from views/shared.js)
     "app/js/views/shared.js",
-    "app/js/views/word-pop.js",       # the tapped/selected word card (extracted from shared.js, D-019)
+    "app/js/views/word-pop.js",       # the lookup page for a tapped/selected word (D-019)
     "app/js/views/selection-pop.js",  # selection → word pop trigger + tiers (D-019)
     "app/js/views/home.js",
     "app/js/views/start.js",        # first run: country + level → five starter cards
@@ -111,7 +111,7 @@ SCRIPTS = [
     "app/js/views/data.js",
     "app/js/views/reset.js",
     "app/js/shell-menu.js",     # Menu panel data (extracted from app.js)
-    "app/js/shell-settings.js", # Settings sheet markup (extracted from app.js)
+    "app/js/shell-settings.js", # Settings page + markup (extracted from app.js)
     "app/js/shell-install.js",    # PWA registration + install invitation (extracted from app.js)
     "app/js/app.js",
 ]

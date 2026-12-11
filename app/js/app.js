@@ -18,6 +18,9 @@
      #/reset                 start over: backup first, then type RESET
      #/transfer              move words and progress to another device by QR code
      #/wallet                words kept from examples, waiting to be learned
+     #/settings              settings: level, sound, look and your data, as a page (not a sheet)
+     #/word?id=…             one word's page (#/word/cards?id=… stays the word-scoped activity)
+     #/lookup                the word/selection lookup page
      #/progress[?start=…]    your week (Saturday to Friday, ready Thursday) and your charts (#/stats and #/week land here)
      #/print/pick?level=B2   print or save as PDF (also /print/recall, /tricky, /all, /today, /new)
      (anything else)         the in-app 404: Page not found, with a way back
@@ -61,6 +64,7 @@
     if (parts[0] === "data") return { view: "data" };
     if (parts[0] === "reset") return { view: "reset" };
     if (parts[0] === "transfer") return { view: "transfer" };
+    if (parts[0] === "settings") return { view: "settings", query };
     if (parts[0] === "progress" || parts[0] === "stats" || parts[0] === "week") return { view: "progress", query };
     if (parts[0] === "wallet") return { view: "wallet", query };
     // Confusing pairs: the list, a new comparison, or one saved pair.
@@ -83,6 +87,11 @@
     if (parts[0] === "print" && PRINT_SCOPES.includes(parts[1])) return { view: "print", scope: parts[1], layout: parts[2], query };
     if (parts[0] === "recall") return { view: "recall", scope: "recall" };
     if (parts[0] === "quick") return { view: "recall", scope: "quick" };
+    // One word's page (#/word) and the lookup page. #/word/cards?id=… is
+    // still the word-scoped activity below, so the word page takes only
+    // the bare form — this check must stay before the SCOPES/MODES rule.
+    if (parts[0] === "word" && !parts[1]) return { view: "word", query };
+    if (parts[0] === "lookup") return { view: "lookup", query };
     if (SCOPES.includes(parts[0]) && MODES.includes(parts[1])) return { view: parts[1], scope: parts[0], query };
     // An unknown address is a page of its own, not a silent trip home: the
     // learner who followed a broken link should see that, with a way back.
@@ -181,11 +190,15 @@
   function go() {
     const token = ++navToken;
     let params = parse(location.hash);
-    if (params.view === "library" && firstRun()) {
+    if (["library", "settings", "word", "lookup"].includes(params.view) && firstRun()) {
       // replace, not push: the empty Today is not a place to go back to.
       VS.replaceAddress("#/start");
       params = parse("#/start");
     }
+    // The word page's opener-focus token survives only the trip back to a
+    // list that can consume it (library/pairs, or on to the word page itself
+    // via lookup); anywhere else it would fire stale on a later mount.
+    if (!["library", "pairs", "word", "lookup"].includes(params.view)) VS._wordReturnFocusId = null;
     // The old #/words page merged into the library: land on #/ with the
     // same filters in the address, so saved links keep their list.
     if (params.view === "library" && /^#\/words(?:[/?]|$)/.test(location.hash)) {
@@ -227,7 +240,7 @@
       !document.body.classList.contains("splashing") &&
       params.view !== "start" && params.view !== "article" && params.view !== "print" && params.view !== "notfound" &&
       !(params.view === "library" && params.query) &&
-      !document.querySelector("dialog[open], .word-pop, .confetti, .added-pop.is-on") &&
+      !document.querySelector("dialog[open], .confetti, .added-pop.is-on") &&
       token === navToken;
     const enterRender = () => {
       window.scrollTo({ top: 0 });
@@ -289,21 +302,16 @@
 
   /* The shell carries one sr-only h1 for no-JS/SEO first paint. The first
      successful render only: if that view brings its own h1, the shell one
-     goes (one exposed h1 per view); a view without one keeps it, and the
-     choice is never revisited. */
-  let shellH1Handled = false;
+     goes (one exposed h1 per view); a view without one keeps it. Rechecked
+     on every render while it survives — a cold load can land on a no-h1
+     view first, and later h1-bearing pages must not end up with two. */
   function render() {
     const { view, params } = current;
     const focused = focusKey(viewRoot);
     document.body.classList.remove("splashing");
     viewRoot.innerHTML = String(view.render(params));
-    if (!shellH1Handled) {
-      shellH1Handled = true;
-      if (viewRoot.querySelector("h1")) {
-        const shellTitle = document.getElementById("shellTitle");
-        if (shellTitle) shellTitle.remove();
-      }
-    }
+    const shellTitle = document.getElementById("shellTitle");
+    if (shellTitle && viewRoot.querySelector("h1")) shellTitle.remove();
     // A filter, an answer or a setting re-renders the same screen: it must
     // not fade in again (that reads as a flicker), so the entrance runs once.
     const page = viewRoot.firstElementChild;
@@ -320,28 +328,36 @@
     VS.installNudgeSync();
   }
 
-  /* Redraw the settings sheet in place: same scroll position, same focus. */
+  /* Redraw the settings page in place: same scroll position (clamped to
+     the new height), same focus. Settings is a page now, so a redraw is
+     a plain re-render of the current view — the page scrolls with the
+     window, not inside a sheet. */
   function redrawSettings() {
-    const dlg = VS.$("#settings");
-    const body = VS.$(".sheet-body", dlg);
-    const top = body ? body.scrollTop : 0, dlgTop = dlg.scrollTop;
-    const focused = focusKey(dlg);
-    dlg.innerHTML = String(VS.settingsMarkup());
-    const nextBody = VS.$(".sheet-body", dlg);
-    if (nextBody) nextBody.scrollTop = top;
-    dlg.scrollTop = dlgTop;
-    restoreFocus(focused, dlg);
+    const top = window.scrollY;
+    const focused = focusKey(viewRoot);
+    render();
+    const maxTop = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    window.scrollTo({ top: Math.min(top, maxTop) });
+    restoreFocus(focused, viewRoot);
   }
 
   /* The card studio's door, eager so the word card can offer it before
      the studio script has ever loaded; the studio file replaces this
      with its own identical handler once loaded. */
   VS.openWordImage = (id) => {
-    if (VS.closeWordCard) VS.closeWordCard();
     const from = location.hash;
     loadLazyView("image").then(() => {
       if (location.hash === from) location.hash = "#/image?id=" + encodeURIComponent(id);
     }).catch(() => {});
+  };
+
+  /* Back, the way a page with no sheet to close goes back: when the
+     learner arrived in-app (navStack holds an earlier place beside the
+     current one), the browser's Back returns there; a cold deep link
+     has only its own entry, so Back falls back instead of leaving. */
+  VS.backOr = (fallback) => {
+    if (navStack.length > 1) history.back();
+    else location.hash = fallback || "#/";
   };
 
   VS.app = {
@@ -350,7 +366,7 @@
     params: () => current.params,
     current: () => current && current.name,
     bar: () => renderBar(),                  // the bar alone (the wallet count after a word is kept)
-    redrawSettings,                           // the settings sheet, redrawn in place by shell-settings.js status changes
+    redrawSettings,                           // the settings page, redrawn in place by shell-settings.js status changes
   };
 
   /* ── The community: one door, on every screen ─────────────────────
@@ -399,11 +415,11 @@
   // them, so a learner knows the screen they are on is still inside the panel.
   const INDEX_PLACES = ["share", "shared", "print", "data", "transfer",
     "cards", "quiz", "spell", "match", "speak", "write", "articles", "article",
-    "pairs"];
+    "pairs", "settings", "word", "lookup"];
   // Places the ≥1200 sidebar also shows: there the dot means "only in the
   // Menu" (Print, Share, Backup…), not "in the Menu at all" (Phase 2.2b.6).
   const RAIL_PLACES = ["cards", "quiz", "spell", "match", "speak", "write",
-    "articles", "article", "pairs"];
+    "articles", "article", "pairs", "settings"];
 
   function navOn(n) {
     if (n.id === "library") return current.name === "library";
@@ -1101,14 +1117,13 @@
     "more-share"() { closeIndex(); VS.openAppShare(); },
     "more-settings"() { closeIndex(); VS.actions["open-settings"](); },
     async reload() { await VS.store.flush(); location.reload(); },
+    // Shim kept under its old name: every caller that opened the sheet
+    // now navigates to the settings page.
     "open-settings"() {
       closeIndex();
-      const dlg = VS.$("#settings");
-      dlg.innerHTML = String(VS.settingsMarkup());
-      dlg.showModal();
-      VS.installNudgeHide();
+      if (location.hash !== "#/settings") location.hash = "#/settings";
     },
-    "close-settings"() { VS.$("#settings").close(); },
+    "close-settings"() { VS.backOr("#/"); },
     setting(el) {
       const raw = el.dataset.value;
       const value = raw === "true" ? true : raw === "false" ? false : isNaN(raw) ? raw : Number(raw);
@@ -1116,8 +1131,9 @@
       if (el.dataset.name === "theme") VS.store.setSetting("themeChosen", true);    // their choice: never reset to light
       if (el.dataset.name === "recorded") VS.store.setSetting("recordedChosen", true);   // keep an explicit On or Off
       applySettings();
+      // No speaking-speed preview line any more: on the settings page it
+      // fired on every tap (the sheet's one-shot demo became a loop).
       redrawSettings();
-      if (el.dataset.name === "rate") VS.speech.say("This is how words will sound.");
     },
     "reset-progress": async () => {
       const yes = await VS.confirm({
@@ -1127,9 +1143,8 @@
       });
       if (!yes) return;
       VS.store.resetProgress();
-      VS.$("#settings").close();
       VS.toast("Progress reset. Your words are safe.");
-      go();
+      redrawSettings();   // in place: keeps scroll + the Reset button's focus twin
     },
   });
 
@@ -1195,43 +1210,9 @@
     if (document.visibilityState === "hidden") Object.keys(notePending).forEach(flushNote);
   });
 
-  // Close the settings sheet when the backdrop is clicked.
-  VS.$("#settings")?.addEventListener("click", (e) => { if (e.target.id === "settings") e.target.close(); });
-
-  // Today's plan depends on settings (daily goal, new words per day): redraw just the strip.
-  // The capture foot is part of the strip's markup, so a bare redraw would
-  // destroy the learner's typed word (and its watchMark wiring). Detach the
-  // live node first — value, selection, listeners and the painted band ride
-  // along — then re-append the same node into the fresh tail.
-  VS.$("#settings")?.addEventListener("close", () => {
-    if (!current || current.name !== "library") return;
-    const strip = VS.$(".today-hero");
-    if (!strip) return;
-    const foot = strip.querySelector(".quick-add");
-    const hadFocus = !!(foot && foot.contains(document.activeElement));
-    if (foot) foot.remove();
-    strip.outerHTML = String(VS.today.strip());
-    const fresh = VS.$(".today-hero");
-    if (foot && fresh) {
-      (fresh.querySelector(".today-tail") || fresh).appendChild(foot);
-      if (hadFocus) {
-        const input = foot.querySelector("#quickWord");
-        if (input) input.focus({ preventScroll: true });
-      }
-    }
-    // The redraw replaced the hero CTA node too: rebind the sticky clone
-    // to the live one, or its observer watches a detached tree forever.
-    if (VS.views.library && VS.views.library._bindSticky) VS.views.library._bindSticky();
-    // Returning from Settings lands at the rail top, not wherever the
-    // rail was scrolled to when the sheet opened.
-    const railNav = VS.$(".rail-nav");
-    if (railNav) railNav.scrollTop = 0;
-    VS.installNudgeSync();
-  });
-
   document.addEventListener("keydown", (e) => {
-    // A dialog (settings or a word) owns the keyboard while it is open.
-    if (e.ctrlKey || e.metaKey || e.altKey || VS.$("#settings")?.open || VS.$("#indexDialog")?.open || VS.$("#wordCard")?.open) return;
+    // An open dialog owns the keyboard while it is up.
+    if (e.ctrlKey || e.metaKey || e.altKey || VS.$("#indexDialog")?.open) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (tag === "BUTTON" && (e.key === "Enter" || e.key === " ")) return;   // let the focused button act
@@ -1374,7 +1355,7 @@
     // How common each word is: a 113 KB list, loaded after the first screen is drawn.
     // Redrawn only if the learner isn't in the middle of something (an open word, a focused field).
     setTimeout(() => VS.frequency.load().then(() => {
-      const busy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+      const busy = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
       if (current && current.name === "library" && VS.frequency.ready && !busy) render();
     }), 0);
     // The Articles list (403 KB) follows the same way: after the first

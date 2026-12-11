@@ -1,0 +1,55 @@
+{
+  "projectId": "9967750334402618250",
+  "title": "VOLISH Batch 1 — Web",
+  "designSystem": {
+    "assetId": "assets/8450459703678695879",
+    "displayName": "VOLISH",
+    "note": "Reused existing project design system (the fuller VOLISH system with arabic/example/ipa typography tokens). Project also contains a second VOLISH asset assets/12008660202832449058."
+  },
+  "screens": [
+    {
+      "slug": "word-page-desktop",
+      "title": "Word Detail - borrow",
+      "screenId": "545cd8f5980f4bdc8d255cefa2be2bb3",
+      "name": "projects/9967750334402618250/screens/545cd8f5980f4bdc8d255cefa2be2bb3",
+      "deviceType": "DESKTOP",
+      "html": "projects/9967750334402618250/files/0404f4ef257f4d4d90285164daf6bbc6",
+      "screenshot": "projects/9967750334402618250/files/34fea1689da14c7cbf51a430776d85a7",
+      "localHtml": ".stitch/designs/word-page-desktop.html",
+      "localScreenshot": ".stitch/designs/word-page-desktop.png"
+    },
+    {
+      "slug": "word-page-mobile",
+      "title": "Word Detail - borrow (Mobile)",
+      "screenId": "ba850783050e408ea17d65b706f90abe",
+      "name": "projects/9967750334402618250/screens/ba850783050e408ea17d65b706f90abe",
+      "deviceType": "MOBILE",
+      "html": "projects/9967750334402618250/files/5753c911bc8f46e884eae4e151588d91",
+      "screenshot": "projects/9967750334402618250/files/2b141387df1a4a4b88d25c0c8cfe998c",
+      "localHtml": ".stitch/designs/word-page-mobile.html",
+      "localScreenshot": ".stitch/designs/word-page-mobile.png"
+    },
+    {
+      "slug": "settings-desktop",
+      "title": "Settings - VOLISH (Desktop)",
+      "screenId": "7ac3ef124fbc4443a2f8440b50adaba9",
+      "name": "projects/9967750334402618250/screens/7ac3ef124fbc4443a2f8440b50adaba9",
+      "deviceType": "DESKTOP",
+      "html": "projects/9967750334402618250/files/13702004e34a4072a6ff03f808e11f0d",
+      "screenshot": "projects/9967750334402618250/files/0f4d0f2df2ff40cc80245defcef9c0a8",
+      "localHtml": ".stitch/designs/settings-desktop.html",
+      "localScreenshot": ".stitch/designs/settings-desktop.png"
+    },
+    {
+      "slug": "settings-mobile",
+      "title": "Settings - VOLISH (Mobile)",
+      "screenId": "4d1b0cb68f394a498c5220ad8f788c33",
+      "name": "projects/9967750334402618250/screens/4d1b0cb68f394a498c5220ad8f788c33",
+      "deviceType": "MOBILE",
+      "html": "projects/9967750334402618250/files/8232dab8a3554467a802830e47166a64",
+      "screenshot": "projects/9967750334402618250/files/a994aa89537744849255746c979d8c69",
+      "localHtml": ".stitch/designs/settings-mobile.html",
+      "localScreenshot": ".stitch/designs/settings-mobile.png"
+    }
+  ]
+}

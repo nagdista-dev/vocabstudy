@@ -31,6 +31,7 @@
       speak: VS.app.current() === "speak",
       write: VS.app.current() === "write",
       add: VS.app.current() === "import",
+      settings: VS.app.current() === "settings",
       wallet: VS.app.current() === "wallet",
       pairs: VS.app.current() === "pairs",
       articles: VS.app.current() === "articles" || VS.app.current() === "article",
@@ -102,7 +103,7 @@
       {
         id: "app", title: "The app",
         links: [
-          { id: "settings", label: "Settings", detail: "Level, Arabic, sound, look", icon: "gear", action: "open-settings", rail: "settings", keywords: "settings preferences options theme night accent level arabic sound look إعدادات" },
+          { id: "settings", label: "Settings", detail: "Level, Arabic, sound, look", icon: "gear", href: "#/settings", on: on.settings, rail: "settings", keywords: "settings preferences options theme night accent level arabic sound look إعدادات" },
           { id: "data", label: "Backup & export", detail: "Keep a copy of everything", icon: "download", href: "#/data", on: on.data, keywords: "backup export restore json csv data نسخ احتياطي تصدير" },
           { id: "transfer", label: "Move to a device", detail: "By QR code, phone to phone", icon: "qr", href: "#/transfer", on: on.transfer, keywords: "transfer move another device qr phone new device نقل جهاز" },
           { id: "share-app", label: "Share the app", detail: "Send VOLISH to a friend", icon: "link", action: "share-app", keywords: "share app invite friend link شارك التطبيق" },

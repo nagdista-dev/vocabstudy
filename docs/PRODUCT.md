@@ -19,7 +19,7 @@ someone else.
 - English immersion: every screen is practice. Definitions, examples, recall
   cues and mistake explanations are in English; the Arabic meaning is
   displayed in exactly two places — the Library word card's "In Arabic"
-  field, and inside the word/selection lookup popup when the learner
+  field, and inside the word/selection lookup page when the learner
   opens it (Arabic primary there, English definition secondary).
 - It knows the mistakes Arabs make: P/B, V/F, silent letters, false friends
   (actually ≠ currently), an Arabic keyboard left on.
@@ -38,9 +38,9 @@ face for English words and a well-sized Arabic face for the Library card's
 3. The learner's data never leaves the device.
 4. English everywhere; the Arabic meaning is displayed in exactly two
    places — the Library word card's "In Arabic" field, and inside the
-   word/selection lookup popup when the learner opens it (Arabic primary
+   word/selection lookup page when the learner opens it (Arabic primary
    there, English definition secondary below it). Short Arabic help
-   lines may appear inside that popup/bar only when a lookup cannot be
+   lines may appear inside that page/bar only when a lookup cannot be
    completed (or no gloss exists) — still the same second home. No third
    home, no ambient Arabic, no toggle (D-019).
 5. Open source and readable: plain HTML, CSS and JavaScript anyone can learn from.

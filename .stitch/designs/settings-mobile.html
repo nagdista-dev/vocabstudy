@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings — VOLISH</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Noto+Serif:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "inverse-surface": "#253047",
+            "surface-tint": "#324edb",
+            "on-primary-fixed": "#00105b",
+            "secondary": "#705d00",
+            "error-container": "#ffdad6",
+            "tertiary": "#204272",
+            "tertiary-fixed": "#d6e3ff",
+            "surface-container-highest": "#d8e2ff",
+            "on-tertiary-fixed": "#001b3c",
+            "on-tertiary": "#ffffff",
+            "inverse-on-surface": "#edf0ff",
+            "tertiary-fixed-dim": "#a8c8ff",
+            "on-surface-variant": "#444655",
+            "on-secondary-container": "#756100",
+            "on-surface": "#101b31",
+            "on-primary-fixed-variant": "#0a31c4",
+            "surface-container-high": "#e0e8ff",
+            "primary-fixed": "#dee0ff",
+            "on-tertiary-container": "#bad2ff",
+            "surface-container-lowest": "#ffffff",
+            "inverse-primary": "#bac3ff",
+            "secondary-fixed": "#ffe16d",
+            "on-secondary": "#ffffff",
+            "on-error": "#ffffff",
+            "on-secondary-fixed": "#221b00",
+            "surface": "#f9f9ff",
+            "on-background": "#101b31",
+            "tertiary-container": "#3a5a8b",
+            "outline": "#757686",
+            "on-secondary-fixed-variant": "#544600",
+            "secondary-fixed-dim": "#e2c54e",
+            "surface-container": "#e9edff",
+            "surface-dim": "#cfdaf7",
+            "on-primary-container": "#c7cdff",
+            "secondary-container": "#fdde64",
+            "surface-variant": "#d8e2ff",
+            "primary-fixed-dim": "#bac3ff",
+            "surface-bright": "#f9f9ff",
+            "error": "#ba1a1a",
+            "background": "#f9f9ff",
+            "primary": "#002bbd",
+            "primary-container": "#2b48d6",
+            "on-error-container": "#93000a",
+            "on-tertiary-fixed-variant": "#254777",
+            "on-primary": "#ffffff",
+            "surface-container-low": "#f1f3ff",
+            "outline-variant": "#c5c5d7"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "4px",
+            "space-xl": "32px",
+            "gutter": "16px",
+            "space-md": "16px",
+            "margin": "16px",
+            "space-lg": "24px",
+            "space-sm": "8px"
+          },
+          "fontFamily": {
+            "bodySm": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "buttonLg": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "bodyMd": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "label": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "button": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "badgeNum": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "arabic": [
+              "IBM Plex Sans Arabic"
+            ],
+            "startExample": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "titleMd": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "bodyLg": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "hero": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "example": [
+              "Noto Serif"
+            ],
+            "ipa": [
+              "Noto Serif"
+            ],
+            "meta": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "pageTitle": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "word": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "chip": [
+              "Atkinson Hyperlegible Next"
+            ],
+            "sectionTitle": [
+              "Atkinson Hyperlegible Next"
+            ]
+          },
+          "fontSize": {
+            "bodySm": [
+              "15px",
+              {
+                "lineHeight": "1.5",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "buttonLg": [
+              "17px",
+              {
+                "lineHeight": "1",
+                "letterSpacing": "0em",
+                "fontWeight": "600"
+              }
+            ],
+            "bodyMd": [
+              "17px",
+              {
+                "lineHeight": "1.5",
+                "letterSpacing": "0em",
+                "fontWeight": "500"
+              }
+            ],
+            "label": [
+              "15px",
+              {
+                "lineHeight": "1.3",
+                "letterSpacing": "0em",
+                "fontWeight": "600"
+              }
+            ],
+            "button": [
+              "15px",
+              {
+                "lineHeight": "1",
+                "letterSpacing": "0em",
+                "fontWeight": "600"
+              }
+            ],
+            "badgeNum": [
+              "12px",
+              {
+                "lineHeight": "1",
+                "letterSpacing": "0em",
+                "fontWeight": "600"
+              }
+            ],
+            "arabic": [
+              "19px",
+              {
+                "lineHeight": "1.7",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "startExample": [
+              "17px",
+              {
+                "lineHeight": "1.5",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "titleMd": [
+              "20px",
+              {
+                "lineHeight": "1.3",
+                "letterSpacing": "0.005em",
+                "fontWeight": "600"
+              }
+            ],
+            "bodyLg": [
+              "17px",
+              {
+                "lineHeight": "1.55",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "hero": [
+              "32px",
+              {
+                "lineHeight": "1.25",
+                "letterSpacing": "0em",
+                "fontWeight": "700"
+              }
+            ],
+            "example": [
+              "15px",
+              {
+                "lineHeight": "1.5",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "ipa": [
+              "17px",
+              {
+                "lineHeight": "1.4",
+                "letterSpacing": "0em",
+                "fontWeight": "400"
+              }
+            ],
+            "meta": [
+              "13px",
+              {
+                "lineHeight": "1.5",
+                "letterSpacing": "0.01em",
+                "fontWeight": "500"
+              }
+            ],
+            "pageTitle": [
+              "30px",
+              {
+                "lineHeight": "1.25",
+                "letterSpacing": "0em",
+                "fontWeight": "700"
+              }
+            ],
+            "word": [
+              "48px",
+              {
+                "lineHeight": "1.25",
+                "letterSpacing": "0.01em",
+                "fontWeight": "700"
+              }
+            ],
+            "chip": [
+              "13px",
+              {
+                "lineHeight": "1.3",
+                "letterSpacing": "0em",
+                "fontWeight": "600"
+              }
+            ],
+            "sectionTitle": [
+              "24px",
+              {
+                "lineHeight": "1.3",
+                "letterSpacing": "0.005em",
+                "fontWeight": "600"
+              }
+            ]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      overflow-x: hidden;
+    }
+  </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+<!-- 1. Compact Top Bar -->
+<header class="sticky top-0 z-40 w-full bg-surface-container-low/95 backdrop-blur-sm shadow-sm">
+<div class="flex justify-between items-center w-full px-space-md h-14 max-w-2xl mx-auto">
+<button aria-label="Back" class="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="arrow_back">arrow_back</span>
+</button>
+<span class="font-titleMd text-titleMd font-bold tracking-tight text-primary select-none">VOLISH</span>
+<button aria-label="Menu" class="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-xl text-on-surface hover:bg-surface-container active:scale-95 transition-all duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 w-full max-w-2xl mx-auto px-gutter pt-space-lg pb-28 space-y-space-xl">
+<!-- 2. Page Heading & Section Index -->
+<section aria-labelledby="settings-heading" class="space-y-space-md">
+<div class="space-y-space-xs">
+<h1 class="font-pageTitle text-pageTitle text-on-surface" id="settings-heading">Settings</h1>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Tailor your study desk, recall pace, and display preferences.</p>
+</div>
+<!-- Wrapping, scroll-free section index row -->
+<nav aria-label="Settings sections" class="flex flex-wrap gap-space-sm pt-space-xs">
+<a class="inline-flex items-center min-h-[44px] px-space-md rounded-full bg-primary text-on-primary font-chip text-chip transition-colors" href="#basics">Basics</a>
+<a class="inline-flex items-center min-h-[44px] px-space-md rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-chip text-chip transition-colors" href="#help-shape">Help shape VOLISH</a>
+<a class="inline-flex items-center min-h-[44px] px-space-md rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-chip text-chip transition-colors" href="#app-data">App &amp; data</a>
+<a class="inline-flex items-center min-h-[44px] px-space-md rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-chip text-chip transition-colors" href="#sound">Sound</a>
+<a class="inline-flex items-center min-h-[44px] px-space-md rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-chip text-chip transition-colors" href="#study">Study</a>
+<a class="inline-flex items-center min-h-[44px] px-space-md rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-chip text-chip transition-colors" href="#look">Look</a>
+<a class="inline-flex items-center min-h-[44px] px-space-md rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-chip text-chip transition-colors" href="#start-again">Start again</a>
+</nav>
+</section>
+<!-- 3. Basics Group -->
+<section aria-labelledby="basics-heading" class="space-y-space-md scroll-mt-20" id="basics">
+<h2 class="font-sectionTitle text-sectionTitle text-on-surface" id="basics-heading">Basics</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl divide-y divide-outline-variant shadow-sm overflow-hidden">
+<!-- Voice -->
+<div class="p-space-md space-y-space-sm">
+<div>
+<div class="font-label text-label text-on-surface">Voice</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Pronunciation accent for audio playback.</p>
+</div>
+<div aria-label="Voice" class="grid grid-cols-2 gap-space-xs p-space-xs bg-surface-container-low rounded-lg border border-outline-variant" role="radiogroup">
+<button aria-checked="true" class="seg-btn min-h-[44px] rounded-md bg-primary text-on-primary font-button text-button transition-all" data-seg-group="voice" type="button">US</button>
+<button aria-checked="false" class="seg-btn min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-button text-button transition-all" data-seg-group="voice" type="button">UK</button>
+</div>
+</div>
+<!-- New words per day -->
+<div class="p-space-md space-y-space-sm">
+<div>
+<div class="font-label text-label text-on-surface">New words per day</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Fresh vocabulary introduced into your daily queue.</p>
+</div>
+<div aria-label="New words per day" class="grid grid-cols-4 gap-space-xs p-space-xs bg-surface-container-low rounded-lg border border-outline-variant" role="radiogroup">
+<button aria-checked="false" class="seg-btn min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-button text-button transition-all" data-seg-group="new-words" type="button">3</button>
+<button aria-checked="true" class="seg-btn min-h-[44px] rounded-md bg-primary text-on-primary font-button text-button transition-all" data-seg-group="new-words" type="button">5</button>
+<button aria-checked="false" class="seg-btn min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-button text-button transition-all" data-seg-group="new-words" type="button">10</button>
+<button aria-checked="false" class="seg-btn min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-button text-button transition-all" data-seg-group="new-words" type="button">15</button>
+</div>
+</div>
+<!-- Daily goal -->
+<div class="p-space-md space-y-space-sm">
+<div>
+<div class="font-label text-label text-on-surface">Daily goal</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Total reviews and new cards to complete each day.</p>
+</div>
+<div aria-label="Daily goal" class="grid grid-cols-3 gap-space-xs p-space-xs bg-surface-container-low rounded-lg border border-outline-variant" role="radiogroup">
+<button aria-checked="false" class="seg-btn min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-button text-button transition-all" data-seg-group="daily-goal" type="button">20</button>
+<button aria-checked="true" class="seg-btn min-h-[44px] rounded-md bg-primary text-on-primary font-button text-button transition-all" data-seg-group="daily-goal" type="button">50</button>
+<button aria-checked="false" class="seg-btn min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-button text-button transition-all" data-seg-group="daily-goal" type="button">100</button>
+</div>
+</div>
+<!-- Level & Arabic -->
+<div class="p-space-md space-y-space-sm">
+<div>
+<div class="font-label text-label text-on-surface">Level &amp; Arabic</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Current CEFR track and translation language.</p>
+</div>
+<button class="w-full flex items-center justify-between min-h-[46px] px-space-md rounded-lg bg-surface-container-low border border-outline-variant text-on-surface hover:bg-surface-container active:scale-[0.99] transition-all" type="button">
+<span class="font-button text-button">Level B1 · Arabic</span>
+<span class="material-symbols-outlined text-on-surface-variant" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<!-- Theme -->
+<div class="p-space-md space-y-space-sm">
+<div>
+<div class="font-label text-label text-on-surface">Theme</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Choose paper light, night desk, or follow system.</p>
+</div>
+<div aria-label="Theme" class="grid grid-cols-3 gap-space-xs p-space-xs bg-surface-container-low rounded-lg border border-outline-variant" role="radiogroup">
+<button aria-checked="true" class="seg-btn min-h-[44px] rounded-md bg-primary text-on-primary font-button text-button transition-all" data-seg-group="theme" type="button">Light</button>
+<button aria-checked="false" class="seg-btn min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-button text-button transition-all" data-seg-group="theme" type="button">Night</button>
+<button aria-checked="false" class="seg-btn min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-button text-button transition-all" data-seg-group="theme" type="button">Auto</button>
+</div>
+</div>
+<!-- Text size -->
+<div class="p-space-md space-y-space-sm">
+<div>
+<div class="font-label text-label text-on-surface">Text size</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Adjust reading scale for long study sessions.</p>
+</div>
+<div aria-label="Text size" class="grid grid-cols-3 gap-space-xs p-space-xs bg-surface-container-low rounded-lg border border-outline-variant" role="radiogroup">
+<button aria-checked="false" class="seg-btn min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-button text-button transition-all" data-seg-group="text-size" type="button">Small</button>
+<button aria-checked="true" class="seg-btn min-h-[44px] rounded-md bg-primary text-on-primary font-button text-button transition-all" data-seg-group="text-size" type="button">Standard</button>
+<button aria-checked="false" class="seg-btn min-h-[44px] rounded-md text-on-surface-variant hover:text-on-surface font-button text-button transition-all" data-seg-group="text-size" type="button">Large</button>
+</div>
+</div>
+</div>
+</section>
+<!-- 4. Study Group -->
+<section aria-labelledby="study-heading" class="space-y-space-md scroll-mt-20" id="study">
+<h2 class="font-sectionTitle text-sectionTitle text-on-surface" id="study-heading">Study</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl divide-y divide-outline-variant shadow-sm overflow-hidden">
+<!-- Multiple choice -->
+<label class="flex items-start justify-between gap-space-md p-space-md min-h-[72px] cursor-pointer hover:bg-surface-container-low/50 transition-colors">
+<div class="space-y-space-xs">
+<div class="font-label text-label text-on-surface">Multiple choice</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Pick the matching meaning from four options.</p>
+</div>
+<input checked="" class="mt-1 h-6 w-6 rounded border-outline text-primary focus:ring-primary cursor-pointer shrink-0" type="checkbox"/>
+</label>
+<!-- Type the word -->
+<label class="flex items-start justify-between gap-space-md p-space-md min-h-[72px] cursor-pointer hover:bg-surface-container-low/50 transition-colors">
+<div class="space-y-space-xs">
+<div class="font-label text-label text-on-surface">Type the word</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Recall and spell the English headword from memory.</p>
+</div>
+<input checked="" class="mt-1 h-6 w-6 rounded border-outline text-primary focus:ring-primary cursor-pointer shrink-0" type="checkbox"/>
+</label>
+<!-- Listen and choose -->
+<label class="flex items-start justify-between gap-space-md p-space-md min-h-[72px] cursor-pointer hover:bg-surface-container-low/50 transition-colors">
+<div class="space-y-space-xs">
+<div class="font-label text-label text-on-surface">Listen and choose</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Hear the spoken word and select the right card.</p>
+</div>
+<input checked="" class="mt-1 h-6 w-6 rounded border-outline text-primary focus:ring-primary cursor-pointer shrink-0" type="checkbox"/>
+</label>
+<!-- Build the sentence -->
+<label class="flex items-start justify-between gap-space-md p-space-md min-h-[72px] cursor-pointer hover:bg-surface-container-low/50 transition-colors">
+<div class="space-y-space-xs">
+<div class="font-label text-label text-on-surface">Build the sentence</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Arrange word tiles to complete a natural example.</p>
+</div>
+<input class="mt-1 h-6 w-6 rounded border-outline text-primary focus:ring-primary cursor-pointer shrink-0" type="checkbox"/>
+</label>
+</div>
+</section>
+<!-- 5. Look Group -->
+<section aria-labelledby="look-heading" class="space-y-space-md scroll-mt-20" id="look">
+<h2 class="font-sectionTitle text-sectionTitle text-on-surface" id="look-heading">Look</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md space-y-space-md shadow-sm">
+<div>
+<div class="font-label text-label text-on-surface">Accent colour</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Used for primary actions, active tabs, and focus rings.</p>
+</div>
+<!-- 3x3 Grid of large circular colour swatches -->
+<div aria-label="Accent colour" class="grid grid-cols-3 gap-space-md justify-items-center max-w-xs mx-auto pt-space-xs pb-space-xs" role="radiogroup">
+<button aria-checked="true" aria-label="Primary Blue" class="swatch-btn w-14 h-14 rounded-full bg-primary ring-2 ring-primary ring-offset-2 ring-offset-surface-container-lowest flex items-center justify-center text-on-primary transition-transform active:scale-95" data-swatch="" type="button">
+<span class="material-symbols-outlined" data-icon="check">check</span>
+</button>
+<button aria-checked="false" aria-label="Stage Blue" class="swatch-btn w-14 h-14 rounded-full bg-primary-container flex items-center justify-center text-on-primary transition-transform active:scale-95" data-swatch="" type="button"></button>
+<button aria-checked="false" aria-label="Deep Slate Blue" class="swatch-btn w-14 h-14 rounded-full bg-tertiary flex items-center justify-center text-on-tertiary transition-transform active:scale-95" data-swatch="" type="button"></button>
+<button aria-checked="false" aria-label="Steel Blue" class="swatch-btn w-14 h-14 rounded-full bg-tertiary-container flex items-center justify-center text-on-tertiary transition-transform active:scale-95" data-swatch="" type="button"></button>
+<button aria-checked="false" aria-label="Ink Gold" class="swatch-btn w-14 h-14 rounded-full bg-secondary flex items-center justify-center text-on-secondary transition-transform active:scale-95" data-swatch="" type="button"></button>
+<button aria-checked="false" aria-label="Highlighter Mark" class="swatch-btn w-14 h-14 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-fixed transition-transform active:scale-95" data-swatch="" type="button"></button>
+<button aria-checked="false" aria-label="Night Ink" class="swatch-btn w-14 h-14 rounded-full bg-inverse-surface flex items-center justify-center text-inverse-on-surface transition-transform active:scale-95" data-swatch="" type="button"></button>
+<button aria-checked="false" aria-label="Crimson" class="swatch-btn w-14 h-14 rounded-full bg-error flex items-center justify-center text-on-error transition-transform active:scale-95" data-swatch="" type="button"></button>
+<button aria-checked="false" aria-label="Cobalt" class="swatch-btn w-14 h-14 rounded-full bg-on-tertiary-fixed-variant flex items-center justify-center text-on-tertiary transition-transform active:scale-95" data-swatch="" type="button"></button>
+</div>
+</div>
+</section>
+<!-- 6. Danger Zone -->
+<section aria-labelledby="danger-heading" class="pt-space-md scroll-mt-20" id="start-again">
+<div class="bg-surface-container-lowest border border-error/40 rounded-xl p-space-md space-y-space-md shadow-sm">
+<div class="space-y-space-xs">
+<h2 class="font-sectionTitle text-sectionTitle text-error" id="danger-heading">Start again</h2>
+<p class="font-bodySm text-bodySm text-on-surface-variant">These actions permanently clear your study history or reset VOLISH to its initial setup. This cannot be undone.</p>
+</div>
+<div class="space-y-space-sm pt-space-xs">
+<button class="w-full min-h-[48px] px-space-md rounded-lg border border-error/40 bg-error-container/30 text-error font-button text-button hover:bg-error-container/60 active:scale-[0.99] transition-all" type="button">
+            Reset progress
+          </button>
+<button class="w-full min-h-[48px] px-space-md rounded-lg bg-error text-on-error font-button text-button hover:bg-on-error-container active:scale-[0.99] transition-all" type="button">
+            Start over
+          </button>
+</div>
+</div>
+</section>
+</main>
+<!-- 7. Sticky Bottom Bar -->
+<footer class="fixed bottom-0 left-0 right-0 z-40 bg-surface-container-lowest/95 backdrop-blur-sm border-t border-outline-variant shadow-sm">
+<div class="max-w-2xl mx-auto px-gutter py-space-sm flex items-center justify-between gap-space-md">
+<button class="min-h-[48px] px-space-lg rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-button text-button hover:bg-surface-container-low active:scale-95 transition-all" type="button">
+        Back
+      </button>
+<button class="flex-1 max-w-[200px] min-h-[48px] px-space-lg rounded-lg bg-primary text-on-primary font-buttonLg text-buttonLg hover:bg-primary-container active:scale-95 transition-all" type="button">
+        Done
+      </button>
+</div>
+</footer>
+<script>
+    // Segmented control interactivity
+    document.querySelectorAll('.seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const group = btn.dataset.segGroup;
+        document.querySelectorAll(`.seg-btn[data-seg-group="${group}"]`).forEach(item => {
+          item.setAttribute('aria-checked', 'false');
+          item.classList.remove('bg-primary', 'text-on-primary');
+          item.classList.add('text-on-surface-variant', 'hover:text-on-surface');
+        });
+        btn.setAttribute('aria-checked', 'true');
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('text-on-surface-variant', 'hover:text-on-surface');
+      });
+    });
+
+    // Swatch interactivity
+    document.querySelectorAll('.swatch-btn').forEach(swatch => {
+      swatch.addEventListener('click', () => {
+        document.querySelectorAll('.swatch-btn').forEach(s => {
+          s.setAttribute('aria-checked', 'false');
+          s.classList.remove('ring-2', 'ring-primary', 'ring-offset-2', 'ring-offset-surface-container-lowest');
+          s.innerHTML = '';
+        });
+        swatch.setAttribute('aria-checked', 'true');
+        swatch.classList.add('ring-2', 'ring-primary', 'ring-offset-2', 'ring-offset-surface-container-lowest');
+        swatch.innerHTML = '<span class="material-symbols-outlined" data-icon="check">check</span>';
+      });
+    });
+  </script>
+</body></html>

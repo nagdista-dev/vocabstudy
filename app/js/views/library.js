@@ -605,6 +605,14 @@
         try { Promise.resolve(VS.sessions.scrollRestore(browseSig(), browseFinder)).then(done, done); }
         catch (e) { done(); }
       }
+      // Coming back from a word page: land the keyboard on the row that
+      // opened it (VS.openWordCard left its id; consumed once, here).
+      if (VS._wordReturnFocusId) {
+        const rid = VS._wordReturnFocusId;
+        VS._wordReturnFocusId = null;
+        const rowBtn = VS.$('[data-action="word-open"][data-id="' + CSS.escape(String(rid)) + '"]', root);
+        if (rowBtn) rowBtn.focus({ preventScroll: true });
+      }
       const search = VS.$("#libSearch", root);
       if (search) {
         search.addEventListener("input", () => { f.q = search.value; limit = PAGE; lastLimitQuery = query(); syncAddress(); refreshResults(); });

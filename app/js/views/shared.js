@@ -119,8 +119,8 @@
     VS.draft.load(key, validateEditDraft).then((data) => {
       if (!data || VS.draft.wasTouched(key)) return;
       if (String(cardId) !== String(id) || editWordId !== String(id)) return;
-      const dlg = cardEl();
-      const form = dlg && dlg.querySelector("form.word-edit");
+      const root = cardEl();
+      const form = root && root.querySelector("form.word-edit");
       if (!form || !form.dataset || String(form.dataset.editId) !== String(id)) return;
       EDIT_DRAFT_FIELDS.forEach((k) => {
         const el = form.elements && form.elements[k];
@@ -142,8 +142,8 @@
     VS.draft.load(key, validateWordAiDraft).then((data) => {
       if (!data || VS.draft.wasTouched(key)) return;
       if (String(cardId) !== String(id)) return;
-      const dlg = cardEl();
-      const panel = dlg && dlg.querySelector(".word-ai");
+      const root = cardEl();
+      const panel = root && root.querySelector(".word-ai");
       const box = panel && panel.querySelector("[data-ai-quick]");
       const btn = panel && panel.querySelector('[data-action="word-ai-apply"]');
       if (!box || !btn || String(btn.dataset.id) !== String(id)) return;
@@ -154,6 +154,8 @@
   }
   VS.actions = VS.actions || {};
   VS.actions["word-open"] = (el) => VS.openWordCard(el.dataset.id, { opener: el });
+  // One home for leaving a word: VS.closeWordCard backOr's to wherever the
+  // learner came from (the Back row and the card head's X both land here).
   VS.actions["word-close"] = () => VS.closeWordCard();
   VS.actions["word-edit"] = (el) => {
     const w = VS.byId[el.dataset.id];
@@ -748,6 +750,12 @@
     // resurrect these values over the saved word. (On the error paths
     // above it stays — nothing was saved, the typing is still theirs.)
     delEditDraft(el.dataset.id || (form.dataset && form.dataset.editId));
+    // An edit that renames the word changes its id (editUserWord returns
+    // it): point the address at the new id before the reload, or the word
+    // page would reopen on the gone state. Replace, never push.
+    if (result.id && String(result.id) !== String(el.dataset.id) && onWordPage()) {
+      retargetWordAddress(result.id);
+    }
     VS.store.flush().then((ok) => {   // rebuild every list with the new version
       if (!ok) VS.cardNote("Couldn't save that change on this device.") || VS.toast("Couldn't save that change on this device.");
       setTimeout(() => location.reload(), ok ? 0 : 6000);
@@ -800,6 +808,11 @@
     // lands before the flush, exactly like word-save).
     delWordDrafts(w.id);
     if (result.id !== w.id) {
+      // The update renamed the word, so its id changed: swap the address to
+      // the new id before the reload lands (replaceState — no extra history
+      // entry, no hashchange), or the word page would reopen on the gone
+      // state.
+      retargetWordAddress(result.id);
       VS.store.flush().then((ok) => {
         if (!ok) VS.cardNote("Couldn't save that change on this device.") || VS.toast("Couldn't save that change on this device.");
         setTimeout(() => location.reload(), ok ? 0 : 6000);
@@ -1009,14 +1022,63 @@
     refreshWord(id, ".word-definition");
     VS.cardNote("Meaning changed.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } }) || VS.toast("Meaning changed.", { label: "Undo", run: () => { VS.store.restore(snap); refreshWord(id); } });
   };
-  /* ── The word card: a word's whole page, over the list ───────────
-     A native <dialog> gives the card its own focus trap, Esc handling,
-     a backdrop, and the return of focus to the row that opened it. The
-     list behind never moves, so the learner keeps their place. */
-  let cardId = null;              // the word shown now
-  let cardOpener = null;          // the row button focus goes back to
+  /* ── The word page: one word, its own screen (#/word?id=…) ─────────
+     VS.ui.wordCard's markup is the page now: no dialog, no focus trap, no
+     backdrop, no scroll lock — the window scrolls and Back (VS.backOr,
+     owned by app.js) returns to wherever the learner came from.
+     VS.openWordCard is a navigation shim so every old caller (library
+     rows, pairs, the word/selection lookups) keeps working unchanged;
+     cardId still names the word on screen for refreshWord below. */
+  let cardId = null;              // the word shown now (the word page's id)
   let cardNoteAction = null;      // the card note's one action (Undo, Settings)
-  const cardEl = () => document.getElementById("wordCard");
+  let wordEntered = false;        // the word view has landed focus on its title
+  const cardEl = () => document.querySelector("#view .word-page");
+
+  /* Are we standing on the word page? Router state first (app.js); the
+     page element is the fallback before the first route has landed. */
+  function onWordPage() {
+    try {
+      const cur = VS.app && VS.app.current && VS.app.current();
+      if (cur) return cur === "word";
+    } catch (e) { /* fall through to the DOM check */ }
+    return !!cardEl();
+  }
+
+  /* Point the address at a renamed word's new id before the reload that
+     follows an edit. VS.replaceAddress uses replaceState, which Chrome
+     refuses on file:// (vs.js) — verify the hash actually landed and fall
+     back to a plain assignment (one extra history entry beats reopening
+     the gone state for a word that was just saved). */
+  function retargetWordAddress(newId) {
+    const target = "#/word?id=" + encodeURIComponent(newId);
+    if (VS.replaceAddress) VS.replaceAddress(target);
+    if (location.hash !== target) location.hash = target;
+  }
+
+  /* The id in #/word?id=… (the query string the router hands the view).
+     With params in hand an absent id is honestly absent (the gone state);
+     the cardId fallback is only for param-less calls (a bare title()). */
+  function wordIdFrom(params) {
+    if (!params) return cardId ? String(cardId) : "";
+    if (params.query) {
+      const id = new URLSearchParams(params.query || "").get("id");
+      if (id) return id;
+    }
+    if (params.id) return String(params.id);
+    return "";
+  }
+
+  /* The word page's inner markup: the Back row, then the card itself.
+     Shared by the view's render and by refreshWordCard's redraws. */
+  function wordPageInner(w) {
+    return html`
+      <div class="word-card">
+        <div class="word-back-row">
+          <button class="word-back" type="button" data-action="word-close">${icon("arrow-left", "icon-sm")} Back</button>
+        </div>
+        ${VS.ui.wordCard(w)}
+      </div>`;
+  }
 
   function focusView() {
     const target = VS.$("#view h1") || VS.$("#view");
@@ -1025,89 +1087,50 @@
     target.focus({ preventScroll: true });
   }
 
-  function ensureWordCard() {
-    let dlg = cardEl();
-    if (dlg) return dlg;
-    dlg = document.createElement("dialog");
-    dlg.id = "wordCard";
-    dlg.className = "word-card";
-    dlg.tabIndex = -1;
-    dlg.setAttribute("aria-labelledby", "wordCardTitle");
-    dlg.addEventListener("click", (e) => { if (e.target === dlg) VS.closeWordCard(); });
-    // A modal dialog traps Tab in Chromium, but Shift+Tab from the first
-    // control can still land on the page behind it. Close that loop here.
-    dlg.addEventListener("keydown", (e) => {
-      if (e.key !== "Tab") return;
-      const items = [...dlg.querySelectorAll('a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')]
-        .filter((el) => el.getClientRects().length);
-      if (!items.length) return;
-      const first = items[0], last = items[items.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey && (active === first || active === dlg || !dlg.contains(active))) {
-        e.preventDefault(); last.focus();
-      } else if (!e.shiftKey && (active === last || !dlg.contains(active))) {
-        e.preventDefault(); first.focus();
-      }
-    });
-    dlg.addEventListener("close", () => {
-      document.documentElement.classList.remove("word-card-open");
-      if (VS.closeWordPop) VS.closeWordPop();
-      const opener = cardOpener;
-      cardId = null;
-      cardOpener = null;
-      dlg.innerHTML = "";
-      // Back to the row that asked for the card; if it is gone (deleted),
-      // the page heading is the next calm place for the keyboard.
-      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
-      else focusView();
-    });
-    // A tag, Share or any other link leaves the card: close it before the
-    // new screen is drawn, so the dialog never floats over a different page.
-    window.addEventListener("hashchange", () => { if (dlg.open) dlg.close(); });
-    document.body.appendChild(dlg);
-    return dlg;
-  }
-
-  /** Open one word in the card. `opts.opener` is the row button, for focus. */
+  /** Open one word's page. `opts.opener` (the row/button that asked) is
+      accepted for old callers, but return focus now travels by word id:
+      VS._wordReturnFocusId is left here and consumed once by the library
+      and pairs mounts (their row/button for this id takes the keyboard). */
   VS.openWordCard = (id, opts) => {
     const w = VS.byId[id];
     if (!w) return;
-    const dlg = ensureWordCard();
-    const rowBtn = VS.$(`.word-row-open[data-id="${CSS.escape(id)}"]`);
-    if (VS.closeWordPop) VS.closeWordPop();
-    cardId = id;
-    cardOpener = (opts && opts.opener) || rowBtn ||
-      (document.activeElement && document.activeElement.closest && document.activeElement.closest(".word-row-open")) || null;
+    // No closeWordPop here: navigating supersedes the popup, and on the
+    // lookup page that shim would backOr() first — a double navigation
+    // racing this hash assignment (history.back vs fragment push).
+    cardId = String(id);
+    VS._wordReturnFocusId = String(id);
     clearCardNote();
-    dlg.innerHTML = String(VS.ui.wordCard(w));
-    document.documentElement.classList.add("word-card-open");
-    if (!dlg.open) dlg.showModal();
-    const body = dlg.querySelector(".word-card-body");
-    if (body) body.scrollTop = 0;
-    dlg.focus({ preventScroll: true });
+    const target = "#/word?id=" + encodeURIComponent(id);
+    if (location.hash === target) refreshWordCard(id);   // already here: redraw in place
+    else location.hash = target;
   };
 
   /* Take the card note away and cancel its timer, so a later note never
      inherits an old action (or an old timer hiding it early). */
   function clearCardNote() {
-    const dlg = cardEl();
-    const note = dlg && dlg.querySelector(".word-card-toast");
+    const root = cardEl();
+    const note = root && root.querySelector(".word-card-toast");
     if (note) { clearTimeout(note._t); note.hidden = true; }
     cardNoteAction = null;
   }
 
+  /* Leave the word page: back to wherever the learner came from (VS.backOr
+     is owned by app.js), or home when there is no history to return to.
+     Off the word page this is a no-op, so old callers that close "just in
+     case" (the studio handoff, a cancelled panel) stay safe. */
   VS.closeWordCard = () => {
     clearCardNote();
-    const dlg = cardEl();
-    if (dlg && dlg.open) dlg.close();
+    if (!onWordPage()) return;
+    if (VS.backOr) VS.backOr("#/");
+    else location.hash = "#/";
   };
 
-  /* A note inside the open card, in the top layer with it. The global toast
-     sits outside a modal dialog and is invisible on a phone; speech errors and
-     AI updates need to be seen exactly where they happen. */
+  /* A note on the word page itself: speech errors and AI updates need to be
+     seen exactly where they happen, above the tab bar. Off the word page
+     it returns false and the caller falls back to the global toast. */
   VS.cardNote = (message, action, kind) => {
-    const dlg = cardEl();
-    const note = dlg && dlg.open && dlg.querySelector(".word-card-toast");
+    const root = onWordPage() && cardEl();
+    const note = root && root.querySelector(".word-card-toast");
     if (!note) return false;
     const text = note.querySelector(".word-card-toast-text");
     if (text) text.textContent = message;
@@ -1131,46 +1154,52 @@
 
   /* The focused control's twin after a redraw (same action, same word). */
   const CARD_FOCUS_KEYS = ["action", "id", "index", "fix"];
-  function cardFocusKey(dlg) {
+  function cardFocusKey(root) {
     const el = document.activeElement;
-    if (!el || !dlg.contains(el)) return null;
+    if (!el || !root.contains(el)) return null;
     // The toast is about to be hidden by the redraw; it is not a place to
     // return the keyboard to.
     if (el.closest(".word-card-toast")) return null;
+    // Back and Close share data-action="word-close": tell them apart by
+    // class, or a redraw would move the keyboard from one to the other.
+    if (el.classList.contains("word-back")) return ".word-back";
+    if (el.classList.contains("word-card-close")) return ".word-card-close";
     if (el.id) return "#" + CSS.escape(el.id);
     const parts = CARD_FOCUS_KEYS.filter((k) => el.dataset[k] !== undefined)
       .map((k) => `[data-${k}="${CSS.escape(el.dataset[k])}"]`);
     return parts.length ? el.tagName.toLowerCase() + parts.join("") : null;
   }
 
-  /** Redraw the open card in place, keeping its scroll and the learner's focus. */
+  /** Redraw the word page in place. The window is the scroller now, so its
+      place is captured before the swap and restored after (a window scroll,
+      not a body's); the keyboard keeps its twin, via cardFocusKey. */
   function refreshWordCard(id, focusSel) {
-    const dlg = cardEl();
-    if (!dlg || !dlg.open || cardId !== id) return false;
+    const root = cardEl();
+    if (!root || String(cardId) !== String(id)) return false;
     const w = VS.byId[id];
-    if (!w) { dlg.close(); return true; }
+    if (!w) { VS.closeWordCard(); return true; }
     clearCardNote();
-    const body = dlg.querySelector(".word-card-body");
-    const top = body ? body.scrollTop : 0;
-    const key = cardFocusKey(dlg);
-    if (VS.closeWordPop) VS.closeWordPop();
-    dlg.innerHTML = String(VS.ui.wordCard(w));
-    const next = dlg.querySelector(".word-card-body");
-    if (next) next.scrollTop = top;
-    const target = (focusSel && dlg.querySelector(focusSel)) || (key && dlg.querySelector(key)) ||
-      dlg.querySelector(".word-card-close") || next || dlg;
+    const y = window.scrollY;
+    const key = cardFocusKey(root);
+    root.innerHTML = String(wordPageInner(w));
+    window.scrollTo(0, y);
+    const target = (focusSel && root.querySelector(focusSel)) || (key && root.querySelector(key)) ||
+      root.querySelector(".word-card-close") || root.querySelector(".word-card-body") || root;
     if (!target.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) target.setAttribute("tabindex", "-1");
     target.focus({ preventScroll: true });
     return true;
   }
 
-  /** Redraw one word: its row in a list, its open card, or the whole activity. */
+  /** Redraw one word: its row in a list, its word page, or the whole screen. */
   function refreshWord(id, focusSel) {
     const w = VS.byId[id];
-    if (!w) { if (cardId === id) VS.closeWordCard(); return; }
+    if (!w) { if (String(cardId) === String(id)) VS.closeWordCard(); return; }
     const row = VS.$(`.word-row[data-id="${CSS.escape(id)}"]`);
     if (row) row.outerHTML = String(VS.ui.wordRow(w));
-    if (cardId === id) refreshWordCard(id, focusSel);
+    if (String(cardId) === String(id)) refreshWordCard(id, focusSel);
+    // On the word page for a different word, a render would only redraw the
+    // word already shown: navigate to this word's page instead.
+    else if (onWordPage()) location.hash = "#/word?id=" + encodeURIComponent(id);
     else if (!row) VS.app.render();
   }
 
@@ -1181,7 +1210,8 @@
     if (!id) { VS.toast(`“${el.dataset.fix}” is already in your library.`); return; }
     VS.toast(`Changed to “${el.dataset.fix}”. Filling in its meaning…`);
     VS.autofill.fill([id]);
-    VS.app.render();
+    // No render first: the address still names the old id, so rendering here
+    // would flash the gone state. The shim navigates straight to the new id.
     reopen(id);
   };
   VS.actions["word-check-ok"] = (el) => {
@@ -1191,14 +1221,15 @@
     const flag = VS.$(`.word-row[data-id="${CSS.escape(el.dataset.id)}"] .word-row-flag`);
     if (flag) flag.remove();
   };
-  /* A word met inside an example or a meaning: tap opens the word pop
-     (views/word-pop.js, D-019). This adapter only translates the tapped
-     button into an anchor; the card itself lives in one home. */
+  /* A word met inside an example or a meaning: tap opens the lookup page
+     (views/word-pop.js, D-019; #/lookup since the pop became a page).
+     This adapter only translates the tapped button into an anchor; the
+     shim guards graded faces and builds the address. */
   VS.actions["word-pop"] = (el) => {
     if (!VS.openWordPop) return;
     const line = el.closest ? el.closest("[data-sentence]") : null;
     VS.openWordPop({ mode: "tap", phrase: el.dataset.word, rawText: el.dataset.word,
-      spotEl: el, rect: el.getBoundingClientRect ? el.getBoundingClientRect() : undefined,
+      spotEl: el,
       sentence: line ? line.dataset.sentence : "", source: line ? line.dataset.source : "",
       kind: line ? line.dataset.kind : "" });
   };
@@ -1213,22 +1244,29 @@
       confirmLabel: "Delete",
     });
     if (!yes) return;
-    // The word's drafts go with it: they describe a word that is gone.
+    // Snapshot first; then the word's drafts go with it — they describe a
+    // word that is gone.
+    const snap = VS.store.snapshot([w.id]);
     delWordDrafts(w.id);
     // A row in the list leaves first, so the gap closing is not a jump cut.
-    // The word card has no row, so deleting from the card goes straight on.
+    // The word page has no row, so deleting from there goes straight on.
     const row = el.closest(".word-row");
     if (row && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       row.classList.add("is-removing");
       await new Promise((done) => setTimeout(done, 170));
     }
-    // No reload: the card closes, the list redraws, and Undo puts the word
-    // back where it was — with its card open again (V1.1).
-    const snap = VS.store.snapshot([w.id]);
-    VS.closeWordCard();
+    // No reload. The word goes first; only then does the address leave the
+    // word page — any render before the navigation would draw the deleted
+    // word's page. Undo puts the word back and reopens its page (V1.1).
     VS.store.deleteUserWords([w.id]);
-    VS.app.render();
-    focusView();
+    if (onWordPage()) {
+      cardId = null;
+      clearCardNote();
+      location.hash = "#/";
+    } else {
+      VS.app.render();
+      focusView();
+    }
     VS.toast(`“${w.word}” deleted, with its progress and notes.`, { label: "Undo", run: () => { VS.store.restore(snap); VS.app.render(); VS.openWordCard(w.id); } });
   };
   /* "Reset to new" on one word: its schedule starts again; Undo gives it back. ("Start over" is
@@ -1402,7 +1440,7 @@
 
     /** One of the two places an app-fetched Arabic translation is shown
         (D-019): the word card's "In Arabic" field — the other is the
-        lookup popup's primary line in views/word-pop.js. */
+        lookup page's primary line in views/word-pop.js. */
     arabicLine: (w) => (w && w.arabic ? html`<p lang="ar" dir="rtl">${w.arabic}</p>` : ""),
 
     /** Pronunciation tips for Arabic speakers (core/sound-traps.js): P/B, V/F, silent letters… */
@@ -1439,8 +1477,8 @@
     quote: (w) => (w.example ? html`“${VS.ui.example(w)}”` : ""),
 
     /**
-     * Every word in a sentence becomes a button: tap one for a small pop-up
-     * that translates it or keeps it in the wallet, with this sentence. `o.tab === false` keeps a card's twenty
+     * Every word in a sentence becomes a button: tap one to look it up
+     * (#/lookup) or keep it in the wallet, with this sentence. `o.tab === false` keeps a card's twenty
      * sentence words out of the tab order; the word page leaves them in.
      * `o.all` also opens the short, common words (in, its): an article
      * promises that any word answers, and a word that does nothing reads
@@ -1468,7 +1506,7 @@
           const m = /^[,.;:!?…%)\]}’”"]+/.exec(parts[i + 1]);
           if (m) { tail = m[0]; parts[i + 1] = parts[i + 1].slice(1); }
         }
-        return VS.raw(`<button class="tap-word${common ? " tap-word-common" : ""}${t.length === 1 ? " is-single" : ""}" type="button" dir="ltr" data-action="word-pop" aria-haspopup="dialog" aria-expanded="false" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t + tail)}</button>`);
+        return VS.raw(`<button class="tap-word${common ? " tap-word-common" : ""}${t.length === 1 ? " is-single" : ""}" type="button" dir="ltr" data-action="word-pop" data-word="${VS.escape(t)}"${opts.tab === false ? ' tabindex="-1"' : ""}>${VS.escape(t + tail)}</button>`);
       })}`;
     },
 
@@ -1696,7 +1734,7 @@
       const sense = VS.ui.senseOf(w);
       return html`
         <div class="word-row ${VS.justAdded.has(w.id) ? "just-added" : ""}" data-status="${s}" data-id="${w.id}">
-          <button class="word-row-open" type="button" data-action="word-open" data-id="${w.id}" aria-haspopup="dialog">
+          <button class="word-row-open" type="button" data-action="word-open" data-id="${w.id}">
             <i class="word-row-dot" aria-hidden="true"></i>
             <span class="word-row-text">
               <span class="word-row-head">
@@ -1720,8 +1758,8 @@
 
     /**
      * The word card: every detail of one word, in one reading column. It is
-     * built only when opened, so a list of 1,000 rows stays light; the card
-     * itself is the dialog VS.openWordCard puts in the top layer.
+     * built only for the word page (#/word?id=…), so a list of 1,000 rows
+     * stays light; VS.openWordCard navigates there.
      */
     wordCard(w) {
       const s = VS.store.status(w.id);
@@ -1774,7 +1812,7 @@
               <div class="word-card-hero">
                 <div class="word-card-hero-main">
                   <div class="word-card-title-row">
-                    <h2 class="word-card-title" id="wordCardTitle"><span lang="en">${VS.cap(w.word)}</span>${sense ? html`<span class="sense">${sense.toLowerCase().replace(/\bi\b/g, "I")}</span>` : ""}</h2>
+                    <h1 class="word-card-title" id="wordCardTitle" tabindex="-1"><span lang="en">${VS.cap(w.word)}</span>${sense ? html`<span class="sense">${sense.toLowerCase().replace(/\bi\b/g, "I")}</span>` : ""}</h1>
                     ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
                   </div>
                   ${w.ipa ? html`<div class="word-card-sound">${VS.ui.ipa(w)}</div>` : ""}
@@ -2097,5 +2135,53 @@
           </div>
         </div>`;
     },
+  };
+
+  /* ── The word page (#/word?id=…, browse mode) ──────────────────────
+     The card markup in page flow, under one Back row. start() resets the
+     entry focus: mount lands on the word's title (the page's h1) once, so
+     a screen reader starts there as on every screen; re-renders of the
+     same screen leave focus to the router's twin-restore. A deleted or
+     mistyped id gets the shared system-state anatomy, never a dead end. */
+  VS.views.word = {
+    title(params) {
+      const id = wordIdFrom(params);
+      const w = id ? VS.byId[id] : null;
+      return w ? VS.cap(w.word) : "Word";
+    },
+
+    start(params) {
+      cardId = wordIdFrom(params) || null;
+      wordEntered = false;
+      clearCardNote();
+    },
+
+    render(params) {
+      const id = wordIdFrom(params);
+      if (id) cardId = id;
+      const w = id ? VS.byId[id] : null;
+      if (!w) return html`
+        <div class="page view-enter"><div class="empty system-state">
+          <h1 tabindex="-1">That word is gone</h1>
+          <p>This word is no longer in your library.</p>
+          <div class="empty-actions">
+            <a class="btn btn-primary" href="#/">Go to your library</a>
+            <a class="btn btn-tonal" href="#/add">Add a word</a>
+          </div>
+        </div></div>`;
+      return html`<div class="page word-page view-enter">${wordPageInner(w)}</div>`;
+    },
+
+    mount(root) {
+      if (wordEntered) return;
+      wordEntered = true;
+      const h = root.querySelector(".word-card-title") || root.querySelector("h1");
+      if (h) {
+        if (!h.hasAttribute("tabindex")) h.setAttribute("tabindex", "-1");
+        h.focus({ preventScroll: true });
+      }
+    },
+
+    leave() { clearCardNote(); },
   };
 })();

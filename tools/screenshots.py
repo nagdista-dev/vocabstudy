@@ -46,6 +46,9 @@ SCREENS = {
     "pairs": "index.html#/pairs",
     "data": "index.html#/data",
     "print": "index.html#/print/all",
+    "settings": "index.html#/settings",
+    "word": "index.html#/word?id=borrow",
+    "lookup": "index.html#/lookup?word=borrow",
 }
 
 

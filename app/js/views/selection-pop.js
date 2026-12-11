@@ -1,7 +1,7 @@
 /* views/selection-pop.js — turn a text selection into a BAR of actions.
    Any non-collapsed Latin selection (not suppressed below) shows the
-   persistent bar; tapping Translate there opens the word card
-   (views/word-pop.js). The bar itself never fetches a meaning.
+   persistent bar; tapping Translate there navigates to the lookup page
+   (views/word-pop.js, #/lookup). The bar itself never fetches a meaning.
    `evaluate` is pure (tiers only) so node tests can drive it; all DOM
    reading — suppression, field tier, rects — stays in `check` below. */
 (function () {
@@ -30,20 +30,20 @@
     return { tier: "compact", phrase, rawText: raw };
   }
 
-  /* Popup state machine (selection side): closed / open-same-sig /
+  /* Bar state machine (selection side): closed / open-same-sig /
      held-dismissed. Identity is the SELECTION itself — trimmed text +
      anchor-node identity (field: element + selection offsets) — with the
      rect only as a 16px-bucketed sanity fallback, so handle micro-adjusts
      and subpixel shifts never defeat the hold. Transitions:
        closed   --check opens-->            open(sig)
-       open     --check same sig-->         open (no-op: pop present)
+       open     --check same sig-->         open (no-op: bar present)
        open     --check new sig-->          open(new sig) (replaces)
-       open     --explicit dismiss-->       held(sig)  (via _dismissed)
+       open     --explicit dismiss-->       held(sig)
        held     --check same sig-->         held (no-op)
        held     --check new sig-->          open
        any      --collapse/empty/hash-->    closed (sig + hold cleared)
-     Signature is only honoured while a live .word-pop-select exists, so
-     a stale sig can never resurrect a pop closed by route/scroll/etc. */
+     Signature is only honoured while the bar is showing, so a stale sig
+     can never resurrect a bar closed by route/scroll/etc. */
   const nodeIds = new WeakMap();
   let nodeSeq = 0;
   const nodeIdOf = (n) => {
@@ -132,9 +132,10 @@
   function suppressed(el) {
     if (!el) return true;
     if (closestOf(el, "[data-no-lookup]")) return true;
-    /* Selections inside the card are suppressed; bar-internal text is
-       covered by the button rule below + the bar's pointerdown guard. */
-    if (closestOf(el, ".word-pop")) return true;
+    /* Selections inside the lookup page are suppressed (the page is the
+       answer, not a new question); bar-internal text is covered by the
+       button rule below + the bar's pointerdown guard. */
+    if (closestOf(el, ".word-pop, .lookup-page")) return true;
     if (closestOf(el, ".app-bar, .tab-bar, nav")) return true;
     if (closestOf(el, "dialog.sheet")) return true;
     if (userSelectNone(el)) return true;
@@ -167,18 +168,9 @@
   function closeIfSelect() {
     lastOpenSig = null;
     if (barState === "bar") { barState = "closed"; hideBarEl(); }
-    /* Only OUR select-origin card may close here. A tap-mode card (plain
-       .word-pop, no word-pop-select class) is word-pop's to own — closing
-       it from a stray collapsed-selection check made tapped words open
-       and instantly close (user-reported bug). */
-    if (barState === "card") {
-      const card = document.querySelector && document.querySelector(".word-pop.word-pop-select");
-      if (card && VS.closeWordPop) VS.closeWordPop(false);
-      barState = "closed";
-    }
   }
   function pressingPop() {
-    return !!(document.querySelector && document.querySelector(".word-pop[data-pressing]"));
+    return !!(barEl && barEl.getAttribute && barEl.getAttribute("data-pressing") === "true");
   }
 
   function sentenceCtx(el) {
@@ -187,9 +179,10 @@
   }
 
   /* ── Selection bar: one persistent singleton, updated in place ──
-     States: closed -> bar(sig) -> card(sig, via Translate) / held(sig).
-     The bar is created once and never rebuilt per settle: sig transitions
-     rewrite labels/states only, gestures hide/show by class. */
+     States: closed -> bar(sig) -> held(sig) (an explicit dismiss, or a
+     Translate tap that navigates away to the lookup page). The bar is
+     created once and never rebuilt per settle: sig transitions rewrite
+     labels/states only, gestures hide/show by class. */
   let barEl = null, barState = "closed", barSig = null, barCtx = null, barKeepState = null, shownSig = null;
   let dragHiding = false, gestureDirty = false;
   let btnTranslate = null, btnListen = null, btnCopy = null, btnKeepSlot = null, barHint = null, barStatus = null;
@@ -294,20 +287,14 @@
     }
     if (act === "close") { dismissBar("explicit"); return; }
     if (act === "translate") {
-      if (barState !== "bar") return;   // double-tap guard: one card per bar showing
-      barState = "card";
-      hideBarEl();
-      VS._swallowNextDismiss = true;
+      if (barState !== "bar") return;   // double-tap guard: one navigation per bar showing
       const ctx = barCtx;
-      VS.openWordPop({ mode: "select", phrase: ctx.phrase, rawText: ctx.rawText, el: ctx.anchorEl,
-        rect: ctx.rect, sentence: ctx.sentence, source: ctx.source, kind: ctx.kind, selSig: barSig });
-      /* openWordPop can refuse (graded-face guard) after barState flipped:
-         if no card materialized, fall back to the bar so state never sticks. */
-      if (!document.querySelector(".word-pop.word-pop-select")) {
-        barState = "bar";
-        VS._swallowNextDismiss = false;
-        showBarAgain();
-      }
+      /* The bar dismisses (holding this exact selection), then the
+         lookup shim navigates to the #/lookup page. If the shim refuses
+         (graded-face guard) the bar simply stays dismissed. */
+      dismissBar("explicit");
+      if (VS.openWordPop) VS.openWordPop({ mode: "select", phrase: ctx.phrase, rawText: ctx.rawText, el: ctx.anchorEl,
+        sentence: ctx.sentence, source: ctx.source, kind: ctx.kind });
     }
   }
   function createBar() {
@@ -399,9 +386,7 @@
     const sig = makeSig(raw, "field", r, anchorKey, a);
     if (tapOutside(sig)) return true;
     if (dismissedHold(sig)) return true;
-    // A tap-origin card is word-pop's to close — never steal-close it here.
-    if (barState !== "card" && document.querySelector && document.querySelector(".word-pop")) return true;
-    const popPresent = !!((document.querySelector && document.querySelector(".word-pop")) || barState !== "closed");
+    const popPresent = barState !== "closed";
     if (!shouldOpen(sig, popPresent)) { if (barState === "bar") showBarAgain(); return true; }
     lastOpenSig = sig;
     presentBar(Object.assign({
@@ -414,13 +399,11 @@
 
   function check() {
     if (pressingPop()) return;
-    // Keyboard focus inside the pop (Tab reached its buttons): a collapsing
-    // selection must not yank the card away from under the keyboard user.
-    // Esc, an outside press and focus leaving the card still close it.
-    const openPop = document.querySelector && document.querySelector(".word-pop-select");
-    const openPopCard = document.querySelector && document.querySelector(".word-pop");
+    // Keyboard focus inside the bar (Tab reached its buttons): a collapsing
+    // selection must not yank the bar away from under the keyboard user.
+    // Esc, an outside press and focus leaving the bar still close it.
     const activeEl = document.activeElement;
-    if (activeEl && ((barEl && barState !== "closed" && barEl.contains(activeEl)) || (openPop && openPop.contains(activeEl)))) return;
+    if (activeEl && barEl && barState !== "closed" && barEl.contains(activeEl)) return;
     // Fields first: an <input> selection is not a window Selection at all.
     if (checkField()) return;
     const sel = document.getSelection ? document.getSelection() : null;
@@ -451,12 +434,7 @@
     const sig = makeSig(raw, inField ? "field" : verdict.tier, rect, sigAnchor, fieldEl || anchorEl);
     if (tapOutside(sig)) return;
     if (dismissedHold(sig)) return;
-    /* A tap-origin card is word-pop's to close — the bar waits for it
-       rather than steal-closing it (only our own select card, tracked by
-       barState==="card", may be replaced by a new selection). */
-    if (openPopCard && barState !== "card") return;
-    if (!shouldOpen(sig, !!openPopCard || barState !== "closed")) { if (barState === "bar") showBarAgain(); return; }
-    if (openPopCard && barState === "card" && VS.closeWordPop) VS.closeWordPop(false);
+    if (!shouldOpen(sig, barState !== "closed")) { if (barState === "bar") showBarAgain(); return; }
     lastOpenSig = sig;
     presentBar(Object.assign({
       phrase: verdict.phrase, rawText: verdict.rawText,
@@ -510,31 +488,21 @@
   function onPointerSettle(e) {
     dragging = false;
     lastModality = e.pointerType || lastModality;
-    /* Ends inside pop UI (bar or card buttons) never schedule: the
-       selection cannot have changed there, and re-checking rebuilt the
-       popup under the learner (the Listen-reload bug). */
-    if (e.target && isPopUI(e.target)) {
-      /* An inside-pop pointerup ends the transition window: clear a
-         still-pending swallow flag so a later genuine dismiss is not eaten. */
-      if (VS._swallowNextDismiss) VS._swallowNextDismiss = false;
-      return;
-    }
+    /* Ends inside pop UI (bar buttons, or the lookup page's own controls)
+       never schedule: the selection cannot have changed there, and
+       re-checking rebuilt the bar under the learner (the Listen-reload
+       bug). */
+    if (e.target && isPopUI(e.target)) return;
     schedule();
   }
   document.addEventListener("pointerup", onPointerSettle, true);
   document.addEventListener("pointercancel", onPointerSettle, true);
   document.addEventListener("keydown", (e) => {
     lastModality = "keyboard";
-    /* Topmost-only Esc (capture, before inner handlers): card before bar,
-       never both, never the dialog underneath. */
+    /* Topmost-only Esc (capture, before inner handlers): the bar yields to
+       whatever dialog sits underneath — never both. On the lookup page
+       the bar is already closed and the view's own keys() goes back. */
     if (e.key !== "Escape") return;
-    const card = document.querySelector && document.querySelector(".word-pop");
-    if (card) {
-      e.preventDefault(); e.stopPropagation();
-      if (VS.closeWordPop) VS.closeWordPop(true, "explicit");
-      if (barState === "card") barState = "closed";
-      return;
-    }
     if (barState === "bar") {
       e.preventDefault(); e.stopPropagation();
       dismissBar("explicit");

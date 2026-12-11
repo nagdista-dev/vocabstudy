@@ -1,8 +1,8 @@
 /* shell-install.js — the installable app: service-worker registration,
    the new-version bar, and the quiet install invitation. Extracted from
    app.js in the 2026-12-09 reorganization; app.js keeps routing and calls
-   VS.installNudgeSync() after each render and VS.installNudgeHide() when
-   Settings opens. The current route is read via VS.app.current(). */
+   VS.installNudgeSync() after each render. The current route is read
+   via VS.app.current(). */
 (function () {
   "use strict";
   const { html, icon } = VS;
@@ -80,10 +80,13 @@
     // Adding a word is a capture, not browsing: the invitation must never
     // stand between the learner and the box (or over the AI steps).
     const adding = VS.app.current() === "import";
+    // Settings, the word page and lookup are quiet tasks of their own:
+    // a modal invitation over them is an interruption, not a suggestion.
+    const quietPage = ["settings", "word", "lookup"].includes(VS.app.current());
     return !isStandalone() && !installedNow && phoneOnly() && !typing && !aiBusy
-      && VS.app.current() && VS.app.current() !== "start" && !studio && !reading && !adding
+      && VS.app.current() && VS.app.current() !== "start" && !studio && !reading && !adding && !quietPage
       && document.body.dataset.mode !== "activity"
-      && !document.querySelector("#settings[open], dialog[open]:not(#installNudge), .update-bar, .toast.is-on");
+      && !document.querySelector("dialog[open]:not(#installNudge), .update-bar, .toast.is-on");
   }
 
   function removeNudge() {
@@ -194,11 +197,11 @@
         installPrompt = null;
         if (choice && choice.outcome === "accepted") installedNow = true;
         hideNudge();
-        VS.app.redrawSettings();
+        if (VS.app.current() === "settings") VS.app.redrawSettings();
       }).catch(() => {
         installPrompt = null;
         hideNudge();
-        VS.app.redrawSettings();
+        if (VS.app.current() === "settings") VS.app.redrawSettings();
       });
     },
     "install-now"(el) {

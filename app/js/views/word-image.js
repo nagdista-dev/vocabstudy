@@ -757,11 +757,9 @@
     },
   };
 
-  /* The card is a screen of its own now, so the word card must close before
-     the address changes: a native <dialog> would otherwise stay in the top
-     layer over the studio. */
+  /* The card studio is a screen of its own: changing the address is the
+     whole handoff now — the word page leaves with the route. */
   VS.openWordImage = (id) => {
-    if (VS.closeWordCard) VS.closeWordCard();
     location.hash = "#/image?id=" + encodeURIComponent(id);
   };
 

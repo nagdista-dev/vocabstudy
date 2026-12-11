@@ -35,7 +35,7 @@ Then test the screens you changed at phone width (375px) and desktop width.
 - **English immersion is the product:** render definitions in English
   everywhere; the Arabic meaning is displayed in exactly two places —
   the Library word card's "In Arabic" field, and the word/selection
-  lookup popup when the learner opens it (`docs/PRODUCT.md` Principle 4).
+  lookup page when the learner opens it (`docs/PRODUCT.md` Principle 4).
   `tools/check.py` enforces it.
 - **Comments explain why.** Names explain what.
 - **The learner comes first.** Every change should make studying clearer,

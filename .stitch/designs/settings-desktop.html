@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Settings — VOLISH</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Noto+Serif:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "surface-bright": "#f9f9ff",
+            "tertiary": "#204272",
+            "on-background": "#101b31",
+            "inverse-on-surface": "#edf0ff",
+            "tertiary-fixed-dim": "#a8c8ff",
+            "on-surface-variant": "#444655",
+            "secondary-fixed-dim": "#e2c54e",
+            "on-primary-fixed-variant": "#0a31c4",
+            "surface-container-high": "#e0e8ff",
+            "surface-container-low": "#f1f3ff",
+            "primary-container": "#2b48d6",
+            "on-secondary-fixed-variant": "#544600",
+            "surface-tint": "#324edb",
+            "surface-container-highest": "#d8e2ff",
+            "surface-container-lowest": "#ffffff",
+            "error": "#ba1a1a",
+            "primary-fixed-dim": "#bac3ff",
+            "outline-variant": "#c5c5d7",
+            "on-secondary": "#ffffff",
+            "surface-container": "#e9edff",
+            "on-secondary-container": "#756100",
+            "secondary": "#705d00",
+            "on-primary-container": "#c7cdff",
+            "secondary-container": "#fdde64",
+            "on-surface": "#101b31",
+            "surface-variant": "#d8e2ff",
+            "surface-dim": "#cfdaf7",
+            "on-error": "#ffffff",
+            "surface": "#f9f9ff",
+            "tertiary-container": "#3a5a8b",
+            "inverse-surface": "#253047",
+            "outline": "#757686",
+            "on-secondary-fixed": "#221b00",
+            "on-tertiary-container": "#bad2ff",
+            "error-container": "#ffdad6",
+            "secondary-fixed": "#ffe16d",
+            "primary": "#002bbd",
+            "on-primary": "#ffffff",
+            "inverse-primary": "#bac3ff",
+            "tertiary-fixed": "#d6e3ff",
+            "on-tertiary": "#ffffff",
+            "on-primary-fixed": "#00105b",
+            "background": "#f9f9ff",
+            "on-tertiary-fixed": "#001b3c",
+            "on-error-container": "#93000a",
+            "primary-fixed": "#dee0ff",
+            "on-tertiary-fixed-variant": "#254777"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "24px",
+            "space-sm": "8px",
+            "gutter": "16px",
+            "margin": "16px",
+            "space-md": "16px",
+            "space-xl": "32px",
+            "space-xs": "4px"
+          },
+          "fontFamily": {
+            "chip": ["Atkinson Hyperlegible Next"],
+            "word": ["Atkinson Hyperlegible Next"],
+            "button": ["Atkinson Hyperlegible Next"],
+            "meta": ["Atkinson Hyperlegible Next"],
+            "startExample": ["Atkinson Hyperlegible Next"],
+            "hero": ["Atkinson Hyperlegible Next"],
+            "bodySm": ["Atkinson Hyperlegible Next"],
+            "sectionTitle": ["Atkinson Hyperlegible Next"],
+            "bodyMd": ["Atkinson Hyperlegible Next"],
+            "pageTitle": ["Atkinson Hyperlegible Next"],
+            "badgeNum": ["Atkinson Hyperlegible Next"],
+            "label": ["Atkinson Hyperlegible Next"],
+            "bodyLg": ["Atkinson Hyperlegible Next"],
+            "arabic": ["IBM Plex Sans Arabic"],
+            "buttonLg": ["Atkinson Hyperlegible Next"],
+            "example": ["Noto Serif"],
+            "titleMd": ["Atkinson Hyperlegible Next"],
+            "ipa": ["Noto Serif"]
+          },
+          "fontSize": {
+            "chip": ["13px", { "lineHeight": "1.3", "letterSpacing": "0em", "fontWeight": "600" }],
+            "word": ["48px", { "lineHeight": "1.25", "letterSpacing": "0.01em", "fontWeight": "700" }],
+            "button": ["15px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "meta": ["13px", { "lineHeight": "1.5", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "startExample": ["17px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+            "hero": ["32px", { "lineHeight": "1.25", "letterSpacing": "0em", "fontWeight": "700" }],
+            "bodySm": ["15px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+            "sectionTitle": ["24px", { "lineHeight": "1.3", "letterSpacing": "0.005em", "fontWeight": "600" }],
+            "bodyMd": ["17px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "500" }],
+            "pageTitle": ["30px", { "lineHeight": "1.25", "letterSpacing": "0em", "fontWeight": "700" }],
+            "badgeNum": ["12px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "label": ["15px", { "lineHeight": "1.3", "letterSpacing": "0em", "fontWeight": "600" }],
+            "bodyLg": ["17px", { "lineHeight": "1.55", "letterSpacing": "0em", "fontWeight": "400" }],
+            "arabic": ["19px", { "lineHeight": "1.7", "letterSpacing": "0em", "fontWeight": "400" }],
+            "buttonLg": ["17px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "example": ["15px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+            "titleMd": ["20px", { "lineHeight": "1.3", "letterSpacing": "0.005em", "fontWeight": "600" }],
+            "ipa": ["17px", { "lineHeight": "1.4", "letterSpacing": "0em", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    html {
+      scroll-behavior: smooth;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    .shadow-card {
+      box-shadow: 0 1px 2px rgb(20 27 45 / .06), 0 1px 1px rgb(20 27 45 / .04);
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-bodySm antialiased min-h-screen flex flex-col">
+<!-- 1. Top App Bar -->
+<header class="sticky top-0 z-40 w-full bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex justify-between items-center w-full px-gutter md:px-space-xl max-w-[1120px] mx-auto h-16">
+<a class="text-titleMd font-titleMd font-bold text-primary dark:text-inverse-primary tracking-tight" href="#">VOLISH</a>
+<nav aria-label="Primary" class="hidden md:flex items-center gap-space-lg">
+<a class="text-label font-label text-on-surface-variant hover:text-primary transition-colors py-2" href="#">Library</a>
+<a class="text-label font-label text-on-surface-variant hover:text-primary transition-colors py-2" href="#">Recall</a>
+<a class="text-label font-label text-on-surface-variant hover:text-primary transition-colors py-2" href="#">Add</a>
+<a class="text-label font-label text-on-surface-variant hover:text-primary transition-colors py-2" href="#">Wallet</a>
+<a class="text-label font-label text-on-surface-variant hover:text-primary transition-colors py-2" href="#">Progress</a>
+</nav>
+<button class="inline-flex items-center justify-center min-h-[44px] px-3 rounded-lg text-label font-label text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors active:scale-[0.98]" type="button">
+<span>Menu</span>
+</button>
+</div>
+</header>
+<!-- Main Content Container -->
+<main class="flex-1 w-full max-w-[1120px] mx-auto px-gutter md:px-space-xl pt-space-lg pb-16">
+<!-- 2. Page Heading Row -->
+<div class="flex flex-wrap items-center justify-between gap-space-md pb-space-lg border-b border-outline-variant mb-space-xl">
+<div class="flex items-center gap-space-md">
+<a class="inline-flex items-center gap-1.5 min-h-[44px] px-2 -ml-2 rounded-lg text-label font-label text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_back">arrow_back</span>
+<span>Back</span>
+</a>
+<h1 class="font-pageTitle text-pageTitle text-on-surface">Settings</h1>
+</div>
+<button class="inline-flex items-center justify-center min-h-[44px] px-6 rounded-lg bg-primary text-on-primary font-button text-button hover:bg-primary-container transition-colors active:scale-[0.98]" type="button">
+        Done
+      </button>
+</div>
+<!-- 3. Two-Column Layout -->
+<div class="flex flex-col lg:flex-row gap-space-xl items-start">
+<!-- 4. Left Section Rail -->
+<aside aria-label="Settings sections" class="w-full lg:w-[240px] lg:sticky lg:top-24 shrink-0">
+<nav class="flex lg:flex-col gap-1 overflow-x-auto lg:overflow-visible pb-2 lg:pb-0" id="settings-rail">
+<a class="rail-link shrink-0 flex items-center min-h-[44px] px-3.5 rounded-lg font-label text-label bg-primary-fixed text-primary transition-colors" data-rail="basics" href="#basics">
+            Basics
+          </a>
+<a class="rail-link shrink-0 flex items-center min-h-[44px] px-3.5 rounded-lg font-label text-label text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-rail="help-shape" href="#help-shape">
+            Help shape VOLISH
+          </a>
+<a class="rail-link shrink-0 flex items-center min-h-[44px] px-3.5 rounded-lg font-label text-label text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-rail="app-data" href="#app-data">
+            App &amp; data
+          </a>
+<a class="rail-link shrink-0 flex items-center min-h-[44px] px-3.5 rounded-lg font-label text-label text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-rail="sound" href="#sound">
+            Sound
+          </a>
+<a class="rail-link shrink-0 flex items-center min-h-[44px] px-3.5 rounded-lg font-label text-label text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-rail="study" href="#study">
+            Study
+          </a>
+<a class="rail-link shrink-0 flex items-center min-h-[44px] px-3.5 rounded-lg font-label text-label text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors" data-rail="look" href="#look">
+            Look
+          </a>
+<a class="rail-link shrink-0 flex items-center min-h-[44px] px-3.5 rounded-lg font-label text-label text-error hover:bg-error-container/40 transition-colors mt-0 lg:mt-2" data-rail="start-again" href="#start-again">
+            Start again
+          </a>
+</nav>
+</aside>
+<!-- Scrolling Settings Content Column -->
+<div class="flex-1 w-full max-w-[700px] space-y-12">
+<!-- 5. Basics Group -->
+<section class="scroll-mt-24" id="basics">
+<h2 class="font-sectionTitle text-sectionTitle text-on-surface mb-space-md">Basics</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-card divide-y divide-outline-variant">
+<!-- Voice -->
+<div class="p-5 flex flex-col gap-1.5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<span class="font-bodyMd text-bodyMd text-on-surface">Voice</span>
+<div aria-label="Voice" class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant self-start sm:self-auto" role="group">
+<button class="seg-btn min-h-[36px] px-4 rounded-md font-label text-label bg-primary text-on-primary transition-colors" data-seg="voice" type="button">US</button>
+<button class="seg-btn min-h-[36px] px-4 rounded-md font-label text-label text-on-surface-variant hover:text-on-surface transition-colors" data-seg="voice" type="button">UK</button>
+</div>
+</div>
+<p class="font-meta text-meta text-on-surface-variant">Accent used for word pronunciation and listening exercises.</p>
+</div>
+<!-- New words per day -->
+<div class="p-5 flex flex-col gap-1.5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<span class="font-bodyMd text-bodyMd text-on-surface">New words per day</span>
+<div aria-label="New words per day" class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant self-start sm:self-auto" role="group">
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label text-on-surface-variant hover:text-on-surface transition-colors" data-seg="new-words" type="button">3</button>
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label bg-primary text-on-primary transition-colors" data-seg="new-words" type="button">5</button>
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label text-on-surface-variant hover:text-on-surface transition-colors" data-seg="new-words" type="button">10</button>
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label text-on-surface-variant hover:text-on-surface transition-colors" data-seg="new-words" type="button">15</button>
+</div>
+</div>
+<p class="font-meta text-meta text-on-surface-variant">Maximum new items introduced during your daily study session.</p>
+</div>
+<!-- Daily goal -->
+<div class="p-5 flex flex-col gap-1.5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<span class="font-bodyMd text-bodyMd text-on-surface">Daily goal</span>
+<div aria-label="Daily goal" class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant self-start sm:self-auto" role="group">
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label text-on-surface-variant hover:text-on-surface transition-colors" data-seg="daily-goal" type="button">20</button>
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label bg-primary text-on-primary transition-colors" data-seg="daily-goal" type="button">50</button>
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label text-on-surface-variant hover:text-on-surface transition-colors" data-seg="daily-goal" type="button">100</button>
+</div>
+</div>
+<p class="font-meta text-meta text-on-surface-variant">Total review cards to complete each day to keep your streak.</p>
+</div>
+<!-- Level & Arabic -->
+<div class="p-5 flex flex-col gap-1.5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<span class="font-bodyMd text-bodyMd text-on-surface">Level &amp; Arabic</span>
+<button class="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg bg-primary-fixed border border-primary/30 text-primary font-chip text-chip hover:bg-surface-container-high transition-colors self-start sm:self-auto" type="button">
+<span>Level B1 · Arabic</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="chevron_right">chevron_right</span>
+</button>
+</div>
+<p class="font-meta text-meta text-on-surface-variant">Your current CEFR vocabulary track and translation language.</p>
+</div>
+<!-- Theme -->
+<div class="p-5 flex flex-col gap-1.5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<span class="font-bodyMd text-bodyMd text-on-surface">Theme</span>
+<div aria-label="Theme" class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant self-start sm:self-auto" role="group">
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label bg-primary text-on-primary transition-colors" data-seg="theme" type="button">Light</button>
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label text-on-surface-variant hover:text-on-surface transition-colors" data-seg="theme" type="button">Night</button>
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label text-on-surface-variant hover:text-on-surface transition-colors" data-seg="theme" type="button">Auto</button>
+</div>
+</div>
+<p class="font-meta text-meta text-on-surface-variant">Paper-light desk surface or low-glare night mode for late sessions.</p>
+</div>
+<!-- Text size -->
+<div class="p-5 flex flex-col gap-1.5">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<span class="font-bodyMd text-bodyMd text-on-surface">Text size</span>
+<div aria-label="Text size" class="inline-flex p-1 rounded-lg bg-surface-container-low border border-outline-variant self-start sm:self-auto" role="group">
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label text-on-surface-variant hover:text-on-surface transition-colors" data-seg="text-size" type="button">Small</button>
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label bg-primary text-on-primary transition-colors" data-seg="text-size" type="button">Standard</button>
+<button class="seg-btn min-h-[36px] px-3.5 rounded-md font-label text-label text-on-surface-variant hover:text-on-surface transition-colors" data-seg="text-size" type="button">Large</button>
+</div>
+</div>
+<p class="font-meta text-meta text-on-surface-variant">Scales headwords, examples, and Arabic glosses across study cards.</p>
+</div>
+</div>
+</section>
+<!-- 6. Study Group -->
+<section class="scroll-mt-24" id="study">
+<h2 class="font-sectionTitle text-sectionTitle text-on-surface mb-space-md">Study</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-card divide-y divide-outline-variant">
+<!-- Multiple choice -->
+<label class="p-5 flex items-start justify-between gap-4 cursor-pointer hover:bg-surface-container-low/40 transition-colors">
+<div class="flex flex-col gap-1">
+<span class="font-bodyMd text-bodyMd text-on-surface">Multiple choice</span>
+<span class="font-meta text-meta text-on-surface-variant">Pick the matching Arabic meaning or English word from four options.</span>
+</div>
+<input checked="" class="mt-1 h-5 w-5 rounded border-outline text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+</label>
+<!-- Type the word -->
+<label class="p-5 flex items-start justify-between gap-4 cursor-pointer hover:bg-surface-container-low/40 transition-colors">
+<div class="flex flex-col gap-1">
+<span class="font-bodyMd text-bodyMd text-on-surface">Type the word</span>
+<span class="font-meta text-meta text-on-surface-variant">Recall and spell the English headword from its meaning and context.</span>
+</div>
+<input checked="" class="mt-1 h-5 w-5 rounded border-outline text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+</label>
+<!-- Listen and choose -->
+<label class="p-5 flex items-start justify-between gap-4 cursor-pointer hover:bg-surface-container-low/40 transition-colors">
+<div class="flex flex-col gap-1">
+<span class="font-bodyMd text-bodyMd text-on-surface">Listen and choose</span>
+<span class="font-meta text-meta text-on-surface-variant">Hear the spoken word and select the correct written form.</span>
+</div>
+<input checked="" class="mt-1 h-5 w-5 rounded border-outline text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+</label>
+<!-- Build the sentence -->
+<label class="p-5 flex items-start justify-between gap-4 cursor-pointer hover:bg-surface-container-low/40 transition-colors">
+<div class="flex flex-col gap-1">
+<span class="font-bodyMd text-bodyMd text-on-surface">Build the sentence</span>
+<span class="font-meta text-meta text-on-surface-variant">Arrange word tiles to complete a natural example sentence.</span>
+</div>
+<input class="mt-1 h-5 w-5 rounded border-outline text-primary focus:ring-primary cursor-pointer" type="checkbox"/>
+</label>
+</div>
+</section>
+<!-- 7. Look Group -->
+<section class="scroll-mt-24" id="look">
+<h2 class="font-sectionTitle text-sectionTitle text-on-surface mb-space-md">Look</h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-card p-5">
+<div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+<div class="flex flex-col gap-1">
+<span class="font-bodyMd text-bodyMd text-on-surface">Accent colour</span>
+<p class="font-meta text-meta text-on-surface-variant">Used for primary actions, active states, and focus rings.</p>
+</div>
+<!-- 3x3 Grid of Circular Colour Swatches -->
+<div aria-label="Accent colour" class="grid grid-cols-3 gap-3 self-start" id="swatch-grid" role="radiogroup">
+<button aria-checked="true" aria-label="Logo Blue" class="swatch-btn w-11 h-11 rounded-full bg-primary ring-2 ring-offset-2 ring-primary flex items-center justify-center transition-transform active:scale-95" type="button">
+<span class="material-symbols-outlined text-on-primary text-[18px]" data-icon="check">check</span>
+</button>
+<button aria-checked="false" aria-label="Stage Blue" class="swatch-btn w-11 h-11 rounded-full bg-primary-container flex items-center justify-center transition-transform active:scale-95" type="button"></button>
+<button aria-checked="false" aria-label="Deep Indigo" class="swatch-btn w-11 h-11 rounded-full bg-on-primary-fixed-variant flex items-center justify-center transition-transform active:scale-95" type="button"></button>
+<button aria-checked="false" aria-label="Slate Navy" class="swatch-btn w-11 h-11 rounded-full bg-tertiary flex items-center justify-center transition-transform active:scale-95" type="button"></button>
+<button aria-checked="false" aria-label="Steel Blue" class="swatch-btn w-11 h-11 rounded-full bg-tertiary-container flex items-center justify-center transition-transform active:scale-95" type="button"></button>
+<button aria-checked="false" aria-label="Cobalt Tint" class="swatch-btn w-11 h-11 rounded-full bg-surface-tint flex items-center justify-center transition-transform active:scale-95" type="button"></button>
+<button aria-checked="false" aria-label="Memory Gold" class="swatch-btn w-11 h-11 rounded-full bg-secondary flex items-center justify-center transition-transform active:scale-95" type="button"></button>
+<button aria-checked="false" aria-label="Ink" class="swatch-btn w-11 h-11 rounded-full bg-on-surface flex items-center justify-center transition-transform active:scale-95" type="button"></button>
+<button aria-checked="false" aria-label="Crimson" class="swatch-btn w-11 h-11 rounded-full bg-error flex items-center justify-center transition-transform active:scale-95" type="button"></button>
+</div>
+</div>
+</div>
+</section>
+<!-- 8. Danger Zone -->
+<section class="scroll-mt-24 pt-6" id="start-again">
+<div class="bg-surface-container-lowest border border-error/40 rounded-xl p-6">
+<h2 class="font-sectionTitle text-sectionTitle text-error mb-2">Start again</h2>
+<p class="font-bodySm text-bodySm text-on-surface-variant mb-5">
+              These actions permanently clear your study history or reset VOLISH to its initial setup. This cannot be undone.
+            </p>
+<div class="flex flex-wrap items-center gap-3">
+<button class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg border border-error/40 text-error font-button text-button hover:bg-error-container/40 transition-colors active:scale-[0.98]" type="button">
+                Reset progress
+              </button>
+<button class="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg text-error font-button text-button hover:bg-error-container/40 transition-colors active:scale-[0.98]" type="button">
+                Start over
+              </button>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- 9. Minimal Footer -->
+<footer class="w-full border-t border-outline-variant bg-surface">
+<div class="max-w-[1120px] mx-auto px-gutter md:px-space-xl py-6 flex items-center justify-between">
+<span class="font-label text-label text-on-surface-variant">VOLISH</span>
+<a class="font-label text-label text-on-surface-variant hover:text-primary transition-colors" href="#">Help</a>
+</div>
+</footer>
+<script>
+    // Segmented controls interaction
+    document.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const group = btn.getAttribute('data-seg');
+        document.querySelectorAll(`.seg-btn[data-seg="${group}"]`).forEach((el) => {
+          el.classList.remove('bg-primary', 'text-on-primary');
+          el.classList.add('text-on-surface-variant', 'hover:text-on-surface');
+        });
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('text-on-surface-variant', 'hover:text-on-surface');
+      });
+    });
+
+    // Accent colour swatch interaction
+    const swatchBtns = document.querySelectorAll('.swatch-btn');
+    swatchBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        swatchBtns.forEach((el) => {
+          el.setAttribute('aria-checked', 'false');
+          el.classList.remove('ring-2', 'ring-offset-2', 'ring-primary');
+          el.innerHTML = '';
+        });
+        btn.setAttribute('aria-checked', 'true');
+        btn.classList.add('ring-2', 'ring-offset-2', 'ring-primary');
+        btn.innerHTML = '<span class="material-symbols-outlined text-on-primary text-[18px]" data-icon="check">check</span>';
+      });
+    });
+
+    // Left rail active state on click
+    const railLinks = document.querySelectorAll('.rail-link');
+    railLinks.forEach((link) => {
+      link.addEventListener('click', () => {
+        railLinks.forEach((el) => {
+          if (el.getAttribute('data-rail') !== 'start-again') {
+            el.classList.remove('bg-primary-fixed', 'text-primary');
+            el.classList.add('text-on-surface-variant');
+          }
+        });
+        if (link.getAttribute('data-rail') !== 'start-again') {
+          link.classList.add('bg-primary-fixed', 'text-primary');
+          link.classList.remove('text-on-surface-variant');
+        }
+      });
+    });
+  </script>
+</body></html>

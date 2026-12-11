@@ -381,6 +381,45 @@ kbd {
 .sw-graphite { background: var(--sw-graphite); }
 .danger-link { color: var(--bad); font-weight: 600; font-size: var(--text-sm); justify-self: start; padding: var(--s-2) 0; }
 
+/* Settings page (#/settings): the old sheet as a browsable page. The
+   sheet's own parts (.sheet-body grid, .sheet-group, .setting, .seg)
+   keep their styles; the page variants below only take the sheet box
+   off them — a page scrolls with the window, not inside a dialog.
+   The rail is desktop furniture: below 1024px the groups simply stack
+   in reading order, reached by scrolling. */
+.settings-page { display: grid; gap: var(--s-5); }
+.settings-main { display: grid; gap: var(--s-4); min-width: 0; }
+.settings-head { display: grid; gap: var(--s-1); }
+.settings-head h1 { font-size: var(--text-3xl); }
+.settings-back {
+  display: inline-flex; align-items: center; gap: var(--s-2); justify-self: start;
+  min-height: var(--tap); padding: 0; border: 0; background: none;
+  color: var(--ink-2); font-size: var(--text-sm); font-weight: 600; cursor: pointer;
+}
+.settings-back:hover { color: var(--brand); }
+.settings-foot { display: flex; justify-content: flex-end; padding-top: var(--s-4); border-top: 1px solid var(--line); }
+.settings-page .sheet-body { padding: 0; overflow: visible; max-height: none; }
+.settings-page .sheet-group { scroll-margin-top: calc(var(--bar-h) + env(safe-area-inset-top) + var(--s-4)); }
+.settings-rail { display: none; }
+@media (min-width: 1024px) {
+  .settings-page { grid-template-columns: var(--rail-w) minmax(0, 1fr); gap: var(--s-6); align-items: start; }
+  .settings-rail {
+    display: grid; gap: var(--s-1);
+    position: sticky; top: calc(var(--bar-h) + env(safe-area-inset-top) + var(--s-4));
+  }
+  .settings-rail-link {
+    display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--s-3);
+    border: 0; border-radius: var(--r-md); background: transparent;
+    color: var(--ink-2); font: inherit; font-size: var(--text-sm); font-weight: 500;
+    text-align: start; cursor: pointer; transition: background var(--fast), color var(--fast);
+  }
+  .settings-rail-link:hover { background: var(--surface-2); color: var(--ink); }
+}
+@media (max-width: 599px) {
+  .settings-head h1 { font-size: var(--text-2xl); }
+  .settings-foot .btn { flex: 1; }
+}
+
 /* ── Entrance: one quiet fade when a screen changes ──────────────
    No fill mode: once the animation ends, the page must return to
    `transform: none`. A retained identity transform would create a stacking

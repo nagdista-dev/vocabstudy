@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>borrow — VOLISH</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,500;0,600;0,700;1,400&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&amp;family=Noto+Serif:ital,wght@0,400;0,600;1,400;1,600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed": "#d6e3ff",
+            "outline": "#757686",
+            "primary-fixed": "#dee0ff",
+            "surface-container": "#e9edff",
+            "error": "#ba1a1a",
+            "surface-variant": "#d8e2ff",
+            "on-tertiary": "#ffffff",
+            "inverse-on-surface": "#edf0ff",
+            "tertiary": "#204272",
+            "on-surface": "#101b31",
+            "tertiary-fixed-dim": "#a8c8ff",
+            "surface": "#f9f9ff",
+            "primary-container": "#2b48d6",
+            "on-secondary-fixed": "#221b00",
+            "surface-container-high": "#e0e8ff",
+            "error-container": "#ffdad6",
+            "on-error": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "on-error-container": "#93000a",
+            "surface-tint": "#324edb",
+            "surface-container-highest": "#d8e2ff",
+            "on-tertiary-container": "#bad2ff",
+            "on-primary": "#ffffff",
+            "tertiary-container": "#3a5a8b",
+            "secondary-container": "#fdde64",
+            "on-background": "#101b31",
+            "secondary-fixed": "#ffe16d",
+            "inverse-primary": "#bac3ff",
+            "on-secondary-container": "#756100",
+            "on-primary-container": "#c7cdff",
+            "background": "#f9f9ff",
+            "outline-variant": "#c5c5d7",
+            "surface-bright": "#f9f9ff",
+            "on-tertiary-fixed": "#001b3c",
+            "on-primary-fixed-variant": "#0a31c4",
+            "secondary": "#705d00",
+            "primary": "#002bbd",
+            "secondary-fixed-dim": "#e2c54e",
+            "on-secondary-fixed-variant": "#544600",
+            "inverse-surface": "#253047",
+            "on-secondary": "#ffffff",
+            "on-surface-variant": "#444655",
+            "on-tertiary-fixed-variant": "#254777",
+            "surface-dim": "#cfdaf7",
+            "surface-container-low": "#f1f3ff",
+            "on-primary-fixed": "#00105b",
+            "primary-fixed-dim": "#bac3ff"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "16px",
+            "space-lg": "24px",
+            "space-sm": "8px",
+            "space-md": "16px",
+            "space-xs": "4px",
+            "space-xl": "32px",
+            "margin": "16px"
+          },
+          "fontFamily": {
+            "pageTitle": ["Atkinson Hyperlegible Next"],
+            "bodyMd": ["Atkinson Hyperlegible Next"],
+            "bodyLg": ["Atkinson Hyperlegible Next"],
+            "buttonLg": ["Atkinson Hyperlegible Next"],
+            "word": ["Atkinson Hyperlegible Next"],
+            "example": ["Noto Serif"],
+            "label": ["Atkinson Hyperlegible Next"],
+            "hero": ["Atkinson Hyperlegible Next"],
+            "chip": ["Atkinson Hyperlegible Next"],
+            "arabic": ["IBM Plex Sans Arabic"],
+            "meta": ["Atkinson Hyperlegible Next"],
+            "bodySm": ["Atkinson Hyperlegible Next"],
+            "startExample": ["Atkinson Hyperlegible Next"],
+            "badgeNum": ["Atkinson Hyperlegible Next"],
+            "button": ["Atkinson Hyperlegible Next"],
+            "titleMd": ["Atkinson Hyperlegible Next"],
+            "ipa": ["Noto Serif"],
+            "sectionTitle": ["Atkinson Hyperlegible Next"]
+          },
+          "fontSize": {
+            "pageTitle": ["30px", { "lineHeight": "1.25", "letterSpacing": "0em", "fontWeight": "700" }],
+            "bodyMd": ["17px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "500" }],
+            "bodyLg": ["17px", { "lineHeight": "1.55", "letterSpacing": "0em", "fontWeight": "400" }],
+            "buttonLg": ["17px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "word": ["48px", { "lineHeight": "1.25", "letterSpacing": "0.01em", "fontWeight": "700" }],
+            "example": ["15px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+            "label": ["15px", { "lineHeight": "1.3", "letterSpacing": "0em", "fontWeight": "600" }],
+            "hero": ["32px", { "lineHeight": "1.25", "letterSpacing": "0em", "fontWeight": "700" }],
+            "chip": ["13px", { "lineHeight": "1.3", "letterSpacing": "0em", "fontWeight": "600" }],
+            "arabic": ["19px", { "lineHeight": "1.7", "letterSpacing": "0em", "fontWeight": "400" }],
+            "meta": ["13px", { "lineHeight": "1.5", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "bodySm": ["15px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+            "startExample": ["17px", { "lineHeight": "1.5", "letterSpacing": "0em", "fontWeight": "400" }],
+            "badgeNum": ["12px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "button": ["15px", { "lineHeight": "1", "letterSpacing": "0em", "fontWeight": "600" }],
+            "titleMd": ["20px", { "lineHeight": "1.3", "letterSpacing": "0.005em", "fontWeight": "600" }],
+            "ipa": ["17px", { "lineHeight": "1.4", "letterSpacing": "0em", "fontWeight": "400" }],
+            "sectionTitle": ["24px", { "lineHeight": "1.3", "letterSpacing": "0.005em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .shadow-1 {
+      box-shadow: 0 1px 2px rgb(20 27 45 / 0.06), 0 1px 1px rgb(20 27 45 / 0.04);
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-bodyLg text-bodyLg antialiased min-h-screen flex flex-col">
+<header class="sticky top-0 z-40 w-full border-b border-outline-variant bg-surface shadow-1">
+<div class="flex justify-between items-center w-full px-gutter lg:px-space-xl max-w-[1120px] mx-auto h-16">
+<a class="text-titleMd font-titleMd font-bold text-primary tracking-tight" href="#">VOLISH</a>
+<nav aria-label="Primary" class="hidden md:flex items-center gap-space-lg">
+<a class="text-label font-label text-primary font-bold border-b-2 border-primary pb-1 transition-colors" href="#">Library</a>
+<a class="text-label font-label text-on-surface-variant hover:text-primary transition-colors pb-1" href="#">Recall</a>
+<a class="text-label font-label text-on-surface-variant hover:text-primary transition-colors pb-1" href="#">Add</a>
+<a class="text-label font-label text-on-surface-variant hover:text-primary transition-colors pb-1" href="#">Wallet</a>
+<a class="text-label font-label text-on-surface-variant hover:text-primary transition-colors pb-1" href="#">Progress</a>
+</nav>
+<button class="inline-flex items-center justify-center h-[44px] px-space-md rounded-lg text-label font-label text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors active:scale-[0.98]" type="button">
+        Menu
+      </button>
+</div>
+</header>
+<main class="flex-1 w-full max-w-[1120px] mx-auto px-gutter lg:px-space-xl pt-space-lg pb-space-xl">
+<div class="mb-space-lg">
+<a class="inline-flex items-center gap-space-xs text-label font-label text-on-surface-variant hover:text-primary transition-colors py-space-xs" href="#">
+<span class="material-symbols-outlined text-[20px]">arrow_back</span>
+<span>Back</span>
+</a>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+<div class="lg:col-span-8 space-y-space-xl">
+<section aria-labelledby="word-headword" class="pb-space-lg border-b border-outline-variant">
+<h1 class="font-word text-word text-on-surface tracking-tight mb-space-sm" id="word-headword">borrow</h1>
+<p class="font-bodyMd text-bodyMd text-on-surface-variant max-w-[660px] mb-space-md">
+            to take something that belongs to someone else and use it for a while, then return it
+          </p>
+<div class="flex flex-wrap items-center gap-space-md mb-space-md">
+<span class="font-ipa text-ipa text-on-surface-variant">/ˈbɒr.oʊ/</span>
+<button aria-label="Listen to pronunciation" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded-full bg-surface-container-lowest border border-outline-variant text-primary hover:bg-surface-container-low transition-colors active:scale-[0.98] shadow-1" id="listen-btn" type="button">
+<span class="material-symbols-outlined text-[22px]">volume_up</span>
+</button>
+<button class="inline-flex items-center gap-space-xs h-[44px] px-space-md rounded-lg bg-surface-container-lowest border border-outline-variant text-button font-button text-on-surface hover:border-primary hover:text-primary transition-colors active:scale-[0.98] shadow-1" id="copy-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+<span id="copy-label">Copy</span>
+</button>
+</div>
+<p class="font-meta text-meta text-outline">A2 · Verb · Top 3,000</p>
+</section>
+<section aria-labelledby="section-translation" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-1">
+<div class="flex items-center justify-between mb-space-md">
+<h2 class="font-sectionTitle text-sectionTitle text-on-surface" id="section-translation">Translation</h2>
+<span class="font-chip text-chip text-on-surface-variant bg-surface-container-low border border-outline-variant px-space-sm py-space-xs rounded-lg">verb</span>
+</div>
+<div class="py-space-sm" dir="rtl" lang="ar">
+<p class="font-arabic text-hero font-bold text-on-surface leading-relaxed">يستعير</p>
+</div>
+</section>
+<section aria-labelledby="section-meaning" class="space-y-space-sm">
+<h2 class="font-sectionTitle text-sectionTitle text-on-surface" id="section-meaning">Meaning</h2>
+<p class="font-bodyLg text-bodyLg text-on-surface-variant max-w-[660px]">
+            To take and use something that belongs to someone else, intending to return it later.
+          </p>
+</section>
+<section aria-label="Example sentence" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-1">
+<blockquote class="font-example text-sectionTitle italic text-on-surface leading-relaxed">
+            “Can I <strong class="font-semibold text-primary not-italic">borrow</strong> your pen for a moment?”
+          </blockquote>
+</section>
+<section aria-labelledby="section-memory-hook" class="bg-secondary-container/45 border border-secondary-fixed-dim rounded-xl p-space-lg">
+<div class="flex items-center gap-space-xs mb-space-xs">
+<span class="material-symbols-outlined text-[18px] text-on-secondary-container">lightbulb</span>
+<h2 class="font-label text-label text-on-secondary-container" id="section-memory-hook">Memory hook</h2>
+</div>
+<p class="font-bodyMd text-bodyMd text-on-secondary-fixed">
+            Borrow today, bring it back soon — you owe the return.
+          </p>
+</section>
+<section aria-labelledby="section-usage-trap" class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-1 space-y-space-md">
+<h2 class="font-titleMd text-titleMd text-on-surface" id="section-usage-trap">A mistake to avoid</h2>
+<div class="space-y-space-sm">
+<div class="flex items-start gap-space-sm text-bodyMd font-bodyMd">
+<span class="material-symbols-outlined text-[20px] text-error mt-[2px]">close</span>
+<p class="text-on-surface-variant">
+                I <span class="line-through text-error">borrowed him</span> my book.
+              </p>
+</div>
+<div class="flex items-start gap-space-sm text-bodyMd font-bodyMd">
+<span class="material-symbols-outlined text-[20px] text-primary mt-[2px]">check</span>
+<p class="text-on-surface">
+                He borrowed my book from me.
+              </p>
+</div>
+</div>
+</section>
+<section aria-labelledby="section-recall-ruler" class="space-y-space-md">
+<div class="flex items-center justify-between">
+<h2 class="font-label text-label text-on-surface-variant" id="section-recall-ruler">Recall interval (days)</h2>
+<span class="font-meta text-meta text-outline">Step 3 of 6</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-md shadow-1">
+<div class="flex items-center justify-between gap-space-xs">
+<span class="flex-1 text-center py-space-sm rounded-lg font-meta text-meta text-on-surface-variant">1</span>
+<span class="text-outline-variant">·</span>
+<span class="flex-1 text-center py-space-sm rounded-lg font-meta text-meta text-on-surface-variant">3</span>
+<span class="text-outline-variant">·</span>
+<span class="flex-1 text-center py-space-sm rounded-lg font-label text-label bg-primary text-on-primary shadow-1">7</span>
+<span class="text-outline-variant">·</span>
+<span class="flex-1 text-center py-space-sm rounded-lg font-meta text-meta text-on-surface-variant">14</span>
+<span class="text-outline-variant">·</span>
+<span class="flex-1 text-center py-space-sm rounded-lg font-meta text-meta text-on-surface-variant">30</span>
+<span class="text-outline-variant">·</span>
+<span class="flex-1 text-center py-space-sm rounded-lg font-meta text-meta text-on-surface-variant">60</span>
+</div>
+</div>
+</section>
+</div>
+<aside class="lg:col-span-4 space-y-space-lg">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg shadow-1 space-y-space-lg">
+<div class="space-y-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="w-2.5 h-2.5 rounded-full bg-secondary-container border border-secondary-fixed-dim inline-block"></span>
+<span class="font-titleMd text-titleMd text-on-surface">Learning</span>
+</div>
+<p class="font-bodySm text-bodySm text-on-surface-variant">Box 3 of 6 · Due tomorrow</p>
+</div>
+<div class="space-y-space-sm">
+<button class="w-full h-[44px] rounded-lg bg-primary text-on-primary font-button text-button hover:bg-primary-container transition-colors active:scale-[0.98] flex items-center justify-center" id="wallet-btn" type="button">
+              Keep in wallet
+            </button>
+<a class="w-full h-[44px] rounded-lg font-button text-button text-primary hover:bg-surface-container-low transition-colors flex items-center justify-center gap-space-xs" href="#">
+<span class="material-symbols-outlined text-[18px]">check_circle</span>
+<span>Open in library</span>
+</a>
+</div>
+<div class="border-t border-outline-variant pt-space-md">
+<ul class="divide-y divide-outline-variant/60">
+<li>
+<button class="w-full min-h-[44px] flex items-center gap-space-sm text-bodySm font-bodySm text-on-surface hover:text-primary transition-colors py-space-xs" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">volume_up</span>
+<span>Listen</span>
+</button>
+</li>
+<li>
+<button class="w-full min-h-[44px] flex items-center gap-space-sm text-bodySm font-bodySm text-on-surface hover:text-primary transition-colors py-space-xs" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">content_copy</span>
+<span>Copy</span>
+</button>
+</li>
+<li>
+<button class="w-full min-h-[44px] flex items-center gap-space-sm text-bodySm font-bodySm text-on-surface hover:text-primary transition-colors py-space-xs" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">image</span>
+<span>Card image</span>
+</button>
+</li>
+<li>
+<button class="w-full min-h-[44px] flex items-center gap-space-sm text-bodySm font-bodySm text-on-surface hover:text-primary transition-colors py-space-xs" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">edit_note</span>
+<span>Use it</span>
+</button>
+</li>
+<li>
+<button class="w-full min-h-[44px] flex items-center gap-space-sm text-bodySm font-bodySm text-on-surface hover:text-primary transition-colors py-space-xs" type="button">
+<span class="material-symbols-outlined text-[20px] text-on-surface-variant">print</span>
+<span>Print</span>
+</button>
+</li>
+</ul>
+</div>
+<div class="border-t border-outline-variant pt-space-md flex flex-wrap gap-space-sm">
+<span class="font-chip text-chip text-on-surface-variant bg-surface-container-low border border-outline-variant px-space-sm py-space-xs rounded-lg">everyday</span>
+<span class="font-chip text-chip text-on-surface-variant bg-surface-container-low border border-outline-variant px-space-sm py-space-xs rounded-lg">verbs</span>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<footer class="w-full border-t border-outline-variant bg-surface mt-auto">
+<div class="max-w-[1120px] mx-auto px-gutter lg:px-space-xl py-space-lg flex items-center justify-between">
+<span class="font-label text-label text-on-surface-variant">VOLISH</span>
+<a class="font-bodySm text-bodySm text-on-surface-variant hover:text-primary transition-colors" href="#">Help</a>
+</div>
+</footer>
+<script>
+    const copyBtn = document.getElementById('copy-btn');
+    const copyLabel = document.getElementById('copy-label');
+    if (copyBtn && copyLabel) {
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText('borrow').catch(() => {});
+        copyLabel.textContent = 'Copied';
+        setTimeout(() => {
+          copyLabel.textContent = 'Copy';
+        }, 1500);
+      });
+    }
+
+    const walletBtn = document.getElementById('wallet-btn');
+    if (walletBtn) {
+      walletBtn.addEventListener('click', () => {
+        const saved = walletBtn.dataset.saved === 'true';
+        walletBtn.dataset.saved = (!saved).toString();
+        walletBtn.textContent = saved ? 'Keep in wallet' : 'Saved in wallet';
+      });
+    }
+  </script>
+</body></html>

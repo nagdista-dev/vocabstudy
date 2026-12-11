@@ -47,8 +47,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 /* ── Less motion means no entrance at all ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .view-enter, .enter, .flash, .summary, .toast, .toast-stamp, .sheet, .index-dialog, .word-card-shell { animation: none !important; transition: none !important; }
-  .word-card[open]::backdrop, .index-dialog[open]::backdrop { animation: none !important; }
+  .view-enter, .enter, .flash, .summary, .toast, .toast-stamp, .sheet, .index-dialog { animation: none !important; transition: none !important; }
+  .index-dialog[open]::backdrop { animation: none !important; }
 }
 
 /* ── One stacking order ─────────────────────────────────────────── */

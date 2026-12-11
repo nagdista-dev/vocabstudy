@@ -75,12 +75,12 @@
         .then((ok) => {
           const here = VS.app && VS.app.current && VS.app.current();
           const onReading = here === "articles" || here === "article";
-          const busy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+          const busy = (VS.app && VS.app.current && VS.app.current() === "word") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
           if (!busy && (onReading || (ok && here === "library"))) VS.app.render();
           else if (busy && (onReading || (ok && here === "library")) && !deferredRender) {
             deferredRender = () => {
               const nowHere = VS.app && VS.app.current && VS.app.current();
-              const nowBusy = VS.$("#wordCard[open]") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+              const nowBusy = (VS.app && VS.app.current && VS.app.current() === "word") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
               if (!nowBusy && (nowHere === "articles" || nowHere === "article" || nowHere === "library")) {
                 document.removeEventListener("focusout", deferredRender);
                 deferredRender = null;

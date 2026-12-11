@@ -192,9 +192,9 @@
     if (!dlg.open) dlg.showModal();
     syncProfileExpanded(true);
   };
+  // Settings is a page now: the profile sheet opens over it and
+  // closes back to the place it was opened from.
   VS.actions["open-profile"] = () => {
-    const s = document.getElementById("settings");
-    if (s && s.open) s.close();
     VS.openProfile(!VS.profileSet());
   };
   VS.actions["profile-pick"] = (el) => {
@@ -209,7 +209,11 @@
   const closeProfile = () => {
     const dlg = document.getElementById("profile");
     if (dlg) dlg.close();
-    VS.app.render();                              // the AI tabs and buttons wake up with the choice
+    // On the settings page, redraw in place: a plain render would destroy
+    // the chip dlg.close() just returned focus to, dropping it to <body>.
+    // redrawSettings captures that focus first and restores its twin.
+    if (VS.app && VS.app.current && VS.app.current() === "settings" && VS.app.redrawSettings) VS.app.redrawSettings();
+    else VS.app.render();                              // the AI tabs and buttons wake up with the choice
   };
   VS.actions["profile-done"] = closeProfile;
   VS.actions["close-profile"] = () => { if (VS.profileSet()) closeProfile(); };
