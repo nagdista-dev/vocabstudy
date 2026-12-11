@@ -26,8 +26,10 @@ html.word-card-open body { overflow: hidden; }
 /* Only an open dialog is laid out: a bare .word-card rule would show the
    closed one, because it would beat the browser's dialog:not([open]). */
 .word-card[open] { display: flex; }
+/* The dialog itself is the programmatic landing spot on open: it wears
+   the ring inside its own edge so keyboard users can see where they are. */
 .word-card:focus,
-.word-card:focus-visible { outline: none; }
+.word-card:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
 .word-card::backdrop { background: rgb(10 14 25 / .5); }
 
 .word-card-shell {
@@ -254,7 +256,7 @@ html.word-card-open body { overflow: hidden; }
 }
 .word-card .word-hear .icon { width: 14px; height: 14px; }
 .word-card .word-hear:hover { background: none; color: var(--brand); }
-.word-card .word-hear.is-speaking { background: var(--brand-soft); color: var(--brand); border-radius: var(--r-sm); }
+.word-card .word-hear.is-speaking { background: var(--brand-fill); color: var(--on-brand); border-radius: var(--r-sm); }
 .word-card .word-ex-tools .more-ex .link-btn {
   min-height: var(--tap); padding: 0; color: var(--ink-3);
   font-size: var(--text-xs); font-weight: 600;

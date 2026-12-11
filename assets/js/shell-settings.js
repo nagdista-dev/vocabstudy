@@ -107,6 +107,7 @@
             <div><dt><kbd>H</kbd></dt><dd>A hint in recall</dd></div>
             <div><dt><kbd>U</kbd></dt><dd>Undo the last answer (cards, recall)</dd></div>
             <div><dt><kbd>/</kbd></dt><dd>Search words</dd></div>
+            <div><dt><kbd>n</kbd></dt><dd>New word (capture box)</dd></div>
           </dl>
         </details>
 

@@ -97,6 +97,10 @@ html, * { scrollbar-width: none; }
 }
 
 ::selection { background: var(--mark); color: var(--on-mark); }
+
+/* The caret is wordmark, not a by-product of text colour: at night the
+   capture field's gold-band text colour would vanish on its dark field. */
+input, textarea { caret-color: var(--caret); }
 /* Placeholders in the hint ink, never the browser grey (3.7:1 at night). */
 ::placeholder { color: var(--ink-3); opacity: 1; }
 

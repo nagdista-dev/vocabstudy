@@ -46,8 +46,8 @@ face for English words and a well-sized Arabic face for the Library card's
 5. Open source and readable: plain HTML, CSS and JavaScript anyone can learn from.
 
 ## Surfaces
-One home: **the library**. Add a word at the top, today's plan under it, then
-every word with filters. Activities (learn, recall, quiz, spell, match, use it,
+One home: **the library** — today's plan hero with the capture bar in its
+foot, then every word with filters. Activities (learn, recall, quiz, spell, match, use it,
 speak, Quick 5) open from there and come back to it. Words also arrive from
 outside: Share → VOLISH, the bookmarks-bar button, From text.
 

@@ -42,6 +42,34 @@
   --brand-fill: var(--brand);
   --brand-fill-hover: var(--brand-hover);
   --on-brand:   #ffffff;
+  --caret:        var(--brand-fill);   /* text caret: the accent fill by day, soft ink at night */
+
+  /* Logo primitives (brand identity): sampled exact from
+     assets/favicon.svg + icon-192.png — blue field, yellow dash, white
+     mark. The logo never recolours with accent or theme: these hexes
+     live in :root only and no accent/night block overrides them, so the
+     in-app mark always matches the favicon. */
+  --logo-blue:      #2b48d6;
+  --logo-yellow:    #ffe066;
+  --logo-white:     #ffffff;
+
+  /* The stage (home hero + first-run hero): PINNED logo blue in both
+     themes — the founder identity. The stage never follows the learner's
+     accent: personalization lives in content actions (buttons, chips,
+     rings on paper), the stage hue is the brand's. Yellow stays
+     memory-only here too: the due-count chip and the goal fill wear
+     --mark, nothing else on the panel does. */
+  --hero-bg:        var(--logo-blue);
+  --hero-ink:       var(--logo-white);
+  --hero-focus:     var(--hero-ink);
+  --hero-ink-2:     color-mix(in srgb, var(--hero-ink) 84%, transparent);
+  --hero-line:      color-mix(in srgb, var(--hero-ink) 58%, transparent);
+  --hero-track:     color-mix(in srgb, var(--hero-ink) 8%, transparent);
+  --hero-fill:      var(--mark);
+  --hero-btn-bg:    var(--logo-white);
+  --hero-btn-ink:   var(--logo-blue);
+  --hero-field-bg:  var(--surface);
+  --hero-edge:      color-mix(in srgb, var(--hero-ink) 58%, transparent);
 
   /* Highlighter — the signature: marks the word being learned, rewards */
   --mark:      #ffe066;
@@ -125,11 +153,13 @@
   --r-md: 8px;
   --r-lg: 12px;
   --r-add: 16px;          /* the raised Add tab: the one documented exception */
+  --r-hero: 20px;         /* the stage panels only (home + start heroes): the primary surface reads softer than every card inside it */
   --r-pill: 999px;
 
   /* Depth — two levels only */
   --shadow-1: 0 1px 2px rgb(20 27 45 / .06), 0 1px 1px rgb(20 27 45 / .04);
   --shadow-2: 0 10px 30px -12px rgb(20 27 45 / .25), 0 2px 6px rgb(20 27 45 / .06);
+  --shadow-tray: 0 1px 2px rgb(var(--shadow-rgb) / .03), 0 18px 40px -38px rgb(var(--shadow-rgb) / .4); /* the word tray's soft seat: a named exception to the two-level pair */
 
   /* Motion */
   --ease: cubic-bezier(.2, .7, .2, 1);
@@ -160,13 +190,15 @@
   /* The expanded sidebar (≥1200px, Phase 2): aliases over the surface
      ladder, so night follows for free. --rail-offset is the layout shift
      the rail causes; it stays 0 until the wide band, and splash/start
-     force it back to 0 in shell.css. */
+     force it back to 0 in shell.css. --rail-current is the pinned stage
+     (var(--hero-bg) = logo blue): current place shares the hero's material
+     in every accent, its foregrounds ride --hero-ink. */
   --rail-w: 240px;
   --rail-offset: 0px;
-  --rail-bg: var(--surface);
+  --rail-bg: var(--paper);
   --rail-line: var(--line);
   --rail-hover: var(--surface-2);
-  --rail-current: var(--brand-soft);
+  --rail-current: var(--hero-bg);
   /* Right-rail widths on two-column screens: :root defaults are today's
      values at every width; the ≥1200 overrides below retune them once the
      sidebar takes its 240px (main columns keep their measure). */
@@ -174,7 +206,7 @@
   --add-shelf-w: 380px;
   --wallet-rail-w: 340px;
   --print-side-w: 340px;
-  --tab-h: 65px;        /* the phone tab bar: 56px links + 12px padding + 1px line */
+  --tab-h: 69px;        /* the phone tab bar summed: 6px pad + 56px links + 6px pad + 1px line */
   --tab-clear: calc(var(--tab-h) + 29px);   /* page offset: the bar, the raised Add and 10px */
   --tap: 44px;             /* minimum touch target */
 
@@ -260,6 +292,14 @@
     --brand-fill: #3653de;
     --brand-fill-hover: #526be3;
     --on-brand:   #ffffff;
+    --caret:        var(--ink);
+
+    /* The stage at night: the same pinned logo blue and white ink (one
+       stage hex in both themes, logo parity). The hero key softens to the
+       night ink off-white (never pure white glare, never pale blue); the
+       capture field goes to the night paper it sits on. */
+    --hero-btn-bg:    var(--ink);
+    --hero-field-bg:  var(--paper);
 
     --mark:      #e0b84f;  /* clean gold, not mustard */
     --mark-soft: color-mix(in srgb, var(--mark) 20%, var(--surface));
@@ -321,7 +361,7 @@
      a half band under light letters would cut every word in two. */
   :root[data-theme="night"] .mark {
     background-image: linear-gradient(var(--mark), var(--mark));
-    color: var(--on-mark); border-radius: 3px;
+    color: var(--on-mark); border-radius: var(--r-xs);
     animation: none !important;   /* dark letters before the band is drawn would vanish on the dark page */
     background-size: 100% 100% !important;
   }

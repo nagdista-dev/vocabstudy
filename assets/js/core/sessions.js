@@ -30,7 +30,7 @@
   /* Every kv key a form draft can own (exact keys and prefixes alike):
      purgeAll() removes them all, so Start over leaves no draft behind. */
   const DRAFT_PREFIXES = ["pairDraft", "importAiDraft", "importTextDraft", "importTypeDraft",
-                          "wordEditDraft:", "wordAiDraft:", "shareSendDraft", "sharedReceiveDraft", "printOpts"];
+                          "wordEditDraft:", "wordAiDraft:", "shareSendDraft", "sharedReceiveDraft", "printOpts", "quickCapture"];
   const isPlain = (v) => !!v && typeof v === "object" && !Array.isArray(v);
   const clone = (v) => {
     if (v === undefined) return undefined;

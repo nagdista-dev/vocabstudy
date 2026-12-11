@@ -7,7 +7,9 @@
      2. Learn new words  the next words you added (Settings → New words per day)
      3. Practise today's words — Quiz, Spell, Match (and Speak when it's on)
 
-     VS.today.strip()  → the card's markup (plan data stays module-private)
+     VS.today.strip(foot)  → the card's markup (plan data stays module-private);
+                             foot is optional markup for the hero's foot
+                             (the library's capture bar, views/library.js)
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -24,7 +26,8 @@
   /* Each step knows whether it's done, open, or still waiting. */
   function plan() {
     const t = VS.store.totals();
-    const newLeft = VS.store.newWords().length;
+    const news = VS.store.newWords();   // sorted once here; slip() reuses its head
+    const newLeft = news.length;
     const remaining = VS.newLeftToday();      // today's allowance, not a per-session batch
     const learnDone = remaining === 0 || (newLeft === 0 && t.newToday > 0);
     const steps = [
@@ -42,7 +45,9 @@
       done: t.learnedToday.length > 0 && VS.store.doneToday(mode), open: t.learnedToday.length > 0, count: 0,
     }));
     return { t, steps, next: steps.find((s) => s.open && !s.done),
-             learned: t.learnedToday.length, newLeft };
+             learned: t.learnedToday.length, newLeft,
+             firstNew: news[0] || null,
+             firstDue: t.due > 0 ? (VS.store.dueWords()[0] || null) : null };
   }
 
   /* One sentence for the next step — the thing to do now. */
@@ -50,37 +55,37 @@
     const n = p.next;
     if (!n) {
       if (!p.t.started && !p.newLeft) return {
-        markup: html`Add the words you want to remember.`,
-        line: "Type one above — the app does the rest.",
+        markup: html`<span class="hl-phrase">Add the words</span> <span class="hl-phrase">you want</span> <span class="hl-phrase">to remember.</span>`,
+        line: "Type a word below and save it for later.",
       };
       const next = VS.store.nextReview();
       if (next) return {
-        markup: html`You're done for today.`,
+        markup: html`<span class="hl-phrase">You're done</span> <span class="hl-phrase">for today.</span>`,
         line: "Next recall: " + VS.plural(next.count, "word") + " " + VS.ui.whenText(next.date) + ".",
       };
       // New words left, but today's allowance is used: say so instead of asking for more words.
       if (p.newLeft) return {
-        markup: html`You're done for today.`,
+        markup: html`<span class="hl-phrase">You're done</span> <span class="hl-phrase">for today.</span>`,
         line: "That's your " + VS.plural(VS.newPerDay(), "new word") + " for today. More tomorrow.",
       };
-      return { markup: html`You're done for today.`, line: "Add more words to keep learning." };
+      return { markup: html`<span class="hl-phrase">You're done</span> <span class="hl-phrase">for today.</span>`, line: "Add more words to keep learning." };
     }
     if (n.key === "recall") return {
-      markup: html`<mark class="mark">${VS.plural(n.count, "word")}</mark> to recall.`,
-      line: "Bring each one back from memory before it fades.",
+      markup: html`<span class="hl-phrase">You have</span> <span class="hl-phrase"><mark class="mark">${VS.plural(n.count, "word")}</mark></span> <span class="hl-phrase">to recall.</span>`,
+      line: "Try to remember each one before you see the answer.",
     };
     // The very first word: name it, and say how long it takes.
     if (n.key === "learn" && !p.t.started && VS.allWords().length === 1) return {
-      markup: html`<mark class="mark">${VS.allWords()[0].word}</mark> is in.`,
+      markup: html`<mark class="mark">${VS.allWords()[0].word}</mark> <span class="hl-phrase">is ready</span> <span class="hl-phrase">to learn.</span>`,
       line: "Learn it now — it takes about a minute.",
       cta: "Learn it now",
     };
     if (n.key === "learn") return {
-      markup: html`<mark class="mark">${VS.plural(n.count, "new word")}</mark> to learn.`,
+      markup: html`<span class="hl-phrase">You have</span> <span class="hl-phrase"><mark class="mark">${VS.plural(n.count, "new word")}</mark></span> <span class="hl-phrase">to learn.</span>`,
       line: "Meet each one once: meaning, example and sound.",
     };
     return {
-      markup: html`Make today's words stick.`,
+      markup: html`<span class="hl-phrase">Now practise</span> <span class="hl-phrase">today's words.</span>`,
       line: "Practise the " + VS.plural(p.learned, "word") + " you learned today, a few different ways.",
     };
   }
@@ -160,7 +165,7 @@
     return html`
       <div class="today-tomorrow ${offer ? "" : "is-quiet"}">
         <p>${n
-          ? html`Tomorrow: <b>${VS.plural(n, "word")}</b> to recall · about ${min} min.`
+          ? html`Tomorrow you will recall <b>${VS.plural(n, "word")}</b> — about ${VS.plural(min, "minute")}.`
           : html`Nothing due tomorrow — a good day to add new words.`}</p>
         ${offer ? html`
           <div class="today-remind-row">
@@ -287,7 +292,20 @@
     VS.app.render();
   };
 
-  function strip() {
+  /* The next word itself, on a straight index slip under the CTA: when
+     the next step is Recall or Learn, the first word of that very queue
+     shows — plan() already sorted both queues, so the heads ride along
+     (firstDue oldest-due-first, firstNew head of Learn). Real content is
+     the imagery; English only, like the rest of the hero. */
+  function slip(p) {
+    if (!p.next || (p.next.key !== "recall" && p.next.key !== "learn")) return "";
+    const w = p.next.key === "recall" ? p.firstDue : p.firstNew;
+    if (!w || !w.word) return "";
+    const sense = VS.ui.senseOf(w);
+    return html`<p class="today-slip"><span class="today-slip-kind">${p.next.key === "recall" ? "Due today" : "Ready to learn"}</span> <b lang="en">${VS.cap(w.word)}</b>${sense ? html`<span class="today-slip-sense">${sense}</span>` : ""}</p>`;
+  }
+
+  function strip(foot) {
     const p = plan();
     const h = headline(p);
     const streak = p.t.streak || 0;
@@ -322,11 +340,8 @@
           <h1 id="today-title" tabindex="-1">${h.markup}</h1>
           <p class="today-line">${h.line}</p>
         </div>
-        ${p.next ? html`<a class="today-cta" href="${p.next.href}">
-          <span>${cta}</span><span class="today-cta-ico">${icon("arrow-right", "icon-sm")}</span>
-        </a>` : ""}
-        ${shortcuts(p)}
-        ${tomorrow(p)}
+        ${p.next ? html`<div class="today-action"><a class="today-cta" href="${p.next.href}"><span>${cta}</span><span class="today-cta-ico">${icon("arrow-right", "icon-sm")}</span></a>${slip(p)}</div>` : ""}
+        <div class="today-tail">${shortcuts(p)}${tomorrow(p)}${foot || ""}</div>
       </section>`;
   }
 

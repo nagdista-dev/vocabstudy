@@ -65,10 +65,10 @@
     const practice = [
       { id: "cards", label: "Cards", detail: `Flip, then recall · ${scopeNote}`, icon: "cards", href: `#/${practiceScope}/cards`, on: on.cards, rail: "practice", keywords: "cards flashcards flip recall practise practice review بطاقات" },
       { id: "quiz", label: "Quiz", detail: `Pick the right answer · ${scopeNote}`, icon: "quiz", href: `#/${practiceScope}/quiz`, on: on.quiz, rail: "practice", keywords: "quiz test multiple choice questions practise practice اختبار" },
-      { id: "spell", label: "Spelling", detail: `Hear it, then type it · ${scopeNote}`, icon: "spell", href: `#/${practiceScope}/spell`, on: on.spell, rail: "practice", keywords: "spell spelling type hear dictation practise practice تهجئة إملاء" },
-      { id: "match", label: "Matching", detail: `Pair the words · ${scopeNote}`, icon: "match", href: `#/${practiceScope}/match`, on: on.match, rail: "practice", keywords: "match matching pairs game practise practice مطابقة" },
+      { id: "spell", label: "Spell", detail: `Hear it, then type it · ${scopeNote}`, icon: "spell", href: `#/${practiceScope}/spell`, on: on.spell, rail: "practice", keywords: "spell spelling type hear dictation practise practice تهجئة إملاء" },
+      { id: "match", label: "Match", detail: `Pair the words · ${scopeNote}`, icon: "match", href: `#/${practiceScope}/match`, on: on.match, rail: "practice", keywords: "match matching pairs game practise practice مطابقة" },
       { id: "write", label: "Use it", detail: `Write your own sentence · ${scopeNote}`, icon: "pen", href: `#/${practiceScope}/write`, on: on.write, rail: "practice", keywords: "use it write sentence grammar practise practice جملة كتابة" },
-      { id: "speak", label: "Speaking", detail: `Say it out loud · ${scopeNote}`, icon: "mic", href: `#/${practiceScope}/speak`, on: on.speak, rail: "practice", keywords: "speak speaking pronunciation microphone say aloud practise practice نطق تحدث" },
+      { id: "speak", label: "Speak", detail: `Say it out loud · ${scopeNote}`, icon: "mic", href: `#/${practiceScope}/speak`, on: on.speak, rail: "practice", keywords: "speak speaking pronunciation microphone say aloud practise practice نطق تحدث" },
     ].filter((link) =>
       (link.id !== "match" || practiceCount > 1) &&
       (link.id !== "speak" || VS.todaySteps().includes("speak")));
@@ -77,9 +77,9 @@
         id: "study", title: "Study",
         links: [
           { id: "library", label: "Library", detail: "Your plan, and every word", icon: "book", href: lastHref("library", "#/"), on: on.library, rail: "study", keywords: "library words home today plan start dashboard مكتبة اليوم" },
-          { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due — type the English from its meaning` : "Nothing due — come back tomorrow", icon: "review", href: "#/recall", on: on.recall, count: t.due, rail: "study", keywords: "recall review due spaced repetition revision مراجعة تذكر" },
-          { id: "quick", label: "5-minute review", detail: quickN ? `Your ${VS.plural(quickN, "most important word")}, in five minutes` : "Words that matter most, in five minutes", icon: "bolt", href: "#/quick", on: on.quick, rail: "study", keywords: "quick 5 five minute short review bolt مراجعة سريعة" },
-          { id: "learn", label: "Learn new words", detail: newCount ? `Meet, then check · ${VS.plural(learnCount, "word")} ready today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards-new", href: "#/new/cards", on: on.learn, rail: "study", keywords: "learn new words cards study flashcard تعلم كلمات جديدة" },
+          { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due — type the English from its meaning` : "Nothing due — come back tomorrow", railDetail: t.due ? "" : "Nothing due", icon: "review", href: "#/recall", on: on.recall, count: t.due, rail: "study", keywords: "recall review due spaced repetition revision مراجعة تذكر" },
+          { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready today — meet each word, then check yourself.` : t.words ? "Nothing new today" : "Add a word first", railDetail: newCount ? `${learnCount} ready today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards-new", href: "#/new/cards", on: on.learn, rail: "study", keywords: "learn new words cards study flashcard تعلم كلمات جديدة" },
+          { id: "quick", label: "5-minute review", detail: quickN ? `Your ${VS.plural(quickN, "most important word")}, in five minutes` : "Words that matter most, in five minutes", railDetail: quickN ? `${quickN} in 5 min` : "", icon: "bolt", href: "#/quick", on: on.quick, rail: "study", keywords: "quick 5 five minute short review bolt مراجعة سريعة" },
           { id: "articles", label: "Articles", detail: articles ? `${articles} articles, by topic` : "Real articles, by topic", icon: "read", href: lastHref("articles", "#/articles"), on: on.articles, rail: "explore", keywords: "articles read reading library texts مقالات قراءة" },
           { id: "progress", label: "Progress", detail: "Your week, charts and memory boxes", icon: "chart", href: lastHref("progress", "#/progress"), on: on.progress, rail: "progress", keywords: "progress charts memory boxes streak statistics week weekly report saturday friday تقدم إحصائيات أسبوع تقرير" },
         ],
@@ -92,7 +92,7 @@
         id: "library", title: "Keep",
         links: [
           { id: "add", label: "Add words", detail: "Type a word, or bring a list", icon: "plus", href: "#/add", on: on.add, rail: "keep", keywords: "keep add import paste upload file csv tsv excel إضافة كلمات" },
-          { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} kept from examples` : "Words saved from examples", icon: "wallet", href: lastHref("wallet", "#/wallet"), on: on.wallet, count: kept, rail: "keep", keywords: "wallet saved keep examples محفظة" },
+          { id: "wallet", label: "Wallet", detail: kept ? `${VS.plural(kept, "word")} saved for later` : "Words you saved for later", icon: "wallet", href: lastHref("wallet", "#/wallet"), on: on.wallet, count: kept, rail: "keep", keywords: "wallet saved keep examples محفظة" },
           { id: "pairs", label: "Words you mix up", detail: pairsKept ? `${VS.plural(pairsKept, "pair")} saved with the difference` : "The difference, kept where you can find it", icon: "swap", href: "#/pairs", on: on.pairs, count: pairsKept, rail: "keep", keywords: "confusing pairs words you mix up difference compare affect effect فرق كلمتين تلخبط بينهم تشابه مقارنة" },
           { id: "print", label: "Print & PDF", detail: "A worksheet, test or list", icon: "print", href: "#/print/pick", on: on.print, keywords: "print pdf worksheet test list paper طباعة" },
           { id: "share", label: "Share words", detail: "Send a list to a friend", icon: "share", href: "#/share", on: on.share, keywords: "share send link qr csv message friend مشاركة" },

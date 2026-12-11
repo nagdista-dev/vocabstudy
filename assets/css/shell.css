@@ -58,7 +58,7 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 }
 .boot-tick i {
   display: block; width: 11px; height: 11px; border-radius: var(--r-pill);
-  background: var(--brand-fill);
+  background: var(--logo-blue);
 }
 .boot-tick em {
   font-style: normal; font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; color: var(--ink-3);
@@ -72,7 +72,7 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 .boot-status { margin-top: var(--s-5); color: var(--ink-2); font-size: var(--text-md); }
 .boot-dots { display: inline-flex; gap: 4px; margin-inline-start: 3px; vertical-align: baseline; }
 .boot-dots i {
-  width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--brand-fill);
+  width: 5px; height: 5px; border-radius: var(--r-pill); background: var(--logo-blue);
   animation: boot-dot 1200ms var(--ease) infinite; animation-delay: calc(var(--i, 0) * 160ms);
 }
 .boot-progress {
@@ -82,11 +82,11 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 }
 .boot-progress::-webkit-progress-bar { background: transparent; }
 .boot-progress::-webkit-progress-value {
-  background: var(--brand-fill); border-radius: var(--r-pill);
+  background: var(--logo-blue); border-radius: var(--r-pill);
   inline-size: 38%; animation: boot-slide 1400ms linear infinite;
 }
 .boot-progress::-moz-progress-bar {
-  background: var(--brand-fill); border-radius: var(--r-pill);
+  background: var(--logo-blue); border-radius: var(--r-pill);
   animation: boot-slide 1400ms linear infinite;
 }
 .activity {
@@ -166,7 +166,13 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   /* Single-line wordmark: lh 1.1 documented, ls 0. */
   line-height: 1.1; letter-spacing: 0;
   color: var(--ink); text-decoration: none; white-space: nowrap;
+  /* Hover/focus affordance with a compensating negative margin, so the
+     mark's optical position (incl. the ≥1200 rail anchor) never drifts. */
+  padding-inline: var(--s-2); margin-inline-start: calc(-1 * var(--s-2));
+  border-radius: var(--r-md);
 }
+@media (hover: hover) { .brand:hover { background: var(--surface-2); } }
+.brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .brand-mark { width: 30px; height: 30px; flex: none; }
 /* The country stamp: the Arabic the learner chose, beside the wordmark —
    a small tag in the same paper-and-highlighter language as the start
@@ -230,7 +236,8 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   transition: background var(--fast), color var(--fast);
 }
 .bar-link:hover { background: var(--surface-2); color: var(--ink); }
-.bar-link[aria-current="page"] { color: var(--brand); background: var(--brand-soft); }
+.bar-link[aria-current="page"] { color: var(--logo-white); background: var(--logo-blue); }
+.bar-link[aria-current="page"]:hover { background: var(--logo-blue); color: var(--logo-white); }
 .bar-ico { position: relative; display: inline-grid; }
 /* Every count in the bars is one badge: the highlighter yellow, dark bold
    figures — Recall's due words and the Wallet's saved words alike. */
@@ -264,7 +271,9 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   }
   .tab-link .icon { width: 22px; height: 22px; }
   .tab-link[aria-current="page"] { color: var(--brand); }
-  .tab-link[aria-current="page"] .tab-ico { background: var(--brand-soft); }
+  /* Current place is the pinned stage fill, not a tint whisper: the
+     icon tile reverses into logo blue with its white glyph. */
+  .tab-link[aria-current="page"] .tab-ico { background: var(--hero-bg); color: var(--hero-ink); }
   .tab-ico { position: relative; display: grid; place-items: center; width: 48px; height: 28px; border-radius: var(--r-md); }
   .tab-ico .count {
     position: absolute; z-index: var(--z-base);
@@ -287,14 +296,14 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   .tab-add[aria-current="page"] { color: var(--brand); }
   .tab-add[aria-current="page"] .tab-ico {
     background: var(--brand-fill);
-    box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--brand-soft), 0 12px 22px -14px rgb(var(--shadow-rgb) / .65);
+    box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--logo-yellow), 0 12px 22px -14px rgb(var(--shadow-rgb) / .65);
   }
   /* A pointer gets a quiet pill on the four places; the action only lifts. */
   @media (hover: hover) {
     .tab-link:not(.tab-add):hover { color: var(--ink-2); }
     .tab-link:not(.tab-add):hover .tab-ico { background: var(--surface-2); }
     .tab-link[aria-current="page"]:not(.tab-add):hover { color: var(--brand); }
-    .tab-link[aria-current="page"]:not(.tab-add):hover .tab-ico { background: var(--brand-soft); }
+    .tab-link[aria-current="page"]:not(.tab-add):hover .tab-ico { background: var(--hero-bg); color: var(--hero-ink); }
     .tab-add:hover { color: var(--ink-2); }
     .tab-add:hover .tab-ico { transform: translateY(-1px); }
   }
@@ -311,16 +320,15 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
    and styling land with the ≥1200 rules below in this file. */
 .app-rail { display: none; }
 .rail-nav { display: contents; }
-.rail-group { margin-bottom: var(--s-4); }
+.rail-group { margin-bottom: var(--s-5); }
 .rail-group-head {
-  display: flex; align-items: center; padding-bottom: var(--s-2);
-  border-bottom: 1px solid var(--rail-line);
+  display: flex; align-items: center; margin-bottom: var(--s-2);
 }
-.rail-group-head h3 {
+.rail-group-title {
   margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
-  letter-spacing: .06em; line-height: 1.30; text-transform: uppercase;
+  line-height: 1.30;
 }
-.rail-links { display: grid; gap: 1px; padding-top: var(--s-2); }
+.rail-links { display: grid; gap: 1px; padding-top: 0; }
 .rail-link {
   display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center;
   gap: var(--s-3); width: 100%; min-height: var(--tap); padding: 6px var(--s-2);
@@ -334,16 +342,34 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 .rail-link-label { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
 /* Study/Practice detail lines in the rail: the Menu dialog's metrics, one
    calm step below the label (menu.css .index-link-detail). */
-.rail-detail { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.35; overflow-wrap: anywhere; }
-.rail-link[aria-current="page"] .rail-link-label { color: var(--brand); }
-.rail-link[aria-current="page"] .index-link-ico { color: var(--brand); }
-.rail-foot { margin-top: auto; padding-top: var(--s-2); border-top: 1px solid var(--rail-line); }
+.rail-detail { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.35; overflow-wrap: anywhere; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.rail-link[aria-current="page"] .rail-link-label { color: var(--hero-ink); }
+.rail-link[aria-current="page"] .index-link-ico { color: var(--hero-ink); }
+/* The detail line on the solid current row: near-label ink, a step quieter.
+   94% is the lowest mix that still passes AA (≥4.5:1) on the pinned stage
+   fill in both themes. */
+.rail-link[aria-current="page"] .rail-detail {
+  color: color-mix(in srgb, var(--hero-ink) 94%, transparent);
+}
+.rail-link[aria-current="page"]:hover { background: var(--hero-bg); }
+.rail-link[aria-current="page"]:hover .index-link-ico { color: var(--hero-ink); }
+.rail-link:focus-visible { outline-offset: -2px; }
+/* One rail icon rule: 20px fills the grid column exactly, ink-2 at rest. */
+.app-rail .index-link-ico { width: 20px; color: var(--ink-2); }
+.app-rail .index-link-ico .icon { width: 20px; height: 20px; stroke-width: 2.25; }
+.rail-link:hover .index-link-ico { color: var(--ink); }
+.rail-foot {
+  display: grid; gap: var(--s-1); margin-top: auto;
+  padding-top: var(--s-2); border-top: 1px solid var(--rail-line);
+}
+.rail-foot .rail-group { margin-bottom: 0; }
+.rail-foot .rail-links { padding-top: 0; }
 
 /* ── The sidebar band (≥1200px) ────────────────────────────────────
-   The rail sits below the app bar (the brand never moves); the layout
+   The rail sits below the app bar; the brand anchors over the rail's
+   icon column inside the bar (two-anchor frame below). The layout
    offset rides on main#view so every screen inside it (.page, .activity,
-   .reading, .print-page) centres in the remaining column, and the bar's
-   inner frame shifts by the same offset to align with the page frame.
+   .reading, .print-page) centres in the remaining column.
    Splash and first-run hide the rail and force the offset back to 0. */
 @media (min-width: 1200px) {
   .app-rail {
@@ -356,13 +382,13 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
     display: flex; flex-direction: column; height: 100%;
     overflow-y: auto; overscroll-behavior: contain;
     padding: var(--s-4) var(--s-3) var(--s-5);
-    /* Scroll-into-view must clear the sticky Settings foot (measured
-       53px: --tap link + --s-2 top padding + 1px rule) plus this nav's
-       bottom padding (--s-5) and the focus ring's outset (--s-2), so a
-       keyboard-focused row never lands under the foot (WCAG 2.4.11).
-       Block-start only guards the ring at the scrollport top — the rail
-       has no sticky head to hide under at the top. */
-    scroll-padding-block-end: calc(var(--tap) + var(--s-2) + 1px + var(--s-5) + var(--s-2));
+    /* Scroll-into-view must clear the sticky foot cluster (measured
+       149px: 1px rule + --s-2 top padding + 3×--tap rows + 2×--s-1 gaps)
+       plus this nav's bottom padding (--s-5) and the focus ring's
+       outset (--s-2), so a keyboard-focused row never lands under the
+       foot (WCAG 2.4.11). Block-start only guards the ring at the
+       scrollport top — the rail has no sticky head to hide under. */
+    scroll-padding-block-end: calc(1px + var(--s-2) + (var(--tap) * 3) + (var(--s-1) * 2) + var(--s-5) + var(--s-2));
     scroll-padding-block-start: var(--s-2);
   }
   /* Settings pinned: margin-top:auto grounds it on a tall screen, and
@@ -370,10 +396,18 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
      the rail itself overflows a short viewport. */
   .rail-foot { position: sticky; bottom: 0; background: var(--rail-bg); }
   main#view { padding-inline-start: var(--rail-offset); }
-  /* The bar frame centres in the remaining column with the same maths as
-     .page (content-max centred beside the rail), so bar and page share
-     one left edge at every wide width — not just above 1360px. */
-  .app-bar-inner { margin-inline-start: calc(var(--rail-offset) + max(0px, (100vw - var(--rail-offset) - var(--content-max)) / 2)); }
+  /* Two anchors: the brand sits over the rail's icon column (x = nav
+     padding + link padding = 20px, every ≥1200 width), while Menu keeps
+     the content column's right edge via the same slack maths the Menu
+     dialog uses — dialog, trigger and page text share one right edge. */
+  .app-bar-inner {
+    max-width: none; margin-inline: 0;
+    padding-inline-start: calc(var(--s-3) + var(--s-2));
+    padding-inline-end: var(--gutter);
+  }
+  .bar-actions {
+    margin-inline-end: max(0px, calc((100vw - var(--rail-offset) - var(--content-max)) / 2));
+  }
 }
 body.splashing .app-rail,
 body[data-mode="start"] .app-rail { display: none; }
@@ -394,7 +428,7 @@ body[data-mode="start"] .app-rail { display: none; }
   transition: background var(--fast), color var(--fast);
 }
 .bar-shortcut:hover { background: var(--surface-2); color: var(--ink); }
-.bar-shortcut[aria-expanded="true"] { background: var(--brand-soft); color: var(--brand); }
+.bar-shortcut[aria-expanded="true"] { background: transparent; box-shadow: inset 0 0 0 1px var(--brand); color: var(--brand); }
 @media (min-width: 600px) and (max-width: 1023px) {
   .bar-shortcut { display: inline-flex; }
 }
@@ -424,7 +458,7 @@ body[data-mode="start"] .app-rail { display: none; }
 .bar-index > .icon { color: var(--ink-3); }
 .bar-index:hover { background: var(--surface-2); color: var(--ink); }
 .bar-index:hover > .icon { color: var(--ink); }
-.bar-index[aria-expanded="true"] { background: var(--brand-soft); color: var(--brand); }
+.bar-index[aria-expanded="true"] { background: transparent; box-shadow: inset 0 0 0 1px var(--brand); color: var(--brand); }
 .bar-index[aria-expanded="true"] > .icon { color: var(--brand); }
 .bar-index-dot {
   position: absolute; top: 9px; inset-inline-end: 9px;

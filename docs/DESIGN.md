@@ -34,6 +34,20 @@ Everything serves long, focused sessions:
   their surfaces. The picker is a 3×3 grid at ≥600px; on a phone it is two
   columns.
 - **Green / red only for right / wrong.** Never decoration.
+- **One pinned stage, then scarcity.** The home hero and the first-run
+  hero are the same logo-blue stage (`--hero-bg` = `--logo-blue`, sampled
+  from the favicon) in both themes — the founder identity (blue field,
+  yellow dash), never recoloured by the chosen accent or theme.
+  Personalization lives in content actions. **VOLISH blue is `#2b48d6`
+  solid or it is not blue at all — no pale blue fill ever appears on a
+  VOLISH screen: blue is a solid field, a line, or text, and light blue
+  is simply not our colour.** Selected/current is that same solid
+  reversal everywhere (rail, tabs, top bar, Menu dialog, chips,
+  segmented controls — logo blue with white text); large form cards
+  (Start levels) are the documented exception: paper fill with a 2px
+  logo-blue edge and check. Speak buttons and counts are neutral; yellow
+  stays memory only (due count, goal fill, New/Learning row bands, the
+  typed word). Scarcity is what makes the spend read.
 - **Motion answers the learner** and finishes in under a second. Nothing loops —
   except the mic while it is listening (Speak), which is a live status.
 - **Local first.** Fonts ship with the app (`assets/fonts`, `tools/vendor.py`);
@@ -49,9 +63,10 @@ Everything serves long, focused sessions:
 | `--ink` / `--ink-2` / `--ink-3` | `#141b2d` / `#465066` / `#56617a` | text, secondary, hints |
 | `--brand` | `#2b48d6` | actions as text/links/rings (night: a muted slate tint, `#a1aace`) |
 | `--brand-fill` / `-hover` | `var(--brand)` / `var(--brand-hover)` | the saturated button/fill form of the action blue (night: `#3653de` / `#526be3`, white label); every accent defines its own pair at night |
+| `--logo-blue` / `--logo-yellow` / `--logo-white` | `#2b48d6` / `#ffe066` / `#ffffff` | logo primitives sampled from `favicon.svg` + `icon-192.png` — never accent/theme-overridden (in `:root` only); the stage, brand mark and boot mark pin to these so the in-app logo always matches the favicon |
 | `--on-bad` | `#ffffff` | label on a solid `--bad` fill (night: dark maroon on the salmon) |
 | accent sets | teal `#0a6f6a`, sky `#0e6688`, violet `#6a3fc4`, plum `#8a2f6b`, rose `#b8325f`, cocoa `#7a4a2b`, amber `#8a5600`, graphite `#3d4452` | optional action colours; each brings its own hover and soft tint |
-| `--mark` | `#ffe066` | the highlighter: **memory only** — the word being learned and the count that is due |
+| `--mark` | `#ffe066` | the highlighter: **memory only** — the word being learned, the count that is due, and New/Learning word-row bands |
 | `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
@@ -63,7 +78,9 @@ Everything serves long, focused sessions:
 | `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
 | `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
 | `--rail-w` / `--rail-offset` | `240px` / `0px` (→ `240px` at ≥1200px) | the ≥1200 sidebar's width and the layout shift it causes on `#view` and the app-bar frame; splash/start force the offset back to 0 |
-| `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--surface)` / `var(--line)` / `var(--surface-2)` / `var(--brand-soft)` | sidebar aliases over the surface ladder — night follows free |
+| `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--paper)` / `var(--line)` / `var(--surface-2)` / `var(--hero-bg)` | the rail is the page's own paper field (bar + rail one L-shaped surface in both themes); current is the pinned stage fill (logo blue), its label/detail in `--hero-ink` (detail at 94%) |
+| `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-fill` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--mark)` / `var(--hero-ink)` | the pinned stage (home + first-run heroes): stage, text, quiet text, rules, tracks, the goal fill and the on-stage focus ring — identical in both themes |
+| `--hero-btn-bg` / `--hero-btn-ink` / `--hero-field-bg` / `--hero-edge` | `var(--logo-white)` / `var(--logo-blue)` / `var(--surface)` / white at 58% | the stage's inverted key (white fill, logo-blue ink), the capture field slip and the stage edge — night: key fill softens to `--ink`, field on `--paper` |
 | `--home-rail-w` / `--add-shelf-w` / `--wallet-rail-w` / `--print-side-w` | `320px` / `380px` / `340px` / `340px` (≥1200px: `272px` / `300px` / `280px` / `280px`) | right-rail widths on two-column screens; defaults are today's values at every width, retuned only in the sidebar band |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
 | `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | The Library card's "In Arabic" field and the learner's own Arabic runs (notes, typed Arabic); Atkinson after Plex covers Latin strays inside Arabic runs |
@@ -116,6 +133,9 @@ tracks and the highlighter's own corners; **6px** (`--r-sm`) for
 tags, counts, badges and chips; **8px** (`--r-md`) for controls: buttons,
 fields, segmented controls, speaker squares, tab highlights, the toast;
 **12px** (`--r-lg`) for surfaces: cards, sheets, dialogs, the wallet pocket.
+`--r-hero` **20px** is the stage panels' alone (home + first-run heroes) —
+it never leaks to cards or tiles inside them. Tiles echo the logo (square,
+corner ⅙–⅓ of size: icon tiles, the country stamp, the Add tile);
 `--r-pill` is only for true circles — the microphone, accent swatches and
 rings. Nothing that carries text is a pill; the Add action is a 16px rounded
 square (`--r-add`, the one documented exception). The desk is paper and
@@ -133,7 +153,7 @@ header buttons at ≤599px (`views/word-image.css`, 32px — a Phase 3 file
 under the gate ratchet). Footer links take the full 44px floor at every
 width.
 
-**Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border); never a soft shadow alone. The only remaining 2px outline in the app CSS is the forced-colours exception: the system `Highlight` ring in `start.css`'s `@media (forced-colors: active)` block, where Windows supplies the colour and a 2px system outline is the sanctioned marker.
+**Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border); never a soft shadow alone. The one exception: on the logo-blue stage the ring is `--hero-focus` (stage white) — the `--brand` ring on the blue panel measures 1.00:1 in the light theme, invisible; the capture field inside the hero gets the two-tone form (logo-blue border on the field + stage-white outline on the panel). The only remaining 2px outline in the app CSS is the forced-colours exception: the system `Highlight` ring in `start.css`'s `@media (forced-colors: active)` block, where Windows supplies the colour and a 2px system outline is the sanctioned marker.
 
 **Buttons — four kinds and one icon button:**
 
@@ -145,16 +165,16 @@ width.
 | Danger | `.btn-danger` (cannot undo) / `.btn-danger-quiet` (a door to it) | loss |
 | Icon | `.icon-btn` | one size, `--tap` square, always with `aria-label` |
 
-`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's single tonal-surface Practise action, play icon untiled; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `menu.css`, `forms.css`, `word-bits.css`, `ai-bits.css`, `desktop.css`) — a component another screen uses (`.page-head`, `.chip`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout.
+`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's neutral outlined Practise action, play icon in identity blue untiled; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `menu.css`, `forms.css`, `word-bits.css`, `ai-bits.css`, `desktop.css`) — a component another screen uses (`.page-head`, `.chip`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout.
 **Choice cards** (`.choice`, `.sense-opt`, `.ar-pick-opt`) are rows you pick
-one of — one border, brand on hover, brand-soft when chosen.
+one of — one border, brand on hover, paper fill with the brand border when chosen.
 
 **Status:** one treatment at every width — a dot beside the word and
 "New / Learning / Mastered" leading its meta line. No status pill.
 
 **Yellow means memory.** The highlighter marks the word being learned, the
 due count, and what belongs to the learner's own memory: "Where you met it",
-their note's bulb, the ruler's reached days, a "Learning" status, words
+their note's bulb, the ruler's reached days, New/Learning word-row bands and their status words, words
 they keep from a text, and the sentence kept in the wallet. Everything the
 *app* says — questions, warnings (the
 Arabic-keyboard line), hints, flags, the week's note, "saved but not checked"
@@ -263,16 +283,23 @@ brand, opens in a new tab, and its link carries only utm source tags. Never
 in an activity, never a popup.
 ## The signature
 
-Home opens with one index card, never a dark block. Its tint follows the
-chosen action accent (`--brand-soft`), so the hero belongs to the same ink as
-every button: the next action in a sentence, the count in a solid highlighter
-chip ("**9 words** to recall."), one primary CTA — solid brand with a white
-label — and the practice chips as white cards. The daily goal counts answers
-plus new words met today; its visible label is the number against the target
+Home opens with one pinned logo-blue stage — the index card, inked blue.
+It is identical in both themes and independent of the chosen accent, so
+the accent is spent only where it selects or acts: the next action in a
+complete sentence ("You have **9 words** to recall." — breaks authored
+between phrase segments, never an orphan word), one inverted white CTA
+in logo blue with the first word of its queue itself on a straight cream
+index slip stacked beneath it in the same action column, the practice
+shortcuts as quiet wrapping text links in the tail below. The two-column
+composition (copy | action) holds from 1024px; below that the action
+stacks under the copy at a capped measure. The daily goal counts answers
+plus new words met today; its fill is the highlighter, and its visible
+label is the number against the target
 (the unit lives in the track's aria-label: "answers and new words met today").
-Under it, a slim capture bar:
-type a word and a highlighter band draws under exactly what you typed (its
-width is measured in `views/library.js`) — you are marking the word to keep.
+In the tail sits the capture bar: type a word there and a
+highlighter band draws under exactly what you typed (its
+width is measured in `views/library.js`) — you are marking the word to keep,
+inside the same panel that told you what to do next.
 
 `.mark` draws the same highlighter band behind a word. It appears on every new word
 (cards, recall, quiz feedback) and draws itself in (`motion.css → mark-draw`).
@@ -301,12 +328,23 @@ width is measured in `views/library.js`) — you are marking the word to keep.
   and as a floating panel under the bar above it — beside the sidebar at
   ≥1200px, its right edge aligned inside the remaining column — with a
   light blur on the page behind. Every other screen lives in the Menu.
-- **One home: the Library** (#/). The plan hero, the wallet capture box
-  (labelled "Save to wallet" — it parks words for later, unlike the Add page
-  which starts the lesson), the reading row, then the whole library below:
-  title, search, status chips, filters, the list. Old `#/words` links land
-  here with their filters in the address, and a filtered deep link scrolls
-  straight to the list.
+- **One home: the Library** (#/). Today's plan hero with the wallet
+  capture bar in its foot (labelled "Save to wallet" — it parks words for
+  later, unlike the Add page which starts the lesson), then the whole
+  library: title, search, status chips, filters, the list. The utility
+  rows (Articles, community, backup) sit between the hero and the list
+  on wide screens; at ≤1023px the order is hero, the week's report when
+  ready, the words, then those utility rows — moved in the DOM itself
+  (matchMedia node move, focus captured by identity), so tab order and
+  visual order are the same order — and the hero's action clones into a
+  sticky key above the tab bar once it leaves the screen. From 1024px
+  the right rail carries the week (one 40px baseline grammar for all
+  seven days: logo-blue bars, today's gold with its ring, future days a
+  dashed baseline with a faint tick), Quick 5, and progress as the week
+  card's ruled footer — mastered is the large number, accuracy appears
+  only after 30 answers. Old `#/words`
+  links land here with their filters in the address, and a filtered deep
+  link scrolls straight to the list.
 - Activities ≤1023px hide the app bar and show their own header: exit, title,
   scope, count, 4px progress. Print stays a browse screen and keeps the tab bar.
 - Phones (≤ 599px): answer buttons sit in a fixed opaque bar under the thumb;
@@ -323,9 +361,15 @@ The gate is `firstRun()` in `app.js`: no profile, no words and no wallet.
 Opening `#/` then replaces the entry with `#/start` (an empty Today is never
 a place to go back to), and all chrome hides (`body[data-mode="start"]`).
 
-- **One English-only screen** — hero line, a live preview of the first
-  starter word, country first, then level, and one primary action.
-  Defaults Egypt/A2, so the button works on the first tap.
+- **One English-only screen** — a logo-blue stage panel (the same pinned
+  stage as Home's hero, in the form column on desktop), a live preview of
+  the first starter word beside it, country first, then level, and one
+  primary action. A chosen level is paper with a 2px logo-blue edge and
+  check (the form-control exception to solid selection).
+  Country defaults to the saved setting, then this session's unfinished
+  draft, then the browser language's region, then Egypt; level to the
+  saved setting, then the draft, then A2 — so the button works on the
+  first tap.
 - **The preview is a real first word**: on the cream study surface —
   word, IPA, definition and example, with the speak button and the level
   badge — it swaps in place when the level changes, with no re-render
@@ -526,7 +570,9 @@ exception says so in its own comment where it happens.
 ### App bar, tabs and Menu
 
 One primary nav per band — exactly one exposed "Main" landmark and one
-`aria-current="page"` at every width and mode; hidden copies are
+`aria-current="page"` at every width and mode, with one stated exception:
+an activity at ≤1023px carries its own head and no `aria-current`
+anywhere (see the table). Hidden copies are
 `display:none` **and** rendered without `aria-current`:
 
 | Mode | <600 | 600–1023 | 1024–1199 | ≥1200 |
@@ -540,16 +586,25 @@ One primary nav per band — exactly one exposed "Main" landmark and one
   (Library < Recall < Add < Wallet < Progress): the phone tab bar, the
   1024–1199 top links, and as a subsequence of the sidebar. Add is a page
   like its neighbours on desktop and the raised centre tab on phones.
-- The sidebar (≥1200px, below the app bar, brand stays in the bar) renders
-  from the Menu's own data (`VS.indexGroups()` + `rail` placement): Study
-  (Library, Recall, Learn new words, 5-minute review), Practice (scope
-  named in the dialog detail lines), Keep (Add words, Wallet, Words you
-  mix up), Explore (Articles), Progress as its own row, and Settings
-  pinned at the foot of its scroll region. Study and Practice links show
-  their detail line under the label in the rail too (the same `detail`
-  data as the dialog); Keep, Explore, Progress and Settings stay
-  label-only. A one-item group (Explore, Progress) keeps its heading
-  sr-only in the DOM for AT grouping, with no visible heading. It never rebuilds under focus
+- The sidebar (≥1200px, below the app bar) renders from the Menu's own
+  data (`VS.indexGroups()` + `rail` placement): Study (Library, Recall,
+  Learn new words, 5-minute review), Practice (scope named in the dialog
+  detail lines), Keep (Add words, Wallet, Words you mix up) — then a
+  pinned foot cluster (Explore/Articles, Progress, Settings) under the
+  rail's one hairline. In the bar above it, the brand anchors over the
+  rail's icon column (x = nav padding + link padding) while Menu stays
+  on the content column's right edge — one shell drawing at every wide
+  width. Group heads are ruleless (space and a sentence-case title only;
+  the foot hairline is the rail's one rule). In the rail, Study links
+  show a short rail-only `railDetail` line ("5 ready today", "Nothing
+  due") — one line, hard-capped; the Menu dialog keeps the full
+  sentences. Keep and Practice stay label-only in the rail. Every group
+  is a labelled group (`role="group"`, `aria-labelledby`): multi-item
+  groups show a sentence-case title span, and a one-item group (Explore,
+  Progress) keeps its title sr-only in the DOM for AT grouping, with no
+  visible heading and no heading element before the page's own title.
+  The current row is the pinned stage fill (`--hero-bg` = logo blue)
+  with `--hero-ink` label, icon and detail (94% mix). It never rebuilds under focus
   (capture/restore by `data-nav-id`); crossing a band with focus in the
   hiding nav lands focus on `#view`. Resizing across 1024/1200 swaps the
   current owner immediately (matchMedia listeners).
@@ -584,7 +639,9 @@ One primary nav per band — exactly one exposed "Main" landmark and one
   carries only dictionary fields the sender chose — never notes or the
   sender's own sentences.
 - Share-the-app is its own sheet of brand-mark channels. The community door
-  (one WhatsApp group) sits in the Library and Settings, never as a popup.
+  (one WhatsApp group) is always on Home once the library has a word — no
+  dismiss, no cooldown, so every newcomer sees it — and permanently in
+  Settings/Menu, never as a popup.
 
 ### Articles (`#/articles`)
 

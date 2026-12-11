@@ -15,11 +15,11 @@
 .lib-actions > summary, .lib-bar summary, .lib-filter-btn, .meaning-list .btn, .mine-del,
 .summary-actions .btn, .empty-actions .btn,
 .index-link, .index-jump button, .rail-link,
-.word-reset, .meaning-this, .meaning-use, .word-row-del, .wallet-folder-tag {
+.word-reset, .meaning-this, .meaning-use, .wallet-folder-tag {
   min-height: var(--tap);
 }
 .speak-btn, .icon-btn, .backup-dismiss, .mine-del, .rail-link,
-.word-reset, .meaning-this, .meaning-use, .word-row-del, .word-hear, .wallet-folder-tag { min-width: var(--tap); }
+.word-reset, .meaning-this, .meaning-use, .word-hear, .wallet-folder-tag { min-width: var(--tap); }
 .skip-link:focus { min-height: var(--tap); display: inline-flex; align-items: center; }
 .brand { min-height: var(--tap); display: inline-flex; align-items: center; }
 

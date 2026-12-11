@@ -1677,11 +1677,17 @@
     },
 
     /**
-     * One row in a word list: a button that opens the whole word card, and a
-     * delete button beside it (never inside it — a row is one action, delete is
-     * another). The row reads word, optional sense, one clipped example, one
-     * meta line. The sense gets its own line so a long one is readable instead
-     * of fighting the headword for the same width.
+     * One row in a word list: a button that opens the whole word card, and
+     * the hear button beside it (never inside it — a row is one action,
+     hearing is another; deletion lives in the card and bulk menus).
+     * The row reads word, optional sense and one clipped example
+     * in the text column, with the facts (status, type, level, frequency,
+     * note) in their own column beside it — a second row under the text on
+     * narrow screens, a right-aligned stack from 1024px. The sense gets
+     * its own line so a long one is readable instead of fighting the
+     * headword for the same width. The type/level separator is a
+     * `.word-row-sep` element so the desktop stack can hide it — a
+     * text-node middot could not be hidden by CSS.
      */
     wordRow(w) {
       const s = VS.store.status(w.id);
@@ -1698,19 +1704,17 @@
                 ${sense ? html`<span class="sr-only">, meaning </span><span class="sense" title="${sense}">${sense.toLowerCase().replace(/\bi\b/g, "I")}</span>` : ""}
               </span>
               ${w.example ? html`<span class="word-row-ex" dir="auto" title="${w.example}">${w.example}</span>` : ""}
-              <span class="word-row-meta">
-                ${waiting ? html`<span class="word-row-filling">${navigator.onLine ? "Filling in…" : "Fills in when online"}</span>`
-                  : html`<span class="word-row-state" data-s="${s}">${state}</span>`}<span class="word-row-sep" aria-hidden="true">·</span>
-                ${w.check && w.check.kind === "spelling" ? "" : html`<span>${w.type}${w.level ? html` · <span class="word-row-level ${VS.levelGroup(w.level)}" title="CEFR level"><span class="sr-only">CEFR level </span>${w.level}</span>` : ""}</span>`}
-                ${w.check && w.check.kind === "spelling" ? "" : VS.frequency.band(w) ? html`<span class="word-row-freq"><span class="sr-only">${VS.frequency.band(w).line} </span>${VS.frequency.band(w).label}</span>` : ""}
-                ${VS.ui.checkFlag(w)}
-                ${VS.store.note(w.id) ? html`<span class="word-row-note" title="You wrote a note on this word">${icon("bulb", "icon-sm")}</span>` : ""}
-              </span>
+            </span>
+            <span class="word-row-meta word-row-facts">
+              ${waiting ? html`<span class="word-row-filling">${navigator.onLine ? "Filling in…" : "Fills in when online"}</span>`
+                : html`<span class="word-row-state" data-s="${s}">${state}</span>`}<span class="word-row-sep" aria-hidden="true">·</span>
+              ${w.check && w.check.kind === "spelling" ? "" : html`<span class="word-row-type">${w.type}${w.level ? html`<span class="word-row-sep" aria-hidden="true">·</span><span class="word-row-level ${VS.levelGroup(w.level)}" title="CEFR level"><span class="sr-only">CEFR level </span>${w.level}</span>` : ""}</span>`}
+              ${w.check && w.check.kind === "spelling" ? "" : VS.frequency.band(w) ? html`<span class="word-row-freq"><span class="sr-only">${VS.frequency.band(w).line} </span>${VS.frequency.band(w).label}</span>` : ""}
+              ${VS.ui.checkFlag(w)}
+              ${VS.store.note(w.id) ? html`<span class="word-row-note" title="You wrote a note on this word">${icon("bulb", "icon-sm")}</span>` : ""}
             </span>
           </button>
           ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
-          <button class="icon-btn word-row-del" type="button" data-action="word-delete" data-id="${w.id}"
-            aria-label="Delete “${w.word}”" title="Delete “${w.word}”">${icon("trash", "icon-sm")}</button>
         </div>`;
     },
 

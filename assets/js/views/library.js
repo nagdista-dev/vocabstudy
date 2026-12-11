@@ -24,8 +24,11 @@
   let lastLimitQuery = null;   // the query `limit` belongs to: re-entering with the same filters keeps a grown list
   let panelOpen = false;
   let scrollToList = false;   // set by start() on a filtered deep link; consumed once by mount()
-  const COMMUNITY_COOLDOWN_DAYS = 14;   // after the X, the invitation stays away this long
+  // (No community cooldown const: the row is always on Home — founder ruling.)
   let stepsRO = null;   // watches the one-row practice scroller for overflow
+  let stickyObs = null, stickyEl = null;   // the phone sticky CTA (mount): its observer and clone
+  const CAPTURE_KEY = "quickCapture";      // the capture box's draft (VS.draft, core/sessions.js)
+  const validateCapture = (d) => (d && typeof d.text === "string" && d.text.length <= 200 ? { text: d.text } : false);
 
   const words = () => F.apply(VS.allWords(), f);
   const query = () => F.query(f);
@@ -47,6 +50,79 @@
   VS._browse = Object.assign(VS._browse || {}, { limitFor, validLimit });
   const pickHref = (mode) => "#/pick/" + mode + (query() ? "?" + query() : "");
   const narrow = () => matchMedia("(max-width: 599px)").matches;
+
+  /* The sticky hero key (≤1023px): a clone of the live hero CTA, shown
+     once the real key leaves upward (rootMargin hysteresis so it cannot
+     oscillate at the trigger edge). Rebindable — the settings-close strip
+     redraw replaces the CTA node, so app.js calls this again to watch the
+     live one. If the clone hides while focused, focus rescues to the real
+     hero CTA instead of falling to <body>. */
+  let utilMq = null, utilHandler = null;   // the phone-order watcher (mount/leave)
+  let utilObs = null;   // hides the sticky clone while a utility row is being read
+  function bindStickyCta(hostEl) {
+    if (stickyObs) { stickyObs.disconnect(); stickyObs = null; }
+    if (utilObs) { utilObs.disconnect(); utilObs = null; }
+    if (stickyEl) { stickyEl.remove(); stickyEl = null; }
+    const heroCta = VS.$(".today-cta");
+    if (!heroCta || !window.IntersectionObserver) return;
+    stickyEl = document.createElement("a");
+    stickyEl.className = "today-cta-sticky";
+    stickyEl.href = heroCta.href;
+    stickyEl.innerHTML = heroCta.innerHTML;
+    (hostEl || heroCta.closest(".page") || document.body).appendChild(stickyEl);
+    let heroGone = false;
+    const nearSet = new Set();
+    const apply = () => {
+      const show = heroGone && nearSet.size === 0;
+      stickyEl.classList.toggle("is-show", show);
+      if (!show && stickyEl.contains(document.activeElement)) heroCta.focus({ preventScroll: true });
+    };
+    stickyObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.target === heroCta) heroGone = !entry.isIntersecting && entry.boundingClientRect.top < 0;
+      });
+      apply();
+    }, { rootMargin: "0px 0px -40px 0px" });
+    stickyObs.observe(heroCta);
+    // Hide while a utility row (or the list's end zone) is in the sticky
+    // zone at the viewport foot: those rows must stay readable/tappable,
+    // never covered. Zone height = sticky bottom offset + its height.
+    const nearTargets = [...document.querySelectorAll(".reading-row, .community-row, .backup-row, .word-list > .btn")];
+    const rows = document.querySelectorAll(".word-list > .word-row");
+    if (rows.length) nearTargets.push(rows[rows.length - 1]);
+    if (nearTargets.length) {
+      utilObs = new IntersectionObserver((entries) => {
+        entries.forEach((e) => { if (e.isIntersecting) nearSet.add(e.target); else nearSet.delete(e.target); });
+        apply();
+      }, { rootMargin: "0px 0px -161px 0px" });
+      nearTargets.forEach((t) => utilObs.observe(t));
+    }
+    apply();
+  }
+
+  /* Phone order is DOM order: at ≤1023px the utility rows move after the
+     library section (and back before it at ≥1024px), so the tab sequence
+     and the visual sequence are the same sequence. Idempotent; focus
+     inside a moved row is captured by identity and restored after. */
+  function placeUtilities() {
+    const lib = VS.$(".lib-section");
+    if (!lib || !lib.parentElement) return;
+    const parent = lib.parentElement;
+    const utils = ["reading-row", "community-row", "backup-row"]
+      .map((c) => parent.querySelector(":scope > ." + c)).filter(Boolean);
+    if (!utils.length) return;
+    const narrowNow = utilMq ? utilMq.matches : matchMedia("(max-width: 1023px)").matches;
+    const chained = (seq) => seq.every((u, i) => i === 0 || seq[i - 1].nextElementSibling === u);
+    const inPlace = narrowNow
+      ? lib.nextElementSibling === utils[0] && chained(utils)
+      : chained([...utils, lib]);
+    if (inPlace) return;
+    const ae = document.activeElement;
+    const rescue = ae && utils.some((u) => u === ae || u.contains(ae)) ? ae : null;
+    if (narrowNow) utils.forEach((u) => parent.appendChild(u));
+    else utils.forEach((u) => lib.before(u));
+    if (rescue) rescue.focus({ preventScroll: true });
+  }
 
   /* Status has its own chips; the badge on Filters counts only the
      advanced filters hiding in the sheet. */
@@ -152,7 +228,7 @@
         <div class="sheet-foot filter-foot">
           <button class="btn btn-quiet" type="button" data-action="lib-clear" ${F.active(f) || f.q ? "" : VS.raw("disabled")}>Clear all</button>
           <button class="btn btn-primary" type="button" data-action="lib-panel-done">
-            Show <span data-filter-count>${n}</span> <span data-filter-noun>${n === 1 ? "word" : "words"}</span>
+            Show <span data-filter-count aria-live="polite">${n}</span> <span data-filter-noun>${n === 1 ? "word" : "words"}</span>
           </button>
         </div>
       </dialog>`;
@@ -171,7 +247,7 @@
     return html`
       <div class="lib-actions">
         <details class="lib-more">
-          <summary class="btn lib-practise">${icon("play", "icon-sm")}Practise ${icon("chevron-right", "icon-sm lib-chev")}</summary>
+          <summary class="btn lib-practise" aria-expanded="false">${icon("play", "icon-sm")}Practise ${icon("chevron-right", "icon-sm lib-chev")}</summary>
           <div class="lib-more-menu lib-modes-menu">
             <p class="lib-menu-head">Practise ${n === 1 ? "this word" : "these " + n + " words"}</p>
             <div class="lib-modes">
@@ -181,7 +257,7 @@
           </div>
         </details>
         <details class="lib-more">
-          <summary class="btn lib-more-btn" aria-label="More actions for this list">${icon("more")}<span class="lib-more-label">More actions</span></summary>
+          <summary class="btn lib-more-btn" aria-expanded="false" aria-label="More actions for this list">${icon("more", "icon-sm")}<span class="lib-more-label">More actions</span></summary>
           <div class="lib-more-menu">
             <p class="lib-menu-head">${VS.plural(n, "word")}</p>
             <a class="btn btn-quiet" href="#/share${query() ? "?" + query() : ""}">${icon("share", "icon-sm")} Share these words</a>
@@ -195,21 +271,19 @@
       </div>`;
   }
 
-  /* Below five words the home screen stays one step: the plan, the add box and the
-     words. Search, status chips, filters and the Practise menu arrive with the fifth. */
-  const EARLY = 5;
+  /* The tools are always here (P1): search, status chips, filters and the
+     Practise menu render from the first word — even one word is a list
+     worth searching, and hiding the tools made a small library a cliff. */
 
   function results() {
     const list = words();
     const desc = F.describe(f);
     const shown = list.slice(0, limit);
-    // The first few words are a list, not a database: no count bar, no Practise menu (V2.1).
-    const early = VS.allWords().length < EARLY;
     return html`
-      ${early ? "" : html`<div class="lib-bar">
-        <p class="lib-count" aria-live="polite"><b>${VS.plural(list.length, "word")}</b>${desc ? html`<span class="lib-desc hint">${desc}</span>` : ""}</p>
+      <div class="lib-bar">
+        <p class="lib-count"><b>${VS.plural(list.length, "word")}</b>${desc ? html`<span class="lib-desc hint">${desc}</span>` : ""}</p>
         ${actions(list)}
-      </div>`}
+      </div>
       ${list.length
         ? html`<div class="word-list">
             ${shown.map((w) => VS.ui.wordRow(w))}
@@ -283,18 +357,13 @@
       </div>`;
   }
 
-  /* The community, in plain words: one labelled row under the capture bar.
-     It waits until the library has a word (never on the first-run screen),
-     and the X puts it away for two weeks. Menu → The app → Community is the permanent
-     door, so hiding this costs nothing. A quiet utility card, not a
-     billboard: paper, brand-soft mark, one tonal Join. */
+  /* The community, in plain words: one labelled row, always on Home once
+     the library has a word (never on the first-run screen) — every newcomer
+     sees it and can join; there is no dismiss and no cooldown. Menu → The
+     app → Community is the permanent second door. A quiet utility card, not
+     a billboard: paper, neutral tile, one tonal Join. */
   function communityCard() {
     if (VS.store.totals().words < 1) return "";
-    const hidden = VS.store.communityHiddenAt();
-    const sinceHidden = hidden
-      ? Math.round((new Date(VS.todayKey() + "T12:00:00") - new Date(hidden + "T12:00:00")) / 864e5)
-      : Infinity;
-    if (sinceHidden < COMMUNITY_COOLDOWN_DAYS) return "";
     return html`
       <aside class="community-row" aria-labelledby="community-title">
         <span class="community-ico">${icon("whatsapp", "icon-sm")}</span>
@@ -303,7 +372,6 @@
           <span class="hint">Updates and app talk on WhatsApp.</span>
         </span>
         <a class="btn btn-tonal community-join" href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener">Join<span class="sr-only"> the VOLISH community on WhatsApp (opens in a new tab)</span>${icon("external", "icon-sm")}</a>
-        <button class="icon-btn community-dismiss" type="button" data-action="community-hide" aria-label="Hide community invitation for two weeks">${icon("x", "icon-sm")}</button>
       </aside>`;
   }
 
@@ -321,7 +389,7 @@
     return html`
       <aside class="home-rail" aria-label="Your week and progress">
         <section class="rail-card">
-          <div class="rail-head"><h2>This week</h2><a href="#/progress">Open ${icon("arrow-right", "icon-sm")}</a></div>
+          <div class="rail-head"><h2>This week</h2><a href="#/progress">Open</a></div>
           <ol class="rail-days" aria-label="Answers each day this week">
             ${week.days.map((d) => {
               const n = d.row ? d.row.answered : 0;
@@ -329,12 +397,18 @@
               const code = dayDate.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 2);
               const dayLong = dayDate.toLocaleDateString("en-GB", { weekday: "long" });
               return html`<li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}" title="${n} answers">
-                <span class="rail-bar"><i style="height:${n ? Math.max(8, Math.round((n / max) * 100)) : 0}%"></i></span>
+                <span class="rail-bar"><i class="${n ? "" : "is-zero"}"${n ? VS.raw(` style="height:${Math.max(15, Math.round((n / max) * 100))}%"`) : ""}></i></span>
                 <small><span aria-hidden="true">${code}</span><span class="sr-only">${dayLong}: ${VS.plural(n, "answer")}${d.today ? ", today" : ""}</span></small>
               </li>`;
             })}
           </ol>
-          <p class="rail-note"><b>${week.answers}</b> answers · <b>${week.studied}</b> ${week.studied === 1 ? "day" : "days"} studied</p>
+          ${week.answers === 0
+            ? html`<p class="rail-note">Study today and your week fills in.</p>`
+            : html`<p class="rail-note"><b>${week.answers}</b> answers · <b>${week.studied}</b> ${week.studied === 1 ? "day" : "days"} studied</p>`}
+          ${t.words || answered >= 30 ? html`<dl class="rail-stats">
+            ${t.words ? html`<div><dt>Mastered</dt><dd class="rail-big">${t.mastered} / ${t.words}</dd></div>` : ""}
+            ${answered >= 30 ? html`<div><dt>Accuracy</dt><dd>${VS.accuracyText(right, answered)}</dd></div>` : ""}
+          </dl>` : ""}
         </section>
         ${quickReady ? html`
           <a class="rail-quick" href="#/quick">
@@ -342,13 +416,6 @@
             <span class="rail-quick-copy"><b>5-minute review</b><small>Your ${VS.plural(quickN, "most important word")}, in five minutes.</small></span>
             ${icon("arrow-right", "icon-sm")}
           </a>` : ""}
-        <section class="rail-card">
-          <div class="rail-head"><h2>Your progress</h2><a href="#/progress">Open ${icon("arrow-right", "icon-sm")}</a></div>
-          <dl class="rail-stats">
-            <div><dt>Mastered</dt><dd>${t.mastered} / ${t.words}</dd></div>
-            <div><dt>Accuracy</dt><dd>${VS.accuracyText(right, answered)}</dd></div>
-          </dl>
-        </section>
       </aside>`;
   }
 
@@ -358,20 +425,19 @@
      the word for later instead of starting its lesson today. */
   function addBox() {
     const kept = walletWaiting();
-    const walletDest = VS.store.walletFolderName("general");
     return html`
       <form class="quick-add is-compact" data-form="quick-add" data-capture="wallet" autocomplete="off">
         <div class="add-line">
           <span class="field field-xl">
-            <input id="quickWord" dir="auto" placeholder="Save a word or phrase for later"
+            <input id="quickWord" dir="auto" placeholder="${narrow() ? "Save a word for later" : "Save a word or phrase for later"}"
               aria-label="A word or phrase — English or Arabic — to save to your wallet for later"
               spellcheck="false" autocapitalize="off" enterkeyhint="done"/>
           </span>
-          <button class="btn btn-tonal btn-lg" type="submit" aria-label="Save this word in your wallet">${icon("plus", "icon-sm")}<span class="add-label">Save to wallet</span></button>
+          <button class="btn btn-lg" type="submit" aria-label="Save this word in your wallet">${icon("plus", "icon-sm")}<span class="add-label">Save to wallet</span><span class="add-label-short">Save</span></button>
         </div>
         <p class="quick-wallet">
-          <span>For later, not in Your words yet · English or Arabic · wallet folder: ${walletDest}</span>
-          ${kept ? html`<a href="#/wallet">${VS.plural(kept, "word")} in your wallet ${icon("arrow-right", "icon-sm")}</a>` : ""}
+          <span>Save it here for later — English or Arabic. Add it to your words when you're ready.</span>
+          ${kept ? html`<a href="#/wallet">${VS.plural(kept, "word")} waiting in your wallet ${icon("arrow-right", "icon-sm")}</a>` : ""}
         </p>
       </form>`;
   }
@@ -386,14 +452,13 @@
   function readingRow() {
     const list = Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES : [];
     if (!list.length) return "";
-    const m = window.VS_ARTICLES_META || {};
     const next = list.find((a) => !VS.store.articleIsRead(a.id)) || list[0];
     return html`
       <a class="reading-row" href="#/articles">
         <span class="reading-row-ico">${icon("read", "icon-sm")}</span>
         <span class="reading-row-copy">
           <b>Articles</b>
-          <span class="hint">${m.count ? m.count + " articles" : "Articles"} · next: ${next.title}</span>
+          <span class="hint">Next: ${next.title}</span>
         </span>
         ${icon("arrow-right", "icon-sm reading-row-go")}
       </a>`;
@@ -414,9 +479,19 @@
     if (noun) noun.textContent = words().length === 1 ? "word" : "words";
   }
 
+  /* One sentence for the persistent live status (below): the visible
+     count is rebuilt per keystroke inside #libResults, so announcements
+     ride a node that is never replaced. */
+  const countLine = () => {
+    const d = F.describe(f);
+    return VS.plural(words().length, "word") + (d ? " — " + d : "");
+  };
+
   function refreshResults() {
     const box = VS.$("#libResults");
     if (box) box.innerHTML = String(results());
+    const status = VS.$("[data-lib-status]");
+    if (status) status.textContent = countLine();
   }
 
   VS.views.library = {
@@ -424,6 +499,10 @@
 
     start(p) {
       f = F.parse(p.query);
+      // An emptied library shows the recovery card, which has no search
+      // box to honour a stale query — drop it from the address instead
+      // of letting ?q= ride along forever.
+      if (!VS.allWords().length && query()) { f = F.parse(""); syncAddress(); }
       const q = query();
       const rec = browseRecord(browseSig());
       limit = limitFor(q, lastLimitQuery, limit, rec ? rec.limit : null);
@@ -457,9 +536,8 @@
         <div class="page home-page view-enter">
           <div class="home-grid">
             <div class="home-main">
-              ${VS.today.strip()}
+              ${VS.today.strip(addBox())}
               ${weekReady()}
-              ${addBox()}
               ${readingRow()}
               ${communityCard()}
               ${backupNudge()}
@@ -469,14 +547,9 @@
                     <h2 id="libTitle">Your words</h2>
                     <p class="lib-stats"><b>${s.total}</b> words<span aria-hidden="true">·</span><b>${s.learning}</b> learning${s.mastered ? html`<span aria-hidden="true">·</span><b>${s.mastered}</b> mastered` : ""}</p>
                   </div>
-                  <!-- Print & PDF in plain sight (it hid in the ⋯ menu): the words on screen, ready for paper. -->
-                  <div class="words-head-actions">
-                    <a class="btn btn-quiet" href="#/share${query() ? "?" + query() : ""}">${icon("share", "icon-sm")} Share</a>
-                    <a class="btn btn-quiet" href="#/print/pick${query() ? "?" + query() : ""}">${icon("print", "icon-sm")} Print &amp; PDF</a>
-                  </div>
                 </header>
 
-                ${s.total < EARLY && !f.q && !advanced() && f.status === "all" ? "" : html`<div class="lib-tools">
+                <div class="lib-tools">
                   <div class="lib-search-row">
                     <label class="field">
                       ${icon("search", "icon-sm")}
@@ -490,8 +563,9 @@
                   </div>
                   ${statusChips(s)}
                   ${panel()}
-                </div>`}
+                </div>
 
+                  <p class="sr-only" aria-live="polite" data-lib-status>${countLine()}</p>
                   <div id="libResults">${results()}</div>
               </section>
             </div>
@@ -502,6 +576,13 @@
 
     mount(root) {
       if (stepsRO) { stepsRO.disconnect(); stepsRO = null; }
+      if (stickyObs) { stickyObs.disconnect(); stickyObs = null; }
+      if (stickyEl) { stickyEl.remove(); stickyEl = null; }
+      if (utilMq && utilHandler) {
+        if (utilMq.removeEventListener) utilMq.removeEventListener("change", utilHandler);
+        else if (utilMq.removeListener) utilMq.removeListener(utilHandler);
+        utilMq = null; utilHandler = null;
+      }
       if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
       if (browseCapture) browseCapture.reset();
       browseScrollHandler = browseThrottled;
@@ -532,9 +613,15 @@
         // the learner and a list that is updating as they type.
         search.addEventListener("focus", () => {
           if (!matchMedia("(max-width: 1023px)").matches) return;
-          const tools = VS.$(".lib-tools", root);
-          if (!tools || tools.getBoundingClientRect().top < innerHeight * 0.4) return;
-          tools.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          // Defer past the tap itself: scrolling during touchend delivery
+          // moves the field out from under the finger and the tap lands
+          // on <main> instead. Scroll only if search still holds focus.
+          requestAnimationFrame(() => setTimeout(() => {
+            if (document.activeElement !== search) return;
+            const tools = VS.$(".lib-tools", root);
+            if (!tools || tools.getBoundingClientRect().top < innerHeight * 0.4) return;
+            tools.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          }, 60));
         });
       }
       const add = VS.$("#quickWord", root);
@@ -544,13 +631,28 @@
         // The highlighter grows under exactly what you type (shared: VS.ui.watchMark).
         VS.ui.watchMark(add);
         add.addEventListener("input", () => VS.spelling.cancel());      // a new word: the old question is gone
+        // Draft-kept capture: typed text survives reloads and re-renders,
+        // cleared the moment Save succeeds (submit handler below).
+        add.addEventListener("input", () => {
+          if (!VS.draft) return;
+          VS.draft.touch(CAPTURE_KEY);
+          if (add.value) VS.draft.set(CAPTURE_KEY, { text: add.value.slice(0, 200) });
+          else VS.draft.del(CAPTURE_KEY);
+        });
+        if (VS.draft) VS.draft.load(CAPTURE_KEY, validateCapture).then((data) => {
+          if (data && !add.value && !VS.draft.wasTouched(CAPTURE_KEY)) {
+            add.value = data.text;
+            add.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+        });
       }
       const addForm = VS.$("[data-form='quick-add']", root);
       if (addForm) addForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const text = add.value.trim();
         if (!text) { add.focus(); return; }
-        // Arabic typed: find the English word first («تحدي» → challenge).
+        // Arabic typed: kept in the wallet as Arabic — its English word is
+        // found when the learner makes it a word there (walletCapture).
         const fromArabic = VS.isArabicTyping(text);
         // Pasted a sentence? Let the learner tap the words they mean, and keep
         // the sentence. Arabic is a word (or a phrase), never that route.
@@ -564,6 +666,7 @@
         // when (and how) it becomes a library word.
         const kept = await VS.walletCapture({ word: text, input: add, anchor: add.closest(".add-line") });
         if (!kept.ok) return;
+        if (VS.draft) await VS.draft.del(CAPTURE_KEY);   // saved: the draft is spent (awaited — a racing load would resurrect it)
         VS.app.render();
         const again = VS.$("#quickWord");
         if (again) again.focus();
@@ -587,6 +690,16 @@
           stepsRO.observe(steps);
         }
       }
+      /* The phone sticky key (P1): a clone of the hero CTA that slides in
+         once the hero key leaves upward, so the one action stays under
+         the thumb on a long list. CSS shows it only at ≤1023px, and
+         hides it from the keyboard while it is slid away. */
+      bindStickyCta(root);
+      placeUtilities();
+      utilMq = matchMedia("(max-width: 1023px)");
+      utilHandler = () => placeUtilities();
+      if (utilMq.addEventListener) utilMq.addEventListener("change", utilHandler);
+      else if (utilMq.addListener) utilMq.addListener(utilHandler);
       /* Same affordance for the status chips: the edge fades while there is
          another state off-screen, and clears once you reach "Due". */
       const chips = VS.$(".chip-row", root);
@@ -617,6 +730,10 @@
           panelOpen = false;
           const btn = VS.$('[data-action="lib-panel"]', root);
           if (btn) btn.setAttribute("aria-expanded", "false");
+          // Opening re-rendered the page and destroyed the invoker node
+          // native focus-restore targets: if focus fell to <body>, put it
+          // back on the Filters button explicitly.
+          if (btn && document.activeElement === document.body) btn.focus({ preventScroll: true });
         });
         // A tap on the dimmed backdrop closes the sheet, like every native one.
         panel.addEventListener("click", (e) => { if (e.target === panel) panel.close(); });
@@ -628,6 +745,13 @@
       if (browseCapture) browseCapture.cancel();
       if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
       if (stepsRO) { stepsRO.disconnect(); stepsRO = null; }
+      if (stickyObs) { stickyObs.disconnect(); stickyObs = null; }
+      if (stickyEl) { stickyEl.remove(); stickyEl = null; }
+      if (utilMq && utilHandler) {
+        if (utilMq.removeEventListener) utilMq.removeEventListener("change", utilHandler);
+        else if (utilMq.removeListener) utilMq.removeListener(utilHandler);
+        utilMq = null; utilHandler = null;
+      }
     },
 
     actions: {
@@ -642,18 +766,25 @@
       },
       "lib-status"(el) { f.status = el.dataset.value; limit = PAGE; lastLimitQuery = query(); syncAddress(); VS.app.render(); },
       "lib-clear"() { f = F.parse(""); limit = PAGE; lastLimitQuery = query(); panelOpen = false; syncAddress(); VS.app.render(); },
-      "lib-more"() { limit += PAGE; refreshResults(); captureBrowse(); },
+      "lib-more"() {
+        // The button node is replaced by the refresh: keep keyboard focus
+        // alive — back on the new Show more, or on the first new row's
+        // open button when the list just ran out.
+        const hadFocus = !!(document.activeElement && document.activeElement.dataset
+          && document.activeElement.dataset.action === "lib-more");
+        const prevLimit = limit;
+        limit += PAGE; refreshResults(); captureBrowse();
+        if (!hadFocus) return;
+        const row = VS.$$(".word-row")[prevLimit];
+        const target = VS.$('[data-action="lib-more"]') || (row && row.querySelector(".word-row-open"));
+        if (target) target.focus({ preventScroll: true });
+        bindStickyCta();   // the list-end zone moved: re-observe its new edge
+      },
       "lib-export"() { VS.exportCSV(words(), query() ? "list" : "library"); },
       "backup-ignore"() {
         VS.store.ignoreBackupNudge();
-        VS.toast("Backup reminder hidden for a week.");
+        VS.toast("Hidden for a week. We'll remind you again next week.");
         VS.app.render();
-      },
-      "community-hide"() {
-        VS.store.hideCommunity();
-        VS.app.render();
-        VS.$("#today-title")?.focus({ preventScroll: true });
-        VS.toast("Community invitation hidden for two weeks. You'll still find it in Menu → The app → Community.");
       },
       "seed-starters"() {
         if (!VS.profileSet()) { location.hash = "#/start"; return; }
@@ -670,7 +801,7 @@
         if (!ids.length) return;
         const yes = await VS.confirm({
           title: `Reset progress for ${VS.plural(ids.length, "word")}?`,
-          body: "Their recall schedule goes back to new. Notes and sentences are kept.",
+          body: "These words will start again as new. Your notes and sentences stay.",
           confirmLabel: "Reset progress",
         });
         if (!yes) return;
@@ -689,8 +820,8 @@
         const yes = await VS.confirm({
           title: `Delete ${VS.plural(ids.length, "word")}?`,
           body: big
-            ? "Their progress, notes and sentences go too. A backup file is saved first, so you can bring them back."
-            : "Their progress, notes and sentences go too.",
+            ? "This deletes their progress, notes and sentences. We save a backup first, so you can bring them back."
+            : "This deletes their progress, notes and sentences.",
           confirmLabel: big ? "Save a backup and delete" : "Delete",
         });
         if (!yes) return;
@@ -710,6 +841,11 @@
       else if (e.key === "n") { e.preventDefault(); VS.$("#quickWord").focus(); }   // n = new word
     },
   };
+
+  // The settings-close strip redraw (app.js) replaces the hero CTA node:
+  // it rebinds the sticky clone through here so the observer watches the
+  // live key, not a detached tree.
+  VS.views.library._bindSticky = bindStickyCta;
 
   // A word just filled in by auto-fill: show its details in the list.
   VS.autofill.onFill(() => { if (VS.app.current() === "library") refreshResults(); });
@@ -755,7 +891,11 @@
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || VS.app.current() !== "library") return;
-    VS.$$(".lib-more[open]").forEach((d) => { d.open = false; });
+    const open = VS.$$(".lib-more[open]");
+    if (!open.length) return;
+    const summary = open[0].querySelector(":scope > summary");
+    open.forEach((d) => { d.open = false; });
+    if (summary) summary.focus();   // Escape returns focus to the trigger it opened from
   });
 
   /* Open the menu upwards when the button is near the bottom of a short
@@ -763,7 +903,12 @@
      that side is too short, cap the menu and let it scroll. */
   document.addEventListener("toggle", (e) => {
     const d = e.target;
-    if (!d.matches || !d.matches(".lib-more") || !d.open) return;
+    if (!d.matches || !d.matches(".lib-more")) return;
+    // aria-expanded tracks every close path (summary click, item click,
+    // outside click, Escape) through this one event.
+    const summary = d.querySelector(":scope > summary");
+    if (summary) summary.setAttribute("aria-expanded", String(d.open));
+    if (!d.open) return;
     const menu = d.querySelector(".lib-more-menu");
     if (!menu) return;
     menu.style.maxHeight = "";

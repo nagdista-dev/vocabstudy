@@ -127,7 +127,7 @@
     const typedArabic = VS.isArabicTyping(word) ? word : "";
     const r = VS.store.walletAdd(word, f.sentence || "", f.source || "", typedArabic ? "ar" : (f.kind || ""), typedArabic, f.folder || "");
     if (r.inLibrary) {
-      VS.toast(`“${VS.cap(word)}” is already one of your words.`);
+      VS.toast(`“${VS.cap(word)}” is already in your words.`);
       return { ok: false, reason: "library", word };
     }
     if (r.existed) {
@@ -135,12 +135,12 @@
       if (typedArabic) {
         VS.store.walletSetArabic(r.entry.id, typedArabic);     // the store keeps the first Arabic it was given
       }
-      VS.toast(`“${VS.cap(r.entry.word)}” is already in your wallet — in ${folderName(r.entry.folder)}.`);
+      VS.toast(`“${VS.cap(r.entry.word)}” is already saved in your wallet.`);
       return { ok: false, reason: "wallet", entry: r.entry, word };
     }
     if (!r.ok) return { ok: false, reason: "bad", word };
     VS.sfx.play("pop");
-    VS.toast(`Saved “${VS.cap(r.entry.word)}” to ${folderName(r.entry.folder)}.`, {
+    VS.toast(`“${VS.cap(r.entry.word)}” saved to your wallet.`, {
       label: "Undo",
       run: () => { VS.store.walletRemove(r.entry.id); VS.app.render(); },
     });

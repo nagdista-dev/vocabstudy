@@ -72,7 +72,7 @@
   flex: none; width: 36px; height: 36px; min-width: 36px; border-radius: var(--r-sm);
   background: transparent; color: var(--ink-3);
 }
-.more-ex-items .speak-btn:hover { background: var(--brand-soft); color: var(--brand); }
+.more-ex-items .speak-btn:hover { background: var(--surface-2); color: var(--brand); }
 .more-ex-items .speak-btn .icon { width: 15px; height: 15px; }
 .more-ex-items .speak-btn.is-speaking { background: var(--brand-fill); color: var(--on-brand); }
 .more-ex-credit { margin-top: 12px; padding-inline-start: 15px; color: var(--ink-3); font-size: var(--text-xs); }
@@ -126,7 +126,7 @@
   padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3); text-align: start;
 }
 .meaning-item + .meaning-item, .meaning-group + .meaning-item { border-top: 1px solid var(--line); }
-.meaning-item.is-current { background: var(--brand-soft); }
+.meaning-item.is-current { background: var(--surface-2); }
 .meaning-n {
   display: grid; place-items: center; width: 26px; height: 26px; margin-top: 1px; border-radius: var(--r-sm);
   background: var(--surface-2); color: var(--ink-2);
@@ -195,5 +195,5 @@
 
 /* The maker's credit (VS.credit): ink, never the brand colour — it is a
    signature, not an action. */
-.credit-link { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.credit-link { display: inline-flex; align-items: center; min-height: var(--tap); color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .credit-link:hover { color: var(--ink); }

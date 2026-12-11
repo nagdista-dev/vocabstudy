@@ -27,7 +27,7 @@
 .install-nudge-top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 11px; }
 .install-nudge-ico {
   display: grid; place-items: center; width: 42px; height: 42px; flex: none;
-  border-radius: var(--r-md); background: var(--brand-soft);
+  border-radius: var(--r-lg); background: var(--surface-2);
 }
 .install-nudge-ico .brand-mark { width: 42px; height: 42px; border-radius: var(--r-sm); }
 .install-nudge-copy { min-width: 0; }
@@ -90,7 +90,7 @@
   border-radius: var(--r-sm); transform: rotate(-4deg);
   animation: toast-stamp var(--fast) var(--ease) var(--base) backwards; }
 .toast-head > .toast-stamp { margin-inline-start: 0; }
-.toast[data-kind="success"] .toast-stamp { color: var(--brand); background: var(--brand-soft); border: 2px solid var(--brand); }
+.toast[data-kind="success"] .toast-stamp { color: var(--logo-white); background: var(--logo-blue); border: 2px solid var(--logo-blue); }
 .toast[data-kind="info"] .toast-stamp { color: var(--note-ink); background: var(--note-soft); border: 2px solid var(--note); }
 .toast[data-kind="warning"] .toast-stamp { color: var(--note-ink); background: var(--note-soft); border: 2px dashed var(--note); }
 .toast[data-kind="error"] .toast-stamp { color: var(--bad); background: var(--bad-soft); border: 3px double var(--bad); }

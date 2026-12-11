@@ -32,7 +32,7 @@
     ["B1", "Intermediate", "Work and travel. Say what you think."],
     ["B2", "Upper-intermediate", "News and study. Harder ideas, in longer texts."],
     ["C1", "Advanced", "Long, serious writing for work and study."],
-    ["C2", "Proficient", "Almost perfect English."],
+    ["C2", "Proficient", "English at its hardest."],
   ];
 
   /* The country list is built from VS.DIALECTS — the one source for the
@@ -159,11 +159,11 @@
 
   function levelHint(lv) {
     const first = startersFor(lv[0])[0];
-    return html`<b>Level ${lv[0]} (${lv[1]})</b> — first word: <b>${first.word}</b>. You can change it later.`;
+    return html`<b>Level ${lv[0]}</b> — your first word will be <b>“${first.word}”</b>. You can change your level later.`;
   }
 
   function ctaLabel(known) {
-    return known ? "Save and go to Library" : `Start with 5 words for level ${level}`;
+    return known ? "Save and go to Library" : "Start with 5 starter words";
   }
 
   /* ── Markup ───────────────────────────────────────────────────── */
@@ -194,7 +194,7 @@
     return html`
       <fieldset class="start-field">
         <legend class="start-legend">Your English level</legend>
-        <p class="start-hint start-hint-tip">Not sure? Choose the easier level — A1 easiest, C2 hardest. Tap a level to see its word.</p>
+        <p class="start-hint start-hint-tip">Not sure? Pick the easier level. A1 is easiest and C2 is hardest. Choose one to see its first word.</p>
         <div class="start-levels">
           ${LEVELS.map(([code, name, note]) => html`
               <span class="start-level-opt">
@@ -213,13 +213,13 @@
       </fieldset>`;
   }
 
-  /* First-five words as nowrap clusters, so a dot never orphans at a line
-     start: every word but the last carries its " ·" inside its own span. */
+  /* First-five words as nowrap clusters, so a comma never orphans at a
+     line start: every word but the last carries its "," inside its span. */
   function firstFiveMarkup(lv) {
     const words = startersFor(lv);
     return html`${words.map((x, i) => (i === words.length - 1
       ? html`<span class="start-preview-words-item" lang="en">${x.word}</span>`
-      : html`<span class="start-preview-words-item" lang="en">${x.word} ·</span> `))}`;
+      : html`<span class="start-preview-words-item" lang="en">${x.word},</span> `))}`;
   }
 
   function previewMarkup(known) {
@@ -309,7 +309,7 @@
       // word objects (id/word/arabic) — the same shape import.js
       // save() passes to celebrateAdded (views/shared.js).
       if (VS.celebrateAdded) VS.celebrateAdded(result.added);
-      else VS.toast(`${result.added.length} words are ready. Start with the first one.`);
+      else VS.toast(`${result.added.length} starter words are ready. Start with the first one.`);
     }
     VS.store.setSetting("level", level);
     VS.store.setSetting("dialect", country);
@@ -360,9 +360,7 @@
       return html`
         <div class="page start-page view-enter">
           <header class="start-top">
-            ${known
-              ? html`<a class="start-brand" href="#/" aria-label="VOLISH — Library">${VS.brandMark}<span class="start-brand-name">VOLISH</span></a>`
-              : html`<span class="start-brand">${VS.brandMark}<span class="start-brand-name">VOLISH</span></span>`}
+            <a class="start-brand" href="#/" aria-label="VOLISH — home">${VS.brandMark}<span class="start-brand-name">VOLISH</span></a>
             ${known
               ? html`<a class="start-exit" href="#/">${icon("arrow-left", "icon-sm")} Back to Library</a>`
               : ""}
@@ -382,8 +380,8 @@
                   ${icon("arrow-right", "icon-sm")}
                 </button>
                 <p class="start-reassure">${icon("lock", "icon-sm")}<span>
-                  ${known ? "Your words will not change. You can change both answers later in Settings."
-                    : "Five full words, saved on your phone or computer. No account needed."}
+                  ${known ? "You can change both answers at any time in Settings."
+                    : "5 complete starter words, saved on this device. No account needed."}
                 </span></p>
               </div>
             </form>

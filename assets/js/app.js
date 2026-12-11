@@ -46,7 +46,7 @@
      keeping the screen (#/…) and any shared text (?share-…). */
   VS.cleanPath = () => location.pathname.replace(/index\.html$/, "");
   if (/index\.html$/.test(location.pathname)) VS.replaceAddress(VS.cleanPath() + location.search + location.hash);
-  VS.homeHref = "./";
+  VS.homeHref = "#/";
 
   /* ── Routing ──────────────────────────────────────────────────── */
   function parse(hash) {
@@ -129,6 +129,7 @@
     transfer: ["assets/js/views/transfer.js", null],
   };
   let navToken = 0;
+  let firstNavigation = true;   // cold load only: focus starts at the document top (DECIDE-01)
   /* Hash history for View Transition direction: returning to the previous
      entry is "backward", anything else is "forward". Only pushed to in
      go(), after the address rewrites, so the entry is the final hash. */
@@ -230,8 +231,12 @@
       token === navToken;
     const enterRender = () => {
       window.scrollTo({ top: 0 });
-      viewRoot.focus({ preventScroll: true });     // screen readers start at the new screen…
-      render();                                    // …unless the view focuses something itself in mount()
+      // Cold load starts at the document top (first Tab = the skip link);
+      // later in-app navigations land on #view so screen readers start
+      // at the new screen — unless the view focuses something in mount().
+      if (firstNavigation) firstNavigation = false;
+      else viewRoot.focus({ preventScroll: true });
+      render();
     };
     if (useVT) {
       entering = false;   // .view-enter is stripped; the VT pseudos animate instead
@@ -461,8 +466,15 @@
     const cur = ownCurrent && link.on ? VS.raw('aria-current="page"') : "";
     const recallLabel = link.id === "recall"
       ? VS.raw(`aria-label="Recall — ${link.count ? link.count + " words due" : "nothing due"}"`) : "";
-    const showDetail = (link.rail === "study" || link.rail === "practice") && link.detail;
-    const inner = html`<span class="index-link-ico" aria-hidden="true">${icon(link.icon)}</span><span class="rail-link-copy"><span class="rail-link-label">${link.label}</span>${showDetail ? html`<span class="rail-detail">${link.detail}</span>` : ""}</span>${count}`;
+    // Rail details are short rail-only strings (link.railDetail, shell-menu.js):
+    // one line in the narrow copy column. Links without the field fall back
+    // to the dynamic gate on the dialog string — static scope lines
+    // ("· whole library") still never render in the rail.
+    const railDetail = link.railDetail !== undefined ? link.railDetail
+      : ((link.rail === "study" || link.rail === "practice") && link.detail
+          && /(\d|Nothing due|Nothing new|Add a word first)/.test(link.detail) ? link.detail : "");
+    const showDetail = Boolean(railDetail);
+    const inner = html`<span class="index-link-ico" aria-hidden="true">${icon(link.icon)}</span><span class="rail-link-copy"><span class="rail-link-label">${link.label}</span>${showDetail ? html`<span class="rail-detail" title="${railDetail}">${railDetail}</span>` : ""}</span>${count}`;
     return link.href
       ? html`<a class="rail-link" data-nav-id="${link.id}" href="${link.href}" ${cur} ${recallLabel}>${inner}</a>`
       : html`<button class="rail-link" type="button" data-action="${link.action}" data-nav-id="${link.id}" ${cur}>${inner}</button>`;
@@ -470,19 +482,26 @@
   function railMarkup(ownCurrent) {
     const flat = VS.indexGroups().flatMap((g) => g.links);
     const out = [];
+    const foot = [];   // Explore + Progress + Settings: the pinned utility cluster
     for (const rg of RAIL_GROUPS) {
       let links = flat.filter((l) => l.rail === rg.id);
       if (rg.order) links = rg.order.map((id) => links.find((l) => l.id === id)).filter(Boolean);
       if (!links.length) continue;
-      // A one-item group (Explore, Progress) needs no visible heading: the
-      // h3 stays in the DOM sr-only so AT still groups the single link.
+      // A one-item group (Explore, Progress) needs no visible heading: its
+      // title stays sr-only in the DOM, and the section is a labelled
+      // group either way, so AT still groups the links without a stray
+      // heading before the page's own title. Explore/Progress now sit in
+      // the foot cluster below, under its one hairline, not mid-void.
       const head = links.length === 1
-        ? html`<h3 class="sr-only">${rg.title}</h3>`
-        : html`<div class="rail-group-head"><h3>${rg.title}</h3></div>`;
-      out.push(html`<section class="rail-group">${head}<div class="rail-links">${links.map((l) => railLinkMarkup(l, ownCurrent))}</div></section>`);
+        ? html`<span class="sr-only" id="rail-${rg.id}-title">${rg.title}</span>`
+        : html`<div class="rail-group-head"><span class="rail-group-title" id="rail-${rg.id}-title">${rg.title}</span></div>`;
+      const section = html`<section class="rail-group" role="group" aria-labelledby="rail-${rg.id}-title">${head}<div class="rail-links">${links.map((l) => railLinkMarkup(l, ownCurrent))}</div></section>`;
+      if (rg.id === "explore" || rg.id === "progress") foot.push(section);
+      else out.push(section);
     }
     const settings = flat.find((l) => l.rail === "settings");
-    if (settings) out.push(html`<div class="rail-foot">${railLinkMarkup(settings, ownCurrent)}</div>`);
+    if (settings) foot.push(railLinkMarkup(settings, ownCurrent));
+    if (foot.length) out.push(html`<div class="rail-foot">${foot}</div>`);
     return html`${out}`;
   }
   function renderBar() {
@@ -599,7 +618,10 @@
       countryBtn.hidden = !d;
       if (d) {
         const info = VS.countryInfo ? VS.countryInfo(d[0]) : null;
-        const name = info ? info.name : d[2];
+        // English name only, never the Arabic label (d[2]): the stamp sits
+        // in the bar, outside the two Arabic homes, so its fallback is the
+        // country code — the same construction as start.js countryOf.
+        const name = info ? info.name : d[0].toUpperCase();
         const dialect = info ? info.dialect : d[1].replace(/\s*\(.*$/, "");
         if (countryBtn.dataset.value !== d[0]) {
           countryBtn.dataset.value = d[0];
@@ -1177,10 +1199,33 @@
   VS.$("#settings")?.addEventListener("click", (e) => { if (e.target.id === "settings") e.target.close(); });
 
   // Today's plan depends on settings (daily goal, new words per day): redraw just the strip.
+  // The capture foot is part of the strip's markup, so a bare redraw would
+  // destroy the learner's typed word (and its watchMark wiring). Detach the
+  // live node first — value, selection, listeners and the painted band ride
+  // along — then re-append the same node into the fresh tail.
   VS.$("#settings")?.addEventListener("close", () => {
     if (!current || current.name !== "library") return;
     const strip = VS.$(".today-hero");
-    if (strip) strip.outerHTML = String(VS.today.strip());
+    if (!strip) return;
+    const foot = strip.querySelector(".quick-add");
+    const hadFocus = !!(foot && foot.contains(document.activeElement));
+    if (foot) foot.remove();
+    strip.outerHTML = String(VS.today.strip());
+    const fresh = VS.$(".today-hero");
+    if (foot && fresh) {
+      (fresh.querySelector(".today-tail") || fresh).appendChild(foot);
+      if (hadFocus) {
+        const input = foot.querySelector("#quickWord");
+        if (input) input.focus({ preventScroll: true });
+      }
+    }
+    // The redraw replaced the hero CTA node too: rebind the sticky clone
+    // to the live one, or its observer watches a detached tree forever.
+    if (VS.views.library && VS.views.library._bindSticky) VS.views.library._bindSticky();
+    // Returning from Settings lands at the rail top, not wherever the
+    // rail was scrolled to when the sheet opened.
+    const railNav = VS.$(".rail-nav");
+    if (railNav) railNav.scrollTop = 0;
     VS.installNudgeSync();
   });
 
@@ -1214,8 +1259,7 @@
       const kept = VS.store.walletAdd(text, context, source, "shared");
       if (kept.ok) {
         const folder = (kept.entry && kept.entry.folder) || "shared";
-        const name = VS.store.walletFolderName(folder);
-        VS.toast(kept.existed ? `“${text}” is already in your wallet — in ${name}.` : `“${text}” saved to ${name}.`);
+        VS.toast(kept.existed ? `“${text}” is already saved in your wallet.` : `“${text}” saved to your wallet.`);
         VS.replaceAddress(VS.cleanPath() + "#/wallet?folder=" + encodeURIComponent(folder));
         return;
       }
@@ -1240,7 +1284,7 @@
   };
   fill("brandLink", html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span>`, VS.homeHref);
   const brandLink = VS.$("#brandLink");
-  if (brandLink) brandLink.setAttribute("aria-label", "VOLISH — Library");
+  if (brandLink) brandLink.setAttribute("aria-label", "VOLISH — home");
   fill("indexBtn", html`${icon("menu")}<span class="bar-index-label">Menu</span><span class="bar-index-dot" aria-hidden="true"></span>`);
   bindIndexDialog(VS.$("#indexDialog"));
   const indexBtnEl = VS.$("#indexBtn");

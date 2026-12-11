@@ -47,7 +47,6 @@
   .check { min-height: var(--tap); }
   .check input { width: 22px; height: 22px; }
   input, select, textarea, .note textarea { font-size: max(16px, 1em); }
-  .speak-btn { width: 46px; height: 46px; }
   .badge { height: 26px; font-size: var(--text-badge); }
 }
 
@@ -102,7 +101,7 @@
 /* Night ink-3 is lighter: the same >=3:1 floor lands at lower mixes. */
 :root[data-theme="night"] .tap-word { text-decoration-color: color-mix(in srgb, var(--ink-3) 80%, transparent); }
 .tap-word:hover, .tap-word:focus-visible {
-  background: var(--brand-soft); text-decoration-color: var(--brand); border-radius: var(--r-sm);
+  background: var(--surface-2); text-decoration-color: var(--brand); border-radius: var(--r-sm);
 }
 .tap-word.is-kept { color: var(--brand); text-decoration-color: var(--brand-soft); }
 /* A tapped or selected word's card: the word, its Arabic meaning as the
@@ -115,8 +114,8 @@
    under hairlines (no nested panel): this is the app speaking, not the
    learner's memory, so no highlighter yellow until it is kept. */
 .tap-word[aria-expanded="true"] {
-  background: var(--brand-soft); color: var(--ink); border-radius: var(--r-sm);
-  box-shadow: 0 0 0 2px var(--brand-soft);
+  background: var(--logo-blue); color: var(--logo-white); border-radius: var(--r-sm);
+  box-shadow: 0 0 0 2px var(--logo-blue);
 }
 /* The focus moment: the page dims (no blur, per Motion), the word rides
    above the dim in its own type, and the card sits above both. */
@@ -187,7 +186,7 @@
 .sel-bar .sel-bar-btn { flex: none; touch-action: manipulation; }
 .sel-bar .sel-bar-translate {
   flex: none; min-height: var(--tap); padding: 0 var(--s-3); white-space: nowrap;
-  border: 0; border-radius: var(--r-md); background: var(--brand-soft); color: var(--brand);
+  border: 0; border-radius: var(--r-md); background: var(--logo-blue); color: var(--logo-white);
   font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation;
 }
 .sel-bar .is-done { color: var(--good); }

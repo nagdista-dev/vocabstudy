@@ -17,9 +17,10 @@
   color: var(--note-ink);
 }
 
-/* Night: the 3n strips take --brand (the light tint at night) instead of
-   --brand-fill, whose contrast on the dark page measured low. */
-:root[data-theme="night"] .confetti i:nth-child(3n) { background: var(--brand); }
+/* Night: the 3n strips take the saturated fill (3.21:1 vs night paper —
+   decorative pieces pass the 3:1 graphic floor; the pale tint is banned
+   as a fill). */
+:root[data-theme="night"] .confetti i:nth-child(3n) { background: var(--brand-fill); }
 
 /* Belt and braces: the celebration JS already refuses both under reduced
    motion. The lines stay — only the falling strips and any animation go. */
