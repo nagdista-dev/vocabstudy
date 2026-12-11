@@ -1,7 +1,7 @@
 {
-  "name": "VOLISH — vocabulary with spaced recall",
+  "name": "VOLISH — Vocabulary Workspace for Arabic Speakers",
   "short_name": "VOLISH",
-  "description": "Free English vocabulary app for Arabic speakers: Arabic meanings, 112 usage traps, spaced recall, offline. No account.",
+  "description": "Free, open-source English vocabulary workspace for Arabic speakers. No account, works offline.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",

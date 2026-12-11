@@ -1,6 +1,6 @@
 # VOLISH — fact sheet
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-10
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Nagdista (https://nagdista.com/)

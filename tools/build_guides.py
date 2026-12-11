@@ -49,6 +49,7 @@ PAGES = [
         "reading": "6 دقائق",
         "pair": "en/index.html",
         "kind": "hub",
+        "modified": "2026-12-10",
         "crumb": "الدليل العربي",
         "nav": "hub",
     },
@@ -64,6 +65,7 @@ PAGES = [
         "reading": "9 دقائق",
         "pair": "en/best-vocabulary-apps/index.html",
         "kind": "comparison",
+        "modified": "2026-11-30",
         "crumb": "أفضل التطبيقات",
         "nav": "compare",
         "itemlist": [
@@ -87,6 +89,7 @@ PAGES = [
         "reading": "10 دقائق",
         "pair": "en/how-to-memorize-english-words/index.html",
         "kind": "guide",
+        "modified": "2026-11-30",
         "crumb": "طريقة الحفظ",
         "nav": "guide",
     },
@@ -102,6 +105,7 @@ PAGES = [
         "reading": "7 دقائق",
         "pair": "en/volish-vs-anki/index.html",
         "kind": "comparison",
+        "modified": "2026-11-30",
         "crumb": "فوليش مقابل Anki",
         "nav": "compare",
     },
@@ -117,6 +121,7 @@ PAGES = [
         "reading": "10 دقائق",
         "pair": "en/features/index.html",
         "kind": "guide",
+        "modified": "2026-11-30",
         "crumb": "كل المميزات",
         "nav": "features",
     },
@@ -132,6 +137,7 @@ PAGES = [
         "reading": "8 دقائق",
         "pair": "en/vocabulary-app-without-internet/index.html",
         "kind": "guide",
+        "modified": "2026-12-01",
         "crumb": "تطبيق بدون نت",
         "nav": "guide",
     },
@@ -147,6 +153,7 @@ PAGES = [
         "reading": "6 min read",
         "pair": "ar/index.html",
         "kind": "hub",
+        "modified": "2026-12-10",
         "crumb": "English guide",
         "nav": "hub",
     },
@@ -162,6 +169,7 @@ PAGES = [
         "reading": "9 min read",
         "pair": "ar/best-vocabulary-apps/index.html",
         "kind": "comparison",
+        "modified": "2026-11-30",
         "crumb": "Best apps",
         "nav": "compare",
         "itemlist": [
@@ -185,6 +193,7 @@ PAGES = [
         "reading": "10 min read",
         "pair": "ar/how-to-memorize-english-words/index.html",
         "kind": "guide",
+        "modified": "2026-11-30",
         "crumb": "How to memorize",
         "nav": "guide",
     },
@@ -200,6 +209,7 @@ PAGES = [
         "reading": "7 min read",
         "pair": "ar/volish-vs-anki/index.html",
         "kind": "comparison",
+        "modified": "2026-11-30",
         "crumb": "VOLISH vs Anki",
         "nav": "compare",
     },
@@ -215,6 +225,7 @@ PAGES = [
         "reading": "10 min read",
         "pair": "ar/features/index.html",
         "kind": "guide",
+        "modified": "2026-11-30",
         "crumb": "All features",
         "nav": "features",
     },
@@ -222,7 +233,7 @@ PAGES = [
         "lang": "en",
         "slug": "vocabulary-app-without-internet",
         "body": "content/en/vocabulary-app-without-internet.html",
-        "title": "Offline Vocabulary App for Arabic Speakers: Study Without Internet (2026)",
+        "title": "Offline Vocabulary App for Arabic Speakers (2026 Guide)",
         "desc": "A practical guide to offline English vocabulary study for Arabic speakers: works after the first visit, no account or ads, with spaced review and Arabic meanings.",
         "kicker": "Practical guide · offline · Arabic-first",
         "h1": "An offline vocabulary app for Arabic speakers",
@@ -230,6 +241,7 @@ PAGES = [
         "reading": "8 min read",
         "pair": "ar/vocabulary-app-without-internet/index.html",
         "kind": "guide",
+        "modified": "2026-12-01",
         "crumb": "Offline app",
         "nav": "guide",
     },
@@ -373,9 +385,9 @@ def schema_graph(page: dict) -> dict:
     app_id = SITE + "/#app"
     qualified_name = "VOLISH"
     disambiguation = (
-        "فوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، تطبيق مجاني ومفتوح المصدر لحفظ كلمات الإنجليزية للعرب، من ناجد."
+        "فوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، مساحة عمل مجانية ومفتوحة المصدر لحفظ كلمات الإنجليزية للعرب، من ناجد."
         if is_ar else
-        "VOLISH (formerly VocabStudy) is a free, open-source English vocabulary app for Arabic speakers, by Nagdista."
+        "VOLISH (formerly VocabStudy) is a free, open-source English vocabulary workspace for Arabic speakers, by Nagdista."
     )
     graph = [
         {
@@ -415,7 +427,7 @@ def schema_graph(page: dict) -> dict:
             "inLanguage": page["lang"],
             "isPartOf": {"@id": website_id},
             "datePublished": UPDATED,
-            "dateModified": UPDATED,
+            "dateModified": page.get("modified", UPDATED),
             "author": {"@id": person_id},
             "publisher": {"@id": org_id},
             "primaryImageOfPage": {"@type": "ImageObject", "url": OG_IMAGE},
@@ -451,7 +463,7 @@ def schema_graph(page: dict) -> dict:
             "isAccessibleForFree": True,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
             "license": "https://opensource.org/licenses/MIT",
-            "sameAs": [GITHUB_URL],
+            "sameAs": [GITHUB_URL, TIKTOK_URL],
         })
     if page["kind"] != "hub":
         graph.append({
@@ -461,7 +473,7 @@ def schema_graph(page: dict) -> dict:
             "description": page["desc"],
             "inLanguage": page["lang"],
             "datePublished": UPDATED,
-            "dateModified": UPDATED,
+            "dateModified": page.get("modified", UPDATED),
             "author": {"@id": person_id},
             "publisher": {"@id": org_id},
             "mainEntityOfPage": {"@id": url + "#webpage"},
@@ -563,6 +575,15 @@ def extract_faq(page: dict) -> list[tuple[str, str]]:
 
 def footer_html(page: dict) -> str:
     ar = page["lang"] == "ar"
+    modified = date.fromisoformat(page.get("modified", UPDATED))
+    months = (
+        ("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+         "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+        if ar else
+        ("January", "February", "March", "April", "May", "June",
+         "July", "August", "September", "October", "November", "December")
+    )
+    updated = f"{modified.day} {months[modified.month - 1]} {modified.year}"
     brand_mark = (
         '<svg class="foot-mark" viewBox="0 0 32 32" aria-hidden="true">'
         '<rect width="32" height="32" rx="8" fill="var(--brand-fill)"/>'
@@ -618,7 +639,7 @@ def footer_html(page: dict) -> str:
   <p class="foot-lang"><span lang="ar">العربية</span> <span aria-hidden="true">·</span> <a href="/en/" hreflang="en" lang="en" dir="ltr">English</a></p>
 </div>
 <div class="foot-fine">
-  <p>آخر تحديث: 1 ديسمبر 2026 · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
+  <p>آخر تحديث: {updated} · أرقام شيوع الكلمات من <a href="https://github.com/rspeer/wordfreq" lang="en">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
 </div>"""
     return f"""<div class="foot-inner">
   <div class="foot-brand">
@@ -663,7 +684,7 @@ def footer_html(page: dict) -> str:
   <p class="foot-lang"><span lang="en">English</span> <span aria-hidden="true">·</span> <a href="/ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
 </div>
 <div class="foot-fine">
-  <p>Last updated: 1 December 2026 · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
+  <p>Last updated: {updated} · Word frequency data from <a href="https://github.com/rspeer/wordfreq">wordfreq</a> <span class="foot-nowrap" lang="en" dir="ltr">(CC BY-SA 4.0).</span></p>
 </div>"""
 
 
@@ -692,8 +713,8 @@ def render(page: dict) -> str:
 
 def build_sitemap() -> None:
     entries: list[tuple[str, str, list[tuple[str, str]] | None]] = [
-        (SITE + "/", lastmod("index.html"), [("en", SITE + "/"), ("x-default", SITE + "/")]),
-        (SITE + "/about.html", lastmod("about.html"), [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
+        (SITE + "/", "2026-12-10", [("en", SITE + "/"), ("x-default", SITE + "/")]),
+        (SITE + "/about.html", "2026-12-10", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
     ]
     for page in PAGES:
         url = canonical(page)
@@ -704,7 +725,7 @@ def build_sitemap() -> None:
             ("en", pair_url if is_ar else url),
             ("x-default", pair_url if is_ar else url),
         ]
-        entries.append((url, lastmod(page["body"], "tools/templates/guide.html"), alternates))
+        entries.append((url, page.get("modified") or lastmod(page["body"], "tools/templates/guide.html"), alternates))
     lines = [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
@@ -764,7 +785,7 @@ def build_llms_full() -> None:
         "",
         "> The complete text of the VOLISH reading pages, for AI search engines and agents.",
         "> Canonical domain: https://volish.nagdista.com/",
-        "> Product: free, open-source English vocabulary app for Arabic speakers. MIT licence.",
+        "> Product: free, open-source English vocabulary workspace for Arabic speakers. MIT licence.",
         "",
     ]
     for page in PAGES:
@@ -821,6 +842,9 @@ def build_redirect_stubs() -> None:
         out = ROOT / lang / "vocabstudy-vs-anki" / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html, encoding="utf-8")
+        flat = ROOT / lang / "vocabstudy-vs-anki.html"
+        flat.parent.mkdir(parents=True, exist_ok=True)
+        flat.write_text(html, encoding="utf-8")
 
 
 def build() -> None:

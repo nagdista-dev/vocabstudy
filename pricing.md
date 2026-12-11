@@ -1,6 +1,6 @@
 # VOLISH — pricing
 
-**Last updated:** 2026-11-30
+**Last updated:** 2026-12-10
 **Canonical URL:** https://volish.nagdista.com/
 
 ## The short answer

@@ -134,6 +134,20 @@ Copy this table into the monthly section.
 | 2026-12-01 | ChatGPT | AR | ما أفضل تطبيق لحفظ كلمات الإنجليزية للعرب؟ | 0 | Anki, Memrise | — | — | run 1 of 3 |
 |  |  |  |  |  |  |  |  |  |
 
+### Daily log — 2026-12 (daily automation)
+
+Scores marked `0*` are websearch-tool observations, **not** AI-engine
+scores. Engine rows must come from fresh-conversation runs per §4.
+
+| Date | Tool | Lang | Prompt | Score | Apps named | VOLISH URL cited | Wrong fact? | Notes |
+|---|---|---|---|---|---|---|---|---|
+| 2026-12-11 | websearch-tool | EN | Volish | 0* | volish.co.kr (Korean lingerie), Forebears, Apple Music volish | — | — | observed-via-websearch (not an AI-engine run); site + GitHub absent; run 1 of 1 |
+| 2026-12-11 | websearch-tool | EN | VOLISH English app | 0* | Evolish, Flylish, Volka, Glish, Vocab (vocabtech.com) | — | — | observed-via-websearch; site + GitHub absent; run 1 of 1 |
+| 2026-12-11 | websearch-tool | AR | فوليش | 0* | ستاي فوليش (racehorse), Volition (ar.wikipedia), فولشير (Fulshear) | — | — | observed-via-websearch; no app result; run 1 of 1 |
+| 2026-12-11 | websearch-tool | EN | Is VOLISH the former VocabStudy? | 0* | vocabstudy.com (different product), VocabStudy App Store (Fiision, different), volish.co.kr | — | conflation risk: two foreign VocabStudys rank above | observed-via-websearch; run 1 of 1 |
+| 2026-12-11 | websearch-tool | EN | site:volish.nagdista.com | 0* | — | — | — | observed-via-websearch: "No search results found" (this tool's index only — not proof re Google) |
+| 2026-12-11 | ChatGPT / Perplexity / Gemini / Copilot / Claude / Google AIO | AR+EN | all 22 prompts (§2) | — | — | — | — | not-run: needs 3 fresh conversations per prompt (§4); browser disconnected this run — see tasks.md Waiting On |
+
 ### Monthly summary
 
 | Month | Prompts run | Score 0 | Score 1 | Score 2 | Score 3 | Most-cited competitors | What changed |
