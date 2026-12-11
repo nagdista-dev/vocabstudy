@@ -374,7 +374,7 @@
   /* Phones get the wider inter-column gap: speak+delete are the two
      thumb targets that must never be confused (≥8px edge-to-edge). */
   .word-row { column-gap: var(--s-3); }
-  .word-row-open { padding-inline-start: 14px; column-gap: 6px; }
+  .word-row-open { padding-inline-start: 14px; column-gap: 6px; padding-block: var(--s-3); }
   .word-row-meta { font-size: var(--text-2xs); line-height: 1.5; }
   .word-row-freq { white-space: nowrap; }
   .word-row-note { display: none; }
@@ -387,6 +387,7 @@
   .word-row-open {
     grid-template-columns: 7px minmax(0, 1fr) auto;
     column-gap: var(--s-4); align-items: start;
+    padding-block: var(--s-3);
   }
   .word-row-facts {
     grid-column: 3; grid-row: 1;
@@ -428,6 +429,11 @@
 }
 @media (min-width: 600px) {
   .lib-filter-btn .lib-filter-label { display: inline; }
+}
+/* Tablet rows (A4/A8) breathe one step more than phone rows; the
+   desktop row padding is untouched (bounded ≤1023px here). */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .word-row-open { padding-block: var(--s-4); }
 }
 @media (max-width: 599px) {
   .word-edit { grid-template-columns: 1fr; }

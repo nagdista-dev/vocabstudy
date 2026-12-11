@@ -169,6 +169,11 @@
      so the only thing off-screen is Quick 5 — a clean edge, not half a word. */
   .today-steps { gap: 4px; }
   .today-steps a { padding: 0 8px; }
+  /* App-batch phone rhythm (A2): the stage pads evenly, and the capture
+     hint centres under the field. The ≤374 block below still tightens
+     the stage padding back on the narrowest phones. */
+  .today-hero { padding-inline: var(--s-5); }
+  .today-hero .quick-wallet { justify-content: center; text-align: center; }
   /* Short capture label from 599 down: the full "Save to wallet" starved
      the input (and clipped its placeholder) at phone widths. */
   .today-hero .quick-add .add-label { display: none; }
@@ -403,13 +408,27 @@
   .lib-head h2 { font-size: var(--text-xl); }
   .lib-stats { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 4px; }
 }
+/* Tablet rhythm (A4/A8): one centred column, wider stage padding and
+   section gaps, the daily goal seated in a quiet stage-tint pill, and
+   the capture hint spread — note left, wallet door right. Bounded to
+   ≤1023px: the desktop two-column hero above is untouched. */
+@media (min-width: 600px) and (max-width: 1023px) {
+  .today-hero { padding: var(--s-6); gap: var(--s-5); }
+  .today-goal { background: var(--hero-track); border-radius: var(--r-md); padding: 6px var(--s-3); }
+  .today-goal .today-goal-sep { opacity: 1; }
+  .today-hero .quick-wallet { justify-content: space-between; }
+}
 @media (min-width: 1024px) {
   .today-hero {
     grid-template-columns: minmax(0, 1fr) 236px;
     grid-template-areas: "top top" "copy cta";
     align-items: start; column-gap: var(--s-6); row-gap: var(--s-3);
-    padding: var(--s-5) var(--s-6);
+    padding: var(--s-6);
   }
+  /* Goal pill generalised from the tablet scope (same stage-tint token
+     in both themes; never the Stitch night gold fill). */
+  .today-goal { background: var(--hero-track); border-radius: var(--r-md); padding: 6px var(--s-3); }
+  .today-goal .today-goal-sep { opacity: 1; }
   .today-top { grid-area: top; }
   .today-copy { grid-area: copy; }
   .today-action { grid-area: cta; align-self: start; }
@@ -442,11 +461,11 @@
    and the long-term numbers. No duplicate of the hero's CTA. */
 .rail-card {
   display: grid; gap: var(--s-3);
-  padding: var(--s-4);
+  padding: var(--s-5);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
 }
 .rail-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-2); }
-.rail-head h2 { font-family: var(--font-body); font-size: var(--text-sm); font-weight: 600; letter-spacing: 0; }
+.rail-head h2 { font-family: var(--font-body); font-size: var(--text-md); font-weight: 600; letter-spacing: 0; }
 .rail-head a { display: inline-flex; align-items: center; gap: 2px; min-height: var(--tap); padding-inline: var(--s-2); color: var(--ink-3); font-size: var(--text-2xs); font-weight: 600; text-decoration: none; }
 .rail-head a:hover { color: var(--brand); }
 .rail-days { list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; padding: 0; margin: 0; }
@@ -475,7 +494,7 @@
 .rail-note b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 .rail-quick {
   display: flex; align-items: center; gap: var(--s-3);
-  padding: var(--s-4);
+  padding: var(--s-5);
   background: var(--surface); color: var(--ink);
   border: 1px solid var(--line);
   border-radius: var(--r-lg); text-decoration: none;
@@ -560,6 +579,15 @@
   /* The arrow rides the bar directly (no chip square) — same treatment
      as the hero key it clones, in hero-btn ink on the bar's own fill. */
   .today-cta-sticky .today-cta-ico { background: transparent; color: var(--logo-white); }
+}
+
+/* The index slip's stack (A2/A4): kind, word, sense on their own lines —
+   the DESIGN.md slip anatomy. The sense keeps its one clipped line
+   (max-width caps the column item so the ellipsis still earns its keep).
+   Below 1024px only; the desktop action column keeps its inline slip. */
+@media (max-width: 1023px) {
+  .today-slip { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .today-slip-sense { max-width: 100%; }
 }
 
 /* Browse scroll clearance (≤1023px): base.css reserves the tab bar's

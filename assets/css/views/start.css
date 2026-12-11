@@ -186,7 +186,11 @@ a.start-brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2
   border-color: var(--sw-blue);
   box-shadow: inset 0 0 0 1px var(--sw-blue);
 }
-:root[data-theme="night"] .start-level-input:checked + .start-level-card .start-level-code { color: var(--sw-blue); }
+/* M8 (deliberate deviation, batch-1 DESIGN.md): at night the selected
+   code LETTER is text, so it takes the brand tint var(--brand)
+   (6.8:1 on surface-2) — never --sw-blue, which is a non-text line
+   tone only (3.93:1). Edge + check stay --sw-blue. */
+:root[data-theme="night"] .start-level-input:checked + .start-level-card .start-level-code { color: var(--brand); }
 :root[data-theme="night"] .start-level-check { color: var(--sw-blue); }
 .start-level-input:focus-visible + .start-level-card {
   outline: 3px solid var(--brand); outline-offset: 2px;
@@ -218,7 +222,19 @@ a.start-brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2
 .start-level-input:checked + .start-level-card .start-level-check {
   opacity: 1; transform: scale(1);
 }
-
+/* Selected check disc, all widths (Web-round lead decision: one consistent
+   selected identity with the accepted Stitch Web Start frames). The 20px
+   check box sits in the card's unconditional padding reserve at every
+   width, so the disc fills reserved space and selecting never shifts text;
+   unselected discs stay invisible (opacity 0 above). */
+.start-level-check {
+  background: var(--logo-blue); color: var(--logo-white);
+  border-radius: var(--r-pill);
+}
+.start-level-check .icon { width: 12px; height: 12px; }
+:root[data-theme="night"] .start-level-check {
+  background: var(--sw-blue); color: var(--logo-white);
+}
 /* ── The action ────────────────────────────────────────────────── */
 .start-actions { margin-top: var(--s-6); }
 .start-cta { width: 100%; min-height: 56px; }
@@ -331,8 +347,12 @@ a.start-brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2
 @media (min-width: 600px) and (max-width: 1023px) {
   .start-grid { max-width: var(--narrow-max); margin-inline: auto; width: 100%; }
   .start-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .start-wordcard { max-width: 460px; }
+  .start-wordcard { max-width: 460px; padding: var(--s-5); }
   .start-preview { width: min(100%, 460px); margin-inline: auto; }
+  /* Tablet rhythm (A3/A7): the stage breathes one step wider, and the
+     first-five line centres under the centred card. */
+  .start-hero { padding: var(--s-6); }
+  .start-preview-words { text-align: center; }
 }
 
 /* ── Desktop: form left, the card on the desk beside it ────────── */
@@ -350,6 +370,11 @@ a.start-brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2
   .start-preview { grid-area: preview; order: initial; align-self: center; }
   .start-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .start-wordcard { width: 100%; max-width: none; }
+  .start-foot { justify-content: center; }
+  /* Web frames: the pronunciation sits under the word on the wide desk,
+     and the Hear key aligns with the word line. */
+  .start-wordcard-wordrow { align-items: flex-start; }
+  .start-wordcard-ipa { display: block; margin: var(--s-1) 0 0; }
   /* Level cards share a row height: the note rests at the card's foot. */
   .start-level-top { min-height: 0; }
   .start-level-card { display: flex; flex-direction: column; }
@@ -412,22 +437,28 @@ a.start-brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2
     z-index: var(--z-sticky); box-shadow: var(--shadow-2); max-width: none;
     margin-top: var(--s-6);
   }
-  .start-reassure { margin-top: var(--s-2); }
+  .start-reassure { margin-top: var(--s-2); justify-content: center; align-items: center; margin-inline: auto; }
   .start-level-input, .start-level-opt {
     scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom));
   }
+  /* App-batch translation (A1/A5): roomier level grid on phones and
+     tablets. The selected check disc is a base rule now (all widths —
+     see the .start-level-check disc note above). */
+  .start-levels { gap: var(--s-3); }
+  .start-foot { justify-content: center; }
 }
 
 /* ── Phones: compact, nothing hidden ───────────────────────────── */
 @media (max-width: 599px) {
-  .start-grid { margin-top: var(--s-4); gap: var(--s-3); }
+  .start-grid { margin-top: var(--s-4); gap: var(--s-4); }
+  .start-hero { padding: var(--s-5); }
   .start-hero-title { font-size: var(--text-2xl); }
   .start-hero-lede { margin-top: var(--s-2); }
-  .start-field + .start-field { margin-top: var(--s-4); }
+  .start-field + .start-field { margin-top: var(--s-5); }
   .start-legend { font-size: var(--text-lg); margin-bottom: var(--s-2); }
   .start-wordcard { padding: var(--s-4); }
   .start-wordcard-def, .start-wordcard-ex { font-size: var(--text-md); }
-  .start-foot { flex-direction: column; align-items: flex-start; }
+  .start-foot { flex-direction: column; align-items: center; text-align: center; }
 }
 
 /* ── Narrowest phones: the speak button keeps its own cell ─────── */
@@ -444,6 +475,7 @@ a.start-brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2
   .start-select-chev { display: none; }
   .start-wordcard { border-color: ButtonText; transform: none; }
   .start-level-input:checked + .start-level-card { outline: 2px solid Highlight; outline-offset: -2px; }
+  .start-level-check { background: transparent; }
   .start-level-input:focus-visible + .start-level-card { outline: 2px solid Highlight; outline-offset: 2px; }
   .start-selectwrap select:focus-visible { outline: none; }
   .start-selectwrap:has(select:focus-visible) { outline: 2px solid Highlight; outline-offset: -1px; }
