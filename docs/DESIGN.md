@@ -566,6 +566,13 @@ exception says so in its own comment where it happens.
 - English is looked up only when Auto-fill is on (and online). Clear asks in
   the confirm sheet, names its scope in the title, and clears only what is
   on screen.
+- Search is always visible in a non-empty folder (`/` focuses it, Esc or the
+  clear button empties it at once); sort and the quick-filter chips are
+  in-memory only — never in the URL, and sessions' browse-signature base is
+  untouched (the wallet appends sort and filter locally).
+- Tick slips to act on them together from the bulk bar, one Undo per action;
+  the pocket's "Saving to" picker overrides the folder on screen until its
+  folder is gone, then falls back silently.
 
 ### App bar, tabs and Menu
 

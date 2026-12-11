@@ -41,6 +41,11 @@
     renameName: "",
     renameError: "",
     moveId: "",            // the slip being moved
+    moveIds: [],           // every slip the move sheet holds (one or many)
+    sort: "new",           // in-memory slip order: newest | oldest | A–Z
+    qf: "all",             // in-memory quick filter: all | en | ar | sentence | meaning
+    destOverride: "",      // the pocket's chosen "Saving to" folder ("" = current folder)
+    selIds: new Set(),     // slips ticked for a bulk action
   };
 
   const folders = () => VS.store.walletFolders();
@@ -80,9 +85,91 @@
   let browseScrollHandler = null, browseRestoreBusy = false, browsePendingRestore = false, browsePendingSig = null;
   const validFolder = (id) => id === "all" || !!VS.store.walletFolder(id);
   const destId = () => (st.folder === "all" ? "general" : st.folder);
-  const destName = () => folderName(destId());
+  /* The pocket's destination: the learner's explicit pick wins over the
+     folder on screen, across folder switches; a pick whose folder has gone
+     falls back silently to destId(). */
+  const effectiveDest = () =>
+    st.destOverride && st.destOverride !== "all" && VS.store.walletFolder(st.destOverride)
+      ? st.destOverride : destId();
+  const effectiveDestName = () => folderName(effectiveDest());
   const arNameAttrs = (t) => (VS.isArabicTyping(t) ? VS.raw('lang="ar" dir="rtl"') : "");
   let folderRO = null;            // watches the chip row for the edge fade
+  let walletKeyHandler = null;    // "/" and Esc-in-search, removed on leave
+  let walletRootEl = null;        // the mount root holding walletChange, removed on leave
+
+  /* Clear the search now, not after the debounce: the timer dies, the module
+     and URL searches empty together, and the address is rewritten at once. */
+  function syncClearSearch() {
+    if (walletQTimer) { clearTimeout(walletQTimer); walletQTimer = null; }
+    st.q = "";
+    qInUrl = "";
+    VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, ""));
+  }
+
+  /* Delegated change for the native controls (sort, pocket destination,
+     slip checkboxes): update state, re-render, put focus back where it was. */
+  function walletChange(e) {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    const cb = t.closest(".wallet-select");
+    if (cb) {
+      const id = cb.dataset.id;
+      if (cb.checked) st.selIds.add(id); else st.selIds.delete(id);
+      VS.app.render();
+      const again = document.querySelector(`.wallet-select[data-id="${CSS.escape(id)}"]`);
+      if (again) again.focus({ preventScroll: true });
+      return;
+    }
+    if (t.closest("[data-wallet-sort]")) {
+      st.sort = t.value;
+      VS.app.render();
+      const again = document.querySelector("[data-wallet-sort]");
+      if (again) again.focus({ preventScroll: true });
+      return;
+    }
+    if (t.closest("[data-wallet-dest]")) {
+      st.destOverride = t.value;
+      VS.app.render();
+      const again = document.querySelector("[data-wallet-dest]");
+      if (again) again.focus({ preventScroll: true });
+    }
+  }
+
+  /* Quick filters, classified over the folder list on screen. */
+  const QF_DEFS = [
+    ["all", "All"], ["en", "English"], ["ar", "Arabic"],
+    ["sentence", "With sentence"], ["meaning", "With meaning"],
+  ];
+  function qfMatch(e, key) {
+    const arabic = VS.isArabicTyping(e.word);
+    if (key === "en") return !arabic;
+    if (key === "ar") return arabic;
+    if (key === "sentence") return !!String(e.sentence || "").trim();
+    if (key === "meaning") return !arabic && !!e.definition;
+    return true;
+  }
+  function qfCounts(list) {
+    const counts = {};
+    QF_DEFS.forEach(([key]) => {
+      counts[key] = list.filter((e) => qfMatch(e, key)).length;
+    });
+    return counts;
+  }
+  /* The slips on screen: folder list, then quick filter, then sort. The
+     folder list is newest first; oldest reverses it, A–Z orders by the word
+     itself (Arabic words by their own text). */
+  function computeViewList(list) {
+    const view = list.filter((e) => qfMatch(e, st.qf));
+    if (st.sort === "old") return view.slice().reverse();
+    if (st.sort === "az") {
+      return view.slice().sort((a, b) =>
+        String(a.word || "").localeCompare(String(b.word || ""), undefined, { sensitivity: "base" }));
+    }
+    return view;
+  }
+  function selectedEntries() {
+    return snapshot().all.filter((e) => st.selIds.has(e.id));
+  }
 
   /** The kept sentence with the kept word highlighted, the way a teacher
       would underline it. Falls back to the plain sentence when the form
@@ -98,6 +185,8 @@
     if (!definition) return;
     const slip = document.querySelector(`.wallet-slip[data-id="${CSS.escape(id)}"]`);
     if (!slip) return;
+    const chip = slip.querySelector(".wallet-status-chip");
+    if (chip) chip.remove();
     const had = slip.querySelector(".wallet-def");
     if (had) { had.textContent = definition; return; }
     const head = slip.querySelector(".wallet-slip-head");
@@ -178,9 +267,13 @@
     return html`
       <li class="wallet-slip ${isArabic ? "is-arabic" : ""}" data-id="${e.id}">
         <div class="wallet-slip-head">
+          <label class="wallet-select-label"><input type="checkbox" class="wallet-select" data-id="${e.id}"
+            aria-label="Select “${e.word}”" ${st.selIds.has(e.id) ? VS.raw("checked") : ""}></label>
           <span class="wallet-slip-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
           <h2 class="wallet-word ${isArabic ? "is-arabic" : ""}" ${isArabic ? VS.raw('lang="ar" dir="rtl"') : VS.raw('lang="en"')}>${VS.cap(e.word)}</h2>
           ${isArabic ? "" : VS.ui.speakButton(e.word, `Hear “${e.word}”`)}
+          <button class="icon-btn wallet-copy" type="button" data-action="wallet-copy" data-id="${e.id}"
+            aria-label="Copy “${e.word}”" title="Copy">${icon("copy", "icon-sm")}</button>
         </div>
         ${isArabic
           ? html`<p class="wallet-next">${icon("arrow-right", "icon-sm")}<span>English comes next — Make with AI or Add now.</span></p>`
@@ -190,12 +283,14 @@
               <p class="wallet-def">${e.definition}</p>
             </div>` : ""}
         ${e.sentence ? html`<blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote>` : ""}
+        ${e.sentence && String(e.sentence).length > 90 ? html`<button class="link-btn wallet-sentence-toggle" type="button" data-action="wallet-sentence-toggle" data-id="${e.id}" aria-expanded="false">Show full sentence</button>` : ""}
         <div class="wallet-meta">
           <button class="wallet-folder-tag" type="button" data-action="wallet-move" data-id="${e.id}"
             aria-label="Move “${VS.cap(e.word)}” — in ${inName}. Change folder" title="Change folder">
             ${icon("folder", "icon-sm")}<span ${arNameAttrs(inName)}>${inName}</span></button>
           <span class="wallet-sep" aria-hidden="true">·</span>
           <span class="wallet-meta-text">${from}${from ? html`<span class="wallet-sep" aria-hidden="true">·</span>` : ""}<span>Saved ${VS.ui.dateText(e.added)}</span></span>
+          ${!isArabic && !e.definition ? html`<span class="wallet-sep" aria-hidden="true">·</span><span class="wallet-status-chip">No meaning yet</span>` : ""}
         </div>
         <div class="wallet-actions">
           <button class="btn btn-tonal wallet-ai" type="button" data-action="wallet-ai" data-id="${e.id}"
@@ -224,31 +319,74 @@
     const all = waiting();
     const counts = { all: all.length, by: {} };
     all.forEach((e) => { counts.by[e.folder] = (counts.by[e.folder] || 0) + 1; });
+    const alive = new Set(all.map((e) => e.id));
+    st.selIds.forEach((id) => { if (!alive.has(id)) st.selIds.delete(id); });
     const list = st.folder === "all" ? all : all.filter((e) => e.folder === st.folder);
     return { all, list, counts };
   }
 
-  /** The search box: hide the slips that match neither the word, its Arabic nor its sentence. */
+  /** The search box: hide the slips that match neither the word, its Arabic nor its sentence.
+      The quick filter has already chosen which slips are rendered; search is
+      an overlay on top of it. Visible slips are renumbered as they stand, so
+      the numbers match what is on screen. */
   function filter(root) {
     const norm = (t) => String(t || "").toLowerCase().replace(/\s+/g, " ").trim();
     const q = norm(st.q);
     const byId = {};
     VS.store.wallet().forEach((e) => { byId[e.id] = e; });
     let shown = 0;
+    const visibleIds = [];
     root.querySelectorAll(".wallet-slip").forEach((li) => {
       const e = byId[li.dataset.id];
       const hit = !q || (e && norm([e.word, e.arabic, e.sentence, e.source].join(" ")).includes(q));
       li.hidden = !hit;
-      if (hit) shown++;
+      if (hit) {
+        shown++;
+        visibleIds.push(li.dataset.id);
+        const num = li.querySelector(".wallet-slip-n");
+        if (num) num.textContent = String(shown).padStart(2, "0");
+      }
     });
     const none = root.querySelector(".wallet-none");
     if (none) {
       none.hidden = shown > 0;
       const term = none.querySelector("[data-wallet-q-term]");
       if (term) term.textContent = st.q;
+      const termWrap = none.querySelector(".wallet-none-termwrap");
+      if (termWrap) termWrap.hidden = !q;
+      const filterWrap = none.querySelector(".wallet-none-filterwrap");
+      if (filterWrap) filterWrap.hidden = !!q;
     }
+    root.querySelectorAll("[data-action='wallet-search-clear']").forEach((b) => { b.hidden = !st.q; });
     const count = root.querySelector(".wallet-count");
-    if (count) count.textContent = q ? `${shown} of ${snapshot().list.length}` : "";
+    if (count) {
+      const folderList = snapshot().list;
+      const denom = st.qf !== "all" ? computeViewList(folderList).length : folderList.length;
+      count.textContent = (q || st.qf !== "all") ? `${shown} of ${denom}` : "";
+    }
+    const selBtn = root.querySelector("[data-action='wallet-select-shown']");
+    if (selBtn) {
+      selBtn.hidden = visibleIds.length === 0;
+      const allSel = visibleIds.length > 0 && visibleIds.every((id) => st.selIds.has(id));
+      selBtn.textContent = allSel ? "Clear selection" : "Select all shown";
+      selBtn.setAttribute("aria-pressed", allSel ? "true" : "false");
+    }
+  }
+
+  /** The bulk bar: one Undo per action, only while something is ticked. */
+  function bulkBarMarkup() {
+    const nSel = st.selIds.size;
+    return html`
+      <div class="wallet-bulkbar" role="region" aria-label="Selected words">
+        <p class="wallet-bulk-count">${nSel} selected</p>
+        <div class="wallet-bulk-actions">
+          <button class="btn btn-tonal" type="button" data-action="wallet-bulk-ai">${icon("bolt", "icon-sm")}<span>Make with AI</span></button>
+          ${VS.autofill.enabled() ? html`<button class="btn btn-primary" type="button" data-action="wallet-bulk-add"><span>Add all</span></button>` : ""}
+          <button class="btn" type="button" data-action="wallet-bulk-move"><span>Move to folder</span></button>
+          <button class="btn btn-danger-quiet" type="button" data-action="wallet-bulk-remove">${icon("trash", "icon-sm")}<span>Remove</span></button>
+          <button class="btn btn-quiet" type="button" data-action="wallet-bulk-clear"><span>Clear</span></button>
+        </div>
+      </div>`;
   }
 
   /** Keep the chosen folder honest: a deleted id falls back to All and the
@@ -256,6 +394,7 @@
   function ensureFolder() {
     if (validFolder(st.folder)) return;
     st.folder = "all";
+    st.selIds.clear();
     st.q = "";
     if (/[?&]folder=/.test(location.hash)) { qInUrl = ""; VS.replaceAddress(VS.cleanPath() + "#/wallet"); }
   }
@@ -390,6 +529,7 @@
     st.createError = "";
     closeFolderSheet();
     st.folder = r.folder.id;
+    st.selIds.clear();
     st.q = "";
     qInUrl = "";
     const href = folderHref(r.folder.id);
@@ -427,15 +567,18 @@
     dlg.className = "sheet wallet-sheet";
     dlg.setAttribute("aria-labelledby", "walletMoveTitle");
     dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
-    dlg.addEventListener("close", () => { st.moveId = ""; });
+    dlg.addEventListener("close", () => { st.moveId = ""; st.moveIds = []; });
     dlg.addEventListener("submit", (e) => { e.preventDefault(); moveEntry(); });
     document.body.appendChild(dlg);
     return dlg;
   }
 
-  function moveMarkup(e, counts) {
+  function moveMarkup(items, counts) {
+    const list = Array.isArray(items) ? items : [items];
+    const title = list.length === 1 ? `Move “${VS.cap(list[0].word)}”` : `Move ${VS.plural(list.length, "word")}`;
+    const checkedId = list.length && list.every((e) => e.folder === list[0].folder) ? list[0].folder : "";
     return html`
-      <div class="sheet-head"><h2 id="walletMoveTitle">Move “${VS.cap(e.word)}”</h2>
+      <div class="sheet-head"><h2 id="walletMoveTitle">${title}</h2>
         <button class="icon-btn" type="button" data-action="wallet-move-close" aria-label="Close">${icon("x")}</button></div>
       <form data-form="wallet-move">
         <div class="sheet-body wallet-move-body">
@@ -443,7 +586,7 @@
             <legend class="sr-only">Choose a folder</legend>
             ${folders().map((f) => html`
               <label class="wallet-move-row">
-                <input type="radio" name="folder" value="${f.id}" ${f.id === e.folder ? VS.raw("checked") : ""}>
+                <input type="radio" name="folder" value="${f.id}" ${f.id === checkedId ? VS.raw("checked") : ""}>
                 <span class="wallet-move-name" ${arNameAttrs(f.name)}>${f.name}</span>
                 <span class="wallet-move-n">${counts.by[f.id] || 0}</span>
               </label>`)}
@@ -456,15 +599,22 @@
       </form>`;
   }
 
+  function openMoveMany(items) {
+    const list = (items || []).filter(Boolean);
+    if (!list.length) return;
+    st.moveId = list.length === 1 ? list[0].id : "";
+    st.moveIds = list.map((e) => e.id);
+    const dlg = ensureMoveDialog();
+    dlg.innerHTML = String(moveMarkup(list, snapshot().counts));
+    dlg.showModal();
+    const checked = dlg.querySelector("input[name='folder']:checked") || dlg.querySelector("input[name='folder']");
+    if (checked) checked.focus();
+  }
+
   function openMove(id) {
     const e = VS.store.wallet().find((x) => x.id === id);
     if (!e) return;
-    st.moveId = id;
-    const dlg = ensureMoveDialog();
-    dlg.innerHTML = String(moveMarkup(e, snapshot().counts));
-    dlg.showModal();
-    const checked = dlg.querySelector("input[name='folder']:checked");
-    if (checked) checked.focus();
+    openMoveMany([e]);
   }
 
   function focusMoveTag(id) {
@@ -476,21 +626,34 @@
 
   function moveEntry() {
     const dlg = document.getElementById("walletMove");
-    if (!dlg || !st.moveId) return;
+    if (!dlg || !st.moveIds.length) return;
     const picked = dlg.querySelector("input[name='folder']:checked");
     if (!picked) return;
-    const id = st.moveId;
-    const r = VS.store.walletSetFolder(id, picked.value);
+    const ids = st.moveIds.slice();
+    const froms = [];
+    ids.forEach((id) => {
+      const r = VS.store.walletSetFolder(id, picked.value);
+      if (r.ok && r.from) froms.push({ id, from: r.from });
+    });
+    const single = ids.length === 1 ? ids[0] : "";
+    const multi = ids.length > 1;
     dlg.close();
     st.moveId = "";
-    if (!r.ok) return;
-    if (r.unchanged) { focusMoveTag(id); return; }
+    st.moveIds = [];
+    if (!froms.length) {
+      if (multi) VS.app.render();
+      else if (single) focusMoveTag(single);
+      return;
+    }
+    if (multi) st.selIds.clear();
     VS.app.render();
-    VS.toast(`Moved to “${folderName(picked.value)}”.`, {
-      label: "Undo",
-      run: () => { VS.store.walletSetFolder(id, r.from); VS.app.render(); focusMoveTag(id); },
-    });
-    focusMoveTag(id);
+    VS.toast(multi
+      ? `${VS.plural(froms.length, "word")} moved to “${folderName(picked.value)}”.`
+      : `Moved to “${folderName(picked.value)}”.`, {
+        label: "Undo",
+        run: () => { froms.forEach((f) => VS.store.walletSetFolder(f.id, f.from)); VS.app.render(); if (single) focusMoveTag(single); },
+      });
+    if (single) focusMoveTag(single);
   }
 
   /* Browse state (decision 9): scroll place per exact folder+search
@@ -501,8 +664,10 @@
      under the reachable (unsearched) signature, and only a search that
      has landed in the URL earns its own signature. */
   const browseSig = () => {
-    try { return VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("wallet", { folder: st.folder, q: qInUrl }) : null; }
-    catch (e) { return null; }
+    try {
+      const base = VS.sessions && VS.sessions.sigBrowse ? VS.sessions.sigBrowse("wallet", { folder: st.folder, q: qInUrl }) : null;
+      return base ? base + "|" + st.sort + "|" + st.qf : null;
+    } catch (e) { return null; }
   };
   const browseRecord = (sig) => {
     try { return sig && VS.sessions && VS.sessions.getBrowse ? VS.sessions.getBrowse(sig) : null; }
@@ -548,6 +713,7 @@
          folder falls back to All and drops the search with the cleanup
          below, exactly as it dropped the folder. */
       st.q = next === parsed.folder ? parsed.q : "";
+      if (next !== st.folder) st.selIds.clear();
       st.folder = next;
       qInUrl = st.q;
       browsePendingSig = browseSig();
@@ -559,6 +725,8 @@
       captureBrowse();
       if (browseCapture) browseCapture.cancel();
       if (walletQTimer) { clearTimeout(walletQTimer); walletQTimer = null; }
+      if (walletKeyHandler) { window.removeEventListener("keydown", walletKeyHandler); walletKeyHandler = null; }
+      if (walletRootEl) { walletRootEl.removeEventListener("change", walletChange); walletRootEl = null; }
       if (browseScrollHandler) { window.removeEventListener("scroll", browseScrollHandler); browseScrollHandler = null; }
       if (folderRO) { folderRO.disconnect(); folderRO = null; }
       ["walletFolders", "walletMove"].forEach((id) => {
@@ -566,6 +734,8 @@
         if (dlg && dlg.open) dlg.close();
       });
       st.moveId = "";
+      st.moveIds = [];
+      st.selIds.clear();
       st.rename = "";
       st.renameError = "";
     },
@@ -574,10 +744,14 @@
       ensureFolder();
       const { list, counts } = snapshot();
       const n = list.length;
+      const view = computeViewList(list);
+      const qCounts = qfCounts(list);
       const total = counts.all;
       const inAll = st.folder === "all";
       const name = inAll ? "" : folderName(st.folder);
-      const dest = destName();
+      const dest = effectiveDestName();
+      const effDest = effectiveDest();
+      const allViewSel = view.length > 0 && view.every((e) => st.selIds.has(e.id));
       return html`
         <div class="page wallet-page view-enter">
           <header class="page-head wallet-head">
@@ -610,9 +784,12 @@
               <div class="wallet-pocket-in">
                 <div class="wallet-pocket-head">
                   <h2 class="wallet-pocket-title" id="walletKeepTitle">Keep a word</h2>
-                  ${n ? html`<span class="wallet-pocket-count">${n} saved</span>` : ""}
+                  ${n ? html`<span class="wallet-pocket-count">${VS.plural(n, "word")} saved</span>` : ""}
                 </div>
-                <p class="wallet-dest">${icon("folder", "icon-sm")}<span>Saving to <b ${arNameAttrs(dest)}>${dest}</b></span></p>
+                <p class="wallet-dest">${icon("folder", "icon-sm")}<label class="wallet-dest-pick"><span>Saving to</span>
+                  <select class="wallet-dest-select" data-wallet-dest aria-label="Saving to">
+                    ${folders().map((f) => html`<option value="${f.id}" dir="auto" ${VS.isArabicTyping(f.name) ? VS.raw('lang="ar"') : ""} ${f.id === effDest ? VS.raw("selected") : ""}>${f.name}</option>`)}
+                  </select></label></p>
                 <form class="wallet-keep" data-form="wallet-keep" autocomplete="off" aria-label="Save a word in your wallet">
                   <div class="wallet-keep-line">
                     <span class="field wallet-keep-field">
@@ -640,13 +817,27 @@
 
             <section class="wallet-slips" aria-label="${inAll ? "Words saved for later" : "Words in " + name}">
               ${n ? html`
-                ${n > 6 ? html`<div class="wallet-tools">
-                  <label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">Search ${inAll ? "your wallet" : name}</span>
-                    <input type="search" data-wallet-q maxlength="120" value="${st.q}" placeholder="Search ${inAll ? "your wallet" : name}" autocomplete="off" spellcheck="false"/></label>
-                  <p class="wallet-count" aria-live="polite"></p>
-                </div>` : ""}
-                <ol class="wallet-slip-list">${list.map((e, i) => slip(e, i))}</ol>
-                <p class="wallet-none hint" hidden>${inAll ? "Nothing in your wallet" : html`Nothing in <b ${arNameAttrs(name)}>${name}</b>`} matches “<b data-wallet-q-term></b>”.</p>
+                <div class="wallet-tools-wrap">
+                  <div class="wallet-tools">
+                    <label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">Search ${inAll ? "your wallet" : name}</span>
+                      <input type="search" data-wallet-q maxlength="120" value="${st.q}" placeholder="Search ${inAll ? "your wallet" : name}" autocomplete="off" spellcheck="false"/>
+                      <button class="icon-btn wallet-search-clear" type="button" data-action="wallet-search-clear" aria-label="Clear search" title="Clear search" ${st.q ? "" : VS.raw("hidden")}>${icon("x", "icon-sm")}</button></label>
+                    <label class="wallet-sort"><span class="sr-only">Sort</span>
+                      <select class="wallet-sort-select" data-wallet-sort aria-label="Sort">
+                        <option value="new" ${st.sort === "new" ? VS.raw("selected") : ""}>Newest</option>
+                        <option value="old" ${st.sort === "old" ? VS.raw("selected") : ""}>Oldest</option>
+                        <option value="az" ${st.sort === "az" ? VS.raw("selected") : ""}>A to Z</option>
+                      </select></label>
+                    <p class="wallet-count" aria-live="polite"></p>
+                    ${view.length ? html`<button class="link-btn wallet-select-shown" type="button" data-action="wallet-select-shown" aria-pressed="${allViewSel ? "true" : "false"}">${allViewSel ? "Clear selection" : "Select all shown"}</button>` : ""}
+                  </div>
+                  <div class="wallet-qf" role="group" aria-label="Quick filters">
+                    ${QF_DEFS.map(([key, label]) => html`<button class="chip wallet-qf-chip" type="button" data-action="wallet-qf" data-qf="${key}" aria-pressed="${st.qf === key ? "true" : "false"}"><span>${label}</span><span class="chip-n">${qCounts[key]}</span></button>`)}
+                  </div>
+                </div>
+                <ol class="wallet-slip-list">${view.map((e, i) => slip(e, i))}</ol>
+                <p class="wallet-none hint" ${view.length ? VS.raw("hidden") : ""}><span class="wallet-none-msg"><span class="wallet-none-termwrap" ${st.q ? "" : VS.raw("hidden")}>${inAll ? "Nothing in your wallet" : html`Nothing in <b ${arNameAttrs(name)}>${name}</b>`} matches “<b data-wallet-q-term></b>”.</span><span class="wallet-none-filterwrap" ${st.q ? VS.raw("hidden") : ""}>Nothing matches the current filter.</span></span><span class="wallet-none-actions"><button class="btn btn-quiet wallet-none-btn" type="button" data-action="wallet-search-clear" ${st.q ? "" : VS.raw("hidden")}>Clear search</button><button class="btn btn-quiet wallet-none-btn" type="button" data-action="wallet-show-all">Show all</button></span></p>
+                ${st.selIds.size ? bulkBarMarkup() : ""}
                 <footer class="wallet-end">
                   <p class="hint">Saved on this device, inside your backup.</p>
                   <button class="btn btn-danger-quiet wallet-clear" type="button" data-action="wallet-clear">
@@ -686,12 +877,12 @@
           const r = await VS.walletCapture({
             word: input.value,
             sentence: sentenceBox ? sentenceBox.value : "",
-            folder: destId(),
+            folder: effectiveDest(),
             input,
             anchor: form.querySelector(".wallet-keep-line"),
           });
           if (!r.ok) { if (input) input.focus(); return; }
-          st.q = ""; st.sentence = false; st.draft = ""; st.draftSentence = "";
+          st.q = ""; st.qf = "all"; st.sort = "new"; st.sentence = false; st.draft = ""; st.draftSentence = "";
           if (walletQTimer) { clearTimeout(walletQTimer); walletQTimer = null; }
           qInUrl = "";
           VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, ""));
@@ -715,15 +906,43 @@
             captureBrowse();
           }, 300);
         });
-        /* A restored search only ever filters in front of a search box: the
-           box exists when the folder holds more than six slips. */
-        if (st.q && snapshot().list.length > 6) filter(root);
-        else if (st.q) { st.q = ""; qInUrl = ""; VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, "")); }
-      } else if (st.q) {
-        st.q = "";
-        qInUrl = "";
-        VS.replaceAddress(VS.cleanPath() + walletQUrl(st.folder, ""));
+        /* The box is always there now (any non-empty folder), so a restored
+           or deep-linked search simply filters in front of it. */
+        filter(root);
       }
+      /* "/" finds the search from anywhere on the page; Escape inside the
+         search clears it at once. Typing in any other field is left alone. */
+      if (walletKeyHandler) { window.removeEventListener("keydown", walletKeyHandler); walletKeyHandler = null; }
+      walletKeyHandler = (e) => {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const searchEl = document.querySelector("[data-wallet-q]");
+        if (!searchEl) return;
+        const t = e.target;
+        if (e.key === "Escape" && t === searchEl) {
+          e.preventDefault();
+          syncClearSearch();
+          searchEl.value = "";
+          filter(document);
+          searchEl.focus();
+          return;
+        }
+        const tag = t && t.tagName ? String(t.tagName).toLowerCase() : "";
+        if (t && (tag === "input" || tag === "textarea" || tag === "select" || t.isContentEditable)) return;
+        if (e.key === "/") {
+          e.preventDefault();
+          searchEl.focus();
+          if (searchEl.select) searchEl.select();
+        }
+      };
+      window.addEventListener("keydown", walletKeyHandler);
+      /* Sort, the pocket destination and the slip checkboxes are native
+         controls: one delegated change listener, re-render, focus restored.
+         mount() runs on every render against the same root, so the named
+         handler is removed before it is added again. */
+      if (walletRootEl && walletRootEl !== root) walletRootEl.removeEventListener("change", walletChange);
+      walletRootEl = root;
+      root.removeEventListener("change", walletChange);
+      root.addEventListener("change", walletChange);
 
       /* The chip row is one line on a phone. Fade its edge while a folder is
          off-screen, clear the fade at the end, and bring the chosen folder
@@ -812,6 +1031,7 @@
         if (!r.ok) return;
         if (st.folder === f.id) {
           st.folder = "all";
+          st.selIds.clear();
           st.q = "";
           qInUrl = "";
           VS.replaceAddress(VS.cleanPath() + "#/wallet");
@@ -828,6 +1048,177 @@
         const dlg = document.getElementById("walletMove");
         if (dlg && dlg.open) dlg.close();
         st.moveId = "";
+        st.moveIds = [];
+      },
+
+      "wallet-search-clear"() {
+        syncClearSearch();
+        const input = document.querySelector("[data-wallet-q]");
+        if (input) input.value = "";
+        filter(document);
+        if (input) input.focus();
+      },
+
+      "wallet-show-all"() {
+        syncClearSearch();
+        st.qf = "all";
+        VS.app.render();
+        const input = document.querySelector("[data-wallet-q]");
+        if (input) input.focus({ preventScroll: true });
+      },
+
+      "wallet-qf"(el) {
+        const key = el.dataset.qf || "all";
+        st.qf = QF_DEFS.some(([k]) => k === key) ? key : "all";
+        VS.app.render();
+        const chip = document.querySelector(`[data-action="wallet-qf"][data-qf="${CSS.escape(st.qf)}"]`);
+        if (chip) chip.focus({ preventScroll: true });
+      },
+
+      "wallet-copy"(el) {
+        const e = VS.store.wallet().find((x) => x.id === el.dataset.id);
+        if (!e) return;
+        return VS.copyText(e.word).then((ok) => {
+          if (ok) VS.toast("Copied.");
+          else VS.toast("Couldn't copy that word.");
+        });
+      },
+
+      "wallet-sentence-toggle"(el) {
+        const slipEl = el.closest(".wallet-slip");
+        if (!slipEl) return;
+        const open = slipEl.classList.toggle("is-open");
+        el.setAttribute("aria-expanded", open ? "true" : "false");
+        el.textContent = open ? "Show less" : "Show full sentence";
+      },
+
+      "wallet-select-shown"() {
+        const visible = Array.from(document.querySelectorAll(".wallet-slip:not([hidden])"))
+          .map((li) => li.dataset.id).filter(Boolean);
+        if (!visible.length) return;
+        const allSel = visible.every((id) => st.selIds.has(id));
+        visible.forEach((id) => { if (allSel) st.selIds.delete(id); else st.selIds.add(id); });
+        VS.app.render();
+        const btn = document.querySelector("[data-action='wallet-select-shown']");
+        if (btn) btn.focus({ preventScroll: true });
+      },
+
+      "wallet-bulk-ai"() {
+        const all = selectedEntries();
+        if (!all.length) return;
+        /* The AI prompt and the Add step hold 30 words at most, and adding
+           removes every slip it was given — so the batch is capped at 30
+           before the Arabic/English split, never after it. */
+        const entries = all.slice(0, 30);
+        const capped = all.length > 30;
+        const arabic = entries.filter((e) => VS.isArabicTyping(e.word));
+        const english = entries.filter((e) => !VS.isArabicTyping(e.word));
+        const tag = st.folder === "all" ? "" : folderName(st.folder);
+        st.selIds.clear();
+        const notes = [];
+        if (capped) notes.push("Only the first 30 selected words go — the rest stay in your wallet.");
+        if (!english.length) {
+          if (notes.length) VS.toast(notes.join(" "));
+          VS.walletDraft = { ar: arabic.map((e) => e.word).join("\n"), items: arabic };
+          location.hash = "#/add?tab=ai-ar";
+          return;
+        }
+        if (arabic.length) notes.push("English slips go to With AI. The Arabic ones wait here for From Arabic.");
+        if (notes.length) VS.toast(notes.join(" "));
+        VS.walletDraft = { ai: true, items: english, tag };
+        location.hash = "#/add?tab=ai";
+      },
+
+      "wallet-bulk-add"() {
+        const entries = selectedEntries();
+        if (!entries.length) return;
+        const arabic = entries.filter((e) => VS.isArabicTyping(e.word));
+        const english = entries.filter((e) => !VS.isArabicTyping(e.word));
+        /* One batch save, not a loop of single adds: VS.saveWords marks the
+           missing fields for auto-fill and fills them in one pass, and its
+           celebration is one plural pop-card for the whole batch. Fields go
+           through checkWord for the same cleaning a single add gets; the
+           added slips then leave the wallet as usual on render. */
+        const prepared = [];
+        const byKey = {};
+        english.forEach((e) => {
+          const source = e.source ? sourceLead(e.kind) + " " + VS.cap(e.source) : "";
+          const fields = { word: e.word, context: e.sentence, source, arabic: e.arabic || "" };
+          const w = VS.importer.checkWord(fields);
+          if (!w.word || VS.isArabicTyping(w.word)) return;
+          const cleanFields = { word: w.word, arabic: w.arabic, context: w.context, source: w.source };
+          ["sense", "definition", "example", "type", "ipa", "level", "memory"].forEach((k) => {
+            if (w[k]) cleanFields[k] = w[k];
+          });
+          prepared.push(cleanFields);
+          byKey[VS.wordKey(e.word)] = e;
+          byKey[VS.wordKey(w.word)] = e;
+        });
+        let added = [];
+        if (prepared.length) {
+          const r = VS.saveWords(prepared);
+          added = (r && r.added) || [];
+          if (added.length) VS.sfx.play("pop");
+        }
+        const addedIds = added.map((w) => w.id);
+        const seen = new Set();
+        const restored = [];
+        added.forEach((w) => {
+          const e = byKey[VS.wordKey(w.word)];
+          if (e && !seen.has(e.id)) { seen.add(e.id); restored.push(e); }
+        });
+        const hadArabic = arabic.length > 0;
+        st.selIds.clear();
+        VS.app.render();
+        if (!addedIds.length) {
+          if (hadArabic) VS.toast("The Arabic ones wait here for From Arabic.");
+          return;
+        }
+        VS.toast(`${VS.plural(addedIds.length, "word")} added to your words.${hadArabic ? " The Arabic ones wait here for From Arabic." : ""}`, {
+          label: "Undo",
+          run: () => { VS.store.deleteUserWords(addedIds); VS.store.walletRestore(restored); VS.app.render(); },
+        });
+      },
+
+      "wallet-bulk-move"() {
+        const entries = selectedEntries();
+        if (!entries.length) return;
+        openMoveMany(entries);
+      },
+
+      async "wallet-bulk-remove"() {
+        const entries = selectedEntries();
+        if (!entries.length) return;
+        const nSel = entries.length;
+        const yes = await VS.confirm({
+          title: `Remove ${VS.plural(nSel, "word")} from your wallet?`,
+          body: entries.some((e) => e.sentence)
+            ? "The sentences you kept with them go too. You can undo it right after."
+            : "You can undo it right after.",
+          confirmLabel: "Remove",
+        });
+        if (!yes) return;
+        const gone = [];
+        entries.forEach((e) => {
+          const g = VS.store.walletRemove(e.id);
+          if (g) gone.push(g);
+        });
+        st.selIds.clear();
+        VS.app.render();
+        if (!gone.length) return;
+        VS.toast(`${VS.plural(gone.length, "word")} removed from your wallet.`, {
+          label: "Undo",
+          run: () => { VS.store.walletRestore(gone); VS.app.render(); },
+        });
+      },
+
+      "wallet-bulk-clear"() {
+        st.selIds.clear();
+        VS.app.render();
+        const target = document.querySelector("[data-action='wallet-select-shown']")
+          || document.querySelector("[data-wallet-q]")
+          || VS.$("#view");
+        if (target) target.focus({ preventScroll: true });
       },
 
       /* Nothing is added from here in one tap: both doors open the Add
