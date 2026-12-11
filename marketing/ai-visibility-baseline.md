@@ -147,6 +147,16 @@ scores. Engine rows must come from fresh-conversation runs per §4.
 | 2026-12-11 | websearch-tool | EN | Is VOLISH the former VocabStudy? | 0* | vocabstudy.com (different product), VocabStudy App Store (Fiision, different), volish.co.kr | — | conflation risk: two foreign VocabStudys rank above | observed-via-websearch; run 1 of 1 |
 | 2026-12-11 | websearch-tool | EN | site:volish.nagdista.com | 0* | — | — | — | observed-via-websearch: "No search results found" (this tool's index only — not proof re Google) |
 | 2026-12-11 | ChatGPT / Perplexity / Gemini / Copilot / Claude / Google AIO | AR+EN | all 22 prompts (§2) | — | — | — | — | not-run: needs 3 fresh conversations per prompt (§4); browser disconnected this run — see tasks.md Waiting On |
+| 2026-12-12 | websearch-tool | EN | Volish | 0* | volish.co.kr (Korean lingerie), Forebears, Apple Music volish | — | — | observed-via-websearch (not an AI-engine run); site + GitHub absent; run 1 of 1 |
+| 2026-12-12 | websearch-tool | EN | VOLISH English app | 2* | Evolish, Liulishuo, Flylish, Volka, Vocab (vocabtech.com) | https://volish.nagdista.com/en/how-to-memorize-english-words/ (#1) | — | observed-via-websearch; absent→#1 vs 2026-12-11 (guide page; homepage not the ranking URL); run 1 of 1 |
+| 2026-12-12 | websearch-tool | AR | فوليش | 0* | ستاي فوليش (racehorse), Volition (ar.wikipedia), يوهانا فوليش, فولشير (Fulshear) | — | — | observed-via-websearch; no app result; run 1 of 1 |
+| 2026-12-12 | websearch-tool | EN | Is VOLISH the former VocabStudy? | 2* | vocabstudy.com (different product), volish.co.kr, VocabStudy App Store (Fiision, different) | https://volish.nagdista.com/en/how-to-memorize-english-words/ (#4) | conflation risk: two foreign VocabStudys + volish.co.kr rank above | observed-via-websearch; absent→#4 vs 2026-12-11; run 1 of 1 |
+| 2026-12-12 | websearch-tool | EN | site:volish.nagdista.com | 0* | — | — | — | observed-via-websearch: "No search results found" (tool index/operator only — same tool returned the guide above; not proof re Google) |
+| 2026-12-12 | Google (browser) | EN | site:volish.nagdista.com | 2* | VOLISH homepage, about.html, offline guide, memorize guide | https://volish.nagdista.com/ | — | observed via in-app browser Google SERP; **site is indexed on Google** (day 2); run 1 of 1 |
+| 2026-12-12 | Google (browser) | EN | "VOLISH English app" | 0* | Voyaglish, Evolish, Volka, Lovish | — | AI Overview: "There doesn't appear to be an exact app named Volish"; Did-you-mean: POLISH / FLASH English app | observed via browser SERP; indexed but not yet ranking for brand query; run 1 of 1 |
+| 2026-12-12 | Bing (browser) | EN | "VOLISH English app" | 0* | Lingedia, YouGlish, 9English, Voscreen, Learn English Vocabulary | — | — | observed via browser SERP; site + GitHub absent from top 8; run 1 of 1 |
+| 2026-12-12 | Bing (browser) | EN | site:volish.nagdista.com | — | — | — | — | blocked: Bing challenge page ("Please solve the challenge"); not measured |
+| 2026-12-12 | ChatGPT / Perplexity / Gemini / Copilot / Claude / Google AIO | AR+EN | all 22 prompts (§2) | — | — | — | — | not-run: needs 3 fresh conversations per prompt (§4); consoles need a logged-in browser (see tasks.md Waiting On) |
 
 ### Monthly summary
 
