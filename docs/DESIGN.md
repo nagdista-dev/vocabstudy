@@ -680,9 +680,9 @@ anywhere (see the table). Hidden copies are
   the channel's picture when it was fetched, with the initial as
   fallback.
 - `votubeOnline` gates the feed check: `ask` (neither On nor Off
-  pressed), `on`, `off` — a public reader proxy (Codetabs, then
-  AllOrigins) fetches the channel's public feed; Settings says what
-  the proxy can see. Off shows only what is already saved.
+  pressed), `on`, `off` — the owned reader worker
+  (`workers/votube/`, free plan) fetches the channel's public feed;
+  Settings says what it can see. Off shows only what is already saved.
 - Layout: lead card stacked below 600, horizontal from 600; channel
   grid 1 → 2 → 3 columns at 1024; the watch rail (`--votube-rail-w`)
   stacks below 1024.

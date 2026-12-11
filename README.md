@@ -198,7 +198,7 @@ words when Google answers again:
 | More examples (when you tap it) | only the English word | api.tatoeba.org |
 | Recorded voice (Settings → Sound) | nothing — the recording is downloaded | dictionaryapi.dev |
 | Speak (Chrome / Edge) | your voice, by the browser itself | the browser's speech service |
-| Votube feed check (when you add or refresh a channel, Votube on) | only that channel's public link | a public reader service (api.codetabs.com, then api.allorigins.win), which fetches YouTube's public channel feed for it |
+| Votube feed check (when you add or refresh a channel, Votube on) | only that channel's public link | a small reader service (see workers/votube/ for the owned deployment), which fetches YouTube's public channel feed for it |
 | Votube video | the video id — thumbnail and a play check when you open it, the video stream only when you press play | YouTube privacy-enhanced embed (youtube-nocookie.com); thumbnails come from i.ytimg.com |
 
 **Move to another device** by QR code: one device shows a moving code, the

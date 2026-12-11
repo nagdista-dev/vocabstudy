@@ -289,6 +289,22 @@ const E = (id) => store.word(id);
     const VID2 = "abc123XYZ_-";
     store.startOver();
 
+    /* The seeded starter channel ships in DEFAULTS: pin it, then
+       remove it so the count-based scenarios below start empty. */
+    const SEED_ID = "UCHrD4qdeQc1BbpG6EPqDBcA";
+    const seedCh = store.votubeChannel(SEED_ID);
+    ok("seed: starter channel present after startOver", !!seedCh);
+    eq("seed: title/handle", seedCh && [seedCh.title, seedCh.handle],
+      ["Z American English", "zamericanenglish"]);
+    eq("seed: avatar", seedCh && seedCh.avatar,
+      "https://yt3.googleusercontent.com/NyQ3REFO7rvV-BwxEDcnMxElh5Q-QMIH5EGUU84JVxFPW5pesTq4Ee4bPzW2Lyf25BlwXEE3Fw=s900-c-k-c0x00ffffff-no-rj");
+    eq("seed: 5 cached videos, first is JxidWnNdypc",
+      [store.votubeVideos(SEED_ID).length, (store.votubeVideos(SEED_ID)[0] || {}).id],
+      [5, "JxidWnNdypc"]);
+    eq("seed: exportJSON includes the seeded channel",
+      JSON.parse(store.exportJSON()).votube.channels.map((c) => c.id), [SEED_ID]);
+    if (seedCh) store.votubeRemoveChannel(SEED_ID);
+
     const l1 = store.votubeListCreate("IELTS Listening");
     ok("votube list create", l1.ok === true && l1.list.id === "ielts-listening" && l1.list.name === "IELTS Listening");
     eq("votube list duplicate (case-insensitive)", store.votubeListCreate("ielts listening"), { ok: false, error: "duplicate" });
@@ -589,6 +605,7 @@ const E = (id) => store.word(id);
        votubeRemoveChannel; normalize/merge/import/reset must never
        lose one. Each pin below names the path that must be harmless. */
     store.startOver();
+    if (store.votubeChannel(SEED_ID)) store.votubeRemoveChannel(SEED_ID);
     const persistList = store.votubeListCreate("Persist List");
     store.votubeAddChannel({ id: UC, title: "Resolved Chan", handle: "resolvedchan" }, [persistList.list.id]);
     store.votubeResolveChannel(UC, { id: UC, title: "Resolved Chan", handle: "resolvedchan", avatar: AV1 });
@@ -757,13 +774,14 @@ const E = (id) => store.word(id);
     ok("4c: garbage watched field restores without crashing", junkThrew === false);
     eq("4c: garbage watched field changes no watched marks", store.votube().watched, watchedBeforeHand);
 
-    /* resetProgress keeps votube whole; startOver clears it */
+    /* resetProgress keeps votube whole; startOver resets to DEFAULTS
+       (which now include the seeded starter channel) */
     const beforeReset = JSON.parse(JSON.stringify(store.votube()));
     store.resetProgress();
     eq("votube survives resetProgress", store.votube(), beforeReset);
     store.startOver();
-    eq("votube cleared by startOver", store.votube(),
-      { channels: [], lists: [], videos: {}, fetchedAt: {}, watched: {} });
+    eq("votube reset by startOver restores seeded defaults", store.votube(),
+      JSON.parse(JSON.stringify(store._DEFAULTS.votube)));
   }
 
   console.log(failed ? `store FAILED: ${failed}/${cases}` : `store OK (${cases} checks)`);

@@ -3,14 +3,11 @@
    ------------------------------------------------------------------
    YouTube serves channel RSS at feeds/videos.xml, but that endpoint
    sends no CORS headers, so a browser-direct fetch is impossible.
-   The only way in is a public proxy, and only ever with URLs this
-   file built itself from a validated id/handle/name — the pasted
-   text is never handed to a proxy raw. Proxies run strictly one at
-   a time in the order the CONFIG table below is observed to work
-   (allorigins raw first — the only endpoint seen succeeding —
-   then allorigins' JSON form): sequential keeps one third party
-   in the picture at a time and lets a dead proxy fail fast
-   instead of racing several.
+   The only way in is the owner's worker (workers/votube, CONFIG
+   below) — by design there is no other reader and no fallback:
+   every URL is built here from a validated id/handle/name, never
+   from the pasted text raw, and the worker re-validates before
+   fetching anything.
 
    Everything here is offline data-shaping except fetchFeed /
    channelAvatar / channelFromVideo / playable. The parse* functions are pure so
@@ -25,36 +22,20 @@
   const UC_RE = /^UC[0-9A-Za-z_-]{22}$/;
   const VIDEO_RE = /^[0-9A-Za-z_-]{11}$/;
   const HOSTS = ["www.youtube.com", "youtube.com", "m.youtube.com", "youtu.be"];
-  const CANONICAL_UC_RE = /\/channel\/(UC[0-9A-Za-z_-]{22})(?![0-9A-Za-z_-])/;
-  const RSS_UC_RE = /[?&]channel_id=(UC[0-9A-Za-z_-]{22})(?![0-9A-Za-z_-])/;
 
-  /* ── CONFIG — the one table to edit ─────────────────────────────
-     Provider chain, in order (see fetchFeed): allorigins raw then
-     allorigins' JSON envelope form read YouTube RSS through a
-     proxy — RSS is primary (it carries titles + descriptions) and
-     raw, the only endpoint seen succeeding (~5s), goes first on a
-     10s deadline. Piped (direct, CORS *) is fetchFeed's final
-     rescue hop only: real but intermittent (200s and 500s both
-     observed), and its channel endpoint has no descriptions.
-     Direct YouTube fetches are impossible (the RSS response sends
-     no CORS headers). codetabs was removed by owner decision
-     (dead: fast 521s, no CORS). To point the app at an owned
-     proxy later, add or replace entries HERE only —
-     fetchViaProxies/fetchPipedChannel and everything above stay
-     unchanged. `json` marks the envelope form whose body is
-     { contents: "<the real body>" } and must be unwrapped. */
-  const PROXIES = [
-    { name: "allorigins-raw", timeoutMs: 10000, build: (u) => "https://api.allorigins.win/raw?url=" + encodeURIComponent(u) },
-    { name: "allorigins-get", timeoutMs: 10000, json: true, build: (u) => "https://api.allorigins.win/get?url=" + encodeURIComponent(u) },
-  ];
-  const PIPED_API = "https://api.piped.private.coffee";
-  const PIPED_TIMEOUT_MS = 10000;
+  /* ── CONFIG — the one reader ────────────────────────────────────
+     Worker-only by design (owner decision — no middlemen): the
+     deployed worker URL lives in VS.votube.CONFIG.workerUrl at
+     the bottom of this file, and fetchViaWorker below is the
+     single transport. To change the reader, change that one line
+     or redeploy workers/votube; there is no fallback chain. */
+  const WORKER_TIMEOUT_MS = 10000;
 
-  /* Size limits, one home: a feed is ~35KB (parse-level reject past
-     200KB in parseFeedText); a channel page is far larger, capped
-     at 2MB of text before classification/parsing ever sees it. */
+  /* Size limits, one home: a feed is ~35KB, rejected past 200KB
+     in parseFeedText — the one size gate the app needs, since the
+     worker caps upstream bodies itself and channel answers are
+     a few bytes of JSON. */
   const MAX_FEED_CHARS = 200 * 1024;
-  const MAX_ANY_CHARS = 2000000;
   const MAX_VIDEOS = 15;
 
   /* ── Handles and bare names ─────────────────────────────────────
@@ -251,178 +232,62 @@
     return { channelId, title, videos };
   }
 
-  /* ── Channel avatar ─────────────────────────────────────────────
-     The RSS feed carries no channel image at all (no icon/logo, no
-     yt3 URLs — verified); the avatar lives on the channel page:
-     the og:image meta, or the first avatar thumbnails URL in the
-     page JSON (the two are the same image). Only yt3 hosts are
-     trusted, https only, bounded length — a page scraped through a
-     proxy must never be able to point the app's <img> anywhere
-     else. "" means "no usable avatar found". */
+  /* ── parseWorkerChannel ─────────────────────────────────────────
+     The worker's /channel answer: {id, avatar} JSON extracted
+     server-side from the channel page (the HTML itself never
+     crosses to the app). Pure and defensive — the worker already
+     validates, and the app re-validates anyway (defense in depth:
+     the avatar must be an https yt3 URL, bounded length, or it
+     becomes "", never an arbitrary <img> source). → {id, avatar}. */
   const AVATAR_RE = /^https:\/\/(yt3\.googleusercontent\.com|yt3\.ggpht\.com)\/[^\s"']+$/;
 
-  function validAvatarUrl(url) {
-    return typeof url === "string" && url.length <= 600 && AVATAR_RE.test(url) ? url : "";
-  }
-
-  function extractAvatar(text) {
-    for (const m of text.matchAll(/<meta\b[^>]*>/g)) {
-      const tag = m[0];
-      if (!/\bproperty="og:image"/.test(tag)) continue;
-      const contentM = /\bcontent="([^"]*)"/.exec(tag);
-      return contentM ? validAvatarUrl(contentM[1]) : "";
-    }
-    const jsonM = /"avatar"\s*:\s*\{\s*"thumbnails"\s*:\s*\[\s*\{\s*"url"\s*:\s*"(https:\/\/yt3[^"\s]+)"/.exec(text);
-    return jsonM ? validAvatarUrl(jsonM[1]) : "";
-  }
-
-  /* ── parseChannelPage ───────────────────────────────────────────
-     A channel page names its own channel twice: the canonical
-     link (/channel/UC...) and the RSS alternate link
-     (feeds/videos.xml?channel_id=UC...). When both are present
-     they must agree — a page scraped through a proxy can carry a
-     related channel's metadata, and the JSON blobs in the page
-     name dozens of channels that are not this one, so embedded
-     JSON occurrences are never read for the id. (The JSON avatar
-     above is the one exception: it is the channel's own picture,
-     taken only when the id itself checked out.) → {id, avatar}. */
-  function parseChannelPage(text) {
+  function parseWorkerChannel(text) {
     if (typeof text !== "string" || !text) return null;
-    let canonical = "";
-    let rss = "";
-    for (const m of text.matchAll(/<link\b[^>]*>/g)) {
-      const tag = m[0];
-      const hrefM = /\bhref="([^"]*)"/.exec(tag);
-      if (!hrefM) continue;
-      const href = hrefM[1];
-      if (!canonical && /\brel="canonical"/.test(tag)) {
-        const uc = CANONICAL_UC_RE.exec(href);
-        if (uc) canonical = uc[1];
-      }
-      if (!rss && href.includes("feeds/videos.xml")) {
-        const uc = RSS_UC_RE.exec(href);
-        if (uc) rss = uc[1];
-      }
-    }
-    if (canonical && rss && canonical !== rss) return null;
-    const id = canonical || rss;
-    if (!UC_RE.test(id)) return null;
-    return { id, avatar: extractAvatar(text) };
-  }
-
-  /* ── classifyBody ───────────────────────────────────────────────
-     What IS this proxy body? The one question the error policy
-     needs, kept pure so it can be pinned in Node. Order matters:
-     a real feed or channel page first (they can contain almost any
-     other string), then the ONLY notfound signal — YouTube's own
-     404 page text. A tiny error body is NOT a notfound: proxy
-     outages arrive exactly like that ("error code: 522", 16
-     bytes) and misreading them as a missing channel is the
-     false-404 bug this classification exists to prevent. */
-  function classifyBody(text) {
-    if (typeof text !== "string" || !text) return "unknown";
-    if (text.includes("<feed") && text.includes("<entry")) return "feed";
-    for (const m of text.matchAll(/<link\b[^>]*>/g)) {
-      const tag = m[0];
-      const hrefM = /\bhref="([^"]*)"/.exec(tag);
-      if (!hrefM) continue;
-      if (/\brel="canonical"/.test(tag) &&
-          /youtube\.com\/(channel\/UC[0-9A-Za-z_-]{22}(?![0-9A-Za-z_-])|@[^"/]+)/.test(hrefM[1])) return "page";
-      if (hrefM[1].includes("feeds/videos.xml") && RSS_UC_RE.test(hrefM[1])) return "page";
-    }
-    if (/Error 404 \(Not Found\)/i.test(text)) return "notfound";
-    if (/error code: 5\d\d/.test(text) || text.trimStart().startsWith('{"error"')) return "proxy-error";
-    return "unknown";
-  }
-
-  /* ── parsePipedChannel ──────────────────────────────────────────
-     The rescue provider's channel JSON → the same channel/videos
-     shape the RSS path produces, so fetchFeed and the store see
-     one form. Mapping, defensively (every field may be missing or
-     mistyped — parse failures are null, never throws):
-       channel.id    UC id, UC_RE or the whole answer is null
-       channel.title name, non-empty trim, sliced 200
-       channel.avatar avatarUrl rewritten (below) or ""
-       channel.handle first stream's uploaderUrl @capture, else a
-                     top-level handle field if one appears, else ""
-       videos        relatedStreams capped at 15, each needing a
-                     valid id (watch?v= / shorts/ URL) and a title
-                     (sliced 300). published from numeric uploaded
-                     (unix ms) or an ISO uploadedDate, else "".
-                     short from the /shorts/ URL form. duration
-                     kept as integer seconds only in (0, 43200],
-                     the key omitted otherwise. description is ""
-                     always — the channel endpoint carries none. */
-  function parsePipedChannel(text) {
-    if (typeof text !== "string" || !text || text.length > MAX_ANY_CHARS) return null;
     let d;
     try { d = JSON.parse(text); } catch (e) { return null; }
     if (!d || typeof d !== "object" || Array.isArray(d)) return null;
-    const id = typeof d.id === "string" ? d.id : "";
-    if (!UC_RE.test(id)) return null;
-    const title = typeof d.name === "string" ? d.name.trim().slice(0, 200) : "";
-    if (!title) return null;
-    if (!Array.isArray(d.relatedStreams)) return null;
+    if (typeof d.id !== "string" || !UC_RE.test(d.id)) return null;
+    const avatar = typeof d.avatar === "string" && d.avatar.length <= 600 && AVATAR_RE.test(d.avatar)
+      ? d.avatar : "";
+    return { id: d.id, avatar };
+  }
 
-    /* The avatar URL points at Piped's own image proxy; rewrite it
-       onto YouTube's yt3 host so displaying the picture never
-       depends on that proxy being up. Only the exact proxy prefix
-       plus a sane token shape is trusted — anything else is "". */
-    let avatar = "";
-    const AVATAR_PREFIX = "https://proxy.piped.private.coffee/";
-    if (typeof d.avatarUrl === "string" && d.avatarUrl.startsWith(AVATAR_PREFIX)) {
-      const token = d.avatarUrl.slice(AVATAR_PREFIX.length);
-      if (token.length <= 500 && /^[A-Za-z0-9_\-\.=%~]+$/.test(token)) {
-        avatar = "https://yt3.googleusercontent.com/" + token;
-      }
-    }
+  /* ── parseResolve ───────────────────────────────────────────────
+     The worker /resolve answer: {id, title, handle, avatar} from
+     the official Data API consolidation. Same defensive shape as
+     parseWorkerChannel, plus title/handle carried through. The
+     handle is re-validated loosely (ASCII charset — the worker
+     already validates; this is belt-and-braces for display). */
+  function parseResolve(text) {
+    if (typeof text !== "string" || !text) return null;
+    let d;
+    try { d = JSON.parse(text); } catch (e) { return null; }
+    if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+    if (typeof d.id !== "string" || !UC_RE.test(d.id)) return null;
+    const title = typeof d.title === "string" ? d.title.trim().slice(0, 200) : "";
+    const rawHandle = typeof d.handle === "string" ? d.handle.trim().replace(/^@/, "") : "";
+    const handle = /^[A-Za-z0-9._-]{3,30}$/.test(rawHandle) ? rawHandle : "";
+    const avatar = typeof d.avatar === "string" && d.avatar.length <= 600 && AVATAR_RE.test(d.avatar)
+      ? d.avatar : "";
+    return { id: d.id, title, handle, avatar };
+  }
 
-    let handle = "";
-    const firstStream = d.relatedStreams[0];
-    if (firstStream && typeof firstStream === "object" && typeof firstStream.uploaderUrl === "string") {
-      const m = /@([\p{L}\p{N}._-]+)/u.exec(firstStream.uploaderUrl);
-      if (m && validHandle(m[1])) handle = m[1];
-    }
-    if (!handle && typeof d.handle === "string") {
-      const h = d.handle.trim().replace(/^@/, "");
-      if (validHandle(h)) handle = h;
-    }
-
-    const videos = [];
-    const seen = new Set();
-    for (const s of d.relatedStreams) {
-      if (videos.length >= MAX_VIDEOS) break;
-      if (!s || typeof s !== "object") continue;
-      const url = typeof s.url === "string" ? s.url : "";
-      const idm = /[?&]v=([0-9A-Za-z_-]{11})(?![0-9A-Za-z_-])/.exec(url) ||
-        /\/shorts\/([0-9A-Za-z_-]{11})(?![0-9A-Za-z_-])/.exec(url);
-      if (!idm || seen.has(idm[1])) continue;
-      const sTitle = typeof s.title === "string" ? s.title.trim().slice(0, 300) : "";
-      if (!sTitle) continue;
-      seen.add(idm[1]);
-      let published = "";
-      if (typeof s.uploaded === "number" && Number.isFinite(s.uploaded) && s.uploaded > 0) {
-        const dt = new Date(s.uploaded);
-        if (!Number.isNaN(dt.getTime())) published = dt.toISOString();
-      } else if (typeof s.uploadedDate === "string") {
-        const t = Date.parse(s.uploadedDate);
-        if (Number.isFinite(t)) published = new Date(t).toISOString();
-      }
-      const video = {
-        id: idm[1],
-        title: sTitle,
-        published,
-        short: url.includes("/shorts/"),
-        description: "",
-      };
-      if (typeof s.duration === "number" && Number.isFinite(s.duration) &&
-          s.duration > 0 && s.duration <= 43200) {
-        video.duration = Math.floor(s.duration);
-      }
-      videos.push(video);
-    }
-    if (!videos.length) return null;
-    return { channel: { id, title, handle, avatar }, videos };
+  /* ── classifyBody ───────────────────────────────────────────────
+     What IS this worker body? The one question the error policy
+     needs, kept pure so it can be pinned in Node. Order matters:
+     a real feed first (it can contain almost any other string),
+     then the ONLY notfound signal — YouTube's own 404 page text.
+     A tiny error body is NOT a notfound: outages arrive exactly
+     like that ("error code: 522", 16 bytes) and misreading them
+     as a missing channel is the false-404 bug this classification
+     exists to prevent. Channel answers are JSON, gated by
+     parseWorkerChannel, not by classification. */
+  function classifyBody(text) {
+    if (typeof text !== "string" || !text) return "unknown";
+    if (text.includes("<feed") && text.includes("<entry")) return "feed";
+    if (/Error 404 \(Not Found\)/i.test(text)) return "notfound";
+    if (/error code: 5\d\d/.test(text) || text.trimStart().startsWith('{"error"')) return "proxy-error";
+    return "unknown";
   }
 
   /* ── URL builders ───────────────────────────────────────────────
@@ -441,15 +306,27 @@
     return VIDEO_RE.test(videoId || "") ? "https://i1.ytimg.com/vi/" + videoId + "/hqdefault.jpg" : "";
   }
 
-  /* ── Fetching through the proxies ───────────────────────────────
-     One fetch helper with one home (fetchViaProxies below), driven
-     by the CONFIG table at the top of the file. Each attempt gets
-     its own AbortController deadline (a manual controller, not the
-     timeout-signal helper, so older Safari without it still
-     works). Only URLs built above are ever proxied. */
+  /* ── Fetching via the worker ────────────────────────────────────
+     One fetch helper with one home (fetchViaWorker below), the
+     single transport. Each attempt gets its own AbortController
+     deadline (a manual controller, not the timeout-signal
+     helper, so older Safari without it still works). Only paths
+     built above are ever requested. */
 
   function offlineNow() {
     return typeof navigator !== "undefined" && navigator.onLine === false;
+  }
+
+  /* The deployment knob (VS.votube.CONFIG.workerUrl, set at the
+     bottom of this file): normalized on every read — trimmed, no
+     trailing slash. It names the one reader this app has; see
+     the CONFIG comment at the export for the full story. */
+  function workerBase() {
+    try {
+      const raw = VS.votube && VS.votube.CONFIG && typeof VS.votube.CONFIG.workerUrl === "string"
+        ? VS.votube.CONFIG.workerUrl : "";
+      return raw.trim().replace(/\/+$/, "");
+    } catch (e) { return ""; }
   }
 
   function codedError(code, message) {
@@ -468,170 +345,136 @@
     }
   }
 
-  /* Try each proxy in CONFIG order for one app-built target URL.
-     Resolves {text, proxy} on the first body `accept` (default:
-     anything not classified proxy-error, size-capped) takes;
-     every attempt — success, proxy-error body, YouTube 404 page,
-     timeout, network failure — is recorded as {proxy, kind} into
-     `sink` when one is given, so callers make ONE error decision
-     from the whole strategy's evidence instead of guessing per
-     hop. Rejects with a coded Error carrying `.attempts` when no
-     proxy yields an acceptable body. Kinds: the classifyBody
-     verdict for bodies, plus "timeout" / "network" / "offline"
-     for attempts that never produced one. */
-  async function fetchViaProxies(targetUrl, accept, sink) {
-    const attempts = [];
-    const record = (proxy, kind) => {
-      const entry = { proxy: proxy.name, kind };
-      attempts.push(entry);
-      if (sink) sink.push(entry);
+  /* The single transport: one worker attempt per hop, same
+     attempts-sink contract the error policy reads. The worker
+     passes YouTube's status through, so 404 here means YouTube
+     said 404 — a notfound attempt; 429 is a quota attempt (the
+     worker's own daily free quota — fetchFeed surfaces it as its
+     "quota" code); any other !ok is a proxy-error attempt. OK
+     bodies go through the classifyBody gate + callers' parsers. */
+  async function fetchViaWorker(path, accept, sink) {
+    const attempt = { proxy: "worker" };
+    const fail = (kind) => {
+      attempt.kind = kind;
+      if (sink) sink.push(attempt);
+      const err = codedError("failed", "votube: worker request failed");
+      err.attempts = [attempt];
+      return err;
     };
-    for (const proxy of PROXIES) {
-      let resp;
-      try {
-        resp = await fetchOnce(proxy.build(targetUrl), proxy.timeoutMs);
-      } catch (e) {
-        record(proxy, e && e.name === "TypeError" && offlineNow() ? "offline"
-          : (e && (e.name === "AbortError" || e.name === "TimeoutError") ? "timeout" : "network"));
-        continue;
-      }
-      let body = "";
-      try { body = await resp.text(); } catch (e) { record(proxy, "network"); continue; }
-      let text = body;
-      if (proxy.json && resp.ok) {
-        try {
-          const data = JSON.parse(body);
-          text = data && typeof data.contents === "string" ? data.contents : "";
-        } catch (e) { text = ""; }
-      }
-      if (!resp.ok || !text || text.length > MAX_ANY_CHARS) {
-        record(proxy, classifyBody(text || body));
-        continue;
-      }
-      const kind = classifyBody(text);
-      record(proxy, kind);
-      if (accept ? !accept(text) : kind === "proxy-error") continue;
-      return { text, proxy: proxy.name };
+    let resp;
+    try {
+      resp = await fetchOnce(workerBase() + path, WORKER_TIMEOUT_MS);
+    } catch (e) {
+      throw fail(e && e.name === "TypeError" && offlineNow() ? "offline"
+        : (e && (e.name === "AbortError" || e.name === "TimeoutError") ? "timeout" : "network"));
     }
-    const err = codedError("failed", "votube: every proxy failed for this URL");
-    err.attempts = attempts;
-    throw err;
+    let body = "";
+    try { body = await resp.text(); } catch (e) { throw fail("network"); }
+    if (!resp.ok) throw fail(resp.status === 404 ? "notfound"
+      : (resp.status === 429 ? "quota" : "proxy-error"));
+    attempt.kind = classifyBody(body);
+    if (sink) sink.push(attempt);
+    if (accept && !accept(body)) {
+      const err = codedError("failed", "votube: worker body rejected by parser");
+      err.attempts = [attempt];
+      throw err;
+    }
+    return { text: body, proxy: "worker" };
   }
 
   /* The attempts sink is threaded through every hop of one
      fetchFeed call so its single error decision sees all evidence,
-     and two overlapping lookups never share one. A hop whose
-     proxies all failed resolves null — the strategy continues to
-     the next hop; the sink already holds the classifications. */
+     and two overlapping lookups never share one. A failed hop
+     resolves null — the strategy continues to the next hop; the
+     sink already holds the classification. */
   async function fetchFeedByChannelId(channelId, sink) {
     try {
-      const { text } = await fetchViaProxies(
-        "https://www.youtube.com/feeds/videos.xml?channel_id=" + channelId,
-        (t) => parseFeedText(t) !== null,
-        sink);
+      const { text } = await fetchViaWorker(
+        "/feed?id=" + encodeURIComponent(channelId),
+        (t) => parseFeedText(t) !== null, sink);
       return parseFeedText(text);
     } catch (e) { return null; }
   }
 
-  async function fetchFeedByUser(name, sink) {
+  async function fetchResolve(ref, sink) {
     try {
-      const { text } = await fetchViaProxies(
-        "https://www.youtube.com/feeds/videos.xml?user=" + encodeURIComponent(name),
-        (t) => parseFeedText(t) !== null,
-        sink);
-      return parseFeedText(text);
+      const { text } = await fetchViaWorker(
+        workerResolvePath(ref),
+        (t) => parseResolve(t) !== null, sink);
+      return parseResolve(text);
     } catch (e) { return null; }
   }
 
-  async function fetchChannelPage(pageUrl, sink) {
+  function workerResolvePath(ref) {
+    if (ref.kind === "channelId") return "/resolve?id=" + encodeURIComponent(ref.id);
+    if (ref.kind === "handle") return "/resolve?handle=" + encodeURIComponent("@" + ref.handle);
+    return "/resolve?handle=" + encodeURIComponent("@" + ref.name);
+  }
+
+  async function fetchChannelPage(ref, sink) {
     try {
-      const { text } = await fetchViaProxies(
-        pageUrl,
-        (t) => parseChannelPage(t) !== null,
-        sink);
-      return parseChannelPage(text);
+      const { text } = await fetchViaWorker(
+        workerChannelPath(ref),
+        (t) => parseWorkerChannel(t) !== null, sink);
+      return parseWorkerChannel(text);
     } catch (e) { return null; }
   }
 
-  /* One direct Piped attempt (CORS *, so no proxy), recording into
-     the same attempts sink fetchFeed decides from: HTTP 404 is a
-     notfound attempt; 5xx/other failures are proxy-error attempts.
-     Callers validate the ref first — the component below is built
-     from a validated UC id / handle / name only. */
-  function pipedChannelUrl(ref) {
-    const comp = ref.kind === "channelId" ? ref.id
-      : (ref.kind === "handle" ? "@" + ref.handle : ref.name);
-    return PIPED_API + "/channel/" + encodeURIComponent(comp);
-  }
-
-  async function fetchPipedChannel(ref, sink) {
-    const record = (kind) => { if (sink) sink.push({ proxy: "piped", kind }); };
-    let resp;
-    try {
-      resp = await fetchOnce(pipedChannelUrl(ref), PIPED_TIMEOUT_MS);
-    } catch (e) {
-      record(e && e.name === "TypeError" && offlineNow() ? "offline"
-        : (e && (e.name === "AbortError" || e.name === "TimeoutError") ? "timeout" : "network"));
-      return null;
-    }
-    let body = "";
-    try { body = await resp.text(); } catch (e) { record("network"); return null; }
-    if (!resp.ok) {
-      record(resp.status === 404 ? "notfound" : "proxy-error");
-      return null;
-    }
-    const parsed = parsePipedChannel(body);
-    record(parsed ? "feed" : classifyBody(body));
-    return parsed;
-  }
-
-  function channelPageUrl(ref) {
-    if (ref.kind === "channelId") return "https://www.youtube.com/channel/" + ref.id;
-    if (ref.kind === "handle") return "https://www.youtube.com/@" + encodeURIComponent(ref.handle);
-    return "https://www.youtube.com/user/" + encodeURIComponent(ref.name);
+  /* A legacy user-kind ref resolves as a handle: the bare vanity
+     name usually IS the channel's handle, and handles are unique
+     — the page's canonical id is authoritative either way, and a
+     name that is not the handle simply 404s (honest notfound).
+     (Bare-name RSS feeds were deleted instead: live-verified to
+     resolve to a different channel sharing the display name.) */
+  function workerChannelPath(ref) {
+    if (ref.kind === "channelId") return "/channel?id=" + encodeURIComponent(ref.id);
+    if (ref.kind === "handle") return "/channel?handle=" + encodeURIComponent("@" + ref.handle);
+    return "/channel?handle=" + encodeURIComponent("@" + ref.name);
   }
 
   /* Best-effort channel picture for a ref whose record has none.
-     Piped first (one direct call — its avatar rewrite lands on the
-     yt3 host either way): for a channelId ref the piped answer
-     must name that very channel, else it is skipped. Then the
-     channel page via proxies (app-built URL only) and its
-     og:image. "" on any failure — an avatar is decoration, never
-     a reason to fail a lookup. */
+     The worker /resolve answer first (official API thumbnail);
+     on transport failure — or a resolve answer naming a different
+     channel than a channelId ref asked for — the /channel page
+     hop. "" on any failure — an avatar is decoration, never a
+     reason to fail a lookup. */
   async function channelAvatar(ref) {
     if (!ref || !["channelId", "handle", "user"].includes(ref.kind)) return "";
     if (ref.kind === "channelId" && !UC_RE.test(ref.id || "")) return "";
     if (ref.kind === "handle" && !validHandle(ref.handle || "")) return "";
     if (ref.kind === "user" && !validBareName(ref.name || "")) return "";
-    const piped = await fetchPipedChannel(ref, null);
-    if (piped && piped.channel.avatar &&
-        (ref.kind !== "channelId" || piped.channel.id === ref.id)) {
-      return piped.channel.avatar;
+    const resolved = await fetchResolve(ref, null);
+    if (resolved && resolved.avatar &&
+        (ref.kind !== "channelId" || resolved.id === ref.id)) {
+      return resolved.avatar;
     }
-    const page = await fetchChannelPage(channelPageUrl(ref), null);
+    const page = await fetchChannelPage(ref, null);
     if (!page) return "";
     if (ref.kind === "channelId" && page.id !== ref.id) return "";
     return page.avatar || "";
   }
 
   /* ── fetchFeed ──────────────────────────────────────────────────
-     channelId ref: RSS straight by id. Handle/user ref: the
-     legacy user feed first (it works for old vanity names and
-     answers in one hop); when it fails, the channel page itself
-     is fetched — its canonical/RSS links give the UC id and its
-     og:image the avatar — then RSS by id. When every RSS hop has
-     failed, one direct Piped call is the final rescue hop (real
-     but intermittent; RSS stays primary because it alone carries
-     descriptions).
+     channelId ref: RSS straight by id. Handle/user ref: resolve
+     first via the worker's official-API /resolve (page fetches
+     from cloud egress hit YouTube's consent wall; the API does
+     not) → RSS by id. On ANY /resolve failure (transport, 503,
+     or 404) the /channel page hop engages as fallback — a
+     deployed worker may predate /resolve (unknown-path 404),
+     and the page canonical is equally authoritative; only a
+     page 404 then concludes notfound. (The bare-name user feed was deleted:
+     live-verified to sometimes return a different channel that
+     merely shares the display name.) Every hop goes to the
+     worker and nowhere else.
      Error policy, decided ONCE from every attempt's classification
-     across all hops: "notfound" only when at least one attempt
-     happened and every attempt was YouTube's own 404 page. Any
-     proxy-error, unknown, timeout or network attempt means the
-     evidence is "the proxies are sick, ask again" → "failed"
-     (retryable) — never "channel not found" on a proxy outage.
-     That distinction is the false-404 fix: the old rule (any small
-     unparseable body = notfound) reported every Cloudflare 522 as
-     a missing channel. Offline upfront stays its own code. */
+     across all hops: "offline" when offline; "quota" when the
+     worker answered 429 (its daily free quota — the UI shows a
+     busy message); "notfound" only when at least one attempt
+     happened and every attempt was classified notfound (worker
+     404 / YouTube's own 404 page); anything else — worker 5xx/403,
+     unknown, timeout, network — is "failed" (retryable). A 404
+     must be genuine evidence, never an outage in disguise: that
+     distinction is the false-404 fix. */
   async function fetchFeed(ref) {
     if (!ref || !["channelId", "handle", "user"].includes(ref.kind)) {
       throw codedError("failed", "votube: nothing to fetch");
@@ -654,39 +497,34 @@
     if (ref.kind === "channelId") {
       parsed = await fetchFeedByChannelId(ref.id, attempts);
       if (parsed && parsed.channelId !== ref.id) parsed = null;
-    } else if (ref.kind === "handle") {
-      handle = ref.handle;
-      parsed = await fetchFeedByUser(ref.handle, attempts);
-      if (!parsed) {
-        const page = await fetchChannelPage(channelPageUrl(ref), attempts);
-        if (page) {
-          avatar = page.avatar;
-          parsed = await fetchFeedByChannelId(page.id, attempts);
-        }
-      }
     } else {
-      parsed = await fetchFeedByUser(ref.name, attempts);
-      if (!parsed) {
-        const page = await fetchChannelPage(channelPageUrl(ref), attempts);
+      if (ref.kind === "handle") handle = ref.handle;
+      const resolved = await fetchResolve(ref, attempts);
+      if (resolved) {
+        if (!handle) handle = resolved.handle || "";
+        avatar = resolved.avatar || "";
+        parsed = await fetchFeedByChannelId(resolved.id, attempts);
+        if (parsed && !parsed.title && resolved.title) parsed.title = resolved.title;
+      } else {
+        /* Any resolve failure — transport OR 404 — falls through to
+           the page hop: a deployed worker may predate /resolve
+           (unknown-path 404), and a page canonical is equally
+           authoritative. Only when the page also answers notfound
+           does the final policy conclude notfound. */
+        const page = await fetchChannelPage(ref, attempts);
         if (page) {
           avatar = page.avatar;
           parsed = await fetchFeedByChannelId(page.id, attempts);
         }
-      }
-    }
-
-    if (!parsed) {
-      const rescue = await fetchPipedChannel(ref, attempts);
-      if (rescue && (ref.kind !== "channelId" || rescue.channel.id === ref.id)) {
-        parsed = { channelId: rescue.channel.id, title: rescue.channel.title, videos: rescue.videos };
-        if (!handle) handle = rescue.channel.handle;
-        if (!avatar) avatar = rescue.channel.avatar;
       }
     }
 
     if (!parsed) {
       if (offlineNow() || attempts.some((a) => a.kind === "offline")) {
         throw codedError("offline", "votube: offline");
+      }
+      if (attempts.some((a) => a.kind === "quota")) {
+        throw codedError("quota", "votube: worker quota reached, try again later");
       }
       if (attempts.length > 0 && attempts.every((a) => a.kind === "notfound")) {
         throw codedError("notfound", "votube: channel not found");
@@ -771,10 +609,21 @@
     }
   }
 
+  /* THE reader — this one line names the only transport the app
+     has (owner decision: no middlemen, no fallbacks by design).
+     To change the reader, change this URL or redeploy
+     workers/votube. Worker errors surface as fetchFeed codes
+     ("quota" / "failed" / "notfound") for the UI to explain.
+     The worker's resolver key (YOUTUBE_API_KEY, a Worker secret)
+     is optional: without it /resolve answers 503 and handle
+     resolution falls back to the /channel page hop, with the app
+     code unchanged either way. Keep the https:// scheme; a
+     trailing slash is normalized away on read. */
   VS.votube = {
+    CONFIG: { workerUrl: "https://volish-votube.nagdista.workers.dev" },
     parseInput,
     parseFeedText,
-    parseChannelPage,
+    parseWorkerChannel,
     fetchFeed,
     channelFromVideo,
     playable,
@@ -786,6 +635,6 @@
     refForChannel,
     classifyBody,
     channelAvatar,
-    parsePipedChannel,
+    parseResolve,
   };
 })();

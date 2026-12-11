@@ -155,46 +155,25 @@ eq("bad channel id in URL rejected",
 eq("empty rejected", votube.parseInput("   "), null);
 eq("non-string rejected", votube.parseInput(undefined), null);
 
-/* ── parseChannelPage: canonical + RSS agreement ────────────────── */
-const page = (canonical, rss) => `<html><head>` +
-  (canonical ? `<link rel="canonical" href="https://www.youtube.com/channel/${canonical}">` : "") +
-  (rss ? `<link rel="alternate" type="application/atom+xml" href="https://www.youtube.com/feeds/videos.xml?channel_id=${rss}">` : "") +
-  `</head><body>{"channelId":"UCzzzzzzzzzzzzzzzzzzzzzz"}</body></html>`;
-
-eq("page both present and agreeing", votube.parseChannelPage(page(UC, UC)), { id: UC, avatar: "" });
-eq("page both present but disagreeing rejected",
-  votube.parseChannelPage(page(UC, "UC1234567890abcdefghijkl")), null);
-eq("page canonical only", votube.parseChannelPage(page(UC, "")), { id: UC, avatar: "" });
-eq("page rss only", votube.parseChannelPage(page("", UC)), { id: UC, avatar: "" });
-eq("page JSON channelId alone never trusted",
-  votube.parseChannelPage(`<html><body>{"channelId":"${UC}"}</body></html>`), null);
-eq("page garbage rejected", votube.parseChannelPage("hello"), null);
-
-/* Avatar: og:image preferred, JSON thumbnails fallback, yt3 hosts only */
+/* ── parseWorkerChannel: the worker's /channel JSON ─────────────── */
 const AV = "https://yt3.googleusercontent.com/ANAs2cAxyz=s900-c-k-c0x00ffffff-no-rj";
-const ogPage = (content) => `<html><head>` +
-  `<link rel="canonical" href="https://www.youtube.com/channel/${UC}">` +
-  `<meta property="og:image" content="${content}"></head></html>`;
-eq("page og:image avatar extracted", votube.parseChannelPage(ogPage(AV)), { id: UC, avatar: AV });
-eq("page evil-host og:image rejected", votube.parseChannelPage(ogPage("https://example.com/x.jpg")),
+eq("worker channel JSON parses",
+  votube.parseWorkerChannel(JSON.stringify({ id: UC, avatar: AV })), { id: UC, avatar: AV });
+eq("worker channel JSON without avatar",
+  votube.parseWorkerChannel(JSON.stringify({ id: UC })), { id: UC, avatar: "" });
+eq("worker channel bad JSON rejected", votube.parseWorkerChannel("not json"), null);
+eq("worker channel bad id rejected",
+  votube.parseWorkerChannel(JSON.stringify({ id: "bad", avatar: AV })), null);
+eq("worker channel evil-host avatar never trusted",
+  votube.parseWorkerChannel(JSON.stringify({ id: UC, avatar: "https://example.com/x.jpg" })),
   { id: UC, avatar: "" });
-eq("page JSON avatar fallback when no og:image",
-  votube.parseChannelPage(`<html><head><link rel="canonical" href="https://www.youtube.com/channel/${UC}"></head>` +
-    `<body>{"avatar":{"thumbnails":[{"url":"https://yt3.ggpht.com/jsonav=s88"}]}}</body></html>`),
-  { id: UC, avatar: "https://yt3.ggpht.com/jsonav=s88" });
-eq("page og:image preferred over JSON avatar",
-  votube.parseChannelPage(ogPage(AV).replace("</head>", `{"avatar":{"thumbnails":[{"url":"https://yt3.ggpht.com/other=s88"}]}}</head>`)),
-  { id: UC, avatar: AV });
-eq("page disagreeing ids null even with avatar",
-  votube.parseChannelPage(`<html><head>` +
-    `<link rel="canonical" href="https://www.youtube.com/channel/${UC}">` +
-    `<link rel="alternate" type="application/atom+xml" href="https://www.youtube.com/feeds/videos.xml?channel_id=UC1234567890abcdefghijkl">` +
-    `<meta property="og:image" content="${AV}"></head></html>`), null);
+eq("worker channel non-object rejected", votube.parseWorkerChannel("[1,2]"), null);
 
 /* ── classifyBody: what is this proxy body? ─────────────────────── */
 const YT404 = `<html><head><title>Error 404 (Not Found)!!1</title></head><body>Sorry…</body></html>`;
 eq("classify feed", votube.classifyBody(FEED), "feed");
-eq("classify page (canonical)", votube.classifyBody(page(UC, UC)), "page");
+eq("classify channel JSON is unknown (parser-gated, not classify)",
+  votube.classifyBody(JSON.stringify({ id: UC, avatar: AV })), "unknown");
 eq("classify YouTube 404 page", votube.classifyBody(YT404), "notfound");
 eq("classify YouTube 404 lower-case", votube.classifyBody("<title>error 404 (not found)!!1</title>"), "notfound");
 eq("classify Cloudflare 522", votube.classifyBody("error code: 522\n"), "proxy-error");
@@ -203,52 +182,6 @@ eq("classify junk is unknown", votube.classifyBody("hello world"), "unknown");
 eq("classify empty is unknown", votube.classifyBody(""), "unknown");
 eq("classify null is unknown", votube.classifyBody(null), "unknown");
 eq("classify feed wins over 404 text", votube.classifyBody(FEED + "Error 404 (Not Found)"), "feed");
-
-/* ── parsePipedChannel: the rescue provider's JSON shape ────────── */
-const PIPED_AVATAR_URL = "https://proxy.piped.private.coffee/abcDEF123_token-xyz=s900";
-const PIPED_AVATAR = "https://yt3.googleusercontent.com/abcDEF123_token-xyz=s900";
-const PIPED_JSON = JSON.stringify({
-  id: UC,
-  name: "Piped Channel",
-  avatarUrl: PIPED_AVATAR_URL,
-  relatedStreams: [
-    { url: "/watch?v=" + VID, title: "First Video", uploaded: 1767225600000, uploadedDate: "2025-01-01T00:00:00Z", duration: 754, uploaderUrl: "/channel/" + UC + "/@PipedChan" },
-    { url: "https://www.youtube.com/shorts/abc123XYZ_-", title: "A Short", uploadedDate: "2026-12-02T11:30:00+00:00", duration: 59.7 },
-    { url: "/watch?v=12345678901", title: "Third Video", uploaded: "oops", duration: 0 },
-    { url: "/watch?v=bad", title: "Bad Id Stream" },
-    { url: "/watch?v=zzzzzzzzzzz", title: "" },
-  ],
-});
-const pipedParsed = votube.parsePipedChannel(PIPED_JSON);
-ok("piped fixture parses", !!pipedParsed);
-eq("piped channel mapping (avatar rewritten proxy→yt3)", pipedParsed && pipedParsed.channel,
-  { id: UC, title: "Piped Channel", handle: "PipedChan", avatar: PIPED_AVATAR });
-eq("piped video ids (bad id / title-less skipped)",
-  pipedParsed && pipedParsed.videos.map((v) => v.id), [VID, "abc123XYZ_-", "12345678901"]);
-eq("piped published: uploaded ms, uploadedDate fallback, garbage empty",
-  pipedParsed && pipedParsed.videos.map((v) => v.published),
-  ["2026-01-01T00:00:00.000Z", "2026-12-02T11:30:00.000Z", ""]);
-eq("piped short flags from /shorts/ urls", pipedParsed && pipedParsed.videos.map((v) => v.short), [false, true, false]);
-eq("piped descriptions always empty (channel endpoint has none)",
-  pipedParsed && pipedParsed.videos.map((v) => v.description), ["", "", ""]);
-eq("piped duration: kept/floored, invalid omitted (no key)",
-  pipedParsed && pipedParsed.videos.map((v) => ("duration" in v ? v.duration : null)), [754, 59, null]);
-eq("piped garbage JSON rejected", votube.parsePipedChannel("not json"), null);
-eq("piped bad channel id rejected",
-  votube.parsePipedChannel(JSON.stringify({ id: "bad", name: "X", relatedStreams: [{ url: "/watch?v=" + VID, title: "t" }] })), null);
-eq("piped missing name rejected",
-  votube.parsePipedChannel(JSON.stringify({ id: UC, relatedStreams: [{ url: "/watch?v=" + VID, title: "t" }] })), null);
-const pipedEvil = JSON.parse(PIPED_JSON);
-pipedEvil.avatarUrl = "https://example.com/x.jpg";
-eq("piped evil-host avatarUrl never trusted",
-  votube.parsePipedChannel(JSON.stringify(pipedEvil)).channel.avatar, "");
-const pipedMany = JSON.stringify({
-  id: UC, name: "Many",
-  relatedStreams: Array.from({ length: 20 }, (_, i) => ({
-    url: "/watch?v=vid" + String(i).padStart(8, "0"), title: "v" + i, duration: 10,
-  })),
-});
-eq("piped videos capped at 15", votube.parsePipedChannel(pipedMany).videos.length, 15);
 
 /* ── Builders ───────────────────────────────────────────────────── */
 eq("watchUrl valid", votube.watchUrl(VID), `https://www.youtube.com/watch?v=${VID}`);
@@ -307,109 +240,114 @@ ok("off on false", votube.enabled() === false && votube.undecided() === false);
     eq("playable invalid id is false", await votube.playable("bad"), false);
     eq("channelFromVideo invalid id is null", await votube.channelFromVideo("bad"), null);
 
-    /* fetchFeed error policy + proxy order, with the proxy layer
-       stubbed. The regression being pinned: a proxy outage body
-       ("error code: 522") must read as retryable "failed", never
-       as channel-not-found — only YouTube's own 404 page may say
-       notfound, and only when EVERY attempt was that page. */
+    /* fetchFeed error policy, worker the ONLY transport: genuine
+       404 chains read "notfound", worker 429 reads "quota",
+       worker 5xx/network reads "failed" — and nothing else is
+       ever contacted. fetch is stubbed; no network in tests. */
     const UC2v = "UC1234567890abcdefghijkl";
     const FEED_MINI = `<feed><title>Chan</title>` +
       `<author><name>Chan</name><uri>https://www.youtube.com/channel/${UC}</uri></author>` +
       `<entry><yt:videoId>${VID}</yt:videoId><title>One</title>` +
       `<link rel="alternate" href="https://www.youtube.com/watch?v=${VID}"/>` +
       `<published>2026-12-01T00:00:00+00:00</published></entry></feed>`;
-    const PAGE_OK = `<html><head>` +
-      `<link rel="canonical" href="https://www.youtube.com/channel/${UC}">` +
-      `<link rel="alternate" type="application/atom+xml" href="https://www.youtube.com/feeds/videos.xml?channel_id=${UC}">` +
-      `<meta property="og:image" content="${AV}"></head><body>x</body></html>`;
+    const CHANNEL_JSON = JSON.stringify({ id: UC, avatar: AV });
     const CF_BODY = "error code: 522";
     let order = [];
-    const proxyNameOf = (u) => u.includes("api.piped.private.coffee") ? "piped"
-      : (u.includes("/raw?") ? "allorigins-raw" : (u.includes("/get?") ? "allorigins-get" : "direct"));
-    const targetOf = (u) => {
-      const parsedUrl = new URL(u);
-      return parsedUrl.searchParams.get("quest") || parsedUrl.searchParams.get("url") || "";
-    };
-    const stubProxies = (handler) => async (url) => {
+    const workerReqs = [];
+    const workerStub = (handler) => async (url) => {
       const u = String(url);
-      const name = proxyNameOf(u);
-      order.push(name);
-      const raw = handler(name, targetOf(u));
+      order.push(u.startsWith("https://worker.test") ? "worker" : "OTHER:" + u);
+      const parsedUrl = new URL(u);
+      workerReqs.push(parsedUrl.pathname + parsedUrl.search);
+      const raw = handler(parsedUrl);
       const body = raw && typeof raw === "object" ? raw.body : raw;
       const status = raw && typeof raw === "object" && raw.status ? raw.status : 200;
-      const text = name === "allorigins-get" ? JSON.stringify({ contents: body }) : body;
-      return { ok: status >= 200 && status < 300, status, text: async () => text, json: async () => JSON.parse(text) };
+      return { ok: status >= 200 && status < 300, status, text: async () => body, json: async () => JSON.parse(body) };
     };
     const codeOf = async (promise) => {
       try { await promise; return ""; } catch (e) { return (e && e.code) || ""; }
     };
-    const PROXY_ORDER = ["allorigins-raw", "allorigins-get", "piped"];
+    const prevWorkerUrl = VS.votube.CONFIG.workerUrl;
+    VS.votube.CONFIG.workerUrl = "https://worker.test/";   // trailing slash normalized on read
 
-    order = []; global.fetch = stubProxies(() => CF_BODY);
-    eq("fetchFeed all-522 is failed, NOT notfound (false-404 regression)",
+    order = []; workerReqs.length = 0;
+    global.fetch = workerStub(() => ({ status: 429, body: "quota exceeded" }));
+    eq("worker 429 is quota (daily free quota reached)",
+      await codeOf(votube.fetchFeed({ kind: "channelId", id: UC })), "quota");
+    eq("worker 429 touched ONLY the worker", order, ["worker"]);
+
+    order = []; workerReqs.length = 0;
+    global.fetch = async (url) => {
+      order.push("worker");
+      workerReqs.push(String(url));
+      throw new TypeError("Failed to fetch");
+    };
+    eq("worker network throw is failed",
       await codeOf(votube.fetchFeed({ kind: "channelId", id: UC })), "failed");
-    eq("proxy order is raw, get, piped", order, PROXY_ORDER);
+    eq("worker network throw touched ONLY the worker", order, ["worker"]);
 
-    order = []; global.fetch = stubProxies((name) => name === "piped" ? { status: 404, body: "not found" } : YT404);
-    eq("fetchFeed RSS-404s + piped-404 is notfound",
-      await codeOf(votube.fetchFeed({ kind: "channelId", id: UC })), "notfound");
-    eq("notfound path tried every proxy in order", order, PROXY_ORDER);
+    /* ── Worker-only scenarios (the only transport there is) ────── */
+    try {
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub((p) => p.pathname === "/feed" ? FEED_MINI : CF_BODY);
+      const wDirect = await votube.fetchFeed({ kind: "channelId", id: UC });
+      eq("worker feed success parses", [wDirect.channel.id, wDirect.videos.length], [UC, 1]);
+      eq("worker success requests ONLY worker", order, ["worker"]);
+      eq("worker success request path", workerReqs, ["/feed?id=" + UC]);
 
-    global.fetch = stubProxies((name) => name === "allorigins-get" ? CF_BODY : YT404);
-    eq("fetchFeed mixed 404+522 is failed (retryable)",
-      await codeOf(votube.fetchFeed({ kind: "channelId", id: UC })), "failed");
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub(() => ({ status: 404, body: YT404 }));
+      eq("worker feed+channel 404s are notfound",
+        await codeOf(votube.fetchFeed({ kind: "handle", handle: "somehandle" })), "notfound");
+      eq("worker notfound: resolve 404 falls through to channel, both 404", workerReqs,
+        ["/resolve?handle=%40somehandle", "/channel?handle=%40somehandle"]);
 
-    order = []; global.fetch = stubProxies((name) => name === "piped" ? PIPED_JSON : CF_BODY);
-    const rescued = await votube.fetchFeed({ kind: "channelId", id: UC });
-    eq("fetchFeed piped rescue resolves after RSS 522s",
-      [rescued.channel.id, rescued.channel.title, rescued.videos.length, rescued.videos[0].duration],
-      [UC, "Piped Channel", 3, 754]);
-    eq("rescue attempt order raw,get,piped", order, PROXY_ORDER);
-    eq("rescue avatar rewritten to yt3", rescued.channel.avatar, PIPED_AVATAR);
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub(() => ({ status: 500, body: "boom" }));
+      eq("worker 500 is failed",
+        await codeOf(votube.fetchFeed({ kind: "channelId", id: UC })), "failed");
+      eq("worker 500 touched ONLY the worker", order, ["worker"]);
 
-    order = []; global.fetch = stubProxies((name) =>
-      name === "piped" ? { status: 500, body: JSON.stringify({ error: "ContentNotAvailableException" }) } : CF_BODY);
-    eq("fetchFeed 522s + piped 500 is failed",
-      await codeOf(votube.fetchFeed({ kind: "channelId", id: UC })), "failed");
-    eq("all-fail attempt order raw,get,piped", order, PROXY_ORDER);
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub((p) => {
+        if (p.pathname === "/resolve") return { status: 503, body: "resolver not configured" };
+        if (p.pathname === "/channel") return CHANNEL_JSON;
+        return FEED_MINI;
+      });
+      const wHandle = await votube.fetchFeed({ kind: "handle", handle: "somehandle" });
+      eq("worker handle flow gains avatar", [wHandle.channel.id, wHandle.channel.avatar], [UC, AV]);
+      eq("worker handle flow sequence resolve(503) → channel → feed?id", workerReqs,
+        ["/resolve?handle=%40somehandle", "/channel?handle=%40somehandle", "/feed?id=" + UC]);
 
-    order = []; global.fetch = stubProxies(() => FEED_MINI);
-    const direct = await votube.fetchFeed({ kind: "channelId", id: UC });
-    eq("fetchFeed direct success shape (avatar empty, no page used)",
-      [direct.channel.id, direct.channel.avatar, direct.videos.length], [UC, "", 1]);
-    eq("fetchFeed direct success stops at first proxy", order, ["allorigins-raw"]);
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub((p) => {
+        if (p.pathname === "/resolve") return { status: 503, body: "resolver not configured" };
+        if (p.pathname === "/channel") return CHANNEL_JSON;
+        return FEED_MINI;
+      });
+      const wUser = await votube.fetchFeed({ kind: "user", name: "bbclearningenglish" });
+      eq("user-kind resolves via channel-as-handle", wUser.channel.id, UC);
+      eq("user-kind sequence resolve?handle=@name → channel?handle=@name → feed?id", workerReqs,
+        ["/resolve?handle=%40bbclearningenglish", "/channel?handle=%40bbclearningenglish", "/feed?id=" + UC]);
 
-    global.fetch = stubProxies((name, target) =>
-      target.includes("user=") ? CF_BODY : (target.includes("channel_id=") ? FEED_MINI : PAGE_OK));
-    const viaPage = await votube.fetchFeed({ kind: "handle", handle: "somehandle" });
-    eq("fetchFeed handle page-fallback gains avatar",
-      [viaPage.channel.id, viaPage.channel.handle, viaPage.channel.avatar], [UC, "somehandle", AV]);
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub(() => CHANNEL_JSON);
+      eq("channelAvatar via worker only", await votube.channelAvatar({ kind: "channelId", id: UC }), AV);
+      eq("channelAvatar worker touches ONLY the worker", order, ["worker"]);
 
-    /* channelAvatar: best-effort picture, "" on any failure */
-    global.fetch = stubProxies(() => PAGE_OK);
-    eq("channelAvatar by channelId", await votube.channelAvatar({ kind: "channelId", id: UC }), AV);
-    eq("channelAvatar by handle", await votube.channelAvatar({ kind: "handle", handle: "somehandle" }), AV);
-    global.fetch = stubProxies(() => CF_BODY);
-    eq("channelAvatar proxy failure is empty", await votube.channelAvatar({ kind: "channelId", id: UC }), "");
-    global.fetch = stubProxies(() => PAGE_OK.replaceAll(UC, UC2v));
-    eq("channelAvatar page naming another channel is empty",
-      await votube.channelAvatar({ kind: "channelId", id: UC }), "");
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub(() => ({ status: 403, body: "origin not allowed" }));
+      eq("channelAvatar worker 403 is empty, no fallback attempted",
+        await votube.channelAvatar({ kind: "channelId", id: UC }), "");
+      eq("channelAvatar worker 403 touched ONLY the worker (resolve then channel)", order, ["worker", "worker"]);
 
-    order = []; global.fetch = stubProxies((name) => name === "piped" ? PIPED_JSON : CF_BODY);
-    eq("channelAvatar piped-first returns rewritten avatar",
-      await votube.channelAvatar({ kind: "channelId", id: UC }), PIPED_AVATAR);
-    eq("channelAvatar piped-first touches no proxy", order, ["piped"]);
-
-    order = []; global.fetch = stubProxies((name) => name === "piped" ? CF_BODY : PAGE_OK);
-    eq("channelAvatar piped failure falls through to page",
-      await votube.channelAvatar({ kind: "channelId", id: UC }), AV);
-    eq("channelAvatar piped-fail order piped then raw", order, ["piped", "allorigins-raw"]);
-
-    const pipedOther = JSON.parse(PIPED_JSON);
-    pipedOther.id = UC2v;
-    global.fetch = stubProxies((name) => name === "piped" ? JSON.stringify(pipedOther) : PAGE_OK);
-    eq("channelAvatar piped id mismatch skips to page",
-      await votube.channelAvatar({ kind: "channelId", id: UC }), AV);
+      order = []; workerReqs.length = 0;
+      global.fetch = workerStub(() => JSON.stringify({ id: UC2v, avatar: AV }));
+      eq("channelAvatar JSON id mismatch vs channelId ref is empty",
+        await votube.channelAvatar({ kind: "channelId", id: UC }), "");
+    } finally {
+      VS.votube.CONFIG.workerUrl = prevWorkerUrl;
+    }
   } finally {
     global.fetch = realFetch;
   }

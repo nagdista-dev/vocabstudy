@@ -418,6 +418,20 @@
      open sheet, whose state the background must not repaint). */
   const checkingChannels = new Set();
   const failedChannels = new Set();
+  const failedCodes = new Map(); // channel id → last failure code ("quota" speaks differently)
+  function markFailed(id, code) {
+    failedChannels.add(id);
+    failedCodes.set(id, code || "failed");
+  }
+  function clearFailed(id) {
+    failedChannels.delete(id);
+    failedCodes.delete(id);
+  }
+  function failedCopy(code) {
+    return code === "quota"
+      ? "The reader is busy right now (daily limit). Try again later."
+      : "Couldn't check this channel yet.";
+  }
   const isVotubeView = () => !!(
     VS.app && VS.app.current &&
     ["votube", "votubeChannels", "votubeChannel", "votubeWatch"].includes(VS.app.current())
@@ -467,10 +481,11 @@
     if (checkingChannels.has(startId)) return false;
     const api = vtApi();
     if (!api || typeof api.fetchFeed !== "function" || typeof api.refForChannel !== "function") {
-      failedChannels.add(startId);
+      markFailed(startId, "failed");
       return false;
     }
     checkingChannels.add(startId);
+    clearFailed(startId); // a fresh attempt supersedes the last failure's code
     const tk = navToken;
     let finalId = "";
     try {
@@ -484,14 +499,14 @@
       else if (typeof resolved === "string" && resolved) finalId = resolved;
       // votubeSetVideos stamps fetchedAt from its third argument.
       storeCall("votubeSetVideos", finalId, res.videos, Date.now());
-      failedChannels.delete(startId);
-      failedChannels.delete(finalId);
+      clearFailed(startId);
+      clearFailed(finalId);
       // Fire-and-forget: its promise settles after this check's own
       // finally re-render, so the picture lands behind the videos.
       fetchAvatarInBackground(finalId);
       return finalId;
     } catch (e) {
-      failedChannels.add(startId);
+      markFailed(startId, e && e.code ? String(e.code) : "failed");
       return false;
     } finally {
       checkingChannels.delete(startId);
@@ -1167,7 +1182,7 @@
     if (checkingChannels.has(ch.id)) {
       stateLine = html`<p class="votube-section-state" role="status">Checking this channel…</p>`;
     } else if (failedChannels.has(ch.id)) {
-      stateLine = html`<p class="votube-section-state">Couldn't check this channel yet. <button class="btn btn-quiet" type="button" data-action="votube-retry" data-id="${ch.id}">Retry</button></p>`;
+      stateLine = html`<p class="votube-section-state">${failedCopy(failedCodes.get(ch.id))} <button class="btn btn-quiet" type="button" data-action="votube-retry" data-id="${ch.id}">Retry</button></p>`;
     } else if (!vids.length && !fetchedAtOf(ch)) {
       stateLine = html`<p class="votube-section-state">Not checked yet.</p>`;
     }
@@ -1572,7 +1587,7 @@
       const stateLine = checkingChannels.has(ch.id)
         ? html`<p class="votube-section-state" role="status">Checking this channel…</p>`
         : failedChannels.has(ch.id)
-          ? html`<p class="votube-section-state">Couldn't check this channel yet.</p>`
+          ? html`<p class="votube-section-state">${failedCopy(failedCodes.get(ch.id))}${/^p[@~]/.test(ch.id) ? " Tip: paste the channel ID (it starts with UC) in Add a channel to follow it directly." : ""}</p>`
           : (!vids.length && !fetchedAtOf(ch) ? html`<p class="votube-section-state">Not checked yet.</p>` : "");
       const grid = vids.length
         ? html`<div class="votube-grid">${vids.map((v) => videoCard(v, false))}</div>`
