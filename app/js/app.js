@@ -18,6 +18,10 @@
      #/reset                 start over: backup first, then type RESET
      #/transfer              move words and progress to another device by QR code
      #/wallet                words kept from examples, waiting to be learned
+     #/votube                Votube: latest videos from the channels you added
+     #/votube/channels       every channel you added: search, states, retry or remove
+     #/votube/channel/<id>   one channel's videos in Votube
+     #/votube/watch/<id>     one video in Votube: nothing plays until you press play
      #/settings              settings: level, sound, look and your data, as a page (not a sheet)
      #/word?id=…             one word's page (#/word/cards?id=… stays the word-scoped activity)
      #/lookup                the word/selection lookup page
@@ -79,6 +83,14 @@
       return parts[1]
         ? { view: "article", id: parts[1], query }
         : { view: "articles", query };
+    }
+    // Votube: the feed, every channel (#/votube/channels), one channel
+    // (#/votube/channel/<UC id>) or one video (#/votube/watch/<video id>).
+    if (parts[0] === "votube") {
+      if (parts[1] === "channels") return { view: "votubeChannels", query };
+      if (parts[1] === "channel" && parts[2]) return { view: "votubeChannel", id: parts[2], query };
+      if (parts[1] === "watch" && parts[2]) return { view: "votubeWatch", id: parts[2], query };
+      return { view: "votube", query };
     }
     if (parts[0] === "share") return { view: "share", query };          // Share with: send words (docs/SHARE.md)
     if (parts[0] === "shared") return { view: "shared", query };        // …and open words a friend sent
@@ -415,11 +427,12 @@
   // them, so a learner knows the screen they are on is still inside the panel.
   const INDEX_PLACES = ["share", "shared", "print", "data", "transfer",
     "cards", "quiz", "spell", "match", "speak", "write", "articles", "article",
+    "votube", "votubeChannels", "votubeChannel", "votubeWatch",
     "pairs", "settings", "word", "lookup"];
   // Places the ≥1200 sidebar also shows: there the dot means "only in the
   // Menu" (Print, Share, Backup…), not "in the Menu at all" (Phase 2.2b.6).
   const RAIL_PLACES = ["cards", "quiz", "spell", "match", "speak", "write",
-    "articles", "article", "pairs", "settings"];
+    "articles", "article", "votube", "votubeChannels", "votubeChannel", "votubeWatch", "pairs", "settings"];
 
   function navOn(n) {
     if (n.id === "library") return current.name === "library";
@@ -529,7 +542,7 @@
     // screen is a dead end ("Nothing to recall right now" had no way home).
     const resting = viewRoot.querySelector(".activity > .empty, .activity > .summary");
     document.body.dataset.mode = current.name === "start" ? "start"
-      : current.name === "article" ? "read"
+      : current.name === "article" || current.name === "votubeWatch" ? "read"
       : ACTIVITIES.includes(current.name) && !resting ? "activity" : "browse";
     const barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar"), railNav = VS.$("#railNav");
     // Current-place ownership per band×mode (Phase 2.2b.5, plan §2 matrix):
@@ -602,6 +615,7 @@
         VS.store.pairs().length, t.words, t.learnedToday.length,
         VS.store.newWords().length,
         Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES.length : 0,
+        VS.store.votubeChannels ? VS.store.votubeChannels().length : 0,
         VS.todaySteps().includes("speak"),
         lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", ""),
         navBand(), modeNow].join("|");
@@ -1375,7 +1389,7 @@
         const cand = VS.sessions.lastRouteHash();
         if (cand) {
           const p = parse(cand);
-          let take = ["library", "wallet", "articles", "article", "progress"].includes(p.view) ||
+          let take = ["library", "wallet", "articles", "article", "votube", "progress"].includes(p.view) ||
             (p.view === "pairs" && p.mode === "list");
           if (!take) {
             const sig = VS.sessions.sigActivity(p.view, p);

@@ -73,10 +73,11 @@
     // that lands over the export buttons is the opposite of help. It waits
     // for another screen, where the invitation is not in the way.
     const studio = VS.app.current() === "image";
-    // Reading is the task. A sheet that lands over the paragraph three
+    // Reading is the task — and watching a video is the same kind of
+    // task. A sheet that lands over the paragraph (or the player) three
     // seconds in interrupts the one thing the screen exists for; the
     // invitation can wait for the list or any other screen.
-    const reading = VS.app.current() === "article";
+    const reading = VS.app.current() === "article" || VS.app.current() === "votubeWatch";
     // Adding a word is a capture, not browsing: the invitation must never
     // stand between the learner and the box (or over the AI steps).
     const adding = VS.app.current() === "import";

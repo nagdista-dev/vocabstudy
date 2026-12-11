@@ -128,11 +128,13 @@ function loadStore(split) {
        starts, so the poll passes at once and normalizeSaved fails. */
     VS.store._normalizeWallet = () => { throw new Error("wallet boom"); };
     VS.store._normalizePairs = (st) => st;
+    VS.store._normalizeVotube = (st) => st;
     return;
   }
   require(path.join(__dirname, "..", "..", "app", "js", "core", "store-wallet.js"));
   require(path.join(__dirname, "..", "..", "app", "js", "core", "store-pairs.js"));
   require(path.join(__dirname, "..", "..", "app", "js", "core", "store-articles.js"));
+  require(path.join(__dirname, "..", "..", "app", "js", "core", "store-votube.js"));
   require(path.join(__dirname, "..", "..", "app", "js", "core", "store-library.js"));
 }
 
@@ -237,10 +239,16 @@ function loadStore(split) {
        poll tick, restored ~75ms later (the poll ticks every ~25ms).
        Without the poll, normalizeSaved would fail safe to null and the
        database words would never load. */
-    const realWallet = VS.store._normalizeWallet, realPairs = VS.store._normalizePairs;
+    const realWallet = VS.store._normalizeWallet, realPairs = VS.store._normalizePairs,
+      realVotube = VS.store._normalizeVotube;
     delete VS.store._normalizeWallet;
     delete VS.store._normalizePairs;
-    setTimeout(() => { VS.store._normalizeWallet = realWallet; VS.store._normalizePairs = realPairs; }, 75);
+    delete VS.store._normalizeVotube;
+    setTimeout(() => {
+      VS.store._normalizeWallet = realWallet;
+      VS.store._normalizePairs = realPairs;
+      VS.store._normalizeVotube = realVotube;
+    }, 75);
     await VS.store.ready;
     await VS.store.flush();
     eq("e: storageMode is db after the late normalizers", VS.store.storageMode(), "db");

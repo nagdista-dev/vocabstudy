@@ -21,7 +21,7 @@
   "use strict";
   const ACTIVITY_KEY = "practiceSessions", BROWSE_KEY = "browseState", LAST_KEY = "lastRoute";
   const ACTIVITY_VIEWS = ["cards", "quiz", "spell", "match", "speak", "write"];
-  const LAST_URL_VIEWS = ["library", "wallet", "progress", "articles"];
+  const LAST_URL_VIEWS = ["library", "wallet", "progress", "articles", "votube"];
   /* Routes that must never be recorded as "where to reopen": share
      payloads live in their hashes, and start/reset/data/transfer,
      settings, the word page and lookup are one-way doors a cold
@@ -141,6 +141,9 @@
     if (view === "wallet") return "wallet|" + (paramValue(p, "folder") || "all") + "|" + paramValue(p, "q");
     if (view === "articles") return "articles|" + (paramValue(p, "cat") || "all");
     if (view === "article") return "article|" + (p.id != null ? String(p.id) : paramValue(p, "id"));
+    if (view === "votube") return "votube|" + (paramValue(p, "list") || "all");
+    if (view === "votubeChannel") return "votubeChannel|" + (p.id != null ? String(p.id) : paramValue(p, "id"));
+    if (view === "votubeChannels") return "votubeChannels|";
     if (view === "progress") return "progress|" + paramValue(p, "start");
     if (view === "pairs" && p.mode === "list") return "pairs|";
     return null;

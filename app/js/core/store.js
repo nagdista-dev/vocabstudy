@@ -53,6 +53,7 @@
     wallet: [],                                    // words met in an example, kept for later: [{ id, word, sentence, source, added, folder }]
     walletFolders: BUILTIN_FOLDERS.map((f) => ({ ...f })),   // General and Shared are built in; the rest are the learner's
     pairs: [],                                     // two words the learner mixes up, with the AI's comparison (views/pairs.js)
+    votube: { channels: [], lists: [], videos: {}, fetchedAt: {}, watched: {} },   // local-YouTube channels, lists and cache (core/store-votube.js)
     readArticles: {},                              // article id → the day it was finished (views/articles.js)
     savedArticles: {},                             // article id → the day it was kept (views/articles.js)
     reminder: "",                                  // "9 PM": the daily calendar reminder the learner added (views/home.js)
@@ -63,7 +64,7 @@
     settings: { sound: true, rate: 0.9, textScale: 1, roundSize: 20, breakEvery: 50, dailyGoal: 50, effects: true, celebrations: true,
                 accent: "blue", voice: "us", recorded: false, recordedChosen: false, autoplay: true, newPerDay: 10, autofill: true, grammarOnline: "ask", theme: "light", speak: false,
                 readingSize: "md", readingFace: "serif", readingLead: "normal", readingMarks: true,
-                quizTypes: ["meaning", "wordmean", "gap", "listen"] },
+                quizTypes: ["meaning", "wordmean", "gap", "listen"], votubeOnline: "ask" },
   };
 
   const unpack = (p) => (Array.isArray(p) ? p : [p.box || 0, p.due || "", p.right || 0, p.wrong || 0]);
@@ -79,7 +80,8 @@
        session defaults over real words. Missing or throwing split-file
        normalizers are exactly the failure this guards against. */
     if (!VS.store || typeof VS.store._normalizeWallet !== "function" ||
-        typeof VS.store._normalizePairs !== "function") return null;
+        typeof VS.store._normalizePairs !== "function" ||
+        typeof VS.store._normalizeVotube !== "function") return null;
     try {
       const st = Object.assign(JSON.parse(JSON.stringify(DEFAULTS)), saved, {
         settings: Object.assign({}, DEFAULTS.settings, saved && saved.settings),
@@ -103,6 +105,7 @@
       // everything else to General.
       VS.store._normalizeWallet(st);
       VS.store._normalizePairs(st);
+      VS.store._normalizeVotube(st);
       // The old "this word has more than one meaning" question is gone. Drop
       // its stored flag so an old save never resurrects it; a spelling flag stays.
       if (!Array.isArray(st.library)) st.library = [];
@@ -594,7 +597,8 @@
     const normalizersDeadline = Date.now() + 3000;
     while (Date.now() < normalizersDeadline) {
       if (VS.store && typeof VS.store._normalizeWallet === "function" &&
-          typeof VS.store._normalizePairs === "function") break;
+          typeof VS.store._normalizePairs === "function" &&
+          typeof VS.store._normalizeVotube === "function") break;
       await new Promise((resolve) => setTimeout(resolve, 25));
     }
     await VS.db.ready;

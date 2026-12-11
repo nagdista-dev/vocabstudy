@@ -206,6 +206,7 @@
   --add-shelf-w: 380px;
   --wallet-rail-w: 340px;
   --print-side-w: 340px;
+  --votube-rail-w: 320px;
   --tab-h: 69px;        /* the phone tab bar summed: 6px pad + 56px links + 6px pad + 1px line */
   --tab-clear: calc(var(--tab-h) + 29px);   /* page offset: the bar, the raised Add and 10px */
   --tap: 44px;             /* minimum touch target */
@@ -230,6 +231,7 @@
     --add-shelf-w: 300px;
     --wallet-rail-w: 280px;
     --print-side-w: 280px;
+    --votube-rail-w: 272px;
   }
 }
 

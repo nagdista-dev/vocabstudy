@@ -109,6 +109,7 @@ the theme mirror) and
 | `core/autofill.js` | `VS.google` — every call to Google's free translate endpoint (auto-fill, spelling, Arabic → English, From text) goes through `VS.google.json()`: a 429/403/5xx pauses Google for 10, then 30 minutes, callers fall back, and `status()` tells Settings. `VS.autofill` — fills a new word's details in the background (incl. `goes`: collocations from Datamuse); `senses(word)` for Other meanings. Each meaning gets its own Arabic (matched through Google's back-translations), and a word is flagged `check: { kind: "spelling" \| "meaning" }` when it is a likely typo or its meanings translate differently; `review()` flags typos saved before the check existed. A word filled while Google was down is `partial` (with `tries`): it is filled again from scratch when Google is back (if not studied yet), at most three times |
 | `core/spelling.js` | `VS.spelling` — "Did you mean receive?" before a word is added: words outside the 30,000-word list are checked with Google's spelling correction, or offline by edit distance against that list; `confirm(text, el)` asks under the add box; `chooseEnglish(ar, el)` turns Arabic typed in an add box into English choices (Google, ar→en); the heading echoes the learner's typed Arabic and the choices are English words, with no app-added Arabic hint |
 | `core/grammar.js` | `VS.grammar.check(text)` — LanguageTool for Use it: grammar and spelling, online and optional; skipped quietly when offline |
+| `core/votube.js` | `VS.votube` — the `votubeOnline` gate (`ask`/`on`/`off`) and public-feed fetching through reader proxies (AllOrigins, then Codetabs), classified by one proxy table so proxy failures read apart from real YouTube 404s; a best-effort background fetch extracts the channel picture from the channel page (RSS carries none) for the avatar; channels and watched videos live in `core/store-votube.js`, beside `store-articles.js` as a split store file (the table does not list the split store files one by one) |
 | `app/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
 | `core/learner-profile.js` | `VS.myLevel()` / `VS.myDialect()` / `VS.levelProfile()` / `VS.levelPick()` — the learner's chosen level and Arabic dialect (the picker and level chip display English names only; the dialect still anchors AI prompts for the stored Arabic meaning) |
 | `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
@@ -116,6 +117,7 @@ the theme mirror) and
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
 | `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
 | `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — choose country + level on a learner card, save five starter cards |
+| `views/votube.js` | `VS.views.votube` (feed), `VS.views.votubeChannels` (every channel), `VS.views.votubeChannel` (one channel), `VS.views.votubeWatch` (full-page watch, read mode) — façade player, nothing plays until play is pressed |
 | `views/*.js` | one screen each: library (home), cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
 | `app.js` | router, app bar, Menu, settings, click + keyboard handling, focus keeping, boot |
 
@@ -135,6 +137,10 @@ the theme mirror) and
 | `#/pick/<mode>?filters` | activity | a filtered list from the library |
 | `#/?filters` (old `#/words?…` lands here) | the library: plan above the whole filtered list | filtered and sorted |
 | `#/wallet` | words kept from examples, waiting to be learned | wallet entries |
+| `#/votube[?list=<list id>]` | Votube feed: latest videos from the channels you added, one section per channel | saved channels and videos |
+| `#/votube/channels` | your channels: search, states, retry/remove | saved channels |
+| `#/votube/channel/<UC id>` | one channel's videos in Votube | that channel |
+| `#/votube/watch/<video id>` | one video in Votube: façade player, no autoplay; thumbnails and a play check load when it opens, the video stream only when play is pressed | that video |
 | `#/add[?tab=text\|ai\|ai-topic\|ai-ar]` | add words: one word, from text, or with AI | — |
 | `index.html?share-text=…` | a word or short phrase shared to the app → Wallet; longer text → `VS.capture` → Add words | — |
 | `#/data` | backup, restore, export | — |

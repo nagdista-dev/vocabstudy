@@ -292,6 +292,22 @@ def check_pairs(errors: list[str]) -> None:
             errors.append("test_pairs.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
 
 
+def check_votube(errors: list[str]) -> None:
+    """Votube parsing (pasted links, channel RSS, channel pages) behaves as pinned."""
+    node = shutil.which("node")
+    if not node:
+        return
+    run = subprocess.run([node, str(ROOT / "tools" / "tests" / "test_votube.js")], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line]
+        if fails:
+            errors.extend(fails)
+        else:
+            # A crash has no FAIL line — report it instead of passing silently.
+            detail = (run.stderr or run.stdout).strip().splitlines()
+            errors.append("test_votube.js crashed: " + (detail[-1] if detail else f"exit {run.returncode}"))
+
+
 def check_ai_prompt(errors: list[str]) -> None:
     """The AI prompt is rebuilt at send time from the learner's level and dialect."""
     node = shutil.which("node")
@@ -965,6 +981,7 @@ def main(argv: list[str]) -> int:
     check_tapwords(errors)
     check_arabic_gate(errors)
     check_pairs(errors)
+    check_votube(errors)
     check_ai_prompt(errors)
     check_overrides(errors)
     check_starters(errors)

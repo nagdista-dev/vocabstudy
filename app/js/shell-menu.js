@@ -35,6 +35,7 @@
       wallet: VS.app.current() === "wallet",
       pairs: VS.app.current() === "pairs",
       articles: VS.app.current() === "articles" || VS.app.current() === "article",
+      votube: ["votube", "votubeChannels", "votubeChannel", "votubeWatch"].includes(VS.app.current()),
       print: VS.app.current() === "print",
       progress: VS.app.current() === "progress",
       share: VS.app.current() === "share",
@@ -53,6 +54,7 @@
     const learnCount = Math.min(newCount, perDay);
     const quickN = VS.store.quickWords(10).length;
     const articles = Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES.length : 0;
+    const votubeN = VS.store.votubeChannels ? VS.store.votubeChannels().length : 0;
     const on = indexOn();
     // Practise today's words once there are some; otherwise the library is
     // still a useful deck. Match needs two words, Speak needs a listening
@@ -82,6 +84,7 @@
           { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready today — meet each word, then check yourself.` : t.words ? "Nothing new today" : "Add a word first", railDetail: newCount ? `${learnCount} ready today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards-new", href: "#/new/cards", on: on.learn, rail: "study", keywords: "learn new words cards study flashcard تعلم كلمات جديدة" },
           { id: "quick", label: "5-minute review", detail: quickN ? `Your ${VS.plural(quickN, "most important word")}, in five minutes` : "Words that matter most, in five minutes", railDetail: quickN ? `${quickN} in 5 min` : "", icon: "bolt", href: "#/quick", on: on.quick, rail: "study", keywords: "quick 5 five minute short review bolt مراجعة سريعة" },
           { id: "articles", label: "Articles", detail: articles ? `${articles} articles, by topic` : "Real articles, by topic", icon: "read", href: lastHref("articles", "#/articles"), on: on.articles, rail: "explore", keywords: "articles read reading library texts مقالات قراءة" },
+          { id: "votube", label: "Votube", detail: votubeN ? `${votubeN} ${votubeN === 1 ? "channel" : "channels"} · latest videos here` : "Latest videos from your channels", railDetail: votubeN ? VS.plural(votubeN, "channel") : "", icon: "screen", href: lastHref("votube", "#/votube"), on: on.votube, rail: "explore", keywords: "votube youtube videos watch channel subscribe feed فوتيوب يوتيوب فيديو قناة" },
           { id: "progress", label: "Progress", detail: "Your week, charts and memory boxes", icon: "chart", href: lastHref("progress", "#/progress"), on: on.progress, rail: "progress", keywords: "progress charts memory boxes streak statistics week weekly report saturday friday تقدم إحصائيات أسبوع تقرير" },
         ],
       },

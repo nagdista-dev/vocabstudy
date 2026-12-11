@@ -50,6 +50,30 @@
       "screenshot": "projects/9967750334402618250/files/a994aa89537744849255746c979d8c69",
       "localHtml": ".stitch/designs/settings-mobile.html",
       "localScreenshot": ".stitch/designs/settings-mobile.png"
+    },
+    {
+      "slug": "votube-feed-desktop",
+      "title": "Votube - VOLISH (Desktop)",
+      "screenId": "12aea75810674521b313f9183abb11ef",
+      "name": "projects/9967750334402618250/screens/12aea75810674521b313f9183abb11ef",
+      "deviceType": "DESKTOP",
+      "html": "projects/9967750334402618250/files/9dabb8dd6f8e472da3f70dc35d3883da"
+    },
+    {
+      "slug": "votube-watch-desktop",
+      "title": "Votube Watch - VOLISH (Desktop)",
+      "screenId": "ab5f0d143e904fcca0c3d87f9b3cf382",
+      "name": "projects/9967750334402618250/screens/ab5f0d143e904fcca0c3d87f9b3cf382",
+      "deviceType": "DESKTOP",
+      "html": "projects/9967750334402618250/files/15261d6241f9417aa0d741d119bbe7a5"
+    },
+    {
+      "slug": "votube-feed-mobile",
+      "title": "Votube - VOLISH (Mobile)",
+      "screenId": "edefeec93fd94566b6217abaead94166",
+      "name": "projects/9967750334402618250/screens/edefeec93fd94566b6217abaead94166",
+      "deviceType": "MOBILE",
+      "html": "projects/9967750334402618250/files/ba56671f6cbf48988f56ee5a2494ef09"
     }
   ]
 }

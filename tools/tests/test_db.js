@@ -67,6 +67,13 @@ const state = {
     answer: "difference: …", added: "2026-12-05",
   }],
   history: { "2026-12-08": [40, 31, 1800, 3, 2], "2026-12-09": [12, 9, 540, 2, 3] },
+  votube: {
+    channels: [{ id: "UCabcdefghijklmnopqrstuv", title: "BBC Learning", handle: "bbclearning", lists: ["ielts"], added: "2026-12-01" }],
+    lists: [{ id: "ielts", name: "IELTS" }],
+    videos: { "UCabcdefghijklmnopqrstuv": [{ id: "dQw4w9WgXcQ", title: "One", published: "2026-12-01T00:00:00+00:00", short: false }] },
+    fetchedAt: { "UCabcdefghijklmnopqrstuv": 1234567890 },
+    watched: { "dQw4w9WgXcQ": "2026-12-02" },
+  },
 };
 
 const records = db.toRecords(state);
@@ -85,6 +92,7 @@ eq("folders order", back.walletFolders, state.walletFolders);
 eq("pairs (no seq/pairKey leaks)", back.pairs, state.pairs);
 eq("history", back.history, state.history);
 db.META_KEYS.forEach((k) => eq("meta " + k, back[k], state[k]));
+eq("votube meta round-trip", back.votube, state.votube);
 
 /* The record shapes the stores were promised. */
 eq("library _id of variant", records.library[2]._id, "bank~ضفه");

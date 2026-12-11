@@ -72,7 +72,7 @@
   /* The singletons live in meta under their state names. */
   const META_KEYS = [
     "settings", "streak", "today", "done", "best",
-    "readArticles", "savedArticles",
+    "readArticles", "savedArticles", "votube",
     "lastBackup", "backupNudgeIgnored", "communityHiddenAt", "storageBarHiddenAt",
     "reminder", "weekSeen", "milestone", "celebrated",
   ];

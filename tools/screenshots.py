@@ -42,6 +42,8 @@ SCREENS = {
     "add": "index.html#/add",
     "wallet": "index.html#/wallet",
     "articles": "index.html#/articles",
+    "votube": "index.html#/votube",
+    "votube-channels": "index.html#/votube/channels",
     "start": "index.html#/start",
     "pairs": "index.html#/pairs",
     "data": "index.html#/data",
@@ -97,14 +99,17 @@ def main(argv: list[str]) -> int:
                 # The boot load is IndexedDB work (core/db.js): creating the
                 # database and reading it races the virtual-time budget, so
                 # it gets a long one — and a shot that came back as almost
-                # nothing (the "Loading your words…" splash) is retried once.
-                for _attempt in range(2):
+                # nothing (the "Loading your words…" splash) is retried.
+                for _attempt in range(3):
                     subprocess.run([chrome, "--headless=new", "--disable-gpu", "--hide-scrollbars", *profile_args,
                                     f"--window-size={w},{h}", "--virtual-time-budget=60000",
                                     f"--screenshot={png}", f"http://127.0.0.1:{port}/{path}"],
                                capture_output=True, timeout=90)
                     if png.exists() and png.stat().st_size > 30000:
                         break
+                if not png.exists() or png.stat().st_size <= 30000:
+                    print(f"WARN     {png.relative_to(ROOT)} is still <=30000 bytes "
+                          "after 3 attempts — likely a boot splash, not the screen")
                 print(f"{name:8} {size:7} {png.relative_to(ROOT)}")
     finally:
         server.shutdown()

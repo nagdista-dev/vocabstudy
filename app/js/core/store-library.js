@@ -128,14 +128,69 @@
         kept.add(e.id);
       });
       VS.store._normalizeWallet(VS.store._state());
+      // Votube joins like folders do: the same list id wins, else a list
+      // with the same case-insensitive name joins the local one, else it
+      // is added (capped); channels join by id with remapped lists and
+      // only empty title/handle fields filled; watched marks union.
+      // The video cache is deliberately not merged — it refetches.
+      if (typeof VS.store._normalizeVotube === "function" && typeof VS.store.votube === "function" && data.votube) {
+        const incomingVotube = { votube: data.votube };
+        VS.store._normalizeVotube(incomingVotube);
+        const inc = incomingVotube.votube;
+        const local = VS.store.votube();
+        const listMap = {};
+        const localListById = new Map(local.lists.map((l) => [l.id, l]));
+        const localListByName = new Map(local.lists.map((l) => [String(l.name || "").toLocaleLowerCase(), l]));
+        inc.lists.forEach((l) => {
+          const target = localListById.get(l.id) ||
+            localListByName.get(String(l.name || "").toLocaleLowerCase());
+          if (target) { listMap[l.id] = target.id; return; }
+          if (local.lists.length >= 50) { listMap[l.id] = null; return; }
+          const list = { id: l.id, name: l.name };
+          local.lists.push(list);
+          localListById.set(list.id, list);
+          localListByName.set(list.name.toLocaleLowerCase(), list);
+          listMap[l.id] = list.id;
+        });
+        inc.channels.forEach((c) => {
+          const lists = [];
+          (c.lists || []).forEach((lid) => {
+            const mapped = listMap[lid];
+            if (mapped && !lists.includes(mapped)) lists.push(mapped);
+          });
+          const existing = local.channels.find((x) => x.id === c.id);
+          if (existing) {
+            lists.forEach((lid) => { if (!existing.lists.includes(lid)) existing.lists.push(lid); });
+            if (!existing.title && c.title) existing.title = c.title;
+            if (!existing.handle && c.handle) existing.handle = c.handle;
+            if (!existing.avatar && c.avatar) existing.avatar = c.avatar;
+            return;
+          }
+          if (local.channels.length >= 100) return;
+          local.channels.push({ id: c.id, title: c.title, handle: c.handle, avatar: c.avatar || "", lists, added: c.added || "" });
+        });
+        Object.entries(inc.watched).forEach(([vid, day]) => {
+          if (!(vid in local.watched)) local.watched[vid] = day;
+        });
+      }
       VS.store._save();
       VS.celebrate?.reseed?.();
       return true;
     },
 
     /* Backup marker: current exports use "volish"; the former brand marker is still accepted on merge/import. */
-    /** Everything, as a JSON string — for Backup & export. */
-    exportJSON: () => JSON.stringify(Object.assign({ app: "volish", version: 1, exported: VS.todayKey() }, VS.store._state())),
+    /** Everything, as a JSON string — for Backup & export — except the
+        Votube video cache: cached feeds and fetch stamps refetch on
+        demand, so a backup (and the QR codes built from one) stays
+        small without losing channels, lists or watched marks. */
+    exportJSON() {
+      const st = VS.store._state();
+      const out = Object.assign({}, st);
+      if (st.votube && typeof st.votube === "object") {
+        out.votube = Object.assign({}, st.votube, { videos: {}, fetchedAt: {} });
+      }
+      return JSON.stringify(Object.assign({ app: "volish", version: 1, exported: VS.todayKey() }, out));
+    },
 
     /** Replace progress with a backup. Returns false if the file isn't one. */
     importJSON(text) {
@@ -148,6 +203,7 @@
       delete VS.store._state().app; delete VS.store._state().version; delete VS.store._state().exported;
       VS.store._normalizeWallet(VS.store._state());
       VS.store._normalizePairs(VS.store._state());
+      if (typeof VS.store._normalizeVotube === "function") VS.store._normalizeVotube(VS.store._state());
       // Same accent guard as normalizeSaved (core/store.js): a restored backup
       // carrying a removed accent falls back to Ink blue at once, not on reload.
       if (!VS.store._ACCENTS.includes(VS.store._state().settings.accent)) VS.store._state().settings.accent = "blue";
@@ -493,6 +549,7 @@
         wallet: VS.store._state().wallet,
         walletFolders: VS.store._state().walletFolders,
         pairs: VS.store._state().pairs,
+        votube: VS.store._state().votube,
       }));
       VS.store._clearUndo();
       VS.store._save();

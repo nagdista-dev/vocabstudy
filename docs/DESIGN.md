@@ -193,6 +193,7 @@ right-answer streak (combo) is green.
 | Wallet | words kept from examples, waiting to be learned | Saved, Inbox, Queue |
 | Keep | the Menu group: Add words, Wallet, Words you mix up (and Print, Share, Shared with you) — what the learner keeps and sends | Library (the group; the Library page itself keeps its name) |
 | Articles | the reading place (`#/articles`) and the articles in it | Reading room, Read (as a place name) |
+| Votube | the local watch place (`#/votube`) | YouTube feed, Subscriptions |
 | Where you met it | the learner's own sentence | Context, Source |
 | Checked by hand | a meaning from `overrides.js` | Verified, Official |
 | Backup file | the exported `.json` | Export, Dump |
@@ -657,6 +658,34 @@ anywhere (see the table). Hidden copies are
   pinned above the sheet. Word buttons are not tab stops — a novel-length
   article would be a thousand stops — but tap/click still opens the word.
   Size, face, lead and highlights are the learner's (`Aa` reading prefs).
+
+### Votube (`#/votube`)
+
+- One home stays the Library. Votube is an Explore satellite like
+  Articles — Menu + sidebar foot, never a tab, no chrome count, never
+  the hero stage or yellow.
+- Feed: one section per channel — newest unwatched lead, watched quiet
+  in ink-3; yellow stays memory-only.
+- One channel page (`#/votube/channel/<id>`), then a full-page watch
+  (`#/votube/watch/<id>`) in read mode: façade player, no autoplay;
+  "Watch on YouTube" stays beside the player — the way out for videos
+  YouTube will not play inside Votube. The video's description sits
+  under the player; only safe https links are kept.
+- Add a channel by pasting a handle or link: it saves instantly on
+  this device — with Votube off or undecided too — and is checked in
+  the background afterwards; a pending handle migrates to its UC id
+  once resolved. Subscriptions and watched stay on-device.
+- Every channel sits on the channels page (`#/votube/channels`):
+  search, each channel's state, retry and remove. Channel tiles show
+  the channel's picture when it was fetched, with the initial as
+  fallback.
+- `votubeOnline` gates the feed check: `ask` (neither On nor Off
+  pressed), `on`, `off` — a public reader proxy (Codetabs, then
+  AllOrigins) fetches the channel's public feed; Settings says what
+  the proxy can see. Off shows only what is already saved.
+- Layout: lead card stacked below 600, horizontal from 600; channel
+  grid 1 → 2 → 3 columns at 1024; the watch rail (`--votube-rail-w`)
+  stacks below 1024.
 
 ### The card studio (`#/image`)
 

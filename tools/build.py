@@ -48,6 +48,7 @@ STYLES = [
     "app/css/views/import.css",
     "app/css/views/data.css",
     "app/css/views/wallet.css",
+    "app/css/views/votube.css",   # Votube feed, channel and watch pages
     "app/css/views/reset.css",
     "app/css/word-card.css",     # the word page (#/word?id=…, a page of its own)
     "app/css/motion.css",
@@ -63,6 +64,7 @@ SCRIPTS = [
     "app/js/core/store-wallet.js",   # wallet folders + kept words (split from store.js)
     "app/js/core/store-pairs.js",    # confusing pairs (split from store.js)
     "app/js/core/store-articles.js", # read/saved articles + meta flags (split from store.js)
+    "app/js/core/store-votube.js",   # Votube channels + watched videos (split from store.js)
     "app/js/core/store-library.js", # user-word library + merge/import (split from store.js)
     "app/js/core/pair-parse.js",    # the AI's comparison of two words → fields (views/pairs.js)
     "app/js/core/backup.js",      # one full backup, shared by Backup & export and Start over
@@ -84,6 +86,7 @@ SCRIPTS = [
     "app/js/core/autofill.js",
     "app/js/core/spelling.js",      # "Did you mean receive?" before a typo becomes a lesson
     "app/js/core/grammar.js",       # grammar check for Use it (LanguageTool, online, optional)
+    "app/js/core/votube.js",        # Votube: the votubeOnline gate and public feed fetching
     "app/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "app/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
     "app/js/core/ai-prompt.js",        # AI prompt builders + answer parsers (split from views/shared.js)
@@ -108,6 +111,7 @@ SCRIPTS = [
     "app/js/views/import-ai.js",    # With AI wizard (split from import.js; loads after it)
     "app/js/views/import-text.js",  # From text (split from import.js; loads after it)
     "app/js/views/wallet.js",
+    "app/js/views/votube.js",     # Votube feed, channel and watch pages
     "app/js/views/data.js",
     "app/js/views/reset.js",
     "app/js/shell-menu.js",     # Menu panel data (extracted from app.js)
