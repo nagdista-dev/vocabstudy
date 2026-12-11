@@ -1194,8 +1194,8 @@
   function refreshWord(id, focusSel) {
     const w = VS.byId[id];
     if (!w) { if (String(cardId) === String(id)) VS.closeWordCard(); return; }
-    const row = VS.$(`.word-row[data-id="${CSS.escape(id)}"]`);
-    if (row) row.outerHTML = String(VS.ui.wordRow(w));
+    const row = VS.$(`.word-row[data-id="${CSS.escape(id)}"], .lib-row[data-id="${CSS.escape(id)}"]`);
+    if (row) row.outerHTML = String(row.classList.contains("lib-row") ? VS.ui.libraryWordRow(w) : VS.ui.wordRow(w));
     if (String(cardId) === String(id)) refreshWordCard(id, focusSel);
     // On the word page for a different word, a render would only redraw the
     // word already shown: navigate to this word's page instead.
@@ -1384,7 +1384,7 @@
         note.hidden = !w;
         note.innerHTML = w ? String(html`${icon("check", "icon-sm")} <span>“${w.word}” is already in your library${twins.length > 1 ? " (" + twins.length + " meanings)" : ""}. ${
             opts && opts.wallet ? "You don't need it in your wallet." : "Add a different Arabic meaning to keep another one."}</span>
-          <a href="#/?q=${encodeURIComponent(w.word)}">Show it</a>`) : "";
+          <a href="#/library?q=${encodeURIComponent(w.word)}">Show it</a>`) : "";
       };
       input.addEventListener("input", update);
       update();
@@ -1688,7 +1688,7 @@
     },
 
     /** Tags as small chips that open the library filtered by that tag. */
-    tags: (w) => w.tags.map((t) => html`<a class="tag" href="#/?tag=${encodeURIComponent(t)}">#${t}</a>`),
+    tags: (w) => w.tags.map((t) => html`<a class="tag" href="#/library?tag=${encodeURIComponent(t)}">#${t}</a>`),
 
     /** The small tag on a word row whose spelling looks wrong. */
     checkFlag(w) {
@@ -1751,6 +1751,39 @@
               ${VS.ui.checkFlag(w)}
               ${VS.store.note(w.id) ? html`<span class="word-row-note" title="You wrote a note on this word">${icon("bulb", "icon-sm")}</span>` : ""}
             </span>
+          </button>
+          ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
+        </div>`;
+    },
+
+    /**
+     * One row in the Library's table. The same word data as wordRow, laid
+     * out as columns (word · meaning and example · level · type ·
+     * frequency · status) from 1024px, and as a two-line card below it.
+     * The row stays one button; hearing the word is its own button beside.
+     */
+    libraryWordRow(w) {
+      const s = VS.store.status(w.id);
+      const state = s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New";
+      const waiting = VS.autofill.pending(w.id);
+      const sense = VS.ui.senseOf(w);
+      const band = VS.frequency.band(w);
+      const awaiting = w.check && w.check.kind === "spelling";
+      return html`
+        <div class="lib-row ${VS.justAdded.has(w.id) ? "just-added" : ""}" data-status="${s}" data-id="${w.id}">
+          <button class="lib-row-open" type="button" data-action="word-open" data-id="${w.id}">
+            <span class="lib-word">
+              <b lang="en" title="${w.word}">${VS.cap(w.word)}</b>
+              ${VS.ui.checkFlag(w)}
+            </span>
+            <span class="lib-meaning">
+              ${sense ? html`<span class="lib-sense" title="${sense}">${sense.toLowerCase().replace(/\bi\b/g, "I")}</span>` : ""}
+              ${w.example ? html`<span class="lib-ex" dir="auto" title="${w.example}">${w.example}</span>` : ""}
+            </span>
+            <span class="lib-level">${w.level ? html`<span class="word-row-level ${VS.levelGroup(w.level)}" title="CEFR level"><span class="sr-only">CEFR level </span>${w.level}</span>` : ""}</span>
+            <span class="lib-type">${awaiting ? "" : (w.type || "")}</span>
+            <span class="lib-freq">${awaiting || !band ? "" : html`<span class="sr-only">${band.line} </span>${band.label}`}</span>
+            <span class="lib-status" data-s="${s}">${waiting ? "Filling in…" : html`<i aria-hidden="true"></i>${state}`}</span>
           </button>
           ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
         </div>`;
@@ -2165,7 +2198,7 @@
           <h1 tabindex="-1">That word is gone</h1>
           <p>This word is no longer in your library.</p>
           <div class="empty-actions">
-            <a class="btn btn-primary" href="#/">Go to your library</a>
+            <a class="btn btn-primary" href="#/library">Go to your library</a>
             <a class="btn btn-tonal" href="#/add">Add a word</a>
           </div>
         </div></div>`;

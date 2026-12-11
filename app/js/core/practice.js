@@ -23,7 +23,7 @@
       case "recall": return { kind: "recall", title: "Daily recall", back: home, words: VS.store.dueWords() };
       case "quick": return { kind: "quick", title: "5-minute review", back: home, words: VS.store.quickWords(10) };
       case "tricky": return { kind: "tricky", title: "Tricky words", back: home, words: VS.store.trickyWords() };
-      case "all": return { kind: "all", title: "Whole library", back: "#/?added=all", words: VS.allWords() };
+      case "all": return { kind: "all", title: "Whole library", back: "#/library?added=all", words: VS.allWords() };
       case "new": return { kind: "new", title: "New words", back: home, words: VS.store.newWords().slice(0, VS.newLeftToday()) };
       case "today": {
         const ids = VS.store.totals().learnedToday;
@@ -31,7 +31,7 @@
       }
       case "word": {
         const w = VS.byId[new URLSearchParams(params.query || "").get("id") || ""];
-        return w ? { kind: "word", title: w.word, back: "#/?q=" + encodeURIComponent(w.word), words: [w] } : null;
+        return w ? { kind: "word", title: w.word, back: "#/library?q=" + encodeURIComponent(w.word), words: [w] } : null;
       }
       case "pick": {
         const f = VS.filters.parse(params.query);

@@ -1,6 +1,7 @@
-/* app/css/shell.css — layout containers, the app bar (brand, country stamp, destination links, Menu trigger) and icons.
-   Extracted from components.css in the 2026-12-09 reorganization;
-   load order preserved (see tools/build.py STYLES). */
+/* app/css/shell.css — the frame: layout containers, the sidebar rail, the
+   app bar (country, search, streak, profile), the phone tab bar, and icons.
+   The rail is the primary nav from 600px (icons only) and carries its
+   labels from 1024px; the phone keeps five bottom tabs. */
 
 /* ── Layout containers ─────────────────────────────────────────── */
 .page {
@@ -20,9 +21,9 @@
   .page-head h1 { font-size: var(--text-2xl); }
   .page-head { gap: var(--s-3); }
 }
-/* The boot splash (templates/page.html): the first paint while IndexedDB
-   loads. Brand mark, one status line and an indeterminate bar — a status,
-   not decoration, so its one loop lives here and in motion.css. It is
+/* The boot splash (page.html): the first paint while IndexedDB loads.
+   Brand mark, one status line and an indeterminate bar — a status, not
+   decoration, so its one loop lives here and in motion.css. It is
    replaced by the first screen the moment the state is ready. */
 .boot {
   min-height: calc(100dvh - var(--bar-h) - var(--tab-clear) - env(safe-area-inset-top));
@@ -109,8 +110,7 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   .activity-stage.stage-center:has(input, textarea) { align-content: start; }
 }
 @media (max-width: 599px) {
-  /* Quiz on a phone: the answers follow the question, not the bottom edge.
-     Pinning them to the far end left a dead stretch of page in the middle. */
+  /* Quiz on a phone: the answers follow the question, not the bottom edge. */
   .activity-stage:has(> .options) { align-content: start; gap: var(--s-3); }
   .count-again .count-long { display: none; }
 }
@@ -124,14 +124,13 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 }
 .row     { display: flex; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
 .muted   { color: var(--ink-2); }
+.rail-later { color: var(--ink-3); font-weight: 500; white-space: nowrap; }
 .hint    { color: var(--ink-3); font-size: var(--text-sm); }
 .section-title {
   display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
   margin: var(--s-7) 0 var(--s-4);
 }
 .section-title h2 { font-size: var(--text-lg); }
-/* Inside a card the section title is the card's heading, not a new page
-   section: it starts at the card's padding, not 48px below it. */
 .card > .section-title:first-child { margin-top: 0; }
 .card > .section-title { margin-bottom: var(--s-3); }
 @media (max-width: 599px) {
@@ -139,56 +138,53 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   .section-title > .row { width: 100%; justify-content: space-between; }
 }
 
-/* ── App bar ─────────────────────────────────────────────────────
-   Opaque paper, one hairline. Translucent chrome let scrolled headings
-   ghost through the bar, which read as a rendering fault. */
+/* ── The frame: rail + bar ────────────────────────────────────────
+   From 600px the rail is fixed at the inline start and the bar starts
+   beside it. On a phone the bar spans the screen and the brand returns;
+   from 600px the rail's own brand replaces it. */
+main#view { padding-inline-start: var(--rail-offset); }
 .app-bar {
   position: sticky; top: 0; z-index: var(--z-bar);
+  margin-inline-start: var(--rail-offset);
   height: calc(var(--bar-h) + env(safe-area-inset-top));
-  padding-top: env(safe-area-inset-top);   /* installed iPhone: keep the bar under the clock */
-  background: var(--paper);
+  padding-top: env(safe-area-inset-top);
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
 .app-bar-inner {
   height: 100%;
-  max-width: var(--content-max);
-  margin-inline: auto;
   padding-inline: var(--gutter);
   display: flex; align-items: center; gap: var(--s-3);
-  /* Content-driven country collapse (Phase 1a.3): the bar decides from its
-     own width, not the viewport — documented container exception in
-     DESIGN.md (420px word-entry + 680px app-bar). */
   container-type: inline-size;
 }
 .brand {
   display: inline-flex; align-items: center; gap: var(--s-2);
   font-family: var(--font-body); font-weight: 600; font-size: var(--text-md);
-  /* Single-line wordmark: lh 1.1 documented, ls 0. */
   line-height: 1.1; letter-spacing: 0;
   color: var(--ink); text-decoration: none; white-space: nowrap;
-  /* Hover/focus affordance with a compensating negative margin, so the
-     mark's optical position (incl. the ≥1200 rail anchor) never drifts. */
   padding-inline: var(--s-2); margin-inline-start: calc(-1 * var(--s-2));
   border-radius: var(--r-md);
 }
 @media (hover: hover) { .brand:hover { background: var(--surface-2); } }
 .brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .brand-mark { width: 30px; height: 30px; flex: none; }
-/* The country stamp: the Arabic the learner chose, beside the wordmark —
-   a small tag in the same paper-and-highlighter language as the start
-   screen. It opens the profile sheet, where the country can change. */
+.brand-text { display: inline-flex; align-items: center; line-height: 1; }
+.brand-name { line-height: 1.1; }
+
+/* The country stamp: the Arabic the learner chose, at the bar's start.
+   It opens the profile sheet, where the country can change. */
 .bar-country {
   display: inline-flex; align-items: center; gap: 7px;
-  height: var(--tap); margin-inline-start: 2px; padding: 0 7px 0 5px;
-  border: 0; border-radius: var(--r-md);
-  background: transparent; color: var(--ink-2);
+  height: 40px; padding: 0 12px 0 10px; flex: none;
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface); color: var(--ink-2);
   font: 500 var(--text-xs)/1 var(--font-body); white-space: nowrap; cursor: pointer;
-  transition: background var(--fast), color var(--fast);
+  transition: background var(--fast), border-color var(--fast), color var(--fast);
 }
 .bar-country[hidden] { display: none; }
-.bar-country:hover { background: var(--surface-2); color: var(--ink); }
+.bar-country:hover { border-color: var(--line-strong); background: var(--surface-hover); color: var(--ink); }
 .bar-country-stamp {
-  display: inline-grid; place-items: center; flex: none;
+  display: none; place-items: center; flex: none;
   min-width: 27px; height: 21px; padding: 0 5px;
   border: 1px solid var(--on-mark-soft); border-radius: var(--r-sm);
   background: var(--mark-soft); color: var(--on-mark-soft);
@@ -197,64 +193,189 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
 }
 .bar-country > .icon { width: 13px; height: 13px; color: var(--ink-3); }
 .bar-country-name { line-height: 1; }
-/* Narrow tablet bars: the stamp alone names the country (the aria-label
-   still carries the full name), leaving the bar's room for the shortcuts.
-   Container query, not a viewport width (see .app-bar-inner above). */
-@container (max-width: 680px) {
+/* Narrow bars: the stamp alone names the country; the aria-label keeps
+   the full name. A content query, not a viewport width. */
+@container (max-width: 420px) {
   .bar-country-name, .bar-country > .icon { display: none; }
+  .bar-country-stamp { display: inline-grid; }
 }
-/* Once the name shows, the ISO stamp beside it only repeats it. */
-@container (min-width: 680.01px) {
-  .bar-country-stamp { display: none; }
+
+/* The search field: the desktop door into the Library. It mirrors the
+   Library's query and never invents a screen of its own. */
+.bar-search { display: none; flex: 1 1 auto; max-width: 560px; margin-inline: auto; }
+.bar-search-field {
+  display: flex; align-items: center; gap: var(--s-2);
+  height: 44px; padding: 0 var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface-2); color: var(--ink-3);
+  transition: background var(--fast), border-color var(--fast);
 }
+.bar-search-field:focus-within { background: var(--surface); border-color: var(--brand); }
+.bar-search-ico { display: inline-grid; place-items: center; flex: none; color: var(--ink-3); }
+.bar-search-field input {
+  flex: 1; min-width: 0; height: 100%; border: 0; background: transparent;
+  color: var(--ink); font: 400 var(--text-sm)/1 var(--font-body);
+  outline: none; appearance: none;
+}
+.bar-search-field input::-webkit-search-cancel-button { display: none; }
+.bar-search-field input::placeholder { color: var(--ink-3); opacity: 1; }
+.bar-search-key {
+  flex: none; padding: 1px 6px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface); color: var(--ink-3);
+  font: 600 var(--text-badge)/1.5 var(--font-body);
+}
+@media (min-width: 1024px) { .bar-search { display: block; } }
+
+/* The bar's right end: the streak and the profile. */
+.bar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--s-2); flex: none; }
+.bar-streak {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 40px; padding: 0 12px;
+  border-radius: var(--r-lg);
+  background: var(--mark-soft); color: var(--on-mark-soft);
+  font-size: var(--text-xs); font-weight: 600; text-decoration: none; white-space: nowrap;
+}
+.bar-streak[hidden] { display: none; }
+.bar-streak-ico { display: inline-grid; place-items: center; color: var(--mark); }
+.bar-streak-ico .icon { width: 16px; height: 16px; }
+.bar-streak:hover { background: var(--mark); color: var(--on-mark); }
+.bar-streak:hover .bar-streak-ico { color: var(--on-mark); }
+.bar-avatar {
+  display: inline-grid; place-items: center; flex: none;
+  width: 40px; height: 40px; border-radius: var(--r-pill);
+  border: 1px solid var(--line); background: var(--surface-2);
+  color: var(--ink-2); font: 600 var(--text-xs)/1 var(--font-body);
+  cursor: pointer; transition: background var(--fast), color var(--fast), border-color var(--fast);
+}
+.bar-avatar:hover { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+
+/* On a phone the brand returns to the bar; the rail is gone, the streak
+   waits in the hero, and the country collapses to its stamp. */
 @media (max-width: 599px) {
-  :root { --bar-h: 56px; }
+  :root { --bar-h: 60px; }
+  .app-bar { margin-inline-start: 0; }
   .app-bar-inner { gap: var(--s-2); padding-inline: var(--gutter); }
   .brand { font-size: var(--text-md); gap: 8px; }
-  .brand-mark { width: 28px; height: 28px; }
-  .bar-actions { gap: 4px; }
-  /* On a phone the stamp is the whole country marker; the name and the
-     chevron would be two more words in a bar that already fits tightly. */
+  .brand-mark { width: 30px; height: 30px; }
+  .bar-actions { gap: 6px; }
+  .bar-streak { display: none; }
   .bar-country {
-    justify-content: center; min-width: var(--tap);
-    padding-inline: var(--s-1); margin-inline-start: 0;
+    justify-content: center; min-width: var(--tap); height: 40px;
+    padding-inline: 10px; margin-inline-start: auto;
   }
-  .bar-country-name, .bar-country > .icon { display: none; }
+  /* The phone names the country: the stamp's two letters save space the
+     bar has (brand + country + profile share 375px), and a name is kinder. */
+  .bar-country-name, .bar-country > .icon { display: inline; }
+  .bar-country-name { max-width: 7rem; overflow: hidden; text-overflow: ellipsis; }
+  .bar-country-stamp { display: none; }
 }
-/* An activity is a focused task, not a place to browse: the phone shows its
-   own header with one exit, so the app bar would only repeat it. */
+@media (min-width: 600px) { .bar-brand.brand { display: none; } }
+
+/* An activity is a focused task, not a place to browse: below the desktop
+   the bar would only repeat its own head. */
 @media (max-width: 1023px) {
   body[data-mode="activity"] .app-bar { display: none; }
 }
-/* Top-bar navigation: five places, then one action. On a computer the
-   labels stand alone (the icons would be five more marks to read); the
-   count stays beside its word. */
-.bar-nav { display: flex; align-items: center; gap: 2px; margin-inline-start: var(--s-5); }
-.bar-link {
-  display: inline-flex; align-items: center; gap: 7px; height: var(--tap); padding: 0 var(--s-3);
-  border-radius: var(--r-md); color: var(--ink-2); text-decoration: none; font-size: var(--text-sm); font-weight: 500;
-  transition: background var(--fast), color var(--fast);
+
+/* ── The rail: primary navigation from 600px ─────────────────────
+   Icons only on a tablet (with a tooltip and an aria-label); labelled on
+   a desktop. Current is the solid logo-blue reversal, never a pale fill. */
+.app-rail {
+  display: none;
 }
-.bar-link:hover { background: var(--surface-2); color: var(--ink); }
-.bar-link[aria-current="page"] { color: var(--logo-white); background: var(--logo-blue); }
-.bar-link[aria-current="page"]:hover { background: var(--logo-blue); color: var(--logo-white); }
-.bar-ico { position: relative; display: inline-grid; }
-/* Every count in the bars is one badge: the highlighter yellow, dark bold
-   figures — Recall's due words and the Wallet's saved words alike. */
-.bar-link .count {
-  min-width: 19px; height: 19px; padding: 0 6px; border-radius: var(--r-sm);
-  background: var(--mark); color: var(--on-mark); font: 600 var(--text-badge)/19px var(--font-body); text-align: center;
-  font-variant-numeric: tabular-nums;
+@media (min-width: 600px) {
+  .app-rail {
+    display: flex; flex-direction: column;
+    position: fixed; inset-block: 0; inset-inline-start: 0;
+    width: var(--rail-w-icon); z-index: calc(var(--z-bar) + 1);
+    background: var(--rail-bg); border-inline-end: 1px solid var(--rail-line);
+  }
+  .rail-brand {
+    display: grid; place-items: center; flex: none;
+    height: calc(var(--bar-h) + env(safe-area-inset-top));
+    padding-top: env(safe-area-inset-top);
+    border-bottom: 1px solid var(--rail-line);
+  }
+  .rail-brand .brand { margin: 0; padding: 0; }
+  .rail-brand-link {
+    display: inline-flex; align-items: center; gap: var(--s-2);
+    color: var(--ink); text-decoration: none; border-radius: var(--r-md);
+  }
+  .rail-brand-link:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .rail-brand .brand-text { display: none; }
+  .rail-nav {
+    display: flex; flex-direction: column; flex: 1; min-height: 0;
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: var(--s-3) var(--s-2);
+    scroll-padding-block: var(--s-2) var(--s-6);
+  }
+  .rail-group { display: grid; gap: var(--s-1); }
+  .rail-group-main { flex: 0 0 auto; }
+  .rail-foot {
+    display: grid; gap: var(--s-1); margin-top: auto;
+    padding: var(--s-2) var(--s-2) calc(var(--s-3) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--rail-line);
+  }
+  .rail-link {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    gap: var(--s-3); width: 100%; min-height: var(--tap);
+    padding: 8px; border: 0; border-radius: var(--r-md);
+    background: transparent; color: var(--ink-2);
+    font: inherit; text-align: start; text-decoration: none;
+    cursor: pointer; transition: background var(--fast), color var(--fast);
+  }
+  .rail-link:hover { background: var(--rail-hover); color: var(--ink); }
+  .rail-link[aria-current="page"] { background: var(--rail-current); color: var(--hero-ink); }
+  .rail-link[aria-current="page"]:hover { background: var(--rail-current); color: var(--hero-ink); }
+  .rail-link:focus-visible { outline: 3px solid var(--brand); outline-offset: -2px; }
+  .rail-link[aria-current="page"]:focus-visible { outline-color: var(--hero-focus); }
+  .rail-ico { position: relative; display: grid; place-items: center; flex: none; width: 24px; height: 24px; }
+  .rail-ico .icon { width: 22px; height: 22px; stroke-width: 2; }
+  .rail-label { display: none; }
+  .rail-link .count { display: none; }
+  .rail-menu-dot {
+    position: absolute; top: 8px; inset-inline-end: 8px;
+    display: none; width: 7px; height: 7px; border-radius: var(--r-pill);
+    background: var(--mark); box-shadow: 0 0 0 2px var(--rail-bg);
+  }
+  .rail-link[data-current="true"] .rail-menu-dot { display: block; }
+
+  /* Labelled desktop rail. */
+  @media (min-width: 1024px) {
+    .app-rail { width: var(--rail-w); }
+    .rail-brand { place-items: center start; padding-inline: var(--s-5); }
+    .rail-brand .brand { gap: var(--s-2); }
+    .rail-brand .brand-text { display: inline-flex; }
+    .rail-brand .brand-mark { width: 32px; height: 32px; }
+    .rail-nav { padding: var(--s-4) var(--s-3); }
+    .rail-group { gap: 2px; }
+    .rail-link {
+      justify-content: flex-start;
+      gap: var(--s-3); padding: 8px var(--s-3);
+      border-radius: var(--r-lg);
+    }
+    .rail-link .icon { width: 20px; height: 20px; }
+    .rail-label { display: inline-block; flex: 1; min-width: 0; font-size: var(--text-sm); font-weight: 500; line-height: 1.3; }
+    .rail-link .count {
+      display: inline-block; flex: none;
+      min-width: 22px; padding: 2px 6px; border-radius: var(--r-sm);
+      background: var(--surface-2); color: var(--ink-2);
+      font: 600 var(--text-badge)/1.4 var(--font-body); text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .rail-link[aria-current="page"] .count { background: color-mix(in srgb, var(--hero-ink) 18%, transparent); color: var(--hero-ink); }
+    .rail-menu-dot { top: 10px; inset-inline-end: 10px; }
+    .rail-foot { padding-inline: var(--s-2); }
+  }
 }
 
-/* Bottom tab bar: phones and tablets only, hidden during activities */
+/* ── The phone tab bar (<600px) ───────────────────────────────────
+   Five even stops: Home, Library, Practice, Wallet, More. */
 .tab-bar { display: none; }
-@media (max-width: 1023px) {
-  .bar-nav { display: none; }
-  /* Five even stops: Library, Recall, the one Add action, Wallet, Progress.
-     Add rises above the edge so the eye reads four places and one action. */
+@media (max-width: 599px) {
   .tab-bar {
-    position: fixed; z-index: var(--z-bar); left: 0; right: 0; bottom: 0;
+    position: fixed; z-index: var(--z-bar); inset-inline: 0; bottom: 0;
     display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     background: var(--surface);
@@ -264,208 +385,39 @@ body.splashing .boot { min-height: calc(100dvh - env(safe-area-inset-top) - env(
   body[data-mode="activity"] .tab-bar { display: none; }
   body[data-mode="browse"] main { padding-bottom: calc(var(--tab-clear) + env(safe-area-inset-bottom)); }
   .tab-link {
-    display: grid; justify-items: center; align-content: center; gap: 2px;
+    display: grid; justify-items: center; align-content: center; gap: 3px;
     min-height: 56px; padding: 3px 2px; border-radius: var(--r-md);
-    color: var(--ink-3); text-decoration: none; font-size: var(--text-2xs); font-weight: 600;
-    line-height: 1.2; letter-spacing: .005em; transition: color var(--fast);
+    border: 0; background: transparent;
+    color: var(--ink-3); text-decoration: none; font: 600 var(--text-2xs)/1.2 var(--font-body);
+    letter-spacing: .005em; cursor: pointer; transition: color var(--fast);
   }
   .tab-link .icon { width: 22px; height: 22px; }
+  .tab-label { line-height: 1.2; }
   .tab-link[aria-current="page"] { color: var(--brand); }
-  /* Current place is the pinned stage fill, not a tint whisper: the
-     icon tile reverses into logo blue with its white glyph. */
-  .tab-link[aria-current="page"] .tab-ico { background: var(--hero-bg); color: var(--hero-ink); }
   .tab-ico { position: relative; display: grid; place-items: center; width: 48px; height: 28px; border-radius: var(--r-md); }
+  .tab-link[aria-current="page"] .tab-ico { background: var(--brand-fill); color: var(--on-brand); }
   .tab-ico .count {
     position: absolute; z-index: var(--z-base);
     top: -5px; inset-inline-end: -9px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-sm);
     background: var(--mark); color: var(--on-mark); font-weight: 600; font-variant-numeric: tabular-nums;
     border: 2px solid var(--surface); font-size: var(--text-badge); line-height: 14px;
   }
-  /* Add: the one raised control. The 4px ring is the bar's own surface, so
-     the tile reads as sitting in a cut in the paper, not floating on it.
-     A 16px rounded square keeps the app's rectangular identity; the plus is
-     the whole label, and the four destinations keep their words. */
-  .tab-add { gap: 1px; color: var(--ink-3); }
-  .tab-add .tab-label { visibility: hidden; }
-  .tab-add .tab-ico {
-    width: 54px; height: 54px; margin-top: -25px; border-radius: var(--r-add);
-    background: var(--brand-fill); color: var(--on-brand);
-    box-shadow: 0 0 0 4px var(--surface), 0 12px 22px -14px rgb(var(--shadow-rgb) / .65);
-  }
-  .tab-add .tab-ico .icon { width: 24px; height: 24px; color: var(--on-brand); }
-  .tab-add[aria-current="page"] { color: var(--brand); }
-  .tab-add[aria-current="page"] .tab-ico {
-    background: var(--brand-fill);
-    box-shadow: 0 0 0 4px var(--surface), 0 0 0 7px var(--logo-yellow), 0 12px 22px -14px rgb(var(--shadow-rgb) / .65);
-  }
-  /* A pointer gets a quiet pill on the four places; the action only lifts. */
   @media (hover: hover) {
-    .tab-link:not(.tab-add):hover { color: var(--ink-2); }
-    .tab-link:not(.tab-add):hover .tab-ico { background: var(--surface-2); }
-    .tab-link[aria-current="page"]:not(.tab-add):hover { color: var(--brand); }
-    .tab-link[aria-current="page"]:not(.tab-add):hover .tab-ico { background: var(--hero-bg); color: var(--hero-ink); }
-    .tab-add:hover { color: var(--ink-2); }
-    .tab-add:hover .tab-ico { transform: translateY(-1px); }
+    .tab-link:hover { color: var(--ink-2); }
+    .tab-link:hover .tab-ico { background: var(--surface-2); }
+    .tab-link[aria-current="page"]:hover { color: var(--brand); }
+    .tab-link[aria-current="page"]:hover .tab-ico { background: var(--brand-fill); color: var(--on-brand); }
   }
-  /* The circle, not the wide cell, is the focus target. */
-  .tab-add:focus-visible { outline: none; }
-  .tab-add:focus-visible .tab-ico { outline: 3px solid var(--brand); outline-offset: 3px; }
   .break-card { bottom: calc(var(--tab-clear) + var(--s-2) + env(safe-area-inset-bottom)); }
 }
-.bar-actions { margin-inline-start: auto; display: flex; align-items: center; gap: var(--s-1); }
 
-/* The ≥1200 sidebar (Phase 2, rendered by app.js from VS.indexGroups()).
-   Hidden below its band — the element exists in the DOM but is never an
-   a11y-tree member there (display:none, not just visually off). Geometry
-   and styling land with the ≥1200 rules below in this file. */
-.app-rail { display: none; }
-.rail-nav { display: contents; }
-.rail-group { margin-bottom: var(--s-5); }
-.rail-group-head {
-  display: flex; align-items: center; margin-bottom: var(--s-2);
-}
-.rail-group-title {
-  margin: 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
-  line-height: 1.30;
-}
-.rail-links { display: grid; gap: 1px; padding-top: 0; }
-.rail-link {
-  display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center;
-  gap: var(--s-3); width: 100%; min-height: var(--tap); padding: 6px var(--s-2);
-  border: 0; border-radius: var(--r-md); background: transparent;
-  color: inherit; font: inherit; text-align: start; text-decoration: none;
-  cursor: pointer; transition: background var(--fast), color var(--fast);
-}
-.rail-link:hover { background: var(--rail-hover); }
-.rail-link[aria-current="page"] { background: var(--rail-current); }
-.rail-link-copy { display: grid; gap: 1px; min-width: 0; }
-.rail-link-label { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
-/* Study/Practice detail lines in the rail: the Menu dialog's metrics, one
-   calm step below the label (menu.css .index-link-detail). */
-.rail-detail { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.35; overflow-wrap: anywhere; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.rail-link[aria-current="page"] .rail-link-label { color: var(--hero-ink); }
-.rail-link[aria-current="page"] .index-link-ico { color: var(--hero-ink); }
-/* The detail line on the solid current row: near-label ink, a step quieter.
-   94% is the lowest mix that still passes AA (≥4.5:1) on the pinned stage
-   fill in both themes. */
-.rail-link[aria-current="page"] .rail-detail {
-  color: color-mix(in srgb, var(--hero-ink) 94%, transparent);
-}
-.rail-link[aria-current="page"]:hover { background: var(--hero-bg); }
-.rail-link[aria-current="page"]:hover .index-link-ico { color: var(--hero-ink); }
-.rail-link:focus-visible { outline-offset: -2px; }
-/* One rail icon rule: 20px fills the grid column exactly, ink-2 at rest. */
-.app-rail .index-link-ico { width: 20px; color: var(--ink-2); }
-.app-rail .index-link-ico .icon { width: 20px; height: 20px; stroke-width: 2.25; }
-.rail-link:hover .index-link-ico { color: var(--ink); }
-.rail-foot {
-  display: grid; gap: var(--s-1); margin-top: auto;
-  padding-top: var(--s-2); border-top: 1px solid var(--rail-line);
-}
-.rail-foot .rail-group { margin-bottom: 0; }
-.rail-foot .rail-links { padding-top: 0; }
-
-/* ── The sidebar band (≥1200px) ────────────────────────────────────
-   The rail sits below the app bar; the brand anchors over the rail's
-   icon column inside the bar (two-anchor frame below). The layout
-   offset rides on main#view so every screen inside it (.page, .activity,
-   .reading, .print-page) centres in the remaining column.
-   Splash and first-run hide the rail and force the offset back to 0. */
-@media (min-width: 1200px) {
-  .app-rail {
-    display: block; position: fixed; inset-inline-start: 0;
-    top: calc(var(--bar-h) + env(safe-area-inset-top)); bottom: 0;
-    width: var(--rail-w); z-index: var(--z-bar);
-    background: var(--rail-bg); border-inline-end: 1px solid var(--rail-line);
-  }
-  .rail-nav {
-    display: flex; flex-direction: column; height: 100%;
-    overflow-y: auto; overscroll-behavior: contain;
-    padding: var(--s-4) var(--s-3) var(--s-5);
-    /* Scroll-into-view must clear the sticky foot cluster (measured
-       149px: 1px rule + --s-2 top padding + 3×--tap rows + 2×--s-1 gaps)
-       plus this nav's bottom padding (--s-5) and the focus ring's
-       outset (--s-2), so a keyboard-focused row never lands under the
-       foot (WCAG 2.4.11). Block-start only guards the ring at the
-       scrollport top — the rail has no sticky head to hide under. */
-    scroll-padding-block-end: calc(1px + var(--s-2) + (var(--tap) * 3) + (var(--s-1) * 2) + var(--s-5) + var(--s-2));
-    scroll-padding-block-start: var(--s-2);
-  }
-  /* Settings pinned: margin-top:auto grounds it on a tall screen, and
-     sticky keeps it at the foot (with its rule as the scroll cue) when
-     the rail itself overflows a short viewport. */
-  .rail-foot { position: sticky; bottom: 0; background: var(--rail-bg); }
-  main#view { padding-inline-start: var(--rail-offset); }
-  /* Two anchors: the brand sits over the rail's icon column (x = nav
-     padding + link padding = 20px, every ≥1200 width), while Menu keeps
-     the content column's right edge via the same slack maths the Menu
-     dialog uses — dialog, trigger and page text share one right edge. */
-  .app-bar-inner {
-    max-width: none; margin-inline: 0;
-    padding-inline-start: calc(var(--s-3) + var(--s-2));
-    padding-inline-end: var(--gutter);
-  }
-  .bar-actions {
-    margin-inline-end: max(0px, calc((100vw - var(--rail-offset) - var(--content-max)) / 2));
-  }
-}
+/* Splash and first run: no chrome, no offset. */
 body.splashing .app-rail,
 body[data-mode="start"] .app-rail { display: none; }
-@media (min-width: 1200px) {
-  body.splashing main#view,
-  body[data-mode="start"] main#view { padding-inline-start: 0; }
-}
-
-/* Tablet shortcuts (600–1023px): the top bar is filled while the tab bar
-   stays the one primary nav — Practice jumps the Menu to its Practice
-   group, Articles goes straight to the reading place. Text links in the
-   bar-nav voice; the visible words are the accessible names. */
-.bar-shortcut {
-  display: none; align-items: center; justify-content: center;
-  min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s-3);
-  border-radius: var(--r-md); color: var(--ink-2); text-decoration: none;
-  font-size: var(--text-sm); font-weight: 500; white-space: nowrap;
-  transition: background var(--fast), color var(--fast);
-}
-.bar-shortcut:hover { background: var(--surface-2); color: var(--ink); }
-.bar-shortcut[aria-expanded="true"] { background: transparent; box-shadow: inset 0 0 0 1px var(--brand); color: var(--brand); }
-@media (min-width: 600px) and (max-width: 1023px) {
-  .bar-shortcut { display: inline-flex; }
-}
-
-/* Add has no rule of its own: on a computer it is one more destination,
-   sharing the bar link's type and colour. Only the raised Add in the
-   phone's tab bar stands apart. */
-
-/* The Menu trigger: a door at the end of the bar. On a phone the hamburger
-   carries the meaning alone (the bar is genuinely tight); from 600px the
-   word "Menu" stands beside it — visible label first in the accessible
-   name (WCAG 2.5.3). The dot says the current screen lives inside. */
-.bar-index {
-  position: relative;
-  display: inline-grid; place-items: center;
-  width: var(--tap); height: var(--tap);
-  margin-inline-start: var(--s-1); padding: 0;
-  border: 0; border-radius: var(--r-md);
-  background: transparent; color: var(--ink-2);
-  cursor: pointer; transition: background var(--fast), color var(--fast);
-}
-.bar-index-label { display: none; }
-@media (min-width: 600px) {
-  .bar-index { display: inline-flex; align-items: center; justify-content: center; gap: var(--s-2); width: auto; min-width: var(--tap); padding: 0 var(--s-3); font-size: var(--text-sm); font-weight: 500; }
-  .bar-index-label { display: inline; }
-}
-.bar-index > .icon { color: var(--ink-3); }
-.bar-index:hover { background: var(--surface-2); color: var(--ink); }
-.bar-index:hover > .icon { color: var(--ink); }
-.bar-index[aria-expanded="true"] { background: transparent; box-shadow: inset 0 0 0 1px var(--brand); color: var(--brand); }
-.bar-index[aria-expanded="true"] > .icon { color: var(--brand); }
-.bar-index-dot {
-  position: absolute; top: 9px; inset-inline-end: 9px;
-  display: none; width: 6px; height: 6px; border-radius: 50%;
-  background: var(--brand-fill);
-}
-.bar-index[data-current="true"] .bar-index-dot { display: block; }
+body.splashing main#view,
+body[data-mode="start"] main#view { padding-inline-start: 0; }
+body.splashing .app-bar,
+body[data-mode="start"] .app-bar { margin-inline-start: 0; }
 
 /* ── Icons ─────────────────────────────────────────────────────── */
 .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor;

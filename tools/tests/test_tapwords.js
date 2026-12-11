@@ -239,7 +239,7 @@ if (typeof VS.openWordPop === "function") {
 
     // Empty state: no word in the address.
     const emptyR = await openLookup("");
-    check("empty lookup shows system state + Go to library #/", emptyR.htmlOut.includes("No word to look up") && emptyR.htmlOut.includes('href="#/"') && emptyR.htmlOut.includes("Go to library"), emptyR.htmlOut);
+    check("empty lookup shows system state + Go to library #/library", emptyR.htmlOut.includes("No word to look up") && emptyR.htmlOut.includes('href="#/library"') && emptyR.htmlOut.includes("Go to library"), emptyR.htmlOut);
 
     // Main success: Arabic primary on open, English below it.
     let r = await openLookup(qs({ word: "cat", raw: "cat", sentence: "A cat sat down.", source: "Test source", kind: "example", via: "tap" }));

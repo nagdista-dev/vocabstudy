@@ -12,7 +12,8 @@ In the browser:  core/vs.js ─▶ core/* ─▶ views/* ─▶ app.js
                  core/store.js keeps them in memory for the screens
 ```
 
-There is one page and **one word library**, and it is the home screen. The
+There is one page and **one word library**. Home (`#/`) is the dashboard over
+it; the Library (`#/library`) is the complete list. The
 library starts empty; setup can seed five bundled starter cards for the chosen
 level, and every word after that is the learner's and lives in `VS.words`. An
 entry is identified by its English word **and its Arabic meaning**, so `bank`
@@ -40,7 +41,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 | Plain HTML/CSS/JS, no framework, no bundler | Opens with a double-click (`file://`), nothing to install, every line is readable. |
 | Classic `<script>` files + one global `VS` | ES modules are blocked on `file://`. One namespace means every shared thing has exactly one name. |
 | One library, one word per meaning | The same English word can be kept twice only with a different Arabic meaning; progress belongs to that meaning, not to when it was added. |
-| Hash routes, filters in the address (`#/words?tag=IELTS`) | Work on `file://`, keep the back button, make any list bookmarkable. |
+| Hash routes, filters in the address (`#/library?tag=IELTS`; old `#/words` links redirect) | Work on `file://`, keep the back button, make any list bookmarkable. |
 | Learner's words + progress in IndexedDB (`core/db.js`), one object store per kind | No account and no server: free and private. No ~5 MB blob ceiling, and a flush writes only the records that changed. |
 | Markup from template strings via `VS.html` | Escapes every value automatically, so word data can never break the page. |
 | One click handler (`data-action`) | No `onclick` in HTML; every screen lists its actions in one object. |
@@ -115,10 +116,11 @@ the theme mirror) and
 | `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
-| `views/home.js` | `VS.today` — today's plan, shown at the top of the library |
+| `views/home.js` | `VS.views.home` — the dashboard (`#/`): today's plan stage, shortcuts, capture, recently added, week, mastery, backup |
+| `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
 | `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — choose country + level on a learner card, save five starter cards |
 | `views/votube.js` | `VS.views.votube` (feed), `VS.views.votubeChannels` (every channel), `VS.views.votubeChannel` (one channel), `VS.views.votubeWatch` (full-page watch, read mode) — façade player, nothing plays until play is pressed |
-| `views/*.js` | one screen each: library (home), cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
+| `views/*.js` | one screen each: home, library, cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
 | `app.js` | router, app bar, Menu, settings, click + keyboard handling, focus keeping, boot |
 
 ## Routes
@@ -126,7 +128,7 @@ the theme mirror) and
 | Hash | Screen | Words |
 | --- | --- | --- |
 | `#/start` | first run: choose a country, then a CEFR level, then save five starter cards | five bundled starters |
-| `#/` | home = the library: add a word, today's plan, your words | every word |
+| `#/` | Home dashboard: today's plan, shortcuts, capture, recently added, week and mastery | every word, newest first in Recently added |
 | `#/recall` | recall | words due today |
 | `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
 | `#/new/cards` | learn new words | the rest of today's *New words per day*, oldest added first |
@@ -135,7 +137,7 @@ the theme mirror) and
 | `#/all/<mode>` | activity | the whole library |
 | `#/tricky/<mode>` | activity | words missed 3+ times |
 | `#/pick/<mode>?filters` | activity | a filtered list from the library |
-| `#/?filters` (old `#/words?…` lands here) | the library: plan above the whole filtered list | filtered and sorted |
+| `#/library[?filters]` (old `#/words?…` and `#/?…` links land here) | the library: every word with status tabs, filters and sort | filtered and sorted |
 | `#/wallet` | words kept from examples, waiting to be learned | wallet entries |
 | `#/votube[?list=<list id>]` | Votube feed: latest videos from the channels you added, one section per channel | saved channels and videos |
 | `#/votube/channels` | your channels: search, states, retry/remove | saved channels |
@@ -156,9 +158,9 @@ the theme mirror) and
 
 A visitor with no profile, no words and no wallet has not started yet:
 `firstRun()` in `app.js` is true only while `!VS.profileSet() &&
-!VS.allWords().length && !VS.store.wallet().length`. Opening `#/` or `#/words`
-then replaces the history entry with `#/start`, so an empty Today is never a
-place to go back to. The gate is deliberately narrow: someone with words keeps
+!VS.allWords().length && !VS.store.wallet().length`. Opening `#/`, `#/library`
+(or a bare word/profile route) then replaces the history entry with `#/start`,
+so an empty Home is never a place to go back to. The gate is deliberately narrow: someone with words keeps
 their library even if they never chose a level, and explicit routes such as
 `#/add`, `#/shared`, `#/wallet` and share links still open.
 
@@ -183,32 +185,35 @@ dialect shapes every AI prompt (`core/learner-profile.js` + `core/ai-prompt.js`)
 (`core/autofill.js`) deliberately stays in generic Arabic — it is Google
 Translate and a dictionary, and neither knows the learner's spoken variety.
 An existing
-learner who opens `#/start` sees a "Back to Today" link, the promise becomes
+learner who opens `#/start` sees a "Back to Library" link, the promise becomes
 "Your level and dialect are saved when you start", the final action reads
-"Save and go to Today", and their library is never seeded again.
+"Save and go to Library", and their library is never seeded again.
 
-If a library is emptied later, Today does not return to the marketing lesson:
+If a library is emptied later, Home does not return to the marketing lesson:
 `views/library.js` draws one compact `.empty-home` card with Add a word and
 "Get 5 starter words" for the current level (`seed-starters`; it sends a
 learner with no profile to `#/start` instead).
 
 ## Navigation and the Menu
 
-`NAV` in `app.js` is the one list of daily destinations. It is drawn twice:
-five labelled text links ending the same row in the desktop bar (`BAR_ORDER`;
-`navMarkup()` omits the Add icon on desktop — the plus belongs to the phone tab),
-with the icon-only Menu alone in `.bar-actions`, and the same five stops on
-phones and tablets (`TAB_ORDER`, with Add raised in the thumb's centre).
-Activities hide both bars until their empty state or results.
+`PRIMARY` in `app.js` is the one list of daily destinations: Home, Library,
+Practice, Wallet, Explore. It is drawn twice: the fixed rail from 600px
+(icons only at 600–1023px, labels and counts from 1024px) and the five-stop
+phone tab bar below 600px (Home, Library, Practice, Wallet, More — More opens
+the Menu). The rail's foot adds Progress, Menu and Settings. Practice is an
+action that opens the practice chooser, not a route. Add is not a tab: it is
+Home's capture strip, the Library's "Add words" and a Menu entry. Activities
+hide the bar below 1024px; the rail stays.
 
-Beside the wordmark, `#barCountry` shows the country the learner chose. The
-ISO initials and name come from `VS.countryInfo()`, built on
+The bar's country control, `#barCountry`, shows the country the learner chose.
+The flag and name come from `VS.countryInfo()`, built on
 the start screen from `DIALECTS`; `renderBar()` reads `settings().dialect`, so
-the stamp follows a change made in the profile sheet. The button itself opens
-that sheet (`data-action="open-profile"`); a phone keeps the stamp alone,
-while screens from 600px add the name and a chevron.
+it follows a change made in the profile sheet. The button itself opens
+that sheet (`data-action="open-profile"`); on a very narrow bar the name
+collapses to the ISO stamp and keeps its full aria-label.
 
-The Menu (`#indexBtn` → `<dialog id="indexDialog">`) is the complete map. It
+The Menu (`#railMenu` in the rail foot, `#tabMore` on a phone →
+`<dialog id="indexDialog">`) is the complete map. It
 is not another route: `indexGroups()` builds the groups from live store data
 on every open — Study, Practice, Library, Progress, The app — with counts and
 the current place via `aria-current`. `indexMarkup()` gives the three learning
@@ -218,7 +223,7 @@ there are words, practises today's words when it can, and drops Matching below
 two words or Speaking where the browser cannot listen. Routes that exist only
 here (`share`, `shared`, `print`, `data`, `transfer`, every
 practice mode, Articles, plus Learn new words at `#/new/cards`) are listed in
-`INDEX_PLACES` or detected from the route; the trigger shows a dot while one
+`INDEX_PLACES` or detected from the route; both triggers show a dot while one
 of them is open.
 
 `bindIndexDialog()` adds the behaviour the native modal does not guarantee:
@@ -234,12 +239,13 @@ opens the first match.
 
 Focus starts on the search field on a fine-pointer desktop and on the close
 button elsewhere, then returns to the trigger. The panel is a floating,
-right-aligned panel under the bar from 1200px, as wide as the app's content
-frame and blurred over the page behind, a 560px bottom sheet from 600px, and
-full width on a phone; below 1200px a group rail follows the scroll and jumps
-to any group. The body scrolls while the head stays put.
+right-aligned panel under the bar from 1024px, as wide as the app's content
+frame and blurred over the page behind (the right-edge math that clears the
+labelled rail lands at 1200px), a 560px bottom sheet from 600px, and full
+width on a phone; below 1024px a group rail follows the scroll and jumps to
+any group. The body scrolls while the head stays put.
 
-## Today's plan
+## Home's plan
 
 1. **Recall** what's due. 2. **Learn new words** (cards over `new`), capped at
 *New words per day*: words first met today count toward it, so stopping halfway
@@ -337,11 +343,11 @@ includes both and `mergeJSON` joins folders by id then case-insensitive name,
 remaps incoming entries and unions words by id, skipping words now in the
 library.
 
-The wallet is reached from the bottom tab bar on phones and tablets (fourth
-tab, with a count badge), from the `NAV` link on desktop, and from the Library
-group in the Menu on every screen size. Progress is the fifth tab on both.
+The wallet is reached from the phone tab bar (fourth stop, with a count
+badge), from the rail's Wallet stop (with its count), and from the Menu on
+every screen size. Progress lives in the rail foot and the Menu.
 `VS.walletCapture`
-is the one capture path shared by the wallet's pocket and Today's compact box:
+is the one capture path shared by the wallet's pocket and Home's compact box:
 it keeps typed Arabic as the entry itself (English comes later through Make
 with AI or Add now, which opens the From-Arabic picker in the Add flow),
 refuses words already in the library or the wallet (with a toast that names
@@ -392,7 +398,7 @@ or the folder) and the toast offers Undo through `walletRestore`. The folder
 sheet's rows are unruled: spacing, a 6px hover fill and an 8px radius carry the
 grouping, and the create form has no rule above it either.
 
-Today's compact add box (`data-capture="wallet"`) routes its submit to
+Home's compact add box (`data-capture="wallet"`) routes its submit to
 `VS.walletCapture` and names the current General folder; a pasted English
 sentence of five or more words still opens Add → From text, checked after
 Arabic. The empty library offers Add a word, or five complete starter cards
@@ -509,7 +515,7 @@ is readable on a phone; `views/import.js` applies the same single-line rule to
 "Just added" rows. There is no `is-long` branch — one rule at every width.
 
 **Add N** is the fixed bar on a phone and the inline toolbar action on a wide
-screen. After a successful save the view sets `location.hash = "#/?added=today"`,
+screen. After a successful save the view sets `location.hash = "#/library?added=today"`,
 the library scrolls to its list on entry, and `VS.celebrateAdded` marks the
 new rows, so the library is the next thing the learner sees. `app.js`'s `nudgeWanted()` reads `#aiFlow`'s `data-ai-step` and
 suppresses the install sheet while the wizard is past step 1; `showStep` also

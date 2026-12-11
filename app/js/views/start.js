@@ -362,7 +362,7 @@
           <header class="start-top">
             <a class="start-brand" href="#/" aria-label="VOLISH — home">${VS.brandMark}<span class="start-brand-name">VOLISH</span></a>
             ${known
-              ? html`<a class="start-exit" href="#/">${icon("arrow-left", "icon-sm")} Back to Library</a>`
+              ? html`<a class="start-exit" href="#/library">${icon("arrow-left", "icon-sm")} Back to Library</a>`
               : ""}
           </header>
 

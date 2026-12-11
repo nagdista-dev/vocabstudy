@@ -408,7 +408,7 @@
       <div class="empty articles-empty">
         <h2>Articles are empty</h2>
         <p>Articles arrive with the site build. If you are offline, the last copy still works once it has been downloaded.</p>
-        <a class="btn" href="#/">${icon("home", "icon-sm")} Back to Library</a>
+        <a class="btn" href="#/library">${icon("home", "icon-sm")} Back to Library</a>
       </div>`;
   }
 

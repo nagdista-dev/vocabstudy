@@ -546,7 +546,7 @@
           <p>${r.err === "old-browser" ? "Open the link in an up-to-date Chrome, Safari, Edge or Firefox."
             : r.err === "version" ? "Reload the app to get the newest version, then open the link again."
             : "Some chat apps cut long links. Ask your friend to send it again with “Words only”, or as a file."}</p>
-          <div class="row empty-actions"><a class="btn" href="#/">Go to Today</a></div>
+          <div class="row empty-actions"><a class="btn" href="#/">Go home</a></div>
         </div>
       </div>`;
     if (!r.list) return html`<div class="page share-page view-enter">${head("Opening the shared words…", "")}</div>`;

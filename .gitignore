@@ -63,3 +63,6 @@ Thumbs.db
 vocabstudy-backup-*.json
 volish-backup-*.json
 backup.json
+
+# Design comps stay local; the app docs are the visual contract
+my-screen-vision/

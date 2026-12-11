@@ -518,7 +518,7 @@
             const waiting = VS.autofill.pending(w.id);
             const s = VS.store.status(w.id);
             return html`<li class="${VS.justAdded.has(w.id) ? "just-added" : ""}">
-              <a class="recent-row" href="#/?q=${encodeURIComponent(w.word)}">
+              <a class="recent-row" href="#/library?q=${encodeURIComponent(w.word)}">
                 <span class="recent-word"><i class="recent-dot" data-s="${s}" aria-hidden="true"></i><b lang="en" title="${w.word}">${VS.cap(w.word)}</b></span>
                 <span class="recent-meta">${waiting ? html`<span>Filling in…</span>` : html`<span class="recent-state" data-s="${s}">${s === "new" ? "New" : s === "learning" ? "Learning" : "Mastered"}</span>`}${[w.type, w.level].filter(Boolean).map((x) => " · " + x).join("")}</span>
               </a>
@@ -527,7 +527,7 @@
         </ul>
         <div class="recent-foot">
           ${VS.newLeftToday() && VS.store.newWords().length ? html`<a class="btn btn-tonal recent-learn" href="#/new/cards">${icon("cards", "icon-sm")} Learn the new ones</a>` : ""}
-          <a class="recent-all" href="#/">All words ${icon("arrow-right", "icon-sm")}</a>
+          <a class="recent-all" href="#/library">All words ${icon("arrow-right", "icon-sm")}</a>
         </div>
       </section>`;
   }
@@ -989,7 +989,7 @@
         Object.assign(st.ai, { words: "", topic: "", ar: "", answer: "", rows: [], ctx: {}, walletIds: [], fromFolder: "", step: 1, via: "" });
         clearAiSlot(addedMode);
         // The new words are the point: show them at once in the whole library.
-        location.hash = "#/?added=today";   // lands on the list (entry scroll), new rows highlighted
+        location.hash = "#/library?added=today";   // lands on the list, new rows highlighted
         // A batch from a wallet folder can be studied at once. The tag is
         // whatever is in the field (the folder's name, unless edited).
         if (!r.needsArabic.length && r.added.length && fromFolder && batchTag) {

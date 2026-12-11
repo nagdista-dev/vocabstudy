@@ -404,7 +404,7 @@
         <fieldset><legend>Words</legend>
           ${seg("source", (opts.query ? [["pick", "My list"]] : []).concat([["all", "All"], ["due", "Due today"], ["learning", "Learning"],
             ["tricky", "Tricky"], ["today", "Today's"], ["new", "New"]]))}
-          ${opts.source === "pick" ? html`<p class="hint">From the library: ${sourceLabel()} · <a href="#/?${opts.query}">change the list</a></p>` : ""}
+          ${opts.source === "pick" ? html`<p class="hint">From the library: ${sourceLabel()} · <a href="#/library?${opts.query}">change the list</a></p>` : ""}
           <!-- The usual sheet needs two choices (words, layout); the rest waits behind "More options". -->
           <details class="print-more" ${opts.level !== "all" || opts.type !== "all" || opts.order !== "file" || opts.limit !== "all" ? VS.raw("open") : ""}>
             <summary>${icon("chevron-right", "icon-sm print-more-chev")} More options</summary>

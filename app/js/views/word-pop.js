@@ -295,7 +295,7 @@
         <h1 tabindex="-1">No word to look up</h1>
         <p>Tap a word in a text to hear it and see what it means.</p>
         <div class="empty-actions">
-          <a class="btn btn-primary" href="#/">Go to library</a>
+          <a class="btn btn-primary" href="#/library">Go to library</a>
         </div>
       </div></div>`;
       const word = lk.word;

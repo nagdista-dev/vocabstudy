@@ -187,28 +187,29 @@
   --provider-claude: #bc5835;      --provider-claude-soft: #faebe4;
   --state-max: 560px;      /* system states (404, load failure) */
   --bar-h: 64px;
-  /* The expanded sidebar (≥1200px, Phase 2): aliases over the surface
-     ladder, so night follows for free. --rail-offset is the layout shift
-     the rail causes; it stays 0 until the wide band, and splash/start
-     force it back to 0 in shell.css. --rail-current is the pinned stage
-     (var(--hero-bg) = logo blue): current place shares the hero's material
-     in every accent, its foregrounds ride --hero-ink. */
+  /* The rail (Phase 2): aliases over the surface ladder, so night follows
+     for free. --rail-offset is the layout shift the rail causes: 0 on a
+     phone, 76px from 600px, 240px from 1024px (shell.css); splash/start
+     force it back to 0. --rail-current is logo blue: the current place
+     shares the stage's material in every accent, its foregrounds ride
+     --hero-ink. */
   --rail-w: 240px;
+  --rail-w-icon: 76px;
   --rail-offset: 0px;
-  --rail-bg: var(--paper);
+  --rail-bg: var(--surface);
   --rail-line: var(--line);
   --rail-hover: var(--surface-2);
-  --rail-current: var(--hero-bg);
-  /* Right-rail widths on two-column screens: :root defaults are today's
-     values at every width; the ≥1200 overrides below retune them once the
-     sidebar takes its 240px (main columns keep their measure). */
+  --rail-current: var(--logo-blue);
+  /* Right-rail widths on two-column screens: :root defaults are the
+     narrow values; the 1024 overrides below retune them once the labelled
+     rail takes its 240px (main columns keep their measure). */
   --home-rail-w: 320px;
   --add-shelf-w: 380px;
   --wallet-rail-w: 340px;
   --print-side-w: 340px;
   --votube-rail-w: 320px;
   --tab-h: 69px;        /* the phone tab bar summed: 6px pad + 56px links + 6px pad + 1px line */
-  --tab-clear: calc(var(--tab-h) + 29px);   /* page offset: the bar, the raised Add and 10px */
+  --tab-clear: calc(var(--tab-h) + 29px);   /* page offset: the bar plus thumb room */
   --tap: 44px;             /* minimum touch target */
 
   /* One stacking order (app/css/system.css). Before v10 there were 16 loose numbers. */
@@ -221,17 +222,20 @@
   --z-dialog: 60;          /* modal dialogs (they use the top layer anyway) */
 }
 
-/* Wide desktop (≥1200px): the sidebar owns the layout offset and the
-   right rails give back the width it takes (home 320→272, Add shelf
-   380→300, wallet/print 340→280). Tokenising must not retune 1024–1199. */
-@media (min-width: 1200px) {
+/* The rail is the frame at every width from 600px: icons only on a tablet,
+   labelled from 1024px. It takes its width from the layout; the right rails
+   give back what it takes. The phone keeps the bottom tabs. */
+@media (min-width: 600px) {
+  :root { --rail-offset: var(--rail-w-icon); }
+}
+@media (min-width: 1024px) {
   :root {
-    --rail-offset: 240px;
-    --home-rail-w: 272px;
-    --add-shelf-w: 300px;
-    --wallet-rail-w: 280px;
-    --print-side-w: 280px;
-    --votube-rail-w: 272px;
+    --rail-offset: var(--rail-w);
+    --home-rail-w: 300px;
+    --add-shelf-w: 320px;
+    --wallet-rail-w: 300px;
+    --print-side-w: 300px;
+    --votube-rail-w: 300px;
   }
 }
 

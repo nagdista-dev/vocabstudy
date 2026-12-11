@@ -125,7 +125,7 @@
                 <button class="btn" type="button" data-action="data-csv">Download CSV</button>
                 <button class="btn btn-quiet" type="button" data-action="data-copy">Copy as table</button>
               </div>
-              <p class="hint data-count">${VS.plural(wordsFor(exportOpts.which).length, "word")} · any filtered list can be exported from the <a href="#/">library</a> too</p>
+              <p class="hint data-count">${VS.plural(wordsFor(exportOpts.which).length, "word")} · any filtered list can be exported from the <a href="#/library">library</a> too</p>
             </div>
           </section>
 

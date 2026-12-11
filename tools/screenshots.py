@@ -32,7 +32,7 @@ WIDTHS = {"phone": (375, 812), "tablet": (768, 1024), "desktop": (1280, 900),
           "compact600": (600, 900), "desktop1200": (1200, 800), "wide1440": (1440, 900)}
 SCREENS = {
     "home": "index.html",
-    "library": "index.html#/words",
+    "library": "index.html#/library",
     "cards": "index.html#/all/cards",
     "quiz": "index.html#/all/quiz",
     "spell": "index.html#/all/spell",

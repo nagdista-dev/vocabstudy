@@ -2,7 +2,8 @@
    ------------------------------------------------------------------
    ROUTES (the part after # in the address bar)
      #/start                 first run: choose a country and level, begin with five words
-     #/                      home = the library: add a word, today's plan, your words
+     #/                      home: today's plan, a word to save, and your recent words
+     #/library               the library: every word, with search, filters and actions
      #/recall                daily recall: the words due today
      #/quick                 the 5-minute review: the 10 words that matter most, for five minutes
      #/new/cards             learn the next new words from your library
@@ -12,7 +13,7 @@
      #/pick/quiz?level=B2    an activity over a filtered list (core/filters.js)
      #/word/write?id=borrow  an activity over one word
                              modes: cards | quiz | spell | match | speak | write
-     #/?tag=IELTS            the library: your plan above the whole word list, filters in the address (#/words lands here too)
+     #/library?tag=IELTS     the library, with filters in the address (#/words and old #/? links land here)
      #/add                   add words: one word, from text, or with AI
      #/data                  backup, restore (merge/replace), export words
      #/reset                 start over: backup first, then type RESET
@@ -60,10 +61,11 @@
     const [path, query = ""] = hash.replace(/^#\/?/, "").split("?");
     const parts = path.split("/").filter(Boolean);
     if (parts[0] === "start") return { view: "start" };
-    // One home: the library (#/). The plan sits on top of the whole word
-    // list; #/words (the old second page) lands here too, its address
-    // rewritten in go() so bookmarks and shared filter links keep working.
-    if (!parts.length || parts[0] === "words") return { view: "library", query };
+    // Two places with one door each: Home is the dashboard (#/), Library is
+    // the whole list (#/library). The old single-page library keeps working:
+    // #/words and a bare #/?filters are the Library, rewritten in go().
+    if (!parts.length) return query ? { view: "library", query } : { view: "home", query };
+    if (parts[0] === "library" || parts[0] === "words") return { view: "library", query };
     if (parts[0] === "add") return { view: "import", query };
     if (parts[0] === "data") return { view: "data" };
     if (parts[0] === "reset") return { view: "reset" };
@@ -130,7 +132,7 @@
         <div class="empty-actions">
           ${first
             ? html`<a class="btn btn-primary" href="#/start">Start with five words</a>`
-            : html`<a class="btn btn-primary" href="#/">Go to your library</a>`}
+            : html`<a class="btn btn-primary" href="#/">Go home</a>`}
           <a class="btn btn-tonal" href="#/add">Add a word</a>
           <a class="btn btn-quiet" href="#/articles">Articles</a>
         </div>
@@ -202,19 +204,19 @@
   function go() {
     const token = ++navToken;
     let params = parse(location.hash);
-    if (["library", "settings", "word", "lookup"].includes(params.view) && firstRun()) {
-      // replace, not push: the empty Today is not a place to go back to.
+    if (["home", "library", "settings", "word", "lookup"].includes(params.view) && firstRun()) {
+      // replace, not push: the empty Home is not a place to go back to.
       VS.replaceAddress("#/start");
       params = parse("#/start");
     }
     // The word page's opener-focus token survives only the trip back to a
     // list that can consume it (library/pairs, or on to the word page itself
     // via lookup); anywhere else it would fire stale on a later mount.
-    if (!["library", "pairs", "word", "lookup"].includes(params.view)) VS._wordReturnFocusId = null;
-    // The old #/words page merged into the library: land on #/ with the
-    // same filters in the address, so saved links keep their list.
-    if (params.view === "library" && /^#\/words(?:[/?]|$)/.test(location.hash)) {
-      VS.replaceAddress("#/" + (params.query ? "?" + params.query : ""));
+    if (!["home", "library", "pairs", "word", "lookup"].includes(params.view)) VS._wordReturnFocusId = null;
+    // The old single-page library keeps its bookmarks: #/words and #/?filters
+    // land on #/library with the same filters in the address.
+    if (params.view === "library" && /^(?:#\/words(?:[/?]|$)|#\/\?)/.test(location.hash)) {
+      VS.replaceAddress("#/library" + (params.query ? "?" + params.query : ""));
       params = parse(location.hash);
     }
     if (LAZY[params.view] && !VS.views[params.view]) {
@@ -224,7 +226,7 @@
         go();
       }).catch(() => {
         if (token !== navToken) return;
-        viewRoot.innerHTML = String(html`<div class="page view-enter"><div class="empty system-state"><h1>Couldn't load this screen</h1><p>Check your connection and try again. Your words are safe on this device.</p><div class="empty-actions"><button class="btn btn-primary" type="button" data-action="reload">Reload</button><a class="btn btn-tonal" href="#/">Go to your library</a></div></div></div>`);
+        viewRoot.innerHTML = String(html`<div class="page view-enter"><div class="empty system-state"><h1>Couldn't load this screen</h1><p>Check your connection and try again. Your words are safe on this device.</p><div class="empty-actions"><button class="btn btn-primary" type="button" data-action="reload">Reload</button><a class="btn btn-tonal" href="#/">Go home</a></div></div></div>`);
       });
       return;
     }
@@ -413,51 +415,52 @@
   const lastHref = (view, fallback) => {
     try { return (VS.sessions && VS.sessions.lastUrl(view)) || fallback; } catch (e) { return fallback; }
   };
-  const NAV = [
-    { id: "library", label: "Library", icon: "book", href: () => lastHref("library", "#/"), match: ["library"] },
-    { id: "recall", label: "Recall", icon: "review", href: () => "#/recall", match: ["recall"] },
-    { id: "add", label: "Add", icon: "plus", href: () => "#/add", match: ["import"] },
-    { id: "wallet", label: "Wallet", icon: "wallet", href: () => lastHref("wallet", "#/wallet"), match: ["wallet"] },
-    { id: "progress", label: "Progress", icon: "chart", href: () => lastHref("progress", "#/progress"), match: ["progress"] },
+  /* The primary places are the same five in the same order on every screen:
+     Home, Library, Practice, Wallet, Explore. On a phone they are the bottom
+     tabs; from 600px they are the rail (icons only on tablets, labelled from
+     1024px). Practice opens the Menu at its Practice group; the Menu itself
+     is a footer door in the rail and the "More" tab on a phone. */
+  const PRIMARY = [
+    { id: "home", label: "Home", icon: "home", href: () => "#/", match: ["home"] },
+    { id: "library", label: "Library", icon: "book", href: () => lastHref("library", "#/library"), match: ["library"], count: "library" },
+    { id: "practice", label: "Practice", icon: "bolt", action: "open-practice", match: ["cards", "quiz", "spell", "match", "recall", "speak", "write"] },
+    { id: "wallet", label: "Wallet", icon: "wallet", href: () => lastHref("wallet", "#/wallet"), match: ["wallet"], count: "wallet" },
+    { id: "explore", label: "Explore", icon: "read", href: () => lastHref("articles", "#/articles"), match: ["articles", "article", "votube", "votubeChannels", "votubeChannel", "votubeWatch"] },
   ];
-  const BAR_ORDER = ["library", "recall", "add", "wallet", "progress"];
-  const TAB_ORDER = ["library", "recall", "add", "wallet", "progress"];
-  const ACTIVITIES = ["cards", "quiz", "spell", "match", "recall", "speak", "write"];
+  const ACTIVITIES = ["cards", "quiz", "spell", "match", "recall", "speak", "write", "quick"];
   // Screens that live only in the Menu: the trigger keeps a small dot for
   // them, so a learner knows the screen they are on is still inside the panel.
   const INDEX_PLACES = ["share", "shared", "print", "data", "transfer",
     "cards", "quiz", "spell", "match", "speak", "write", "articles", "article",
     "votube", "votubeChannels", "votubeChannel", "votubeWatch",
     "pairs", "settings", "word", "lookup"];
-  // Places the ≥1200 sidebar also shows: there the dot means "only in the
-  // Menu" (Print, Share, Backup…), not "in the Menu at all" (Phase 2.2b.6).
-  const RAIL_PLACES = ["cards", "quiz", "spell", "match", "speak", "write",
-    "articles", "article", "votube", "votubeChannels", "votubeChannel", "votubeWatch", "pairs", "settings"];
+  // Places the rail also shows: there the dot means "only in the Menu"
+  // (Print, Share, Backup…), not "in the Menu at all".
+  const RAIL_PLACES = ["home", "library", "wallet", "cards", "quiz", "spell",
+    "match", "speak", "write", "articles", "article", "votube", "votubeChannels",
+    "votubeChannel", "votubeWatch", "pairs", "settings"];
 
   function navOn(n) {
-    if (n.id === "library") return current.name === "library";
-    // A quick review is still Recall: the bar keeps its place even though
-    // the Menu names the narrower door.
-    if (n.id === "recall") return current.name === "recall";
+    if (n.id === "practice") return ACTIVITIES.includes(current.name);
     return n.match.includes(current.name);
   }
 
-  function navMarkup(due, kept, cls, ownCurrent) {
-    // Today is in both bars: on a desktop the logo was the only way home.
-    // Add sits at the end of the destinations; the Menu stands alone.
-    // ownCurrent is the band×mode owner (Phase 2.2b.5): only the owning
-    // copy renders aria-current — hidden copies never carry it, so the
-    // a11y tree holds exactly one current page per band and mode.
-    const items = (cls === "tab" ? TAB_ORDER : BAR_ORDER)
-      .map((id) => NAV.find((n) => n.id === id)).filter(Boolean);
-    return items.map((n) => {
+  /* One link, drawn by the rail or the phone's tab bar. The practice door
+     is a button (it opens the Menu on its Practice group), the rest are
+     pages. `ownCurrent` is the band owner: only the visible copy carries
+     aria-current, so the a11y tree holds one current page per band. */
+  function primaryMarkup(due, kept, cls, ownCurrent, list) {
+    return (list || PRIMARY).map((n) => {
       const on = ownCurrent && navOn(n);
-      const count = n.id === "recall" && due ? html`<span class="count">${due > 99 ? "99+" : due}</span>`
-        : n.id === "wallet" && kept ? html`<span class="count">${kept > 99 ? "99+" : kept}</span>` : "";
-      return html`<a class="${cls}-link ${n.id === "add" && cls === "tab" ? cls + "-add" : ""}" data-id="${n.id}" data-nav-id="${n.id}" href="${n.href()}" ${on ? VS.raw('aria-current="page"') : ""}
-        ${n.id === "recall" ? VS.raw(`aria-label="Recall — ${due ? due + " words due" : "nothing due"}"`) : ""}
-        ${n.id === "add" ? VS.raw('aria-label="Add words"') : ""}>
-        ${cls === "tab" || n.id !== "add" ? html`<span class="${cls}-ico">${icon(n.icon)}${cls === "tab" ? count : ""}</span>` : ""}<span class="${cls}-label">${n.label}</span>${cls === "bar" ? count : ""}</a>`;
+      const count = n.count === "library" ? (VS.store.totals().words || 0)
+        : n.count === "wallet" ? (kept || 0) : 0;
+      const countMarkup = count ? html`<span class="count" aria-hidden="true">${count > 99 ? "99+" : count}</span>` : "";
+      const label = n.count === "library" && count ? `${n.label} — ${VS.plural(count, "word")}`
+        : n.label;
+      const inner = html`<span class="${cls}-ico" aria-hidden="true">${icon(n.icon)}${cls === "tab" ? countMarkup : ""}</span><span class="${cls}-label">${n.label}</span>${cls === "rail" ? countMarkup : ""}`;
+      return n.href
+        ? html`<a class="${cls}-link" data-nav-id="${n.id}" href="${n.href()}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</a>`
+        : html`<button class="${cls}-link" type="button" data-action="${n.action}" data-nav-id="${n.id}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</button>`;
     });
   }
 
@@ -471,67 +474,43 @@
   }
 
   /* ── App bar ──────────────────────────────────────────────────── */
-  let lastTabId = null, lastTabSig = null, lastBarSig = null, lastRailSig = null, lastDue = null, lastKept = null;
-  /* Band state (Phase 2): the bar/tabs/rail ownership follows the window
-     width live — resizing across 1024 or 1200 swaps the exposed
-     aria-current owner in the same operation (listeners below). */
-  const mqDesktop = window.matchMedia("(min-width: 1024px)");
-  const mqWide = window.matchMedia("(min-width: 1200px)");
-  function navBand() { return mqWide.matches ? "wide" : mqDesktop.matches ? "desktop" : "narrow"; }
+  let lastTabId = null, lastTabSig = null, lastRailSig = null, lastKept = null;
+  /* Band state: phones (<600) keep the bottom tabs; tablets (600–1023) get
+     the icon rail; from 1024 the rail carries its labels and the search
+     field joins the bar. Ownership follows the width live. */
+  const mqDesktop = window.matchMedia("(min-width: 600px)");
+  const mqWide = window.matchMedia("(min-width: 1024px)");
+  const navBand = () => (mqWide.matches ? "wide" : mqDesktop.matches ? "desktop" : "narrow");
 
-  /* The sidebar's groups (Phase 2.2b.4): placement keys from shell-menu.js
-     data, in sidebar order. Study's rail order puts Learn before the
-     5-minute review; the five bar destinations stay a subsequence
-     (Library < Recall < Add < Wallet < Progress) across the whole rail. */
-  const RAIL_GROUPS = [
-    { id: "study", title: "Study", order: ["library", "recall", "learn", "quick"] },
-    { id: "practice", title: "Practice" },
-    { id: "keep", title: "Keep" },
-    { id: "explore", title: "Explore" },
-    { id: "progress", title: "Progress" },
-  ];
-  function railLinkMarkup(link, ownCurrent) {
-    const count = link.count ? html`<span class="index-count">${link.count > 99 ? "99+" : link.count}</span>` : "";
-    const cur = ownCurrent && link.on ? VS.raw('aria-current="page"') : "";
-    const recallLabel = link.id === "recall"
-      ? VS.raw(`aria-label="Recall — ${link.count ? link.count + " words due" : "nothing due"}"`) : "";
-    // Rail details are short rail-only strings (link.railDetail, shell-menu.js):
-    // one line in the narrow copy column. Links without the field fall back
-    // to the dynamic gate on the dialog string — static scope lines
-    // ("· whole library") still never render in the rail.
-    const railDetail = link.railDetail !== undefined ? link.railDetail
-      : ((link.rail === "study" || link.rail === "practice") && link.detail
-          && /(\d|Nothing due|Nothing new|Add a word first)/.test(link.detail) ? link.detail : "");
-    const showDetail = Boolean(railDetail);
-    const inner = html`<span class="index-link-ico" aria-hidden="true">${icon(link.icon)}</span><span class="rail-link-copy"><span class="rail-link-label">${link.label}</span>${showDetail ? html`<span class="rail-detail" title="${railDetail}">${railDetail}</span>` : ""}</span>${count}`;
-    return link.href
-      ? html`<a class="rail-link" data-nav-id="${link.id}" href="${link.href}" ${cur} ${recallLabel}>${inner}</a>`
-      : html`<button class="rail-link" type="button" data-action="${link.action}" data-nav-id="${link.id}" ${cur}>${inner}</button>`;
-  }
+  /* The rail: five everyday places, then Progress / Menu / Settings at the
+     foot. The Menu is the complete map; the rail is the daily path. */
   function railMarkup(ownCurrent) {
-    const flat = VS.indexGroups().flatMap((g) => g.links);
-    const out = [];
-    const foot = [];   // Explore + Progress + Settings: the pinned utility cluster
-    for (const rg of RAIL_GROUPS) {
-      let links = flat.filter((l) => l.rail === rg.id);
-      if (rg.order) links = rg.order.map((id) => links.find((l) => l.id === id)).filter(Boolean);
-      if (!links.length) continue;
-      // A one-item group (Explore, Progress) needs no visible heading: its
-      // title stays sr-only in the DOM, and the section is a labelled
-      // group either way, so AT still groups the links without a stray
-      // heading before the page's own title. Explore/Progress now sit in
-      // the foot cluster below, under its one hairline, not mid-void.
-      const head = links.length === 1
-        ? html`<span class="sr-only" id="rail-${rg.id}-title">${rg.title}</span>`
-        : html`<div class="rail-group-head"><span class="rail-group-title" id="rail-${rg.id}-title">${rg.title}</span></div>`;
-      const section = html`<section class="rail-group" role="group" aria-labelledby="rail-${rg.id}-title">${head}<div class="rail-links">${links.map((l) => railLinkMarkup(l, ownCurrent))}</div></section>`;
-      if (rg.id === "explore" || rg.id === "progress") foot.push(section);
-      else out.push(section);
-    }
-    const settings = flat.find((l) => l.rail === "settings");
-    if (settings) foot.push(railLinkMarkup(settings, ownCurrent));
-    if (foot.length) out.push(html`<div class="rail-foot">${foot}</div>`);
-    return html`${out}`;
+    const due = VS.store.totals().due;
+    const kept = VS.store.wallet().length;
+    return html`
+      <div class="rail-group rail-group-main">${primaryMarkup(due, kept, "rail", ownCurrent)}</div>
+      <div class="rail-foot">
+        <a class="rail-link" data-nav-id="progress" href="${lastHref("progress", "#/progress")}" ${ownCurrent && current.name === "progress" ? VS.raw('aria-current="page"') : ""} aria-label="Progress">
+          <span class="rail-ico" aria-hidden="true">${icon("chart")}</span><span class="rail-label">Progress</span>
+        </a>
+        <button class="rail-link" id="railMenu" type="button" data-action="toggle-index" aria-expanded="${indexOpen()}" aria-controls="indexDialog" aria-haspopup="dialog" aria-label="Menu — every place">
+          <span class="rail-ico" aria-hidden="true">${icon("menu")}</span><span class="rail-label">Menu</span><span class="rail-menu-dot" aria-hidden="true"></span>
+        </button>
+        <a class="rail-link" data-nav-id="settings" href="#/settings" ${ownCurrent && current.name === "settings" ? VS.raw('aria-current="page"') : ""} aria-label="Settings">
+          <span class="rail-ico" aria-hidden="true">${icon("gear")}</span><span class="rail-label">Settings</span>
+        </a>
+      </div>`;
+  }
+
+  function tabMarkup(ownCurrent) {
+    const due = VS.store.totals().due;
+    const kept = VS.store.wallet().length;
+    // Five stops on a phone: Home, Library, Practice, Wallet and More.
+    // Explore is the one daily place that lives inside the Menu here.
+    return html`${primaryMarkup(due, kept, "tab", ownCurrent, PRIMARY.filter((n) => n.id !== "explore"))}
+      <button class="tab-link" id="tabMore" type="button" data-action="toggle-index" data-nav-id="more" aria-expanded="${indexOpen()}" aria-controls="indexDialog" aria-haspopup="dialog" aria-label="More — every place">
+        <span class="tab-ico" aria-hidden="true">${icon("grid")}</span><span class="tab-label">More</span>
+      </button>`;
   }
   function renderBar() {
     const due = VS.store.totals().due;
@@ -544,79 +523,41 @@
     document.body.dataset.mode = current.name === "start" ? "start"
       : current.name === "article" || current.name === "votubeWatch" ? "read"
       : ACTIVITIES.includes(current.name) && !resting ? "activity" : "browse";
-    const barNav = VS.$("#barNav"), tabBar = VS.$("#tabBar"), railNav = VS.$("#railNav");
-    // Current-place ownership per band×mode (Phase 2.2b.5, plan §2 matrix):
-    // tabs <1024 browse · barNav 1024–1199 (incl. activity/read) · rail
-    // ≥1200 (incl. activity/read) · start/splash none. Only the owner
-    // renders aria-current; hidden copies render without it.
+    const tabBar = VS.$("#tabBar"), railNav = VS.$("#railNav");
+    // Current-place ownership: phone tabs (<600, browse only) · rail
+    // (≥600, every mode except start). Only the owner renders
+    // aria-current; the hidden copy renders without it.
     const modeNow = document.body.dataset.mode;
-    const wide = mqWide.matches, desk = mqDesktop.matches;
-    const tabOwn = !desk && modeNow === "browse";
-    const barOwn = desk && !wide && modeNow !== "start";
-    const railOwn = wide && modeNow !== "start";
+    const railBand = mqDesktop.matches;
+    const tabOwn = !railBand && modeNow === "browse";
+    const railOwn = railBand && modeNow !== "start";
     // Focus survival: a rebuild replaces the focused link itself, so focus
     // would fall to <body> and a keyboard user loses their place in the nav.
-    // Capture the focused nav link by data-nav-id before any container
-    // rebuilds, restore its twin after. The signature guards below are only
-    // the optimisation (skip a rebuild that would change nothing); this
-    // capture/restore is the mechanism when a rebuild does happen.
-    const barFocusKey = barNav ? focusKey(barNav) : null;
     const tabFocusKey = tabBar ? focusKey(tabBar) : null;
     const railFocusKey = railNav ? focusKey(railNav) : null;
-    // One signature for both bars: place, scope, counts, mode and the
-    // last-context hrefs (decision 10). The tab bar's guard, transferred
-    // to the bar. Mode is in the signature so browse↔activity flips on
-    // the same route re-render ownership instead of serving it stale.
-    const navSig = [current.name, current.params.scope || "", due, kept, modeNow,
+    const words = VS.store.totals().words;
+    const navSig = [current.name, current.params.scope || "", due, kept, words, modeNow,
       lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", "")].join("|");
-    if (barNav && navSig !== lastBarSig) {
-      barNav.innerHTML = String(html`${navMarkup(due, kept, "bar", barOwn)}`);
-      lastBarSig = navSig;
-    }
-    if (barNav) restoreFocus(barFocusKey, barNav);
     if (tabBar) {
-      // The bar changes only when the place, a count or a tab's last-context
-      // href (decision 10: a filter typed in the library rewrites its own
-      // tab href without leaving the screen) does. Anything else
-      // (typing, a setting, a re-render) leaves the links — and focus — alone.
-      const sig = navSig;
-      if (sig !== lastTabSig) {
-        tabBar.innerHTML = String(html`${navMarkup(due, kept, "tab", tabOwn)}`);
-        // A tab switch is the one moment the bar moves. Re-renders that keep
-        // the same place stay still; a count that changed gets one pop.
+      if (navSig !== lastTabSig) {
+        tabBar.innerHTML = String(tabMarkup(tabOwn));
         const active = tabBar.querySelector('[aria-current="page"]');
-        const activeId = active ? active.dataset.id : null;
+        const activeId = active ? active.dataset.navId : null;
         if (activeId && activeId !== lastTabId) active.classList.add("is-arriving");
         lastTabId = activeId;
-        if (lastDue !== null && due !== lastDue) {
-          const badge = tabBar.querySelector('.tab-link[data-id="recall"] .count');
-          if (badge) badge.classList.add("is-fresh");
-        }
         if (lastKept !== null && kept !== lastKept) {
-          const badge = tabBar.querySelector('.tab-link[data-id="wallet"] .count');
+          const badge = tabBar.querySelector('.tab-link[data-nav-id="wallet"] .count');
           if (badge) badge.classList.add("is-fresh");
         }
-        lastTabSig = sig;
+        lastTabSig = navSig;
       }
       restoreFocus(tabFocusKey, tabBar);
-      lastDue = due;
       lastKept = kept;
     }
     if (railNav) {
-      // The rail's OWN signature (Phase 2.2b.4): everything its rendered
-      // rows depend on — route/scope, every badge count, the practice
-      // scope (words + learnedToday), Speak support, last-context hrefs,
-      // the band itself and the mode (ownership). Reusing the tab sig
-      // would serve stale badges and scopes. Rebuilding behind the modal
-      // Menu dialog on a store change is harmless (verified): focus is
-      // trapped in the dialog, so capture finds nothing to restore.
+      // The rail's own signature: route, badges and last-context doors.
       const t = VS.store.totals();
-      const railSig = [current.name, current.params.scope || "", due, kept,
-        VS.store.pairs().length, t.words, t.learnedToday.length,
-        VS.store.newWords().length,
-        Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES.length : 0,
-        VS.store.votubeChannels ? VS.store.votubeChannels().length : 0,
-        VS.todaySteps().includes("speak"),
+      const railSig = [current.name, current.params.scope || "", due, kept, t.words,
         lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", ""),
         navBand(), modeNow].join("|");
       if (railSig !== lastRailSig) {
@@ -625,20 +566,18 @@
       }
       restoreFocus(railFocusKey, railNav);
     }
-    const indexBtn = VS.$("#indexBtn");
-    if (indexBtn) {
-      // The dot is colour-only sighted information; the accessible name
-      // carries the same fact in words whenever it shows.
-      const inMenu = INDEX_PLACES.includes(current.name)
-        && !(wide && RAIL_PLACES.includes(current.name));
-      indexBtn.dataset.current = inMenu ? "true" : "false";
-      indexBtn.setAttribute("aria-label", inMenu
+    // The Menu doors say when the current screen lives inside the panel.
+    const inMenu = INDEX_PLACES.includes(current.name)
+      && !(railBand && RAIL_PLACES.includes(current.name));
+    ["railMenu", "tabMore"].forEach((id) => {
+      const btn = VS.$("#" + id);
+      if (!btn) return;
+      btn.dataset.current = inMenu ? "true" : "false";
+      btn.setAttribute("aria-expanded", String(indexOpen()));
+      btn.setAttribute("aria-label", inMenu
         ? "Menu — every place. Current page is in the menu"
         : "Menu — every place");
-      indexBtn.setAttribute("aria-expanded", String(indexOpen()));
-    }
-    const practiceBtn = VS.$("#practiceBtn");
-    if (practiceBtn) practiceBtn.setAttribute("aria-expanded", String(indexOpen()));
+    });
     // The country stamp beside the wordmark: the learner's own Arabic, shown
     // the way the app asked for it at the start. It opens the same sheet as
     // the profile chip, so changing country is always one tap away.
@@ -668,32 +607,58 @@
         }
       }
     }
+    // The streak is a quiet reward in the bar, never a debt: it appears
+    // once there is a streak to show.
+    const streakBtn = VS.$("#barStreak");
+    if (streakBtn) {
+      const streak = VS.store.totals().streak || 0;
+      streakBtn.hidden = !streak;
+      if (streak) {
+        fill("barStreakIco", icon("flame", "icon-sm"));
+        fill("barStreakText", html`${VS.plural(streak, "day")} streak`);
+        streakBtn.setAttribute("aria-label", `${streak}-day streak — open your progress`);
+      }
+    }
+    // The avatar carries the learner's level, not a name they never gave:
+    // a real fact in the same circle, and the door to the profile sheet.
+    const avatar = VS.$("#barAvatar");
+    if (avatar) {
+      const lv = VS.myLevel();
+      avatar.textContent = lv || "A";
+      avatar.setAttribute("aria-label", lv ? `Your profile — level ${lv}` : "Your profile");
+    }
+    // Desktop search mirrors the Library's query, but never edits a field
+    // the learner is currently typing in.
+    const barSearch = VS.$("#barSearch");
+    if (barSearch && document.activeElement !== barSearch) {
+      const q = current.name === "library" ? (new URLSearchParams(current.params.query || "").get("q") || "") : "";
+      if (barSearch.value !== q) barSearch.value = q;
+    }
   }
 
-  /* ── Band crossings (Phase 2.2b.5) ───────────────────────────────
-     Resizing across 1024/1200 swaps which nav owns aria-current at once:
-     invalidate every signature, re-render the bars, and if focus sat in
-     the nav that is about to hide, move it to #view in the same operation
-     (never strand a keyboard user in a display:none subtree). */
+  /* ── Band crossings ──────────────────────────────────────────────
+     Resizing across 600 swaps the bottom tabs for the rail: invalidate
+     every signature, re-render, and if focus sat in the nav that is about
+     to hide, move it to #view in the same operation (never strand a
+     keyboard user in a display:none subtree). */
   /* Where focus last sat in a nav (focusin tracker): Chromium drops focus
      to <body> the moment a resize hides the focused subtree — potentially
      before this handler runs — so the live activeElement alone cannot be
      trusted to say whether focus was in the nav that is about to hide. */
   let lastNavFocus = null;
   document.addEventListener("focusin", (e) => {
-    const box = e.target && e.target.closest && e.target.closest("#railNav, #barNav, #tabBar");
+    const box = e.target && e.target.closest && e.target.closest("#railNav, #tabBar");
     lastNavFocus = box ? box.id : null;
   });
   function onBandChange() {
     if (!current) return;
     const ae = document.activeElement;
     const hides = (boxId) => !!boxId && (
-      (mqWide.matches && (boxId === "barNav" || boxId === "tabBar")) ||
-      (mqDesktop.matches && !mqWide.matches && (boxId === "railNav" || boxId === "tabBar")) ||
-      (!mqDesktop.matches && (boxId === "railNav" || boxId === "barNav")));
-    const liveBox = ae && ae.closest && ae.closest("#railNav, #barNav, #tabBar");
+      (mqDesktop.matches && boxId === "tabBar") ||
+      (!mqDesktop.matches && boxId === "railNav"));
+    const liveBox = ae && ae.closest && ae.closest("#railNav, #tabBar");
     const focusHides = hides(liveBox && liveBox.id) || hides(lastNavFocus);
-    lastBarSig = lastTabSig = lastRailSig = null;
+    lastTabSig = lastRailSig = null;
     renderBar();
     if (focusHides && (!ae || ae === document.body || hides(liveBox && liveBox.id))) {
       viewRoot.focus({ preventScroll: true });
@@ -978,10 +943,7 @@
     });
     dlg.addEventListener("close", () => {
       clearTimeout(indexStatusTimer);
-      const btn = VS.$("#indexBtn");
-      if (btn) btn.setAttribute("aria-expanded", "false");
-      const practiceBtn = VS.$("#practiceBtn");
-      if (practiceBtn) practiceBtn.setAttribute("aria-expanded", "false");
+      setIndexExpanded(false);
     });
     // A pinned search height is a pixel snapshot: let the sheet adapt when
     // the phone turns or the window changes shape.
@@ -1019,10 +981,7 @@
     if (!dlg.open) {
       dlg.showModal();
     }
-    const btn = VS.$("#indexBtn");
-    if (btn) btn.setAttribute("aria-expanded", "true");
-    const practiceBtn = VS.$("#practiceBtn");
-    if (practiceBtn) practiceBtn.setAttribute("aria-expanded", "true");
+    setIndexExpanded(true);
     // A targeted open (the tablet Practice shortcut) jumps last, after the
     // dialog is modal and painted: showModal first, the normal focus block
     // skipped, jumpIndex lands focus on the group's first row. When the
@@ -1054,15 +1013,22 @@
       dlg.style.height = "";
     }
     if (dlg && dlg.open) dlg.close();
-    const btn = VS.$("#indexBtn");
-    if (btn) btn.setAttribute("aria-expanded", "false");
-    const practiceBtn = VS.$("#practiceBtn");
-    if (practiceBtn) practiceBtn.setAttribute("aria-expanded", "false");
+    setIndexExpanded(false);
   }
 
   function indexOpen() {
     const dlg = VS.$("#indexDialog");
     return !!(dlg && dlg.open);
+  }
+
+  /* The Menu has two doors (the rail foot and the phone's More tab); both
+     say whether the panel is open. renderBar() syncs them too, but opening
+     or closing the dialog does not re-render the shell. */
+  function setIndexExpanded(on) {
+    ["railMenu", "tabMore"].forEach((id) => {
+      const btn = VS.$("#" + id);
+      if (btn) btn.setAttribute("aria-expanded", on ? "true" : "false");
+    });
   }
 
   // Ctrl/⌘K is the short way to the map from any screen. Other open
@@ -1277,13 +1243,39 @@
     if (markup) el.innerHTML = String(markup);
     if (href) el.href = href;
   };
-  fill("brandLink", html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span>`, VS.homeHref);
+  const brandMarkup = html`${VS.brandMark}<span class="brand-text"><span class="brand-name">VOLISH</span></span>`;
+  ["brandLink", "railBrand"].forEach((id) => {
+    const el = VS.$("#" + id);
+    if (!el) return;
+    if (el.tagName === "A") { el.innerHTML = String(brandMarkup); el.href = VS.homeHref; }
+    else el.innerHTML = String(html`<a class="brand rail-brand-link" href="${VS.homeHref}" aria-label="VOLISH — home">${brandMarkup}</a>`);
+  });
   const brandLink = VS.$("#brandLink");
   if (brandLink) brandLink.setAttribute("aria-label", "VOLISH — home");
-  fill("indexBtn", html`${icon("menu")}<span class="bar-index-label">Menu</span><span class="bar-index-dot" aria-hidden="true"></span>`);
+  fill("barSearchIco", icon("search", "icon-sm"));
   bindIndexDialog(VS.$("#indexDialog"));
-  const indexBtnEl = VS.$("#indexBtn");
-  if (indexBtnEl) indexBtnEl.disabled = true;   // until the state loads: the menu reads totals
+  // The bar's search is the desktop door into the Library: Enter (or the
+  // slash key from anywhere) lands on that filtered list, never on a new
+  // screen of its own. The Library's own field serves tablet and phone.
+  const barSearchForm = VS.$("#barSearchForm");
+  if (barSearchForm) barSearchForm.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const input = VS.$("#barSearch");
+    const q = input ? input.value.trim() : "";
+    const hash = "#/library" + (q ? "?q=" + encodeURIComponent(q) : "");
+    if (location.hash === hash) VS.app.render();
+    else location.hash = hash;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    const box = VS.$("#barSearch");
+    if (!box || box.offsetParent === null) return;   // phone/tablet: the page's own field
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    e.preventDefault();
+    box.focus();
+    box.select();
+  });
   // A database that refuses a write says so once, not on every answer:
   // the words still live in this session, and a backup keeps them for good.
   // State machine: persist error -> sticky "persist" card. A successful
@@ -1384,7 +1376,7 @@
        a browsable place, or an activity that still has its snapshot.
        Explicit hashes and share targets (readShare above) always win. */
     try {
-      const bare = location.hash === "" || location.hash === "#/" || location.hash === "#";
+      const bare = location.hash === "" || location.hash === "#";
       if (bare && !hadShare && !firstRun() && VS.sessions) {
         const cand = VS.sessions.lastRouteHash();
         if (cand) {
@@ -1448,10 +1440,10 @@
       document.removeEventListener("keydown", cut);
     }
     endSplash();
-    if (indexBtnEl) indexBtnEl.disabled = false;
     window.addEventListener("hashchange", go);
     go();
-  }).catch(() => {
+  }).catch((bootErr) => {
+    if (window.console) console.error("VOLISH boot failed:", bootErr);
     // A boot that throws must not strand the learner on the splash: the same
     // system state as everywhere else, with a plain reload (no store flush —
     // the store is exactly what just failed).

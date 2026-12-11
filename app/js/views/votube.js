@@ -1870,7 +1870,7 @@
               <p>This video isn't in your saved channel videos on this device.</p>
               <div class="empty-actions">
                 <a class="btn btn-primary" href="${feedHref()}">Back to Votube</a>
-                <a class="btn btn-quiet" href="#/">Go to your library</a>
+                <a class="btn btn-quiet" href="#/library">Go to your library</a>
               </div>
             </div>
           </div>`;

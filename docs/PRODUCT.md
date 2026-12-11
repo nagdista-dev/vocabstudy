@@ -46,10 +46,13 @@ face for English words and a well-sized Arabic face for the Library card's
 5. Open source and readable: plain HTML, CSS and JavaScript anyone can learn from.
 
 ## Surfaces
-One home: **the library** — today's plan hero with the capture bar in its
-foot, then every word with filters. Activities (learn, recall, quiz, spell, match, use it,
-speak, Quick 5) open from there and come back to it. Words also arrive from
-outside: Share → VOLISH, the bookmarks-bar button, From text.
+Two surfaces share one library. **Home** (#/) is the dashboard: today's plan
+stage, the quiet capture strip under it, three practice shortcuts, recently
+added, and the week and mastery cards. **Library** (#/library) is the whole
+word list: status tabs, filters, sort, and one row per word. Activities
+(learn, recall, quiz, spell, match, use it, speak, Quick 5) open from either
+and come back to the list. Words also arrive from outside: Share → VOLISH,
+the bookmarks-bar button, From text.
 
 ## What makes it a teacher, not a word list
 1. **Use it**: the learner writes their own sentence and the app marks it.

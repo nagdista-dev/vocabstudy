@@ -440,7 +440,7 @@
             <h1>Nothing to recall yet</h1>
             <p>Words you add and learn come back here on the days you're about to forget them.</p>
             <div class="row empty-actions">
-              <a class="btn btn-primary" href="#/">${icon("plus", "icon-sm")} Add your first word</a>
+              <a class="btn btn-primary" href="#/add">${icon("plus", "icon-sm")} Add your first word</a>
             </div></div></div>`;
         }
         return html`<div class="activity view-enter"><div class="empty">

@@ -136,17 +136,25 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
 <h1 class="sr-only" id="shellTitle">VOLISH — a free English vocabulary workspace for Arabic speakers</h1>
 <header class="app-bar">
   <div class="app-bar-inner">
-    <a class="brand" id="brandLink" href="#/" aria-label="VOLISH — home"><span>VOLISH</span></a>
+    <a class="brand bar-brand" id="brandLink" href="#/" aria-label="VOLISH — home"></a>
     <button class="bar-country" id="barCountry" type="button" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile" hidden></button>
-    <nav class="bar-nav" id="barNav" aria-label="Main"></nav>
+    <form class="bar-search" id="barSearchForm" role="search" aria-label="Search your words">
+      <label class="bar-search-field" for="barSearch">
+        <span class="bar-search-ico" id="barSearchIco" aria-hidden="true"></span>
+        <input id="barSearch" type="search" dir="auto" placeholder="Search your words" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <kbd class="bar-search-key" aria-hidden="true">/</kbd>
+      </label>
+    </form>
     <div class="bar-actions">
-      <button class="bar-shortcut" id="practiceBtn" type="button" data-action="open-practice" aria-haspopup="dialog" aria-expanded="false" aria-controls="indexDialog">Practice</button>
-      <a class="bar-shortcut" href="#/articles">Articles</a>
-      <button class="bar-index" id="indexBtn" type="button" data-action="toggle-index" aria-expanded="false" aria-controls="indexDialog" aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K" aria-label="Menu — every place" title="Menu"></button>
+      <a class="bar-streak" id="barStreak" href="#/progress" hidden><span class="bar-streak-ico" id="barStreakIco" aria-hidden="true"></span><span id="barStreakText"></span></a>
+      <button class="bar-avatar" id="barAvatar" type="button" data-action="open-profile" aria-haspopup="dialog" aria-expanded="false" aria-controls="profile" aria-label="Your profile"></button>
     </div>
   </div>
 </header>
-<aside class="app-rail" id="appRail"><nav class="rail-nav" id="railNav" aria-label="Main"></nav></aside>
+<aside class="app-rail" id="appRail">
+  <div class="rail-brand" id="railBrand"></div>
+  <nav class="rail-nav" id="railNav" aria-label="Main"></nav>
+</aside>
 <main id="view" tabindex="-1">
   <!-- First paint while IndexedDB loads (core/db.js): the theme and the
        first screen are applied by app.js the moment the state is ready,

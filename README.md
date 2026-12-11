@@ -57,7 +57,7 @@ Read the complete machine-readable sources here:
    the sentence it came from. Or bring a list from Excel / Google Sheets /
    Notion — or a `.csv` / `.tsv` file — through **Backup & export**. Each word lives in your library
    once: duplicates are caught.
-2. **Follow today's plan**, right above your words:
+2. **Open Home for today's plan**, then the Library for every word:
    **Recall** what's due → **Learn new words** (10 a day by default) →
    practise today's words with **Quiz, Spell and Match** → **Use it**: write
    a sentence of your own — and **Speak** when you turn it on in Settings.

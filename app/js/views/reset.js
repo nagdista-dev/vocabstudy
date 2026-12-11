@@ -102,7 +102,7 @@
               </div>
               <p class="hint reset-hint" id="resetHint" aria-live="polite">${hintFor(false)}</p>
               <div class="reset-actions">
-                <a class="btn btn-quiet" href="#/">Keep my words</a>
+                <a class="btn btn-quiet" href="#/library">Keep my words</a>
                 <button class="btn btn-danger" type="button" data-action="reset-all" id="resetBtn" aria-describedby="resetHint" disabled>Delete everything</button>
               </div>
             </div>

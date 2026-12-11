@@ -3,10 +3,10 @@
    panel rendering and open/close behaviour stay in app.js, which calls
    VS.indexGroups() when the Menu opens. The current route is read through
    VS.app.current()/params() (app.js owns the router state).
-   Every link also carries `rail` placement (Phase 2): the sidebar group
-   key ("study" | "practice" | "keep" | "explore" | "progress" |
-   "settings") or false when the place lives only in the Menu dialog.
-   The ≥1200 sidebar renders from this same data — never hand-written. */
+   Every link also carries `rail` placement: the group key ("study" |
+   "practice" | "keep" | "explore" | "progress" | "settings") or false when
+   the place lives only in the Menu dialog. The Menu renders from this data;
+   the fixed rail's five daily stops are PRIMARY in app.js. */
 (function () {
   "use strict";
 
@@ -20,6 +20,7 @@
   function indexOn() {
     const p = VS.app.params();
     return {
+      home: VS.app.current() === "home",
       library: VS.app.current() === "library",
       recall: VS.app.current() === "recall" && p.scope !== "quick",
       quick: VS.app.current() === "recall" && p.scope === "quick",
@@ -79,7 +80,8 @@
       {
         id: "study", title: "Study",
         links: [
-          { id: "library", label: "Library", detail: "Your plan, and every word", icon: "book", href: lastHref("library", "#/"), on: on.library, rail: "study", keywords: "library words home today plan start dashboard مكتبة اليوم" },
+          { id: "home", label: "Home", detail: "Today's plan and your recent words", icon: "home", href: "#/", on: on.home, rail: "study", keywords: "home today plan dashboard start الرئيسية اليوم" },
+          { id: "library", label: "Library", detail: "Every word you keep", icon: "book", href: lastHref("library", "#/library"), on: on.library, rail: "study", keywords: "library words every word list search filter مكتبة الكلمات" },
           { id: "recall", label: "Recall", detail: t.due ? `${VS.plural(t.due, "word")} due — type the English from its meaning` : "Nothing due — come back tomorrow", railDetail: t.due ? "" : "Nothing due", icon: "review", href: "#/recall", on: on.recall, count: t.due, rail: "study", keywords: "recall review due spaced repetition revision مراجعة تذكر" },
           { id: "learn", label: "Learn new words", detail: newCount ? `${VS.plural(learnCount, "word")} ready today — meet each word, then check yourself.` : t.words ? "Nothing new today" : "Add a word first", railDetail: newCount ? `${learnCount} ready today` : t.words ? "Nothing new today" : "Add a word first", icon: "cards-new", href: "#/new/cards", on: on.learn, rail: "study", keywords: "learn new words cards study flashcard تعلم كلمات جديدة" },
           { id: "quick", label: "5-minute review", detail: quickN ? `Your ${VS.plural(quickN, "most important word")}, in five minutes` : "Words that matter most, in five minutes", railDetail: quickN ? `${quickN} in 5 min` : "", icon: "bolt", href: "#/quick", on: on.quick, rail: "study", keywords: "quick 5 five minute short review bolt مراجعة سريعة" },

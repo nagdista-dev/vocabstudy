@@ -307,8 +307,14 @@
   function lastUrl(view) {
     if (!LAST_URL_VIEWS.includes(view)) return null;
     ensureBrowse();
-    const v = browseObj.lastUrl[view];
-    return typeof v === "string" && v ? v : null;
+    let v = browseObj.lastUrl[view];
+    if (typeof v !== "string" || !v) return null;
+    // Library moved from #/ to #/library: a stored old address (or a
+    // #/words bookmark) must reopen the list, not the new Home.
+    if (view === "library" && /^#\/(?:words(?:[/?]|$)|(?:\?|$))/.test(v)) {
+      v = "#/library" + (v.startsWith("#/?" ) ? v.slice(2) : v.replace(/^#\/words\/?/, ""));
+    }
+    return v;
   }
   /* The route record: lastRoute always (except the NO_ROUTE_VIEWS —
      share payloads and one-way doors are never persisted as a place
