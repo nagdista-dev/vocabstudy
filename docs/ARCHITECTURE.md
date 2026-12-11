@@ -68,9 +68,13 @@ over, delete, or import explicitly allowed it); `VS.store.flush()`
 awaits it where the truth matters: pair saves roll back if the write
 fails, and screens that reload after an edit, restore or transfer flush
 first. Loading is async — `VS.store.ready` gates the first render in
-`app.js` behind a one-line splash, and the handful of load-time timers
+`app.js` under the splash overlay (`VS_BOOT` in `page.html`, see
+[SPLASH.md](SPLASH.md)), and the handful of load-time timers
 (`study-time`, `week`, the autofill online listener) wait for
-`VS.store.loaded()`.
+`VS.store.loaded()`. The splash controller lives inline in `page.html`
+so it runs before `app.js`: it tracks real boot stages, keeps a 1.8s
+floor and a 3.5s ceiling, and hands over to the app's own loading state
+if the store is late — it never waits on a timer for its own sake.
 
 If IndexedDB is unavailable (a `file://` page in a browser that refuses
 it an origin, a hard private mode), the app runs the session in memory

@@ -25,8 +25,6 @@
         a later accidental empty state is still refused
      g  a failed first write keeps Start over's permission: the retry
         flush succeeds with no manual re-arm
-     h  the splash gate (VS.splashWait): pure timing — release on time,
-        skip fast or after the fact, and cancel that no skip can undo
 
        node tools/tests/test_boot.js        (no dependencies)
    ------------------------------------------------------------------ */
@@ -36,7 +34,7 @@ const path = require("path");
 const scenario = process.argv[2];
 if (!scenario) {
   const { spawnSync } = require("child_process");
-  const scenarios = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  const scenarios = ["a", "b", "c", "d", "e", "f", "g"];
   let failed = 0;
   for (const name of scenarios) {
     const run = spawnSync(process.execPath, [__filename, name], { encoding: "utf8" });
@@ -298,27 +296,6 @@ function loadStore(split) {
     eq("g: healthy retry succeeds with no re-arm", await VS.store.flush(), true);
     eq("g: retry applied the whole-library deletes", appliedDeletes("library"), ["achieve", "borrow"]);
     eq("g: library is empty after the retry", VS.store.library(), []);
-  } else if (scenario === "h") {
-    /* The splash gate (core/vs.js): pure timing, short durations and
-       generous tolerances. A skipped or cancelled gate clears its timer,
-       so no 5000ms timer is left alive for process.exit to cut. */
-    let start = Date.now();
-    eq("h: gate(60) releases on time", await VS.splashWait(60).promise, "released");
-    ok("h: gate(60) did not release before ~40ms", Date.now() - start >= 40);
-    const skipped = VS.splashWait(5000);
-    start = Date.now();
-    skipped.skip();
-    eq("h: skip() releases a long gate at once", await skipped.promise, "released");
-    ok("h: skip() resolved in under 100ms", Date.now() - start < 100);
-    const elapsed = VS.splashWait(60);
-    await new Promise((r) => setTimeout(r, 100));
-    elapsed.skip();
-    eq("h: skip() after the duration elapsed still releases", await elapsed.promise, "released");
-    const cancelled = VS.splashWait(5000);
-    cancelled.cancel();
-    eq("h: cancel() resolves cancelled", await cancelled.promise, "cancelled");
-    cancelled.skip();
-    eq("h: skip() after cancel() changes nothing", await cancelled.promise, "cancelled");
   } else {
     console.log("  FAIL  unknown scenario " + scenario);
     process.exit(1);

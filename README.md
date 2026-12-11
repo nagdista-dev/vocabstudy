@@ -275,6 +275,7 @@ docs/marketing/           launch kit and the monthly AI-visibility log
 | --- | --- |
 | [website/about.html](website/about.html) | introduce the app to a friend — in Arabic |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | understand how the app boots, routes and schedules recall |
+| [docs/SPLASH.md](docs/SPLASH.md) | change the boot splash: timings, warm/reduced paths, exit and handover |
 | [docs/SEO-STRATEGY.md](docs/SEO-STRATEGY.md) | see the keyword map, page map, metrics and 90-day plan |
 | [docs/SEO-SETUP.md](docs/SEO-SETUP.md) | verify Search Console and Bing, submit the sitemap, run IndexNow |
 | [docs/marketing/launch-kit.md](docs/marketing/launch-kit.md) | launch copy for X, LinkedIn, Product Hunt, HN and communities |

@@ -170,44 +170,170 @@
 /* 8. Charts and meters: bars and the progress ring draw once from their base. */
 @keyframes rise { from { transform: scaleY(0); } }
 
-/* 8b. The boot splash (shell.css): the boot bar is the second loop, and also
-   a status — it runs only while IndexedDB loads and stops the moment the
-   first screen lands. The fill is a short brand segment travelling the
-   track; `translate` uses track units through the container percentage,
-   never margins (RTL-safe).
-   The motto and the six-day ruler are the splash's arrived moment: the
-   motto rises once, the ruler line grows and its ticks pop in sequence
-   (the last tick completes ~2.9s in), and the skip hint appears ~2.6s
-   in — all timed to the ~4.1s minimum splash gate in app.js
-   (VS.splashWait), so any tap or Enter/Space/Escape can cut it short. */
-@keyframes boot-slide {
-  from { translate: -105% 0; }
-  to { translate: 270% 0; }
+/* 8b. The boot splash (shell.css / page.html). The sequence is the
+   reference film at the reference beats: tile pop .05, bar draw .30,
+   V draw .52, wordmark letters .68 + 40ms each, tagline settles 1.00,
+   timeline 1.25, status 1.40. The status line is in by ~1.75s and the
+   last timeline node lands at ~2.07s, before the content fades at the
+   end of the exit hold, so the 1.8s minimum never cuts the film. The timeline
+   is a brand motif, not a progress meter; the status line is the only
+   loading indicator, and it is driven by real store stages.
+   All of it is one-shot transform/opacity (the logo draw is a tiny
+   one-shot SVG paint). The rings and dots are status loops and stop
+   the moment the splash is ready. */
+@keyframes boot-glow-in { to { opacity: 1; } }
+@keyframes boot-pop {
+  from { transform: scale(0) rotate(-14deg); }
+  to { transform: scale(1) rotate(0); }
 }
-/* The splash's one arrived moment: the tile pops, its highlighter line
-   draws under the V, the wordmark letters settle one by one, the status
-   dots chase each other, and the motto and ruler fill in once. All
-   once-or-status motion, all paint (opacity, transform, dash). */
-@keyframes boot-draw { to { stroke-dashoffset: 0; } }
-@keyframes boot-letter { from { opacity: 0; transform: translateY(7px); } }
-@keyframes boot-dot { 0%, 62%, 100% { opacity: .22; } 31% { opacity: 1; } }
-@keyframes boot-motto-in { from { opacity: 0; transform: translateY(6px); } }
-.boot-motto { animation: boot-motto-in var(--slow) var(--ease) 520ms both; }
-.boot-ruler-line { animation: grow-x 2400ms var(--ease) 600ms both; }
-@keyframes boot-tick { from { opacity: 0; transform: scale(.4); } }
-.boot-tick { animation: boot-tick var(--base) var(--ease) both; animation-delay: calc(700ms + var(--i, 0) * 380ms); }
-.boot-skip { animation: fade-in var(--base) var(--ease) 2600ms both; }
-@keyframes boot-leave { to { opacity: 0; transform: translateY(-6px); } }
-@media (prefers-reduced-motion: no-preference) {
-  .boot.is-leaving { animation: boot-leave var(--fast) var(--ease) forwards; pointer-events: none; }
+@keyframes boot-settle {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.07, .94); }
+  70% { transform: scale(.98, 1.03); }
 }
+@keyframes boot-draw {
+  0% { opacity: 0; stroke-dashoffset: 1; }
+  1% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes boot-rise { to { transform: translateY(0); } }
+@keyframes boot-soft-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes boot-line { to { transform: scaleX(1); } }
+@keyframes boot-node-in {
+  from { opacity: 0; transform: translateX(-50%) scale(.4); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+@keyframes boot-ring-out {
+  0% { transform: scale(1); opacity: .5; }
+  100% { transform: scale(1.8); opacity: 0; }
+}
+@keyframes boot-dot {
+  0%, 80%, 100% { transform: translateY(0); opacity: .35; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+@keyframes boot-sweep { to { transform: scaleX(1); } }
+@keyframes boot-content-out { to { opacity: 0; } }
+@keyframes boot-disc-out { to { transform: translate(-50%, -50%) scale(var(--boot-disc-scale, 40)); } }
+@keyframes boot-warm-in {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.boot-glow { animation: boot-glow-in 1200ms ease 200ms both; }
+.boot-mark {
+  animation: boot-pop 400ms cubic-bezier(.34, 1.6, .64, 1) var(--boot-tile) both,
+             boot-settle 500ms ease-in-out calc(var(--boot-tagline) + 50ms);
+}
+.boot-mark-bar {
+  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
+  animation: boot-draw var(--boot-draw-dur) cubic-bezier(.6, .1, .2, 1) var(--boot-bar) both;
+}
+.boot-mark-v {
+  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
+  animation: boot-draw var(--boot-draw-dur) cubic-bezier(.6, .1, .2, 1) var(--boot-v) both;
+}
+.boot-word span {
+  animation: boot-rise var(--boot-rise-dur) cubic-bezier(.2, .9, .2, 1) both;
+  animation-delay: calc(var(--boot-word) + var(--i, 0) * var(--boot-letter-step));
+}
+.boot-tagline { animation: boot-soft-in 450ms ease var(--boot-tagline) both; }
+.boot-timeline { animation: boot-soft-in 400ms ease var(--boot-timeline) both; }
+.boot-rail {
+  animation: boot-line var(--boot-rise-dur) cubic-bezier(.6, .1, .2, 1)
+             calc(var(--boot-timeline) + 50ms) both;
+}
+.boot-node {
+  animation: boot-node-in 320ms cubic-bezier(.34, 1.8, .64, 1) both;
+  animation-delay: calc(var(--boot-timeline) + 50ms + var(--i, 0) * var(--boot-node-step));
+}
+.boot-status { animation: boot-soft-in 350ms ease var(--boot-status) both; }
+.boot-ring { animation: boot-ring-out 1600ms ease-out 1200ms infinite; }
+.boot-ring + .boot-ring { animation-delay: 1900ms; }
+.boot-dots i {
+  animation: boot-dot 1000ms ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 150ms);
+}
+.boot.is-ready .boot-easy {
+  color: var(--on-mark);
+  transition: color var(--boot-sweep-dur) ease;
+}
+.boot.is-ready .boot-easy-hi {
+  animation: boot-sweep var(--boot-sweep-dur) cubic-bezier(.6, .1, .2, 1) both;
+}
+.boot.is-leaving .boot-content {
+  animation: boot-content-out var(--boot-fade-dur) ease forwards;
+}
+.boot.is-leaving .boot-disc {
+  animation: boot-disc-out var(--boot-disc-dur) cubic-bezier(.7, 0, .3, 1) forwards;
+}
+.boot.is-failed { opacity: 0; transition: opacity var(--boot-fade-dur) linear; }
+.boot.is-done { transition: opacity var(--boot-fade-dur) linear; }
+
+/* Warm launch: the logo alone. The full film is for the first open; a
+   learner who already opened the app gets this short mark instead. */
+html[data-boot="warm"] .boot-disc { display: none; }
+html[data-boot="warm"] .boot.is-leaving {
+  opacity: 0;
+  transition: opacity var(--boot-fade-dur) linear;
+}
+html[data-boot="warm"] .boot-glow,
+html[data-boot="warm"] .boot-ring,
+html[data-boot="warm"] .boot-word,
+html[data-boot="warm"] .boot-tagline,
+html[data-boot="warm"] .boot-timeline { display: none; }
+html[data-boot="warm"] .boot-mark { animation: boot-warm-in 220ms var(--ease) both; }
+html[data-boot="warm"] .boot-mark-bar,
+html[data-boot="warm"] .boot-mark-v {
+  animation: none !important; stroke-dashoffset: 0; opacity: 1;
+}
+html[data-boot="warm"] .boot-status {
+  position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; opacity: 1; animation: none !important;
+}
+
+/* Reduced motion: the logo, the honest stage line, and one fade. */
 @media (prefers-reduced-motion: reduce) {
-  /* base.css would crush these to 1ms: the infinite ones would strobe, so
-     they stop outright (the status text still says "loading"); the bar is
-     only slowed, so it keeps saying "working" to a motion-sensitive eye. */
-  .boot-dots i { animation: none !important; }
-  .boot-progress::-webkit-progress-value,
-  .boot-progress::-moz-progress-bar { animation-duration: 6s !important; animation-iteration-count: infinite !important; }
+  .boot-glow, .boot-ring, .boot-disc,
+  .boot-word, .boot-tagline, .boot-timeline, .boot-dots { display: none; }
+  .boot-mark { animation: none !important; }
+  .boot-mark-bar, .boot-mark-v {
+    animation: none !important; stroke-dashoffset: 0; opacity: 1;
+  }
+  .boot-status { animation: none !important; opacity: 1; }
+  .boot.is-ready .boot-easy-hi { animation: none !important; transform: scaleX(1); }
+  .boot.is-ready .boot-easy { color: var(--on-mark); }
+  .boot.is-leaving .boot-content { animation: none !important; }
+  .boot.is-leaving {
+    opacity: 0;
+    transition: opacity var(--boot-fade-dur) linear !important;
+  }
+  .boot.is-failed { transition-duration: var(--boot-fade-dur) !important; }
+  html[data-boot="warm"] .boot-mark { animation: none !important; }
+}
+
+/* Reusable brand entrance: wrap any VS.brandMark in .logo-anim to get the
+   splash's tile pop and the two strokes drawn once (empty states, a manual
+   refresh). The splash's own .boot-mark uses the same keyframes. */
+.logo-anim { display: inline-flex; }
+.logo-anim .brand-mark {
+  animation: boot-pop 400ms cubic-bezier(.34, 1.6, .64, 1) var(--boot-tile) both;
+}
+.logo-anim .brand-mark-bar,
+.logo-anim .brand-mark-v {
+  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
+  animation: boot-draw var(--boot-draw-dur) cubic-bezier(.6, .1, .2, 1) both;
+}
+.logo-anim .brand-mark-bar { animation-delay: var(--boot-bar); }
+.logo-anim .brand-mark-v { animation-delay: var(--boot-v); }
+@media (prefers-reduced-motion: reduce) {
+  .logo-anim .brand-mark, .logo-anim .brand-mark-bar, .logo-anim .brand-mark-v {
+    animation: none !important;
+  }
+  .logo-anim .brand-mark-bar, .logo-anim .brand-mark-v {
+    stroke-dashoffset: 0; opacity: 1;
+  }
 }
 
 /* 9. The one loop: the live mic. It is a listening status, not decoration. */

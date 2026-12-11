@@ -18,9 +18,28 @@ var t=localStorage.getItem("volish-theme"),a=localStorage.getItem("volish-accent
 var night=t==="night"||(t==="auto"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
 if(t==="night"||t==="light"||night)document.documentElement.dataset.theme=night?"night":"light";
 if(/^(teal|sky|violet|plum|rose|cocoa|amber|graphite)$/.test(a||""))document.documentElement.dataset.accent=a;
+/* A theme mirror is written on every successful boot (app.js), so its
+   presence means this browser has opened VOLISH before: the next open
+   gets the short logo-only splash. A first open gets the full film. */
+document.documentElement.dataset.boot=(t!==null||a!==null)?"warm":"first";
 document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.content=night?"#0a0c11":"#f3f5f9";});
 }catch(e){}})();
 </script>
+<style>
+/* Critical first paint: inline so a slow stylesheet never shows a white
+   page or unstyled markup before the splash. This is only the tile, the
+   paper and the centring; shell.css/motion.css own the real splash. The
+   two colour pairs must stay in step with --paper/--ink in tokens.css. */
+html{background:#f3f5f9}
+html[data-theme="night"]{background:#0a0c11}
+body{margin:0;background:inherit}
+.boot{position:fixed;inset:0;z-index:62;display:grid;place-items:center;overflow:hidden;background:#f3f5f9;color:#141b2d;text-align:center}
+html[data-theme="night"] .boot{background:#0a0c11;color:#eef1f8}
+.boot-content{display:flex;flex-direction:column;align-items:center;gap:14px}
+.boot-mark-wrap{position:relative;width:96px;aspect-ratio:1}
+.boot-mark{display:block;width:100%;height:100%}
+.boot-word,.boot-tagline,.boot-timeline,.boot-status{visibility:hidden}
+</style>
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <link rel="canonical" href="https://volish.nagdista.com/">
 <link rel="alternate" hreflang="en" href="https://volish.nagdista.com/">
@@ -128,6 +147,7 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
 <meta name="apple-mobile-web-app-title" content="VOLISH">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 {{STYLES}}
+<noscript><style>/* No script can run the splash or release it: show the real fallback. */#bootSplash{display:none !important}</style></noscript>
 </head>
 <body class="splashing"{{BODY_ATTRS}}>
 <!-- {{GENERATED_NOTE}} -->
@@ -155,122 +175,308 @@ document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){m.cont
   <div class="rail-brand" id="railBrand"></div>
   <nav class="rail-nav" id="railNav" aria-label="Main"></nav>
 </aside>
-<main id="view" tabindex="-1">
-  <!-- First paint while IndexedDB loads (core/db.js): the theme and the
-       first screen are applied by app.js the moment the state is ready,
-       so this splash is all a night-mode learner ever sees in light.
-       If the boot throws, app.js swaps this for a plain way back (Reload);
-       with JavaScript off, the noscript card below says the same. -->
-  <div class="page boot">
-    <svg class="boot-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="var(--brand-fill)"/><path class="boot-mark-line" d="M6 21.5h20" stroke="var(--mark)" stroke-width="5" stroke-linecap="round"/><path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--on-brand)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<!-- The boot splash: a fixed, opaque overlay above the whole app. The
+     first screen renders and lays itself out underneath while the brand
+     sequence plays, so the reveal never shows a blank frame. The inline
+     controller at the end of this file owns the timings, the real stage
+     copy and the exit; it runs before the app scripts, so a slow or
+     missing script cannot trap the learner here. -->
+<div class="boot" id="bootSplash">
+  <span class="boot-glow" aria-hidden="true"></span>
+  <div class="boot-content">
+    <div class="boot-mark-wrap">
+      <span class="boot-ring" aria-hidden="true"></span>
+      <span class="boot-ring" aria-hidden="true"></span>
+      <svg class="boot-mark" viewBox="0 0 32 32" role="img" aria-label="VOLISH">
+        <rect width="32" height="32" rx="8" fill="var(--logo-blue)"/>
+        <path class="boot-mark-bar" pathLength="1" d="M6 21.5h20" fill="none" stroke="var(--logo-yellow)" stroke-width="5" stroke-linecap="round"/>
+        <path class="boot-mark-v" pathLength="1" d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--logo-white)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
     <p class="boot-word" aria-hidden="true"><span style="--i:0">V</span><span style="--i:1">O</span><span style="--i:2">L</span><span style="--i:3">I</span><span style="--i:4">S</span><span style="--i:5">H</span></p>
-    <p class="boot-motto" id="bootMotto" aria-hidden="true">Small steps every day add up.</p>
-    <div class="boot-ruler" aria-hidden="true"><span class="boot-ruler-line"></span><span class="boot-tick" style="--i:0"><i></i><em>1</em></span><span class="boot-tick" style="--i:1"><i></i><em>3</em></span><span class="boot-tick" style="--i:2"><i></i><em>7</em></span><span class="boot-tick" style="--i:3"><i></i><em>14</em></span><span class="boot-tick" style="--i:4"><i></i><em>30</em></span><span class="boot-tick" style="--i:5"><i></i><em>60</em></span></div>
-    <progress class="boot-progress" aria-label="Loading your words"></progress>
-    <p class="boot-status" role="status">Loading your words<span class="boot-dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span></p>
-    <p class="boot-skip" aria-hidden="true">Tap anywhere to continue</p>
-    <p class="sr-only">Press Enter to skip the loading screen</p>
+    <p class="boot-tagline" aria-hidden="true">A hard word becomes <span class="boot-easy"><span class="boot-easy-hi" aria-hidden="true"></span><span class="boot-easy-word">easy</span></span> with daily practice.</p>
+    <div class="boot-timeline" id="bootTimeline" aria-hidden="true"><span class="boot-rail"></span></div>
+    <p class="boot-status" role="status" aria-live="polite" aria-atomic="true"><span id="bootStatusText">Opening your library</span><span class="boot-dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i></span></p>
   </div>
-<script>
-/* The splash motto: one random English line per cold open, never the
-   previous open's (the last index is mirrored by VS.db.mirrorMotto,
-   written by app.js at boot; read back here). 60 lines graded A1-C2,
-   10 per level: the splash is quiet English practice before the
-   first screen. Tap/Enter/Space/Escape skips the wait (see below). */
-(function(){try{
-var mottos=[
-/* A1 */
-"Say the word out loud, once.",
-"New word this morning.",
-"Say the word now.",
-"Read one short sentence.",
-"Write the word once.",
-"Hear the word again.",
-"Say the word to a friend.",
-"One word is enough.",
-"Try from memory first.",
-"Rest a little tonight.",
-/* A2 */
-"Small steps every day add up.",
-"Five minutes today. Five minutes tomorrow.",
-"Say it from memory — that's how it stays.",
-"Rest is part of remembering.",
-"Say the word aloud before you check it.",
-"Write it in a message to a friend.",
-"A hard word becomes easy with daily practice.",
-"Read the sentence again tomorrow morning before work.",
-"Five minutes today can build a real habit.",
-"Try to remember it first, then look back.",
-/* B1 */
-"Use each word in a sentence of your own.",
-"Forgot it? Meeting it again is the lesson.",
-"Your words come back to you on their day.",
-"Keep the sentence where you met the word.",
-"Come back tomorrow — your words will be here.",
-"Try to remember it before you look at the answer.",
-"Review on day one, day three, and day seven too.",
-"Use the word in a real message to a friend.",
-"Hard words need more meetings, not fear or shame.",
-"Rest tonight helps you remember what you reviewed today.",
-/* B2 */
-"English takes you further, one word at a time.",
-"Progress today shows up next month.",
-"Today again, on its day again — until it's yours for good.",
-"Recall first. Recognition follows.",
-"Common Arab learner errors become manageable once corrected and revisited.",
-"Short reading feeds tomorrow's vocabulary more reliably than cramming.",
-"Meaningful effort today becomes effortless recognition several weeks later.",
-"Small sessions add up because repetition compounds quietly over weeks.",
-"One personally meaningful sentence outweighs ten translations memorised in isolation.",
-"Saying a word aloud transforms your relationship with that word.",
-/* C1 */
-"Brief sessions, sustained over months, outperform weekend marathons.",
-"When recall feels effortful, the memory trace is being reinforced.",
-"Reviewing at widening intervals prevents forgetting more efficiently than cramming.",
-"Every error reveals information that success often conceals.",
-"A personal sentence anchors a new word in lived experience.",
-"Say the word aloud; the ear remembers what the eye overlooks.",
-"Rest allows the brain to consolidate what effort has encoded.",
-"Progress often builds invisibly long before confidence catches up.",
-"You begin to own a word when usage feels unforced and natural.",
-"In stories and articles, words meet you again in natural company.",
-/* C2 */
-"Beneath apparent stagnation, neural pathways quietly strengthen their connections.",
-"A word is owned not when recognised, but when summoned effortlessly.",
-"Reading returns words to their native habitat, where meaning breathes.",
-"Rarely does memory consolidate what practice merely hurried past.",
-"Spacing teaches through silence what cramming obscures through noise.",
-"Not intensity but recurrence lends a word its permanence.",
-"Mistakes, studied without shame, turn into directions for the next attempt.",
-"Only in sentences drawn from your life does vocabulary cease to sound borrowed.",
-"Before the eye finishes its journey, the inner voice has already pronounced the word.",
-"Rest, far from interrupting learning, completes the work that effort began.",
-];
-var last = -1;
-try { var raw = localStorage.getItem("volish-motto"); if (raw != null) { var p = parseInt(raw, 10); if (p >= 0 && p < mottos.length) last = p; } } catch (e) {}
-var idx = Math.floor(Math.random() * mottos.length);
-if (idx === last) idx = (idx + 1) % mottos.length;
-window.__volishMottoIdx = idx;
-var el=document.getElementById("bootMotto");
-if(el)el.textContent=mottos[idx];
-window.__volishSplashSkip = false;
-var skipMark = function () { window.__volishSplashSkip = true; };
-var skipKey = function (e) { if (e.key === "Enter" || e.key === " " || e.key === "Escape") window.__volishSplashSkip = true; };
-document.addEventListener("pointerdown", skipMark, { once: true });
-document.addEventListener("keydown", skipKey);
-window.__volishEndSplashListen = function () {
-  document.removeEventListener("pointerdown", skipMark);
-  document.removeEventListener("keydown", skipKey);
-};
-}catch(e){}})();
-</script>
-  <noscript><div class="page boot"><div class="empty system-state"><h2>VOLISH needs JavaScript</h2><p>The app itself runs in your browser, word by word, so it needs JavaScript to open your library. You can still read about VOLISH:</p><p>VOLISH, formerly VocabStudy, is a free, open-source English vocabulary workspace by Nagdista for Arabic speakers. Learners add words they meet, get Arabic meanings and 112 usage traps, write personal sentences, and recall words after 1, 3, 7, 14, 30 and 60 days — offline, with no account or ads.</p><div class="empty-actions"><a class="btn btn-primary" href="/ar/">Read in Arabic</a><a class="btn btn-tonal" href="/en/">Read in English</a><a class="btn btn-tonal" href="/about.html">About VOLISH</a></div></div></div></noscript>
+  <span class="boot-disc" aria-hidden="true"></span>
+</div>
+<main id="view" tabindex="-1">
+  <!-- The app's own loading state: shown only if the splash reaches its
+       hard deadline before the store is ready. The first render replaces
+       it like any other screen. -->
+  <div class="page app-loading" id="appLoading" hidden>
+    <div class="app-loading-card">
+      <svg class="app-loading-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+        <rect width="32" height="32" rx="8" fill="var(--logo-blue)"/>
+        <path d="M6 21.5h20" fill="none" stroke="var(--logo-yellow)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M9.5 8.5 16 23l6.5-14.5" fill="none" stroke="var(--logo-white)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <p class="app-loading-status" role="status">Opening your library…</p>
+      <p class="app-loading-hint" id="appLoadingHint" hidden>This can take a moment on a slow connection.</p>
+      <a class="btn btn-tonal app-loading-retry" id="appLoadingRetry" href="" hidden>Reload VOLISH</a>
+    </div>
+  </div>
+  <noscript><div class="page app-loading"><div class="empty system-state"><h2>VOLISH needs JavaScript</h2><p>The app itself runs in your browser, word by word, so it needs JavaScript to open your library. You can still read about VOLISH:</p><p>VOLISH, formerly VocabStudy, is a free, open-source English vocabulary workspace by Nagdista for Arabic speakers. Learners add words they meet, get Arabic meanings and 112 usage traps, write personal sentences, and recall words after 1, 3, 7, 14, 30 and 60 days — offline, with no account or ads.</p><div class="empty-actions"><a class="btn btn-primary" href="/ar/">Read in Arabic</a><a class="btn btn-tonal" href="/en/">Read in English</a><a class="btn btn-tonal" href="/about.html">About VOLISH</a></div></div></div></noscript>
 </main>
 <nav class="tab-bar" id="tabBar" aria-label="Main"></nav>
 <dialog class="index-dialog" id="indexDialog" closedby="any" aria-labelledby="indexTitle" aria-describedby="indexNote"></dialog>
 <div class="sr-only" id="notifyLive" dir="auto" aria-live="polite" aria-atomic="true"></div>
 <div class="sr-only" id="notifyAlert" dir="auto" role="alert" aria-atomic="true"></div>
 <div class="toast" id="toast" role="region" aria-label="Notifications"></div>
+
+<script>
+/* Boot controller. This is the one place the splash's lifecycle and copy
+   live; the visual beat sheet is the --boot-* group in tokens.css and
+   motion.css. It runs before the app scripts on purpose: the overlay can
+   leave on its own even when a script is slow or missing.
+
+   Timings are from the navigation origin (performance.now()), and the
+   exit budget is inside the cap. A first open: the full film, at least
+   1.8s visible, gone by 3.5s. A warm open (the theme mirror exists): the
+   logo alone, gone in under 600ms. Reduced motion: the logo and the
+   honest stage line, one fade. The timeline is a brand motif built from
+   the real review days; it is not a progress bar, and the status line is
+   the only loading indicator. */
+window.VS_BOOT = (function () {
+  var cfg = {
+    firstMinMs: 1800,
+    firstMaxMs: 3500,
+    warmMinMs: 300,
+    warmMaxMs: 560,
+    reducedMinMs: 500,
+    reducedMaxMs: 2500,
+    sweepMs: 450,
+    holdMs: 450,
+    discMs: 500,
+    fadeMs: 160,
+    warmFadeMs: 160,
+    reducedFadeMs: 160,
+    statusDwellMs: 420,
+    retryAfterMs: 10000,
+    days: [1, 3, 7, 14, 30, 60],
+    copy: {
+      opening: "Opening your library",
+      words: "Loading your words",
+      plan: "Getting today ready",
+      ready: "Ready"
+    }
+  };
+
+  var root = document.documentElement;
+  var boot = document.getElementById("bootSplash");
+  if (!boot) return null;
+  var mark = boot.querySelector(".boot-mark");
+  var timeline = document.getElementById("bootTimeline");
+  var status = document.getElementById("bootStatusText");
+  var loading = document.getElementById("appLoading");
+  var loadingHint = document.getElementById("appLoadingHint");
+  var loadingRetry = document.getElementById("appLoadingRetry");
+  var reduced = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var warm = root.dataset.boot === "warm";
+
+  /* The app is inert under the overlay: no focus or click can reach a
+     screen that is still being prepared. The fallback (JS off) never
+     gets these attributes, so its links stay usable. */
+  var held = [".skip-link", ".app-bar", ".app-rail", ".tab-bar", "#view"];
+  held.forEach(function (sel) {
+    var el = document.querySelector(sel);
+    if (el) { el.setAttribute("inert", ""); el.__volishBootInert = true; }
+  });
+  root.classList.add("boot-hold");
+
+  /* The review motif: the real days, spaced the way the scheduler widens
+     the gaps (log positions), never a fake fill. */
+  var days = cfg.days.slice();
+  var last = days[days.length - 1] || 1;
+  days.forEach(function (day, i) {
+    var node = document.createElement("span");
+    node.className = "boot-node";
+    node.style.setProperty("--p", String(Math.log(day) / Math.log(last)));
+    node.style.setProperty("--i", String(i));
+    var dot = document.createElement("i");
+    var label = document.createElement("em");
+    label.textContent = day + "d";
+    node.appendChild(dot);
+    node.appendChild(label);
+    if (timeline) timeline.appendChild(node);
+  });
+
+  var start = performance.now();
+  var lastStageAt = start;
+  var stageTimer = 0;
+  var exitTimer = 0;
+  var pendingCopy = "";
+  var releaseTimer = 0;
+  var maxTimer = 0;
+  var retryTimer = 0;
+  var revealing = false;
+  var releaseRequested = false;
+  var done = false;
+  var resolveRelease;
+  var released = new Promise(function (resolve) { resolveRelease = resolve; });
+
+  var fadeMs = reduced ? cfg.reducedFadeMs : (warm ? cfg.warmFadeMs : cfg.fadeMs);
+  var floorMs = reduced ? cfg.reducedMinMs : (warm ? cfg.warmMinMs : cfg.firstMinMs);
+  var capMs = reduced ? cfg.reducedMaxMs : (warm ? cfg.warmMaxMs : cfg.firstMaxMs);
+  var exitMs = reduced || warm ? fadeMs : cfg.sweepMs + cfg.holdMs + cfg.discMs + cfg.fadeMs;
+  var maxStartAt = Math.max(0, capMs - exitMs);
+
+  function setStatus(text) {
+    if (!status || !text || text === status.textContent) return;
+    var now = performance.now();
+    var wait = Math.max(0, cfg.statusDwellMs - (now - lastStageAt));
+    pendingCopy = text;
+    clearTimeout(stageTimer);
+    stageTimer = setTimeout(function () {
+      if (done || revealing || !pendingCopy) return;
+      status.textContent = pendingCopy;
+      lastStageAt = performance.now();
+      pendingCopy = "";
+    }, wait);
+  }
+
+  function stage(name) {
+    if (done || revealing) return;
+    if (cfg.copy[name]) setStatus(cfg.copy[name]);
+  }
+
+  function showLoading() {
+    if (!loading) return;
+    loading.hidden = false;
+    if (loadingHint) loadingHint.hidden = true;
+    if (loadingRetry) loadingRetry.hidden = true;
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(function () {
+      /* The splash may have handed over by now. Offer the reload only
+         while its loading state is still the screen in the document; a
+         late store may have replaced it. */
+      if (!loading || !loading.isConnected || loading.hidden) return;
+      if (loadingHint) loadingHint.hidden = false;
+      if (loadingRetry) loadingRetry.hidden = false;
+    }, cfg.retryAfterMs);
+  }
+
+  function releaseApp() {
+    held.forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el && el.__volishBootInert) {
+        el.removeAttribute("inert");
+        delete el.__volishBootInert;
+      }
+    });
+    root.classList.remove("boot-hold");
+    document.body.classList.remove("splashing");
+    var view = document.getElementById("view");
+    if (view && document.hasFocus && document.hasFocus()) view.focus({ preventScroll: true });
+  }
+
+  function finish() {
+    if (done) return;
+    done = true;
+    revealing = false;
+    clearTimeout(stageTimer);
+    clearTimeout(releaseTimer);
+    clearTimeout(maxTimer);
+    clearTimeout(exitTimer);
+    /* retryTimer stays: after a timeout handover, the appLoading state
+       still needs its 10s reload offer once the splash is gone. */
+    releaseApp();
+    boot.setAttribute("aria-hidden", "true");
+    boot.classList.add("is-done");
+    setTimeout(function () { boot.hidden = true; }, fadeMs + 40);
+    resolveRelease("released");
+  }
+
+  function markOrigin() {
+    if (!mark) return;
+    var r = mark.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var ox = r.left + r.width / 2;
+    var oy = r.top + r.height / 2;
+    boot.style.setProperty("--boot-ox", ox + "px");
+    boot.style.setProperty("--boot-oy", oy + "px");
+    /* Scale the disc only as far as the farthest corner needs: a fixed
+       40x allocates a huge raster on desktop for no visual gain. */
+    var disc = boot.querySelector(".boot-disc");
+    var size = disc ? disc.offsetWidth : 0;
+    if (size) {
+      var radius = Math.hypot(Math.max(ox, window.innerWidth - ox), Math.max(oy, window.innerHeight - oy));
+      boot.style.setProperty("--boot-disc-scale", String(Math.ceil((radius * 2 / size) * 10) / 10 + 0.1));
+    }
+  }
+
+  function beginExit(kind) {
+    if (done || revealing) return;
+    revealing = true;
+    clearTimeout(stageTimer);
+    clearTimeout(releaseTimer);
+    clearTimeout(maxTimer);
+    if (kind === "timeout") showLoading();
+    if (status) status.textContent = kind === "timeout" ? "Still opening your library" : cfg.copy.ready;
+    markOrigin();
+    boot.classList.add("is-revealing");
+
+    /* A first paint can arrive after the whole exit budget has elapsed:
+       26 render-blocking stylesheets on a very slow connection delay the
+       inline controller. Keep the cap then: a short fade instead of a
+       1.4s film on top of the wait. The full exit is for boots that have
+       the time for it. */
+    var lateStart = performance.now() > maxStartAt + 100;
+    if (reduced || warm || lateStart) {
+      boot.classList.add("is-leaving");
+      exitTimer = setTimeout(finish, fadeMs);
+      return;
+    }
+    boot.classList.add("is-ready");
+    exitTimer = setTimeout(function () {
+      boot.classList.add("is-leaving");
+      exitTimer = setTimeout(finish, cfg.discMs);
+    }, cfg.sweepMs + cfg.holdMs);
+  }
+
+  function release() {
+    if (done || revealing) return released;
+    releaseRequested = true;
+    var wait = Math.max(0, floorMs - performance.now());
+    clearTimeout(releaseTimer);
+    releaseTimer = setTimeout(function () { beginExit("ready"); }, wait);
+    return released;
+  }
+
+  function fail() {
+    if (done) return released;
+    revealing = true;
+    clearTimeout(stageTimer);
+    clearTimeout(releaseTimer);
+    clearTimeout(maxTimer);
+    clearTimeout(retryTimer);
+    clearTimeout(exitTimer);
+    if (status) status.textContent = "Couldn't open your library";
+    boot.classList.add("is-failed");
+    setTimeout(finish, fadeMs + 20);
+    return released;
+  }
+
+  function timeout() {
+    if (done || revealing) return;
+    /* The app may have called release() in this same task while the timer
+       was queued: a ready exit is the truth, not a timeout. */
+    beginExit(releaseRequested ? "ready" : "timeout");
+  }
+
+  maxTimer = setTimeout(timeout, Math.max(0, maxStartAt - performance.now()));
+
+  return {
+    config: cfg,
+    stage: stage,
+    release: release,
+    fail: fail,
+    holding: function () { return !done; },
+    warm: warm,
+    reduced: reduced
+  };
+})();
+</script>
 
 <!-- App core, the screens, then app.js boots it all. -->
 {{SCRIPTS}}

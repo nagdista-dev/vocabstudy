@@ -1314,42 +1314,23 @@
      screen, the settings look, offline fills and a shared-to-the-app
      word all wait for VS.store.ready. A hash change during the load is
      not lost — go() re-reads the address when it runs. */
-  /* Splash gate (VS.splashWait in core/vs.js): keep the boot splash up for
-     a minimum total of ~4.1s from the navigation origin — performance.now()
-     is already partway through by the time this runs, so 4100ms from the
-     origin keeps the visible splash at ~4 seconds after html/css load time.
-     That timeline is synced with the boot animations in motion.css (the
-     ruler's last tick completes ~2.9s in, and the skip hint appears ~2.6s).
-     Any tap, or Enter/Space/Escape, skips the wait; with
-     prefers-reduced-motion the minimum is zero and only the real load
-     holds the splash. */
-  const splashReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const splashGate = VS.splashWait(splashReduced ? 0 : Math.max(0, 4100 - performance.now()));
-  /* The first tap can land before app.js (the last script) loads: the page
-     inline script captures it there, and this flag is where app.js reads it. */
-  if (window.__volishSplashSkip) splashGate.skip();
-  /* Written now so the inline script reads it on the next open and the
-     motto never repeats: mirrorMotto is the theme-mirror pattern (db.js). */
-  if (VS.db && VS.db.mirrorMotto && typeof window.__volishMottoIdx === "number") VS.db.mirrorMotto(window.__volishMottoIdx);
-  const releaseSplash = () => splashGate.skip();
-  const splashKey = (e) => {
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const tag = document.activeElement && document.activeElement.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-    if (e.key !== "Enter" && e.key !== " " && e.key !== "Escape") return;
-    e.preventDefault();
-    releaseSplash();
-  };
-  document.addEventListener("pointerdown", releaseSplash);
-  document.addEventListener("keydown", splashKey);
-  function endSplash() {
-    if (window.__volishEndSplashListen) window.__volishEndSplashListen();
-    document.removeEventListener("pointerdown", releaseSplash);
-    document.removeEventListener("keydown", splashKey);
-  }
+  /* Boot (page.html): the inline VS_BOOT controller owns the splash film,
+     the honest stage line and its release; app.js reports only real stages
+     and renders the first screen. The overlay is opaque and the app under
+     it is inert until release, so the reveal always uncovers a laid-out
+     screen — never a blank frame. The splash never fakes progress: it
+     holds while the store loads, and its hard deadline hands over to the
+     app's own loading state (#appLoading in page.html) instead of trapping
+     the learner on the splash. */
+  const boot = window.VS_BOOT;
+  const bootStage = (name) => { if (boot) boot.stage(name); };
+  const bootRelease = () => (boot ? boot.release() : Promise.resolve("released"));
+
   VS.store.ready.then(async () => {
+    bootStage("words");
     applySettings();
     if (VS.sessions) await VS.sessions.load();   // awaited before the first go(), splash or not (decision 2)
+    bootStage("plan");
     if (VS.celebrate) VS.celebrate.boot();   // celebration flags: seed silently for existing learners
     VS.store.onChange(() => current && renderBar());
     VS.autofill.resume();                          // words added offline get filled now
@@ -1358,15 +1339,6 @@
     // Ask the browser to keep this site's data for good (Safari otherwise may clear
     // a site that hasn't been opened for a week). Installed apps are usually granted it.
     if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then((on) => on || navigator.storage.persist()).catch(() => {});
-    // How common each word is: a 113 KB list, loaded after the first screen is drawn.
-    // Redrawn only if the learner isn't in the middle of something (an open word, a focused field).
-    setTimeout(() => VS.frequency.load().then(() => {
-      const busy = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-      if (current && current.name === "library" && VS.frequency.ready && !busy) render();
-    }), 0);
-    // The Articles list (403 KB) follows the same way: after the first
-    // screen, then the library re-renders so its reading row appears.
-    setTimeout(() => { if (VS.loadArticles) VS.loadArticles(); }, 0);
     /* A share-target landing ("#/…?share-text=…" leaves the hash bare)
        is explicit, not a cold launch: snapshot it before readShare()
        consumes the query, and never let the cold restore override it. */
@@ -1416,43 +1388,41 @@
       bar.appendChild(dismiss);
       document.body.appendChild(bar);
     }
-    const released = await splashGate.promise;
-    if (released === "cancelled") return;
-    /* Splash exit: let the boot block leave (140ms) before the first
-       screen. Reduced motion skips class and wait entirely. A tap or key
-       during the exit cuts it short — the gate is already released, so
-       its skip is a no-op by then and needs its own wake. endSplash()
-       runs after the exit, keeping the gate's skip listeners alive
-       through it; the boot-error catch never reaches here (it cancels
-       the gate, which returns "cancelled" above), so these listeners
-       cannot strand. body.splashing is still on during the exit, so the
-       first go() skips View Transitions and takes the view-enter path. */
-    const boot = VS.$(".boot");
-    if (boot && !splashReduced) {
-      boot.classList.add("is-leaving");
-      let wake;
-      const exitWait = new Promise((r) => { wake = r; setTimeout(r, 140); });   // 140ms = --fast, the .boot.is-leaving duration
-      const cut = () => wake();
-      document.addEventListener("pointerdown", cut, { once: true });
-      document.addEventListener("keydown", cut, { once: true });
-      await exitWait;
-      document.removeEventListener("pointerdown", cut);
-      document.removeEventListener("keydown", cut);
-    }
-    endSplash();
+    /* The first screen renders while the splash is still up: the reveal
+       uncovers a laid-out screen, never a blank frame. The listener goes on
+       before go() so a hash change during boot still wins — go() re-reads
+       the address when it runs. body.splashing is still on here, so this
+       first go() skips View Transitions and takes the plain render path. */
     window.addEventListener("hashchange", go);
     go();
+    /* Only after the reveal, with the first screen in place, load the
+       optional heavy data: the 113 KB frequency list, then the 403 KB
+       Articles list. Neither blocks the screen the learner is on, and
+       neither competes with the exit film on a low-end phone. */
+    bootRelease().then(() => {
+      setTimeout(() => VS.frequency.load().then(() => {
+        const busy = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+        if (current && current.name === "library" && VS.frequency.ready && !busy) render();
+      }), 0);
+      setTimeout(() => { if (VS.loadArticles) VS.loadArticles(); }, 0);
+    });
   }).catch((bootErr) => {
     if (window.console) console.error("VOLISH boot failed:", bootErr);
-    // A boot that throws must not strand the learner on the splash: the same
-    // system state as everywhere else, with a plain reload (no store flush —
-    // the store is exactly what just failed).
-    splashGate.cancel(); endSplash(); document.body.classList.remove("splashing");
+    /* A boot that throws must not strand the learner on the splash: the
+       same system state as everywhere else, with a plain reload (no store
+       flush — the store is exactly what just failed). The error renders
+       under the overlay, then the overlay fades out. */
+    document.body.classList.remove("splashing");
     viewRoot.innerHTML = String(html`<div class="page view-enter"><div class="empty system-state">
       <h1>Couldn't load your words</h1>
       <p>Something went wrong opening your library on this device. Your saved words were not changed.</p>
       <div class="empty-actions"><button class="btn btn-primary" type="button" id="bootRetry">Reload VOLISH</button></div>
     </div></div>`);
+    if (boot) boot.fail();
+    else {
+      const overlay = document.getElementById("bootSplash");
+      if (overlay) overlay.hidden = true;
+    }
     const retry = VS.$("#bootRetry");
     if (retry) retry.addEventListener("click", () => location.reload());
   });

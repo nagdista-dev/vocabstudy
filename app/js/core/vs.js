@@ -393,21 +393,6 @@
       address is a nicety (clean URLs, filter state), never worth dying for. */
   VS.replaceAddress = (url) => { try { history.replaceState(null, "", url); } catch (e) { /* file:// */ } if (VS.onAddressReplace) VS.onAddressReplace(url); };
 
-  /**
-   * The splash gate (app.js): hold the boot splash for at least minMs
-   * unless the learner skips it. Pure timing — no DOM, no storage.
-   * Contract: promise never rejects; skip() releases the duration
-   * condition only ("released"); cancel() is for the boot error path
-   * ("cancelled"). Whichever comes first wins; later calls are ignored.
-   */
-  VS.splashWait = function (minMs) {
-    let timer = 0, done = false, release;
-    const promise = new Promise((r) => { release = r; });
-    const finish = (value) => { if (done) return; done = true; clearTimeout(timer); release(value); };
-    timer = setTimeout(() => finish("released"), Math.max(0, minMs || 0));
-    return { promise, skip: () => finish("released"), cancel: () => finish("cancelled") };
-  };
-
   /** Fisher–Yates: an unbiased shuffle (sort(() => Math.random() - .5) is not). */
   VS.shuffle = function (list) {
     const a = list.slice();

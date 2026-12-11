@@ -168,6 +168,27 @@
   --base: 240ms;   /* a thing opening, a card leaving, an answer */
   --slow: 320ms;   /* a whole screen arriving */
   --draw: 560ms;   /* the highlighter and the meters: drawn once */
+  /* Boot splash (page.html): the visual beat sheet, in one place.
+     The lifecycle (minimum, hard cap, exit budget) and the status copy
+     live in the inline VS_BOOT config in page.html; keep the two in step.
+     The dots and rings are status motion, never progress. */
+  --boot-ring-radius: 26%;  /* the status rings follow the tile's corners */
+  --boot-node-edge: 22px;   /* room for the first/last review-day label */
+  --boot-disc-scale: 40;    /* fallback; page.html narrows it to the farthest corner */
+  --boot-tile: 50ms;        /* the tile pops */
+  --boot-bar: 300ms;        /* the yellow bar draws */
+  --boot-v: 520ms;          /* the V draws */
+  --boot-word: 680ms;       /* the wordmark letters start */
+  --boot-tagline: 1000ms;   /* the tagline settles in */
+  --boot-timeline: 1250ms;  /* the review motif starts */
+  --boot-status: 1400ms;    /* the stage line appears */
+  --boot-letter-step: 40ms;
+  --boot-node-step: 90ms;
+  --boot-draw-dur: 340ms;
+  --boot-rise-dur: 450ms;
+  --boot-sweep-dur: 450ms;
+  --boot-disc-dur: 500ms;
+  --boot-fade-dur: 160ms;
 
   /* Layout */
   --content-max: 1120px;

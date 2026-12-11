@@ -444,25 +444,29 @@ exception says so in its own comment where it happens.
 
 ### System states: loading, offline, not found
 
-- Boot is a full-screen splash, not a blank page (`app/page.html` +
-  `.boot` in shell.css): while `body.splashing` is on, the app bar and the
-  tab bar are hidden and the splash fills the screen — brand mark and
-  wordmark, one random English motto from a list of 14, never the
-  previous cold open's: its last index is mirrored through
-  `VS.db.mirrorMotto` (the same pattern as the theme mirror) and read by
-  the inline script in `page.html`, the six-day ruler (1·3·7·14·30·60)
-  filling tick by tick, one status line and one indeterminate bar. It is
-  held for a minimum of ~4.1s from the navigation origin
-  (`performance.now()`, ~4 seconds visible at most after html/css load),
-  skippable at any moment by tapping anywhere or pressing Enter, Space or
-  Escape; with `prefers-reduced-motion` the minimum is zero, so only the
-  real load holds it. Its loops (the dots and the bar) are status only and stop
-  when the first screen lands; reduced motion slows the bar instead of
-  freezing it. A boot that throws cancels the splash gate immediately
-  and lands with the rest: a boot failure, a lazy screen that fails to
-  load, and an unknown `#/…` address all share the same
-  `.empty.system-state` anatomy: say what happened, reassure
-  that words are safe, offer a way home — never a dead end.
+- Boot is a true splash, not a blank page and not a screen you must get
+  through (`app/page.html` + `.boot` in shell.css; full contract and
+  constants in [SPLASH.md](SPLASH.md)). It is a fixed, opaque overlay
+  above the app: no CTA, no skip, and the app underneath is inert until
+  release. It never fakes progress — the 1·3·7·14·30·60 timeline is a
+  one-shot brand motif built from the real review days, while the status
+  line reports the actual boot stage (opening → words → today → ready).
+  A first open plays the full film (status line in by ~1.75s, last
+  timeline node by ~2.07s), holds a 1.8s minimum, then reveals: the
+  highlighter sweeps under "easy", a blue disc
+  grows from the logo, and the first screen is already rendered and laid
+  out underneath. A warm open (the theme mirror says this browser has
+  opened VOLISH before) is the logo alone, 300ms minimum and gone by
+  560ms. `prefers-reduced-motion` keeps the logo and the real status line
+  and uses one 160ms fade, no film.
+  The controller's hard deadline is inside the 3.5s cap: if the store is
+  not ready it reveals the app's own `#appLoading` state instead of
+  trapping anyone; a boot that throws fades the splash and lands on the
+  shared error screen. Every path clears the overlay and leaves focus on
+  `#view`. A boot failure, a lazy screen that fails to load, and an
+  unknown `#/…` address all share the same `.empty.system-state`
+  anatomy: say what happened, reassure that words are safe, offer a way
+  home — never a dead end.
 - Server-level misses are `404.html` (GitHub Pages serves it at any depth,
   so its links are absolute and its CSS is inline: it must render even if
   every asset fails) and `offline.html`, the service worker's last
@@ -719,15 +723,17 @@ anywhere (see the table). Hidden copies are
 
 ## Motion (`app/css/motion.css`)
 
-Motion shows what just happened and is over in under a second — with one
-documented exception family: the celebration rain tiers (see Celebrations
-below) fall 2.3–3.2s per piece with a gentle sway and flutter — tier 2
-gone by ~3.9s, tier 3's last wave by ~4.3s. Everything else is still
-under a second. Four durations
+Motion shows what just happened and is over in under a second — with two
+documented exceptions: the boot splash (a true boot sequence, 1.8–3.5s,
+[SPLASH.md](SPLASH.md)) and the celebration rain tiers (see Celebrations
+below), which fall 2.3–3.2s per piece with a gentle sway and flutter —
+tier 2 gone by ~3.9s, tier 3's last wave by ~4.3s. Everything else is
+still under a second. Four durations
 and one easing, from `tokens.css`: `--fast` 140ms (hover, press),
 `--base` 240ms (opening, leaving, answering), `--slow` 320ms (a screen
-arriving), `--draw` 560ms (the highlighter and meters), all on `--ease`
-(the boot status slide is `linear`: constant motion, and a status loop).
+arriving), `--draw` 560ms (the highlighter and meters), all on `--ease`.
+The splash is the one scripted exception: its beat sheet is the
+`--boot-*` group (see [SPLASH.md](SPLASH.md)), and its fades are `linear`.
 **Text you are about to read never fades in piece by piece** — the screen
 lifts in once, and only marks that carry meaning draw. Nothing
 animates layout: only opacity and transform move (the highlighter's
@@ -754,10 +760,10 @@ with its `prefers-reduced-transparency` fallback, the studio veil).
 | A word is deleted | the row fades out for 170ms before the list closes the gap |
 | The share sheet | the same bottom-edge arrival as every other sheet |
 | Charts and meters | bars rise from their base with a capped 40ms stagger (first eight); the week milestone track and every progress/goal bar grow by `scaleX` — never by `width` |
-| Boot splash | the brand mark pops and its letters settle; the motto rises once, the six-day ruler (1·3·7·14·30·60) fills tick by tick, and the skip hint fades in late. On release the splash itself leaves (140ms rise-and-fade, tap cuts it short) before the first screen lands |
+| Boot splash | the tile pops, the yellow bar and the V draw, the wordmark letters rise 40ms apart, the tagline settles, then the log-spaced review motif (1·3·7·14·30·60 days) draws once with its nodes; the status line reports the real boot stage. On release the highlighter sweeps under "easy", holds 450ms, a blue disc grows from the logo and the overlay fades (160ms); the first screen is already underneath. A warm open is the logo alone (300–560ms); reduced motion is a static logo, the status line and one fade |
 | A tab switch | the new current-tab block settles once (140ms, 0.84 → 1); a due or wallet count that changed pops once; no sliding indicator |
 | Presses | options and tiles sink 1.5% while held, nav icons 6%, the current tab 8%; the hero arrow leans on hover |
-| Speak | the mic pulses only while it is listening — the app's one loop |
+| Speak | the mic pulses only while it is listening — the app's one loop once the splash is gone |
 
 The screen entrance (`.view-enter`) runs `view-in` with no fill mode. `both`
 would leave the final transform on `.page`, create a stacking context and trap
