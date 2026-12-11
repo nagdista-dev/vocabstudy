@@ -250,6 +250,7 @@ mentions and citations; do not chase a single answer.
 | 2026-12-01 | GitHub Pages was interrupted when the repository was made private; repository returned to public, Pages re-enabled and the custom domain re-saved. Site restored and verified `200` | Nagdista |
 | 2026-12-09 | Rebrand: display name VocabStudy → VOLISH in this rebrand; domain unchanged; slug `vocabstudy-vs-anki` → `volish-vs-anki` with redirect stubs at the old paths | Nagdista |
 | 2026-12-10 | D-016 domain migration `vocabstudy.nagdista.com` → `volish.nagdista.com`; sitemap `https://volish.nagdista.com/sitemap.xml` submitted in GSC 2026-12-10, status Success, 14 pages discovered; homepage Request Indexing submitted 2026-12-10 | Nagdista |
+| 2026-12-11 | Daily automation: per-page `modified` dates pinned in schema, sitemap `lastmod` and guide footers (hubs 2026-12-10, offline pair 2026-12-01, rest 2026-11-30; no mtime drift); canonical "workspace" entity wording unified (schema, noscript, llms-full, manifest, GitHub description); TikTok `sameAs` added to SoftwareApplication; `vocabstudy-vs-anki.html` stubs emitted; offline-guide EN title shortened; old-host per-path redirect stubs shipped from `vocabstudy-redirect` repo. Brand site still absent from search snapshots — indexing pending, monitored daily | OpenCode daily automation |
 
 Add a row whenever verification, sitemap submission, or a significant content
 change happens.
