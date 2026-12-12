@@ -743,6 +743,7 @@
   /* A moved copy hidden at desk must not leave an empty reading row or a
      bare hairline behind when nothing else survives in the card body. */
   .pd-desk .flash-reading:not(:has(> :not(.pd-move-in-card))) { display: none; }
+  .pd-desk .flash-reading:not(:has(> :not(.pd-move-in-card))) + .flash-related-group { border-top: 0; padding-top: 0; }
   .pd-desk .flash-extra:not(:has(> .flash-reading > :not(.pd-move-in-card))):not(:has(> .flash-related-group > .rel:not(.pd-move-in-card))) { display: none; }
 }
 .pd-side-title { margin: 0; font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }

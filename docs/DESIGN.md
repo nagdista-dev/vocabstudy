@@ -73,7 +73,7 @@ Everything serves long, focused sessions:
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
 | `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards and Articles — defined once in tokens.css (the word page sheet is `--surface`, see The word page) |
 | `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
-| `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; stage track priority inside the desk clamp; slab may exceed it at ≥1360px viewport where stage fills desk |
+| `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the rail sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
 | `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / Articles / reset + first-run tablet page |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
 | `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout); the practice desk rail (all five practice views; floor `--rail-w` 240px via clamp) |
@@ -457,7 +457,18 @@ exception says so in its own comment where it happens.
   card to the rail (in-card copies hidden at desk, never both, never
   neither); Match's pair count and misses move from board header to rail.
   Gap sentence steps to `--text-2xl` from 600px; revealed word stays
-  `--text-word`.
+  `--text-word`. **Alignment is the contract, not a preference:** at ≥1200px
+  the head, slab and answer bar share one left and one right edge (their
+  rects must match within 1px at every desk width), the stage text edge sits
+  `--card-pad` inside the slab edge (Match's board keeps its own clamp
+  padding) and Quiz feedback text shares that same edge, and the rail is a
+  cell of the slab — no gap, no card of its own —
+  hairline-divided sections with a sticky inner column. Below 1200px the
+  same edges hold at card scale (head/card/bar share the 660px edge; Match
+  860px). Any new practice view joins the desk (`.activity.pd-desk` +
+  `.pd-layout` + `.pd-side`) or documents its exception in this section;
+  nobody reintroduces a second top bar, a centred card track with a floating
+  rail, or fixed frame heights.
 - Every study face (front, back, Meet) shares the cream `--paper-card` and
   one edge, composed like a notebook page. The surface is one shared class,
   `.study-surface` (`paper-card`, `--line-strong`, `--r-lg`, `--shadow-1`,
