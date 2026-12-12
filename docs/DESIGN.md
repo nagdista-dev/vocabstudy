@@ -74,7 +74,7 @@ Everything serves long, focused sessions:
 | `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards and Articles — defined once in tokens.css (the word page sheet is `--surface`, see The word page) |
 | `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the sidebar sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
-| `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / Articles / reset + first-run tablet page |
+| `--activity-wide` / `--reading-max` / `--narrow-max` / `--start-panel-max` | `860px` / `900px` / `700px` / `560px` | Match + Pairs / Articles / reset + first-run tablet page / the first-run panel's measure beside the stage |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
 | `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout); the practice desk rail (all five practice views; floor `--rail-w` 240px via clamp) |
 | `--word-page-max` / `--word-label-w` / `--word-aside-w` / `--word-pad` / `--word-ar-w` | `760px` / `136px` / `200px` / `40px` (20px ≤599px) / `176px` | the word page sheet's measure and side padding, its row label column, the ≥1200px "On this page" aside, and the hero's Arabic column |
@@ -107,9 +107,9 @@ One rule per concern, written once. Screens use them; they never restate them.
 
 **Documented breakpoint exceptions** (gated in `tools/check.py`):
 
-- Height queries, not widths: the first-run laptop-height rules
-  (`start.css`: `min-height: 821px` / `max-height: 820px`) — the
-  reassurance is a height problem.
+- Height queries, not widths: Home's tall-viewport rule (`home.css`:
+  `min-width: 1200px` + `min-height: 821px`) — the shelf has more room on
+  a tall screen.
 - Week strips: `max-width: 360px` shortens "Today" to "Now" (see Phones first).
 - Container queries, content-driven by definition: the word entry
   (`library.css`: `@container word-entry (max-width: 420px)` — the ruler score
@@ -232,6 +232,8 @@ radius literals, token-only z-index, no hex outside `tokens.css`):**
 
 | Size | Weight / line-height / letter-spacing |
 | --- | --- |
+| 40–56px, first-run welcome (`--text-display`) | 700 / 1.12 / 0 |
+| 30–40px, first-run step title (`--text-title`) | 700 / 1.20 / 0 |
 | ≥32px, the word | 700 / 1.25 / +.01em |
 | ≥30px, hero / h1 | 700 / 1.25 / 0 |
 | 24px | 600 / 1.30 / +.005em |
@@ -239,7 +241,7 @@ radius literals, token-only z-index, no hex outside `tokens.css`):**
 | Labels ≤17px | 600 max |
 | 13px meta | 500 |
 
-Scale: tuned for phones — 13 / 15 / 17 / 20 / 24 / 30 / 32–48px (12px only for numbers in badges).
+Scale: tuned for phones — 13 / 15 / 17 / 20 / 24 / 30 / 32–56px (12px only for numbers in badges). The first run has two named tokens beyond the scale, `--text-display` (its welcome line) and `--text-title` (its step questions), so its opening voice is not an invented clamp; no other screen uses them.
 Settings → Text size multiplies everything (`--text-scale`: Normal, Large 1.12,
 Larger 1.25).
 
@@ -402,42 +404,66 @@ The gate is `firstRun()` in `app.js`: no profile, no words and no wallet.
 Opening `#/` or `#/library` then replaces the entry with `#/start` (an empty
 Home is never a place to go back to), and all chrome hides (`body[data-mode="start"]`).
 
-- **One English-only screen** — a logo-blue stage panel (the first-run stage,
-  in the form column on desktop; Home's hero is its white paper counterpart), a live preview of
-  the first starter word beside it, country first, then level, and one
-  primary action. A chosen level is paper with a 2px logo-blue edge and
-  check (the form-control exception to solid selection).
-  Country defaults to the saved setting, then this session's unfinished
-  draft, then the browser language's region, then Egypt; level to the
-  saved setting, then the draft, then A2 — so the button works on the
+- **Three short steps, one English-only screen.** Country (which carries the
+  welcome on a new install), level, ready. A three-segment progress rail,
+  "Step N of 3" and a Back control are the persistent chrome; the primary
+  action is pinned at the panel's foot on every step and every width, above
+  the safe area. The browser Back button walks the steps (one `pushState`
+  per forward step, `popstate` re-renders without pushing); moving to a step
+  focuses its title and returns to the top. Step 1 is the welcome — a
+  promise, one lede naming the six review days, and the first real question
+  — so no tap is spent on a screen that only says hello.
+- **A split desk.** From 1024px the logo-blue stage is 44% (clamped
+  420–640px), sticky and full height, carrying a custom flat SVG word card
+  (`advice`, IPA, sense) over a log-spaced 1·3·7·14·30·60 review rail; the
+  paper panel holds the steps at `--start-panel-max` (560px). Below 1024px
+  the stage stacks above the panel and, once step 1 is answered, collapses
+  to the brand bar so the question owns the screen. Below 1024px the credit
+  and method line step aside; on a phone most of the stage padding does
+  too, so the first question clears the pinned action. A short-landscape
+  phone drops the art. The SVG is decorative (`aria-hidden`) — the stage
+  line and the real card carry the meaning — and uses only paper geometry:
+  no mascot, no gradients, no Arabic. The stage brand is the mark alone —
+  the V and its yellow bar directly on the field, no capsule and no
+  wordmark; the link keeps the accessible name "VOLISH — home".
+- **Country is a visible native select**, 23 English options grouped by
+  `VS.REGIONS` with Clear Arabic first as a register, not a country. The
+  live panel under it names the dialect and says, in one sentence, what
+  future meanings will be written in; no Arabic script is displayed. Defaults
+  are the saved setting, then this session's draft, then the browser
+  language's region, then Egypt (A2 for level), so the action works on the
   first tap.
-- **The preview is a real first word**: on the cream study surface —
-  word, IPA, definition and example, with the speak button and the level
-  badge — it swaps in place when the level changes, with no re-render
-  and no focus loss.
-- **Country is a visible native select** (English options); the hint
-  names the dialect future meanings will use, and points to Settings to
-  change it.
-- **Level is native radio cards** (code, name and note): a tip above the
-  grid (choose the easier level if unsure) and a live hint below naming the
-  level and its first word (`aria-live`).
-- **Nothing is saved until submit.** An unfinished choice rides in the
-  session draft (`volish-start-draft`, the sanctioned exception in
-  `tools/check.py`), which survives a tab restore/duplicate — not a
-  fresh tab. Submit seeds the five complete starters
-  (`app/data/starters.js`, offline; every starter carries a ≤4-word
-  `sense` and a ≥4-word definition ending in terminal punctuation, verified
-  by `tools/check.py`) only if the library is empty; on failure it stays
-  here with a toast. Returning learners get "Save and go to Library"
-  with no seeding. An emptied library later shows one compact recovery
-  card — Add a word, or "Get 5 starter words" — not a marketing lesson.
-- On desktop the preview sits centered beside the form, and at laptop
-  height (≤820px) the reassurance sits beside the CTA; at ≤1023px the
-  CTA docks in a sticky opaque paper bar at the form's foot while the
-  reassurance flows after it at the scroll's end (no large bottom void).
-  Reduced motion removes every entrance; the preview word's mark draws
-  on landing and on a level swap, and the level cards rise in a short
-  stagger.
+- **Level is six native radio cards** on one visible A1→C2 scale: code,
+  name, note, and a check. Two-up from 600px (one per row inside the narrow
+  1024–1199 split panel), one per row on phones. A live hint names the first
+  word the level will seed and updates in place on a change, with no
+  re-render and no focus loss.
+- **Ready shows the actual first card**: the chosen level's first starter on
+  the cream study surface — word, IPA, definition, example, speak and level
+  badge — followed by the five words as compact chips. New learners get
+  "Add 5 words"; returning learners get "Everything is set." and "Save and
+  go Home", with the five hidden. A returning learner also has a Home
+  exit on the stage. The action never promises a lesson it does not open:
+  the seeds land in the library and Home opens.
+- **Nothing is saved until the final action.** An unfinished choice rides in
+  the session draft (`volish-start-draft`, the sanctioned exception in
+  `tools/check.py`), which survives a tab restore/duplicate — not a fresh
+  tab. The last action seeds the five complete starters
+  (`app/data/starters.js`, offline, no AI call; every starter carries a
+  ≤4-word `sense` and a ≥4-word definition ending in terminal punctuation,
+  verified by `tools/check.py`) only if the library is empty; on failure it
+  stays here with a toast. Returning learners seed nothing. An emptied
+  library later shows one compact recovery card — Add a word, or "Get 5
+  starter words" — not a marketing lesson.
+- **Accessibility and fit:** step changes move focus to the new title and
+  scroll to the top; the rail is a real progressbar (1–3); the level field is
+  a fieldset with one legend; the dialect panel announces changes politely,
+  and the live first word is its own polite status. Every focused control
+  clears the pinned foot via `scroll-margin-bottom`, and all controls clear
+  the 44px touch floor. Verified at 320px and 1.25× text with no horizontal
+  scroll, in both themes; forced colours fall back to native controls.
+  Reduced motion removes every entrance; the preview word settles on a
+  change and the stage mark and rail draw once.
 
 ## The About page (`about.html`)
 
@@ -1024,7 +1050,7 @@ veil).
 | --- | --- |
 | A new screen | one 240ms fade (`.view-enter`, opacity floored at .4; no lift on the screen itself — small blocks settling into a live screen keep theirs) — or, on a drill-down where the View Transitions API is available, an opacity-only root crossfade at the same 240ms (`forward`/`backward` types from the hash history; no directional drift, because the root snapshot includes the persistent bar, sidebar and tab bar and sliding them reads as a jump; never wrapped around lazy loads, dialogs or re-renders, and suppressed under reduced motion). Switching between the primary places (Home, Library, Practice, Wallet, Progress) skips the View Transition entirely: capturing the old page leaves the tap unanswered, and a tab must answer in the same frame — the pressed tab's current state is drawn before any transition starts, and the fade alone carries the switch. A navigation that restores a saved scroll place applies it before the new snapshot is captured, so the reveal never jumps from the list top to the saved place. Re-rendering the same screen drops the class first, so typing, filtering and answering never replay it |
 | Home on arrival | streak chip pops, goal track fills; the chips are already still. Crossing the daily goal or moving the streak pops once (`.is-just-done` / `.is-fresh`, compared against the previous strip) |
-| First run | view-enter fade only; preview word settles 240ms on level change |
+| First run | view-enter fade; one 240ms settle per step; the preview word and badge swap 240ms; the stage highlighter and review rail draw once on arrival; reduced motion removes it all |
 | A new quiz question | question and options settle in together (`q-fresh`, the `.view-enter` lift) |
 | A new spelling or recall card | card settles in (`spell-fresh`, `recall-fresh`); in Recall the next card enters from the side just answered (good/easy from the right, again from the left). Match's next board and Speak's next word enter the same way, once |
 | Learn card flip | 320ms (`--slow`) on the one easing |

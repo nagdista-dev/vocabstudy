@@ -125,7 +125,7 @@
   --arabic-scale: 1.12;    /* Arabic text is drawn this much larger */
 
   /* Type scale — tuned for reading on a phone first.
-     13 / 15 / 17 / 20 / 24 / 30 / 32–48. */
+     13 / 15 / 17 / 20 / 24 / 30 / 32–56. */
   --text-2xs: .8125rem;    /* 13px: no readable text is smaller (V3.4) */
   --text-badge: .75rem;    /* 12px: ONLY numerals inside a small circle or chip (counts) */
   --text-xs:  .8125rem;    /* 13px: meta, hints, chips */
@@ -135,6 +135,12 @@
   --text-xl:  1.5rem;      /* 24px */
   --text-2xl: 1.875rem;    /* 30px: page titles on phones */
   --text-3xl: clamp(2rem, 1.4rem + 2.6vw, 3rem);
+  /* First run (docs/DESIGN.md → First run): one welcome display and one
+     step-title tier, so the opening screen has a real voice without a
+     second typeface. Display is the welcome line only; title is every
+     step question. */
+  --text-display: clamp(2.5rem, 2rem + 2.2vw, 3.5rem);
+  --text-title:   clamp(1.875rem, 1.5rem + 1.3vw, 2.5rem);
   /* The word being learned: ONE size on every study face (Learn, Recall,
      Quiz, Spell, Speak, Use it). Before this each activity invented its
      own clamp and the same word changed size. */
@@ -199,6 +205,7 @@
   --card-pad: clamp(20px, 4vw, 36px); /* one padding for every study face */
   --reading-max: 900px;    /* the Articles column */
   --narrow-max: 700px;     /* reset, first-run tablet page, empty library */
+  --start-panel-max: 560px; /* the first-run panel's measure beside the stage */
   --word-dialog-max: 760px;
   /* The word page sheet (docs/DESIGN.md → The word page): one measure for
      the sheet, its label column, the aside and the hero's Arabic column.

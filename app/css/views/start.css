@@ -1,21 +1,22 @@
-/* views/start.css — the first run: one real word, then two choices.
+/* views/start.css — the first run: one desk, three questions, one card.
    ------------------------------------------------------------------
-   A new learner arrives here before the library exists. The app bar
-   and the phone tab bar are hidden (body[data-mode="start"]), so the
-   page is one self-contained desk: a quiet brand line, a short hero,
-   a preview of the word they will actually learn (the app's own cream
-   study surface, showing a real starter card), and a plain form —
-   country, then level — with one primary action.
+   The page is a two-part desk, not a marketing page. On a phone the
+   ink-blue stage is a short poster — brand, the word card and the six
+   review days — and the paper panel rises over it with the first
+   question already on screen. On a desktop the stage keeps its full
+   height beside a 560px reading panel, so the brand is present while
+   the learner answers.
 
-   The preview is the page's one object. Changing the level swaps the
-   word on it; changing the country re-voices the dialect line under
-   the select. Both answers carry defaults (Egypt, A2), so the button
-   works on the first tap. Every colour, radius and duration is a
-   token. The preview word's mark draws once when the page lands and
-   again whenever the level swaps it; the level cards rise in a short
-   stagger. On phones and tablets (≤1023px) the CTA alone docks sticky
-   at the foot of the form, and the reassurance flows after it, in the
-   page, at the scroll's end. */
+   Steps are in-page. The progress rail (3 segments), the back control,
+   the primary action and the reassurance are persistent chrome; only
+   the middle changes. Step 2 and 3 hand the phone top back to the
+   panel (the stage collapses to the brand bar), so the question always
+   owns the thumb's view.
+
+   Every colour, radius, duration and breakpoint is a token or a
+   canonical width. The word card is the app's own .study-surface. The
+   SVG is paper geometry only: no gradients, no mascot, no Arabic, and
+   aria-hidden — the stage line and the real card carry the meaning. */
 
 body[data-mode="start"] .app-bar,
 body[data-mode="start"] .tab-bar,
@@ -28,145 +29,253 @@ body[data-mode="start"] main {
 
 .start-page {
   flex: 1;
-  display: flex; flex-direction: column;
-  padding-block: calc(clamp(20px, 3vw, 32px) + env(safe-area-inset-top)) calc(var(--s-5) + env(safe-area-inset-bottom));
+  width: 100%; max-width: none;
+  margin: 0; padding: 0;
+  background: var(--paper);
 }
-.start-top {
+
+/* ── The stage ─────────────────────────────────────────────────── */
+.start-stage {
+  display: flex; flex-direction: column; gap: var(--s-2);
+  padding: calc(var(--s-2) + env(safe-area-inset-top)) var(--gutter)
+           calc(var(--s-5) + 20px);
+  background: var(--hero-bg);
+  color: var(--hero-ink);
+}
+.start-stage-top {
   display: flex; align-items: center; justify-content: space-between;
-  gap: var(--s-3);
+  gap: var(--s-3); min-height: var(--tap);
 }
 .start-brand {
-  display: inline-flex; align-items: center; gap: 10px; min-height: var(--tap);
-  color: var(--ink); text-decoration: none;
-  font-family: var(--font-body); font-weight: 600; font-size: var(--text-md);
-  letter-spacing: 0; white-space: nowrap;
-  padding-inline: var(--s-2); margin-inline-start: calc(-1 * var(--s-2));
-  border-radius: var(--r-md);
+  display: inline-grid; place-items: center;
+  width: var(--tap); height: var(--tap);
+  text-decoration: none;
 }
-@media (hover: hover) { a.start-brand:hover { background: var(--surface-2); } }
-a.start-brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-.start-brand .brand-mark { width: 32px; height: 32px; }
-.start-brand-name { line-height: 1; }
+.start-brand .brand-mark { width: 36px; height: 36px; }
+.start-brand:focus-visible { outline: 3px solid var(--hero-ink); outline-offset: 3px; }
 .start-exit {
   display: inline-flex; align-items: center; gap: 6px;
-  min-height: var(--tap); color: var(--ink-2);
-  font-size: var(--text-sm); font-weight: 600; text-decoration: none;
-  white-space: nowrap;
+  min-height: var(--tap); padding-inline: var(--s-2);
+  color: var(--hero-ink); text-decoration: none;
+  font-size: var(--text-sm); font-weight: 600; white-space: nowrap;
 }
-.start-exit:hover { color: var(--brand); }
-.start-exit .icon { color: var(--ink-3); }
-/* ── The desk: hero + form left, the word preview beside them ──── */
-.start-grid {
+.start-exit .icon { color: var(--hero-ink-2); }
+.start-exit:hover { text-decoration: underline; text-underline-offset: 3px; }
+.start-exit:focus-visible { outline: 3px solid var(--hero-ink); outline-offset: 2px; }
+
+.start-stage-art {
+  flex: 1; min-height: 0;
+  display: grid; place-items: center;
+  padding-block: var(--s-2);
+}
+.start-art {
+  display: block; width: min(100%, 220px); height: auto;
+  margin-inline: auto;
+}
+.start-art-mark {
+  transform-box: fill-box; transform-origin: left center;
+  animation: start-art-draw var(--draw) var(--ease) 260ms backwards;
+}
+.start-art-rail {
+  stroke-dasharray: 1; stroke-dashoffset: 0;
+  animation: start-art-rail-draw var(--draw) var(--ease) 320ms backwards;
+}
+.start-stage-foot { display: grid; gap: 2px; }
+.start-stage-note {
+  max-width: 42ch; color: var(--hero-ink-2);
+  font-size: var(--text-xs); font-weight: 500; line-height: 1.5;
+  text-wrap: pretty;
+}
+.start-stage-note strong { color: var(--hero-ink); font-weight: 600; }
+.start-stage-credit {
+  color: var(--hero-ink-2);
+  font-size: var(--text-xs); font-weight: 500; line-height: 1.5;
+}
+.start-stage-credit .credit-link { color: inherit; font-weight: 500; }
+.start-stage a:focus-visible,
+.start-stage button:focus-visible { outline: 3px solid var(--hero-ink); outline-offset: 2px; }
+
+/* ── The paper panel, rising over the stage on phones ──────────── */
+.start-panel {
+  position: relative; z-index: var(--z-base);
+  flex: 1;
+  display: flex; flex-direction: column; align-items: center;
+  margin-top: -20px;
+  border-radius: var(--r-hero) var(--r-hero) 0 0;
+  background: var(--paper);
+  box-shadow: 0 -1px 0 var(--line);
+}
+.start-panel-in {
   flex: 1;
   display: flex; flex-direction: column;
-  gap: var(--s-6);
-  min-width: 0; width: 100%;
-  margin-top: clamp(var(--s-4), 3vh, var(--s-6));
+  width: 100%; max-width: none;
+  padding: var(--s-3) var(--gutter) 0;
 }
-/* The hero is the same pinned logo-blue stage as Home's: one system
-   from the first screen. No yellow here — there is no due count on a
-   first run; the preview's mark is the only yellow on the desk. */
-.start-hero {
+
+/* ── Progress and the way back ─────────────────────────────────── */
+.start-progress {
+  display: flex; align-items: center; gap: var(--s-3);
+  min-height: var(--tap);
+}
+.start-back {
+  display: inline-flex; align-items: center; gap: 2px;
+  min-height: var(--tap); padding-inline: var(--s-2);
+  margin-inline-start: calc(-1 * var(--s-2));
+  border: 0; border-radius: var(--r-md);
+  background: transparent; color: var(--ink-2);
+  font: 600 var(--text-sm) var(--font-body);
+  cursor: pointer; white-space: nowrap;
+}
+.start-back[hidden] { display: none; }
+.start-back .icon { color: var(--ink-3); }
+@media (hover: hover) {
+  .start-back:hover { background: var(--surface-2); color: var(--ink); }
+}
+.start-back:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.start-rail {
+  flex: 1; min-width: 40px;
+  display: flex; gap: 4px;
+}
+.start-rail-seg {
+  flex: 1; height: 4px; overflow: hidden;
+  border-radius: var(--r-xs); background: var(--line);
+}
+.start-rail-fill {
+  display: block; height: 100%;
+  border-radius: inherit; background: var(--brand-fill);
+  transform: scaleX(0); transform-origin: left center;
+  transition: transform var(--base) var(--ease);
+}
+.start-rail-seg.is-done .start-rail-fill { transform: scaleX(1); }
+.start-step-label {
+  color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 500; line-height: 1.4;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+
+/* ── The steps ─────────────────────────────────────────────────── */
+.start-form { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.start-steps { flex: 1; display: flex; flex-direction: column; }
+.start-step {
+  flex: 1;
+  display: flex; flex-direction: column;
   min-width: 0;
-  background: var(--hero-bg); color: var(--hero-ink);
-  border: 1px solid var(--hero-edge);
-  border-radius: var(--r-hero);
-  padding: clamp(var(--s-4), 4vw, var(--s-6));
-  box-shadow: var(--shadow-2);
+  padding-top: var(--s-4);
 }
-/* Prophylactic: any future focusable inside the stage takes the stage
-   ring (the global --brand ring vanishes on logo blue). */
-.start-hero a:focus-visible,
-.start-hero button:focus-visible { outline: 3px solid var(--hero-focus); outline-offset: 2px; }
-.start-preview { min-width: 0; order: 2; }
-.start-form { order: 3; min-width: 0; }
+.start-step[hidden] { display: none; }
+.start-step.is-entering { animation: start-step-in var(--base) var(--ease); }
+.start-title:focus { outline: none; }
 
-/* ── The hero ──────────────────────────────────────────────────── */
-.start-hero-title {
-  color: var(--hero-ink);
-  font-family: var(--font-body); font-weight: 700;
-  font-size: var(--text-3xl);
-  line-height: 1.25; letter-spacing: 0; text-wrap: balance;
+.start-kicker {
+  color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 600;
+  letter-spacing: .08em; line-height: 1.4; text-transform: uppercase;
 }
-.start-hero-lede {
-  max-width: 52ch;
-  margin-top: var(--s-3);
-  color: var(--hero-ink-2);
-  font-size: var(--text-md); line-height: 1.55;
-}
-
-
-/* ── The form ──────────────────────────────────────────────────── */
-.start-field {
-  border: 0; margin: 0; padding: 0; min-width: 0;
-}
-.start-field + .start-field { margin-top: var(--s-6); }
-.start-legend {
-  padding: 0; margin-bottom: var(--s-3);
-  font-family: var(--font-body); font-weight: 600;
-  font-size: var(--text-xl); letter-spacing: .005em; line-height: 1.30;
-  color: var(--ink);
-}
-.start-hint {
-  max-width: 52ch;
+.start-kicker-soft { color: var(--ink-3); font-weight: 500; letter-spacing: .03em; }
+.start-title {
   margin-top: var(--s-2);
-  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55;
+  color: var(--ink);
+  font-family: var(--font-body); font-weight: 700;
+  font-size: var(--text-title); line-height: 1.2; letter-spacing: 0;
+  text-wrap: balance;
 }
-.start-hint b { color: var(--ink-2); font-weight: 600; }
-.start-hint-tail { color: var(--ink-3); }
-.start-hint [data-country-flag] {
-  display: inline-flex; align-items: center; vertical-align: -3px;
-  margin-inline-end: var(--s-2);
+.start-title-display { font-size: var(--text-display); line-height: 1.12; max-width: 16ch; }
+.start-lede {
+  max-width: 46ch; margin-top: var(--s-3);
+  color: var(--ink-2);
+  font-size: var(--text-lg); line-height: 1.5;
+  text-wrap: pretty;
 }
-.start-hint .flag-chip { width: 24px; height: 16px; }
-.start-hint.is-swapping { animation: start-swap var(--base) var(--ease); }
 
-/* ── Country: an honest, visible native select ─────────────────── */
+/* ── The first question: Arabic, then English ──────────────────── */
+.start-ask { margin-top: var(--s-5); }
+.start-question {
+  display: block; margin-bottom: var(--s-3);
+  color: var(--ink);
+  font-size: var(--text-lg); font-weight: 600; line-height: 1.3;
+}
 .start-selectwrap {
   position: relative;
   background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--r-md);
   box-shadow: var(--shadow-1);
-  transition: border-color var(--fast), background var(--fast);
+  transition: border-color var(--fast);
 }
 .start-selectwrap:hover { border-color: var(--ink-3); }
 .start-selectwrap:focus-within { border-color: var(--brand); }
 .start-selectwrap select {
   width: 100%; min-height: 58px;
-  margin: 0; padding-block: 0; padding-inline-start: var(--s-4); padding-inline-end: 52px;
+  margin: 0; padding-block: 0;
+  padding-inline: 58px 52px;
   border: 0; border-radius: inherit;
   background: transparent; color: var(--ink);
   font: 600 var(--text-md) var(--font-body);
   appearance: none; -webkit-appearance: none;
   cursor: pointer;
 }
-/* One ring only: the wrap's outline sits over its border (the .field
-   pattern), and the select itself never draws a second line. */
 .start-selectwrap select:focus-visible { outline: none; }
 .start-selectwrap:has(select:focus-visible) { outline: 3px solid var(--brand); outline-offset: -1px; }
+.start-select-flag {
+  position: absolute; inset-inline-start: 18px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; pointer-events: none;
+}
+.start-select-flag .flag-chip { width: 24px; height: 16px; }
 .start-select-chev {
   position: absolute; inset-inline-end: 10px; top: 50%;
   transform: translateY(-50%);
   display: grid; place-items: center;
   width: 34px; height: 34px;
-  background: transparent; color: var(--ink-2);
-  pointer-events: none;
+  color: var(--ink-2); pointer-events: none;
 }
 .start-select-chev .icon { width: 18px; height: 18px; }
 
-/* ── Level: six radio cards, one example each ──────────────────── */
+.start-dialect {
+  display: flex; align-items: flex-start; gap: var(--s-3);
+  margin-top: var(--s-3); padding: var(--s-3) var(--s-4);
+  background: var(--surface-2);
+  border: 1px solid transparent; border-radius: var(--r-md);
+}
+.start-dialect.is-swapping { animation: start-swap var(--base) var(--ease); }
+.start-dialect-flag { flex: none; display: flex; margin-top: 3px; }
+.start-dialect-flag .flag-chip { width: 24px; height: 16px; }
+.start-dialect-text { display: grid; gap: 2px; min-width: 0; }
+.start-dialect-name {
+  color: var(--ink);
+  font-size: var(--text-md); font-weight: 600; line-height: 1.3;
+}
+.start-dialect-line {
+  color: var(--ink-2);
+  font-size: var(--text-sm); line-height: 1.45;
+  text-wrap: pretty;
+}
+.start-hint {
+  max-width: 52ch; margin-top: var(--s-3);
+  color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 500; line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* ── English level: six stops on one visible scale ─────────────── */
+.start-field { min-width: 0; margin: var(--s-5) 0 0; padding: 0; border: 0; }
+.start-scale {
+  display: flex; align-items: baseline; justify-content: space-between;
+  gap: var(--s-3);
+  margin-bottom: var(--s-2);
+  color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 500; line-height: 1.4;
+}
 .start-levels {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: grid; grid-template-columns: minmax(0, 1fr);
   gap: var(--s-2);
 }
 .start-level-opt { min-width: 0; }
 .start-level-card {
   position: relative;
-  display: grid; align-content: start; gap: var(--s-1); height: 100%;
-  min-height: var(--tap);
-  /* The check reserve is unconditional: selecting a card never shifts
-     its text. Padding box + check width + air, stated once. */
-  padding: var(--s-3); padding-inline-end: calc(var(--s-3) + 20px + var(--s-1));
+  display: grid; grid-template-columns: 44px minmax(0, 1fr) 20px;
+  align-items: center; gap: var(--s-3);
+  min-height: 56px; height: 100%;
+  padding: var(--s-2) var(--s-3);
   background: var(--surface); color: var(--ink);
   border: 1px solid var(--line); border-radius: var(--r-md);
   cursor: pointer;
@@ -174,307 +283,291 @@ a.start-brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2
 }
 @media (hover: hover) {
   .start-level-card:hover { background: var(--surface-hover); border-color: var(--line-strong); }
-  .start-cta .icon { transition: transform var(--fast) var(--ease); }
-  .start-cta:hover .icon { transform: translateX(3px); }
 }
-/* Selected level (form-control idiom): paper fill, a 2px-equivalent
-   logo-blue edge (border + inset ring, no layout shift), blue code and
-   check. Night lines ride the lighter sw-blue so the edge reads. */
+.start-level-code {
+  display: grid; place-items: center;
+  width: 44px; height: 36px;
+  background: var(--surface-2); color: var(--ink);
+  border-radius: var(--r-sm);
+  font-family: var(--font-body); font-size: var(--text-md); font-weight: 700;
+  line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums;
+}
+.start-level-text { display: grid; gap: 2px; min-width: 0; }
+.start-level-name {
+  color: var(--ink);
+  font-size: var(--text-sm); font-weight: 600; line-height: 1.3;
+}
+.start-level-note {
+  color: var(--ink-2);
+  font-size: var(--text-xs); font-weight: 500; line-height: 1.4;
+  text-wrap: pretty;
+}
+.start-level-check {
+  display: grid; place-items: center;
+  width: 20px; height: 20px;
+  background: var(--logo-blue); color: var(--logo-white);
+  border-radius: var(--r-pill);
+  opacity: 0; transform: scale(.5);
+  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.start-level-check .icon { width: 12px; height: 12px; }
 .start-level-input:checked + .start-level-card {
   background: var(--surface);
   border-color: var(--logo-blue);
   box-shadow: inset 0 0 0 1px var(--logo-blue);
 }
 .start-level-input:checked + .start-level-card .start-level-code { color: var(--logo-blue); }
+.start-level-input:checked + .start-level-card .start-level-check { opacity: 1; transform: scale(1); }
+.start-level-input:focus-visible + .start-level-card {
+  outline: 3px solid var(--brand); outline-offset: 2px;
+}
 :root[data-theme="night"] .start-level-input:checked + .start-level-card {
   background: var(--surface-2);
   border-color: var(--sw-blue);
   box-shadow: inset 0 0 0 1px var(--sw-blue);
 }
-/* M8 (deliberate deviation, batch-1 DESIGN.md): at night the selected
-   code LETTER is text, so it takes the brand tint var(--brand)
-   (6.8:1 on surface-2) — never --sw-blue, which is a non-text line
-   tone only (3.93:1). Edge + check stay --sw-blue. */
+/* M8 (deliberate deviation, DESIGN.md): at night the selected code is
+   text, so it takes the brand tint (6.8:1 on surface-2) — never
+   --sw-blue, which is a non-text line tone only (3.93:1). */
 :root[data-theme="night"] .start-level-input:checked + .start-level-card .start-level-code { color: var(--brand); }
-:root[data-theme="night"] .start-level-check { color: var(--sw-blue); }
-.start-level-input:focus-visible + .start-level-card {
-  outline: 3px solid var(--brand); outline-offset: 2px;
+:root[data-theme="night"] .start-level-check { background: var(--sw-blue); color: var(--logo-white); }
+.start-firstword {
+  max-width: 52ch; margin-top: var(--s-3);
+  color: var(--ink-2);
+  font-size: var(--text-sm); line-height: 1.5;
+  text-wrap: pretty;
 }
-.start-level-top {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-2);
-  min-width: 0;
+.start-firstword strong {
+  padding-inline: .22em;
+  background: var(--mark); color: var(--on-mark);
+  border-radius: var(--r-xs); font-weight: 600;
 }
-.start-level-code {
-  color: var(--ink);
-  font-family: var(--font-body); font-size: var(--text-md); font-weight: 600;
-  line-height: 1.25; letter-spacing: 0; font-variant-numeric: tabular-nums;
-}
-.start-level-name {
-  min-width: 0; overflow-wrap: break-word;
-  color: var(--ink-2); font-size: var(--text-sm); font-weight: 600;
-  line-height: 1.3;
-}
-.start-level-note {
-  color: var(--ink-2); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.45;
-}
-.start-level-check {
-  position: absolute; top: var(--s-3); inset-inline-end: var(--s-3);
-  display: grid; place-items: center;
-  width: 20px; height: 20px; color: var(--logo-blue);
-  opacity: 0; transform: scale(.5);
-  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
-}
-.start-level-input:checked + .start-level-card .start-level-check {
-  opacity: 1; transform: scale(1);
-}
-/* Selected check disc, all widths (Web-round lead decision: one consistent
-   selected identity with the accepted Stitch Web Start frames). The 20px
-   check box sits in the card's unconditional padding reserve at every
-   width, so the disc fills reserved space and selecting never shifts text;
-   unselected discs stay invisible (opacity 0 above). */
-.start-level-check {
-  background: var(--logo-blue); color: var(--logo-white);
-  border-radius: var(--r-pill);
-}
-.start-level-check .icon { width: 12px; height: 12px; }
-:root[data-theme="night"] .start-level-check {
-  background: var(--sw-blue); color: var(--logo-white);
-}
-/* ── The action ────────────────────────────────────────────────── */
-.start-submit { display: grid; gap: var(--s-3); margin-top: var(--s-6); }
-.start-actions { margin-top: 0; }
-.start-cta { width: 100%; min-height: 56px; }
-.start-hint-tip { margin: 0 0 var(--s-3); }
-.start-reassure {
-  display: flex; gap: 6px; align-items: flex-start;
-  max-width: 48ch;
-  margin-top: 0;
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.5;
-}
-.start-reassure .icon { flex: none; margin-top: 1px; color: var(--ink-3); }
 
-
-/* ── The preview: the first real card ──────────────────────────── */
+/* ── The real card, and the five that follow it ───────────────── */
 .start-wordcard {
-  position: relative;
-  max-width: 460px;
-  padding: clamp(18px, 2.5vw, 26px);
+  margin-top: var(--s-5);
+  padding: clamp(18px, 3vw, 26px);
 }
 .start-wordcard-top {
   display: flex; align-items: center; justify-content: space-between;
   gap: var(--s-3);
 }
-.start-wordcard-badge { flex: none; font-size: var(--text-xs); }
 .start-wordcard-kind {
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 600;
-  line-height: 1.3;
+  color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.3;
 }
-.start-wordcard-wordrow {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center;
-  gap: var(--s-3); margin-top: var(--s-4);
-}
-.start-wordcard-speak { flex: none; transition: transform var(--fast) var(--ease); }
-.start-wordcard-speak:active { transform: scale(.94); }
-.start-wordcard-word {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-2);
-  margin: 0; min-width: 0;
-  font-family: var(--font-word);
-  font-weight: 700; line-height: 1.25; letter-spacing: .01em;
-  font-size: var(--text-word);
-  overflow-wrap: anywhere;
-}
-.start-wordcard-word .mark { padding-inline: .06em; }
-.start-wordcard-ipa {
-  margin: 0;
-  color: var(--ink-2);
-  font-family: var(--font-ipa); font-size: var(--text-md); font-weight: 400;
-  letter-spacing: 0; white-space: nowrap;
-}
-.start-wordcard-def {
-  margin-top: var(--s-3);
-  color: var(--ink-2); font-size: var(--text-md); line-height: 1.55;
-  text-wrap: pretty;
-}
-.start-wordcard-ex {
-  margin-top: var(--s-2);
-  color: var(--ink); font-size: var(--text-md); line-height: 1.5;
-  text-wrap: pretty;
-}
+.start-wordcard-badge { flex: none; }
+.start-wordcard-body { margin-top: var(--s-4); }
 .start-wordcard-body.is-swapping { animation: start-swap var(--base) var(--ease); }
-.start-preview-words {
-  max-width: 46ch;
-  margin-top: var(--s-3);
-  border-top: 1px solid var(--line); padding-top: var(--s-3);
-  color: var(--ink-2); font-size: var(--text-sm); line-height: 1.55;
-  text-wrap: pretty;
-}
-.start-preview-words-item { white-space: nowrap; }
-.start-preview-words-list { color: var(--ink); font-weight: 600; }
-
-
-
-/* ── Small motion: answers, not decoration ─────────────────────── */
-@keyframes start-swap { from { opacity: .3; transform: translateY(5px); } }
-@keyframes start-mark-draw { from { background-size: 0% 100%; } }
-@keyframes start-rise { from { opacity: .4; transform: translateY(6px); } }
-
-/* The preview word's mark draws once on landing, and again on a level
-   swap (the body's is-swapping restart re-triggers it). At night the
-   tokens' .mark rule keeps its !important band, so no animation wins. */
-.view-enter .start-wordcard-word .mark {
-  animation: start-mark-draw var(--draw) var(--ease) 180ms backwards;
-  background-repeat: no-repeat;
-}
 .start-wordcard-body.is-swapping .mark {
   animation: start-mark-draw var(--draw) var(--ease);
   background-repeat: no-repeat;
 }
+.start-wordcard-wordrow {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center; gap: var(--s-3);
+}
+.start-wordcard-word {
+  display: flex; flex-wrap: wrap; align-items: baseline;
+  gap: var(--s-1) var(--s-2);
+  min-width: 0; margin: 0;
+  color: var(--ink);
+  font-family: var(--font-word); font-size: var(--text-word);
+  font-weight: 700; line-height: 1.25; letter-spacing: .01em;
+  overflow-wrap: anywhere;
+}
+.start-wordcard-word .mark { padding-inline: .06em; }
+.start-wordcard-ipa {
+  color: var(--ink-2);
+  font-family: var(--font-ipa); font-size: var(--text-md);
+  font-weight: 400; letter-spacing: 0; white-space: nowrap;
+}
+.start-wordcard-speak { flex: none; }
+.start-wordcard-def {
+  margin-top: var(--s-3);
+  color: var(--ink-2);
+  font-size: var(--text-md); line-height: 1.55;
+  text-wrap: pretty;
+}
+.start-wordcard-ex {
+  margin-top: var(--s-2);
+  color: var(--ink);
+  font-family: var(--font-ipa); font-size: var(--text-md);
+  font-style: italic; line-height: 1.5;
+  text-wrap: pretty;
+}
+.start-five { margin-top: var(--s-4); }
+.start-five[hidden] { display: none; }
+.start-five-label {
+  color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 600;
+  letter-spacing: .04em; line-height: 1.4; text-transform: uppercase;
+}
+.start-five-list {
+  display: flex; flex-wrap: wrap; gap: var(--s-2);
+  margin: var(--s-2) 0 0; padding: 0;
+  list-style: none;
+}
+.start-five-item {
+  display: inline-flex; align-items: baseline; gap: 6px;
+  min-height: 32px; padding: 4px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+}
+.start-five-num {
+  color: var(--ink-3);
+  font-family: var(--font-mono); font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+.start-five-word {
+  color: var(--ink);
+  font-size: var(--text-sm); font-weight: 600; line-height: 1.4;
+}
 
-/* Level cards rise in once, staggered by 24ms. */
-.view-enter .start-level-opt { animation: start-rise var(--slow) var(--ease) backwards; }
-.start-levels > .start-level-opt:nth-child(1) { animation-delay: 0ms; }
-.start-levels > .start-level-opt:nth-child(2) { animation-delay: 24ms; }
-.start-levels > .start-level-opt:nth-child(3) { animation-delay: 48ms; }
-.start-levels > .start-level-opt:nth-child(4) { animation-delay: 72ms; }
-.start-levels > .start-level-opt:nth-child(5) { animation-delay: 96ms; }
-.start-levels > .start-level-opt:nth-child(6) { animation-delay: 120ms; }
-
-/* ── The colophon ──────────────────────────────────────────────── */
-.start-foot {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  gap: var(--s-2) var(--s-4);
-  margin-top: clamp(var(--s-6), 6vh, var(--s-8));
-  padding-top: var(--s-5);
+/* ── The one action (pinned on every step) ─────────────────────── */
+.start-actions {
+  position: sticky; bottom: 0; z-index: var(--z-sticky);
+  display: grid; gap: var(--s-2);
+  margin-top: var(--s-4);
+  padding: var(--s-4) 0 calc(var(--s-4) + env(safe-area-inset-bottom));
+  background: var(--paper);
   border-top: 1px solid var(--line);
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.5;
 }
-.start-foot-credit { margin: 0; }
-.start-foot-credit .credit-link { display: inline-flex; align-items: center; min-height: var(--tap); }
-
-/* ── Tablet: one centred column, the card under the hero ───────── */
-@media (min-width: 600px) and (max-width: 1023px) {
-  .start-grid { max-width: var(--narrow-max); margin-inline: auto; width: 100%; }
-  .start-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .start-wordcard { max-width: none; padding: var(--s-5); }
-  .start-preview { width: 100%; margin-inline: 0; }
-  .start-hero { padding: var(--s-6); }
-  .start-preview-words { max-width: none; text-align: start; }
+/* A focused field near the fold is scrolled clear of the pinned foot,
+   not left half-hidden under it. */
+#startCountry, .start-level-input, .start-level-opt {
+  scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom));
 }
-
-/* ── Desktop: form left, the card on the desk beside it ────────── */
-@media (min-width: 1024px) {
-  .start-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(340px, 410px);
-    grid-template-areas: "hero preview" "form preview";
-    column-gap: clamp(var(--s-6), 5vw, var(--s-8));
-    align-content: center;
-  }
-  .start-legend { font-size: var(--text-lg); }
-  .start-hero { grid-area: hero; order: initial; }
-  .start-form { grid-area: form; order: initial; }
-  .start-preview { grid-area: preview; order: initial; align-self: center; }
-  .start-levels { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .start-wordcard { width: 100%; max-width: none; }
-  .start-foot { justify-content: center; }
-  /* Web frames: the pronunciation sits under the word on the wide desk,
-     and the Hear key aligns with the word line. */
-  .start-wordcard-wordrow { align-items: flex-start; }
-  .start-wordcard-word { flex-direction: column; align-items: flex-start; gap: var(--s-1); }
+.start-cta {
+  width: 100%; min-height: 56px;
+  font-size: var(--text-md);
 }
+@media (hover: hover) {
+  .start-cta .icon { transition: transform var(--fast) var(--ease); }
+  .start-cta:hover .icon { transform: translateX(3px); }
+}
+.start-reassure {
+  display: flex; align-items: flex-start; gap: 6px;
+  max-width: 48ch;
+  color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 500; letter-spacing: .01em; line-height: 1.5;
+  text-wrap: pretty;
+}
+.start-reassure .icon { flex: none; margin-top: 1px; color: var(--ink-3); }
 
-/* Tall desktop (≥821px high): the full desktop rhythm. */
-@media (min-width: 1024px) and (min-height: 821px) {
-  .start-grid { margin-top: clamp(var(--s-4), 3vh, var(--s-6)); row-gap: var(--s-6); }
-  .start-hero-lede { margin-top: var(--s-3); }
-  .start-legend { margin-bottom: var(--s-3); }
-  .start-field + .start-field { margin-top: var(--s-6); }
-  .start-hint-tip { margin-bottom: var(--s-3); }
-  .start-hint:not(.start-hint-tip) { margin-top: var(--s-2); }
-  .start-selectwrap select { min-height: 58px; }
-  .start-level-card { padding: var(--s-3); padding-inline-end: calc(var(--s-3) + 20px + var(--s-1)); }
-  .start-levels { gap: var(--s-2); }
-  .start-submit { margin-top: var(--s-6); }
+/* ── Motion: one settle per step; the rail draws once ─────────── */
+@keyframes start-step-in { from { opacity: 0; transform: translateY(6px); } }
+@keyframes start-swap { from { opacity: .3; transform: translateY(5px); } }
+@keyframes start-mark-draw { from { background-size: 0% 100%; } }
+@keyframes start-art-draw { from { transform: scaleX(0); } }
+@keyframes start-art-rail-draw { from { stroke-dashoffset: 1; } }
+
+/* ── Tablet: one centred reading column ───────────────────────── */
+@media (min-width: 600px) {
+  .start-panel-in { max-width: var(--narrow-max); padding-inline: var(--s-6); }
+  .start-stage-art { padding-block: var(--s-4); }
+  .start-art { width: clamp(220px, 34vw, 320px); }
+  .start-step { padding-top: var(--s-5); }
+  .start-levels { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+  .start-title-display { max-width: 18ch; }
 }
 
-/* Laptop height (≤820px) keeps the whole path on one screen: compact
-   rhythm without collapsing inter-section separation, and the
-   reassurance sits beside the CTA. */
-@media (min-width: 1024px) and (max-height: 820px) {
-  .start-page { padding-top: calc(var(--s-3) + env(safe-area-inset-top)); padding-bottom: calc(var(--s-4) + env(safe-area-inset-bottom)); }
-  .start-hero { padding: var(--s-4) var(--s-5); }
-  .start-hero-title { font-size: var(--text-xl); }
-  .start-grid { margin-top: var(--s-3); row-gap: var(--s-4); }
-  .start-hero-lede { margin-top: var(--s-1); }
-  .start-legend { margin-bottom: var(--s-2); }
-  .start-field + .start-field { margin-top: var(--s-4); }
-  .start-wordcard { padding: var(--s-4); }
-  .start-preview-words { margin-top: var(--s-2); padding-top: var(--s-2); }
-  .start-hint-tip { margin-bottom: var(--s-2); }
-  .start-hint:not(.start-hint-tip) { margin-top: var(--s-2); }
-  .start-selectwrap select { min-height: var(--tap); }
-  .start-level-card { padding: var(--s-2) var(--s-3); padding-inline-end: calc(var(--s-3) + 20px + var(--s-1)); }
-  .start-levels { gap: var(--s-2); }
-  .start-submit { display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-4); }
-  .start-actions { flex: 1; min-width: 0; }
-  .start-reassure { flex: 0 1 210px; margin-top: 0; }
-}
-
-/* ── Phones and tablets: opaque paper CTA dock above the thumb ───
-   .start-submit becomes display:contents so .start-actions docks as a
-   solid paper shelf at the viewport bottom while .start-reassure flows
-   after it at the scroll's end. */
+/* Phones and tablets: the stage carries the promise, not the maker's
+   line (Settings and print keep the credit). Once the first question is
+   answered, the stage hands the screen to the question — only the brand
+   bar stays. */
 @media (max-width: 1023px) {
-  html:has(body[data-mode="start"]) { scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
-  .start-form {
-    display: flex; flex-direction: column;
-    padding-bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+  .start-stage-credit { display: none; }
+  .start-stage-note { display: none; }
+  html:has(body[data-mode="start"]) { scroll-padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .start-page:not([data-step="country"]) .start-stage-art,
+  .start-page:not([data-step="country"]) .start-stage-foot { display: none; }
+  .start-page:not([data-step="country"]) .start-stage {
+    padding-bottom: calc(var(--s-4) + 20px);
   }
-  .start-submit { display: contents; }
-  .start-actions {
-    position: sticky; bottom: 0; z-index: var(--z-sticky);
-    margin-top: var(--s-5); margin-inline: calc(-1 * var(--gutter));
-    padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom));
-    background: var(--paper); border-top: 1px solid var(--line);
-  }
-  .start-cta { max-width: none; }
-  .start-reassure { margin-top: var(--s-3); justify-content: center; align-items: flex-start; margin-inline: auto; }
-  #startCountry, .start-level-input, .start-level-opt {
-    scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom));
-  }
-  .start-levels { gap: var(--s-3); }
-  .start-foot { justify-content: center; }
 }
 
-/* ── Phones: compact, nothing hidden ───────────────────────────── */
+/* ── Desktop: the stage keeps its height beside the panel ─────── */
+@media (min-width: 1024px) {
+  .start-page {
+    display: grid;
+    grid-template-columns: clamp(420px, 44%, 640px) minmax(0, 1fr);
+    min-height: 100dvh;
+  }
+  .start-stage {
+    position: sticky; top: 0; align-self: start;
+    height: 100dvh;
+    padding: var(--s-5) clamp(var(--s-6), 5vw, var(--s-8)) var(--s-6);
+    gap: var(--s-4);
+  }
+  .start-stage-art { padding-block: var(--s-4); }
+  .start-art { width: min(100%, 460px); }
+  .start-panel {
+    margin-top: 0;
+    border-radius: 0;
+    box-shadow: none;
+    justify-content: center;
+  }
+  .start-panel-in {
+    max-width: calc(var(--start-panel-max) + 2 * var(--s-7));
+    min-height: 100dvh;
+    padding: var(--s-6) var(--s-7) 0;
+  }
+  .start-step { padding-top: var(--s-6); justify-content: safe center; }
+  .start-actions { margin-top: var(--s-6); }
+}
+
+/* 1024–1199: beside the stage the reading panel is narrower than a
+   tablet's column. Two-up level cards hyphenate names and three-line
+   every note, so the six stops stay one per row until the panel has its
+   full measure at 1200. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .start-levels { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ── Narrowest phones: nothing below 13px, nothing clipped ─────── */
 @media (max-width: 599px) {
-  .start-grid { margin-top: var(--s-4); gap: var(--s-4); }
-  .start-hero { padding: var(--s-5); }
-  .start-hero-title { font-size: var(--text-2xl); }
-  .start-hero-lede { margin-top: var(--s-2); }
-  .start-field + .start-field { margin-top: var(--s-5); }
-  .start-legend { font-size: var(--text-lg); margin-bottom: var(--s-2); }
-  .start-wordcard { padding: var(--s-4); }
-  .start-wordcard-def, .start-wordcard-ex { font-size: var(--text-md); }
-  .start-foot { flex-direction: column; align-items: center; text-align: center; }
+  /* The lede already names the six days; on a phone the stage keeps
+     only the card, so the first question comes up sooner. */
+  .start-stage { gap: var(--s-1); padding-top: calc(var(--s-1) + env(safe-area-inset-top)); padding-bottom: calc(var(--s-1) + 20px); }
+  .start-stage-art { padding-block: 0; }
+  .start-art { width: min(100%, 190px); }
+  .start-panel-in { padding-top: var(--s-2); }
+  .start-step { padding-top: var(--s-2); }
 }
 
-/* ── Narrowest phones: 1-column level cards prevent clipping ───── */
 @media (max-width: 374px) {
-  .start-levels { grid-template-columns: minmax(0, 1fr); gap: var(--s-2); }
-  .start-wordcard-wordrow { align-items: center; }
+  .start-level-card { grid-template-columns: 40px minmax(0, 1fr) 18px; gap: var(--s-2); }
+  .start-level-code { width: 40px; height: 34px; }
+  .start-progress { gap: var(--s-2); }
+  .start-step-label { font-size: var(--text-2xs); }
 }
 
-/* ── Forced colours: the native controls carry themselves ──────── */
+/* ── Short landscape phones: the art steps aside ──────────────── */
+@media (max-width: 1023px) and (max-height: 540px) {
+  .start-stage-art { display: none; }
+  .start-stage-foot { display: none; }
+}
+
+/* ── Forced colours: native controls carry themselves ─────────── */
 @media (forced-colors: active) {
+  .start-stage { border-bottom: 1px solid CanvasText; }
+  .start-brand {
+    background: Canvas; color: ButtonText; border: 1px solid ButtonText;
+  }
+  .start-stage-art { display: none; }
+  .start-stage-note, .start-stage-credit { color: CanvasText; }
   .start-selectwrap { border-color: ButtonText; box-shadow: none; }
-  .start-selectwrap select { appearance: auto; -webkit-appearance: auto; padding-inline-end: var(--s-3); }
-  .start-select-chev { display: none; }
-  .start-wordcard { border-color: ButtonText; transform: none; }
-  .start-level-input:checked + .start-level-card { outline: 2px solid Highlight; outline-offset: -2px; }
-  .start-level-check { background: transparent; }
-  .start-level-input:focus-visible + .start-level-card { outline: 2px solid Highlight; outline-offset: 2px; }
-  .start-selectwrap select:focus-visible { outline: none; }
+  .start-selectwrap select { appearance: auto; -webkit-appearance: auto; padding-inline: var(--s-3); }
+  .start-select-flag, .start-select-chev { display: none; }
   .start-selectwrap:has(select:focus-visible) { outline: 2px solid Highlight; outline-offset: -1px; }
+  .start-dialect { background: Canvas; border-color: CanvasText; }
+  .start-level-input:checked + .start-level-card { outline: 2px solid Highlight; outline-offset: -2px; }
+  .start-level-check { background: Highlight; color: HighlightText; }
+  .start-level-input:focus-visible + .start-level-card { outline: 2px solid Highlight; outline-offset: 2px; }
+  .start-rail-seg { background: CanvasText; }
+  .start-rail-fill { background: Highlight; }
+  .start-wordcard { border-color: ButtonText; box-shadow: none; }
+  .start-firstword strong { background: Highlight; color: HighlightText; }
   .start-wordcard-word .mark { forced-color-adjust: none; }
 }
