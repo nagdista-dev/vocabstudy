@@ -2269,6 +2269,13 @@
       VS.ui.lastCombo = combo;
       const pos = Math.min(index, total);
       const pct = total ? Math.round((pos / total) * 100) : 0;
+      const chunk = total > 20 ? Math.ceil(total / 20) : 1;
+      const nseg = total > 0 ? Math.ceil(total / chunk) : 0;
+      const segs = Array.from({ length: nseg }, (_, k) => {
+        const start = k * chunk, end = Math.min(total, start + chunk);
+        const cls = end <= pos ? "is-done" : (pos >= start && pos < end) ? "is-now" : "";
+        return html`<i class="${cls}"></i>`;
+      });
       return html`
         <header class="activity-head">
           <div class="row">
@@ -2283,6 +2290,7 @@
           </div>
           <div class="progress" role="progressbar" aria-label="${title} progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${pos}">
             <i style="--value:${pct / 100}"></i>
+            <div class="activity-segments" aria-hidden="true">${segs}</div>
           </div>
         </header>`;
     },

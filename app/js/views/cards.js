@@ -138,9 +138,9 @@
       edge. Reading first — where you met it, or the example with its own
       label — then a separate "Related words" group where "Goes with" and
       "Similar" keep their own rows. The hairline keeps the two kinds apart. */
-  function extra(w) {
+  function extra(w, move) {
     const reading = [
-      VS.ui.context(w, "flash-met"),
+      VS.ui.context(w, move ? "flash-met pd-move-in-card" : "flash-met"),
       w.example && !w.context ? html`<figure class="flash-example">
         <figcaption>Example</figcaption>
         <div class="flash-example-line">
@@ -149,7 +149,7 @@
       </figure>` : "",
     ].filter((x) => String(x).trim());
     const related = [
-      VS.ui.goes(w, "flash-related"),
+      VS.ui.goes(w, move ? "flash-related pd-move-in-card" : "flash-related"),
       VS.ui.similar(w, "flash-related"),
     ].filter((x) => String(x).trim());
     if (!reading.length && !related.length) return "";
@@ -204,7 +204,7 @@
               </div>
             </div>
             ${w.definition ? html`<p class="flash-def">${VS.ui.defTap(w, { tab: false })}</p>` : ""}
-            ${extra(w)}
+            ${extra(w, true)}
           </div>
           ${w.example
             ? foot("translate", "Tap a dotted word to translate or keep it")
@@ -369,10 +369,13 @@
     render(p) {
       if (s.phase === "meet") {
         const w = s.met[s.metIndex];
+        const e = VS.store.word(w.id) || {};
+        const facts = [e.due ? `Comes back ${VS.ui.whenText(e.due)}` : "",
+                       (e.right || e.wrong) ? `${e.right} right · ${e.wrong} wrong` : ""].filter(Boolean).join(" · ");
         return html`
-          <div class="activity">
+          <div class="activity pd-desk">
             ${VS.ui.activityHead({ back: s.scope.back, title: "Meet the words", sub: "Step 1 of 2 · read, listen, say it", index: s.metIndex, total: s.met.length })}
-            <div class="activity-stage stage-center">${teachCard(w)}</div>
+            <div class="activity-stage stage-center"><div class="pd-layout"><div class="pd-main">${teachCard(w)}</div><aside class="pd-side"><div class="pd-side-inner">${w.context ? html`<div class="pd-side-sec">${VS.ui.context(w, "pd-rail-met")}</div>` : ""}${w.goes && w.goes.length ? html`<div class="pd-side-sec"><p class="pd-side-title">Goes with</p><p class="pd-rail-goes">${w.goes.join(" · ")}</p></div>` : ""}<div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}${facts ? html`<p class="pd-side-facts">${facts}</p>` : ""}</div></div></aside></div></div>
             <div class="action-bar meet-bar">
               <button class="btn btn-lg btn-quiet" type="button" data-action="meet-knew">I already know it</button>
               <button class="btn btn-lg btn-primary" type="button" data-action="meet-next" id="meetNext">
@@ -392,13 +395,16 @@
       }
       if (s.index >= s.queue.length) return html`<div class="activity">${finish()}</div>`;
       const w = s.queue[s.index];
+      const e = VS.store.word(w.id) || {};
+      const facts = [e.due ? `Comes back ${VS.ui.whenText(e.due)}` : "",
+                     (e.right || e.wrong) ? `${e.right} right · ${e.wrong} wrong` : ""].filter(Boolean).join(" · ");
       return html`
-        <div class="activity">
+        <div class="activity pd-desk">
           ${VS.ui.activityHead({ back: s.scope.back, title: s.met.length ? "Check yourself" : "Learn",
             sub: s.met.length ? "Step 2 of 2 · do you remember it?" : s.scope.title,
             index: s.index, total: s.base, again: Math.max(0, s.queue.length - Math.max(s.index, s.base)), undo: !!s.undo })}
           <div class="activity-stage stage-center">
-            ${card(w)}
+            <div class="pd-layout"><div class="pd-main">${card(w)}</div><aside class="pd-side"><div class="pd-side-inner"><div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}${facts ? html`<p class="pd-side-facts">${facts}</p>` : ""}</div><div class="pd-side-sec"><p class="pd-side-title">This round</p><div class="pd-rows"><div class="pd-row"><span>I know it</span><b>${s.known.size}</b></div><div class="pd-row"><span>Still learning</span><b>${s.learning.size}</b></div></div></div></div></aside></div>
           </div>
           <!-- One clear step at a time: "Show" until the card is turned, then the two answers
                (faded, disabled answers read as broken). -->

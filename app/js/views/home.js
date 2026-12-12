@@ -110,15 +110,30 @@
               aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${Math.min(done, target)}">
           <span class="home-goal-num"><b>${Math.min(done, target)} / ${target}</b><small>today</small></span>
         </span>
+        <small class="home-goal-cap">Answers + new words met today</small>
       </div>`;
     const bar = html`
       <div class="home-goal-bar ${reached ? "is-done" : ""}">
-        <span class="home-goal-bar-label">Daily goal</span>
+        <span class="home-goal-bar-label">Daily goal</span><span class="home-goal-bar-sub">answers + new words today</span>
         <b>${Math.min(done, target)} / ${target}</b>
         <span class="home-goal-track" role="progressbar" aria-label="Daily goal: ${Math.min(done, target)} of ${target}" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${Math.min(done, target)}"><i style="--fill:${pct / 100}"></i></span>
       </div>`;
     homeGoalJustDone = false;   // consumed by the render above
     return { target, done, pct, markup, bar };
+  }
+
+  /* The hero's picture: one composed tile beside the goal ring — an open
+     book over the six spaced days (1·3·7·14·30·60, the splash's motif,
+     dots growing as the gaps widen), the icon changing with the step:
+     book for recall/learn, the mode's own icon for today's practice, a
+     trophy when the day is done. Decorative: the headline says the step. */
+  function heroArt(p) {
+    const name = !p.next ? (p.t.started || p.newLeft ? "trophy" : "book-open")
+      : (p.next.key === "recall" || p.next.key === "learn") ? "book-open" : p.next.icon;
+    return html`
+      <div class="home-hero-art" aria-hidden="true">
+        <span class="home-art-tile">${icon(name, "home-art-ico")}<span class="home-art-mark"></span><span class="home-art-ruler">${[0, 1, 2, 3, 4, 5].map((i) => html`<i style="--d:${i}"></i>`)}</span></span>
+      </div>`;
   }
 
   /* A reason to come back tomorrow: the forecast, and one tap to put the
@@ -318,6 +333,7 @@
       <section class="home-card home-recent" aria-labelledby="recentTitle">
         <header class="home-card-head"><h2 id="recentTitle">Recently added</h2></header>
         <div class="home-recent-empty">
+          <span class="home-recent-ico" aria-hidden="true">${icon("book-open")}</span>
           <p>No words yet. Add the first one above, or open your library to start with five.</p>
           <a class="btn" href="#/library">Open library</a>
         </div>
@@ -369,7 +385,7 @@
         </ol>
         ${week.answers === 0
           ? html`<p class="home-card-note">Study today and your week fills in.</p>`
-          : html`<p class="home-card-note"><b>${week.answers}</b> answers · <b>${week.studied}</b> ${week.studied === 1 ? "day" : "days"} studied</p>`}
+          : html`<p class="home-card-note home-week-note">${icon("chart", "icon-sm")}<span><b>${week.answers}</b> answers · <b>${week.studied}</b> ${week.studied === 1 ? "day" : "days"} studied</span></p>`}
       </section>`;
   }
 
@@ -388,11 +404,11 @@
           <i class="is-new" style="--w:${pct(s.new)}%"></i>
         </div>
         <dl class="home-mastery-keys">
-          <div><dt>Mastered</dt><dd>${s.mastered}</dd></div>
-          <div><dt>Learning</dt><dd>${s.learning}</dd></div>
-          <div><dt>New</dt><dd>${s.new}</dd></div>
+          <div><span class="home-stat-ico is-mastered" aria-hidden="true">${icon("graduation-cap", "icon-sm")}</span><dt>Mastered</dt><dd>${s.mastered}</dd></div>
+          <div><span class="home-stat-ico is-learning" aria-hidden="true">${icon("book-open", "icon-sm")}</span><dt>Learning</dt><dd>${s.learning}</dd></div>
+          <div><span class="home-stat-ico is-new" aria-hidden="true">${icon("star", "icon-sm")}</span><dt>New</dt><dd>${s.new}</dd></div>
         </dl>
-        <div class="home-accuracy"><span>Accuracy</span><b>${answered ? VS.accuracyText(right, answered) : "—"}</b></div>
+        <div class="home-accuracy"><span class="home-accuracy-label">${icon("target", "icon-sm")} Accuracy</span><b>${answered ? VS.accuracyText(right, answered) : "—"}</b></div>
       </section>`;
   }
 
@@ -513,7 +529,7 @@
                   </div>
                   ${g.bar}
                 </div>
-                ${g.markup}
+                <div class="home-hero-side">${heroArt(p)}${g.markup}</div>
               </section>
               ${shortcuts(p)}
               <div class="home-capture">${addBox()}</div>

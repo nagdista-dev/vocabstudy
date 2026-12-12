@@ -168,10 +168,14 @@
       const w = s.words[s.index];
       const answer = VS.spellingOf(w);
       const ok = s.checked && VS.normalise(s.typed) === VS.normalise(answer);
+      const e = VS.store.word(w.id) || {};
+      const facts = [e.due ? `Comes back ${VS.ui.whenText(e.due)}` : "",
+                     (e.right || e.wrong) ? `${e.right} right · ${e.wrong} wrong` : ""].filter(Boolean).join(" · ");
       return html`
-        <div class="activity">
+        <div class="activity pd-desk">
           ${VS.ui.activityHead({ back: s.scope.back, title: "Spell", sub: s.scope.title, index: s.index, total: s.words.length, combo: s.combo })}
           <div class="activity-stage stage-center">
+          <div class="pd-layout"><div class="pd-main">
           <section class="spell study-surface ${!s.checked && !s.hints && !s.typed ? "spell-fresh" : ""}" ${s.checked ? "" : "data-no-lookup"}>
             <div class="spell-listen">
               <button class="speak-btn speak-xl" type="button" data-action="speak" data-say="${answer}" aria-label="Play the word">${icon("volume", "icon-lg")}</button>
@@ -210,6 +214,7 @@
                   </form>`}`
               : ""}
           </section>
+          </div><aside class="pd-side"><div class="pd-side-inner"><div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}${facts ? html`<p class="pd-side-facts">${facts}</p>` : ""}</div><div class="pd-side-sec"><p class="pd-side-title">This round</p><div class="pd-rows"><div class="pd-row"><span>Right</span><b>${s.right}</b></div><div class="pd-row"><span>To review</span><b>${s.wrong.length}</b></div></div></div></div></aside></div>
           </div>
           <div class="action-bar">
             ${s.checked

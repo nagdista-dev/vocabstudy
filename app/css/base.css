@@ -78,7 +78,7 @@ html, * { scrollbar-width: none; }
 
 /* Mode-aware scroll padding (≤1023px overlaps the bars):
    browse keeps the tab bar's clearance at the foot; an activity raises the
-   top to its sticky head (~88px incl. margins) and the bottom to the phone
+   top to its sticky head (~96px incl. margins) and the bottom to the phone
    answer-bar reserve (96px, 150px when the bar stacks ≤374px — the same
    reserves components.css gives .activity). */
 @media (max-width: 1023px) {
@@ -86,7 +86,7 @@ html, * { scrollbar-width: none; }
     scroll-padding-bottom: calc(var(--tab-clear) + env(safe-area-inset-bottom));
   }
   html:has(body[data-mode="activity"]) {
-    scroll-padding-top: calc(88px + env(safe-area-inset-top));
+    scroll-padding-top: calc(96px + env(safe-area-inset-top));
     scroll-padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
 }

@@ -253,14 +253,13 @@
     const fresh = (!s.revealed && !s.hints) || enterDir ? `recall-fresh${enterDir ? " " + enterDir : ""}` : "";
     const markup = html`
       <article class="recall study-surface ${fresh}" ${s.revealed ? "" : "data-no-lookup"}>
-        <div class="row recall-badges">${VS.ui.levelBadge(w)}<span class="badge">${w.type}</span>
+        <div class="row recall-badges">${VS.ui.levelBadge(w)}<span class="recall-meta">${w.type} · ${letterCount(w)}</span>
           ${w.tags.length ? html`<span class="hint recall-from">#${w.tags.join(" #")}</span>` : ""}</div>
         ${gap
-          ? html`<p class="q-label">${cue.own ? html`${icon(cue.own === "Your sentence" ? "pen" : "bulb", "icon-sm")} ${cue.own} — which word fits?` : "Which word fits the sentence?"}
-                   <span class="recall-len">${letterCount(w)}</span></p>
+          ? html`<p class="q-label">${cue.own ? html`${icon(cue.own === "Your sentence" ? "pen" : "bulb", "icon-sm")} ${cue.own} — which word fits?` : "Which word fits the sentence?"}</p>
                  <p class="recall-gap">${gapText(w)}</p>
                  ${w.definition ? html`<p class="recall-clue"><span>Meaning</span>${w.definition}</p>` : ""}`
-          : html`<p class="q-label">Which English word means… <span class="recall-len">${letterCount(w)}</span></p>
+          : html`<p class="q-label">Which English word means…</p>
                  <p class="recall-def recall-def-q">${cue.text || w.definition || w.sense}</p>`}
         ${w.sense ? html`<p class="hint">Sense: ${w.sense}</p>` : ""}
         ${hintMarkup(w)}
@@ -285,7 +284,7 @@
             <form class="recall-form" data-form="reveal" autocomplete="off">
               <label class="field">
                 <span class="sr-only">Type the English word (optional)</span>
-                <input dir="auto" id="recallInput" type="text" value="${s.draft || ""}" placeholder="Type the word… (optional)" spellcheck="false" autocapitalize="off" autocorrect="off"/>
+                <input dir="auto" id="recallInput" type="text" value="${s.draft || ""}" placeholder="Type the word, or just show it" spellcheck="false" autocapitalize="off" autocorrect="off"/>
               </label>
             </form>`}
       </article>`;
@@ -458,11 +457,18 @@
       }
       if (s.index >= s.queue.length) return html`<div class="activity">${finish()}</div>`;
       const w = s.queue[s.index];
+      const e = VS.store.word(w.id) || {};
+      const cue = s.cues[s.index];
+      const rungNow = s.revealed ? 2 : (s.hints ? 1 : 0);
+      const rungs = [cue.style === "gap" ? "The sentence" : "The meaning", "The first letters", "The answer"];
+      const facts = [e.due ? `Comes back ${VS.ui.whenText(e.due)}` : "",
+                     (e.right || e.wrong) ? `${e.right} right · ${e.wrong} wrong` : ""].filter(Boolean).join(" · ");
       return html`
-        <div class="activity">
+        <div class="activity pd-desk">
           ${VS.ui.activityHead({ back: s.scope.back, title: s.scope.kind === "quick" ? "5-minute review" : "Recall", sub: s.scope.kind === "quick" ? `Your ${VS.plural(s.base, "most important word")}, in five minutes` : s.scope.title, index: s.index, total: s.base, again: Math.max(0, s.queue.length - Math.max(s.index, s.base)), combo: s.combo, undo: !!s.undo })}
           <div class="activity-stage stage-center">
-            ${prompt(w)}
+            <p class="sr-only" aria-live="polite" aria-atomic="true" id="recallLive"></p>
+            <div class="pd-layout"><div class="pd-main">${prompt(w)}</div><aside class="pd-side"><div class="pd-side-inner"><div class="pd-side-sec" aria-hidden="true"><p class="pd-side-title">Clue</p><div class="pd-ladder">${rungs.map((label, i) => html`<div class="pd-ladder-row${i < rungNow ? ' is-done' : i === rungNow ? ' is-now' : ''}"><i></i><span>${i + 1} · ${label}</span></div>`)}</div></div><div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}${facts ? html`<p class="pd-side-facts">${facts}</p>` : ""}</div></div></aside></div>
           </div>
           <div class="action-bar">
             ${s.revealed
@@ -486,6 +492,15 @@
       if (form) form.addEventListener("submit", (e) => { e.preventDefault(); VS.views.recall.actions.reveal(); });
       if (s && s.revealed && s.queue[s.index]) {
         VS.speech.auto(s.queue[s.index].word);
+        const el = VS.$("#recallLive");
+        if (el) {
+          const word = s.queue[s.index].word;
+          const msg = (s.verdict === "right" || s.verdict === "form") ? `You typed it right. ${word}.`
+            : (s.verdict === "almost" || s.verdict === "wrong") ? `Not quite. The word is ${word}.`
+            : `The word is ${word}.`;
+          el.textContent = "";
+          requestAnimationFrame(() => { el.textContent = msg; });
+        }
         const pick = VS.$("#suggestedGrade");
         if (pick && matchMedia("(hover: hover)").matches) pick.focus({ preventScroll: true });
       }

@@ -73,10 +73,10 @@ Everything serves long, focused sessions:
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
 | `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards and Articles — defined once in tokens.css (the word page sheet is `--surface`, see The word page) |
 | `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
-| `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding |
+| `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; stage track priority inside the desk clamp; slab may exceed it at ≥1360px viewport where stage fills desk |
 | `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / Articles / reset + first-run tablet page |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
-| `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout) |
+| `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout); the practice desk rail (all five practice views; floor `--rail-w` 240px via clamp) |
 | `--word-page-max` / `--word-label-w` / `--word-aside-w` / `--word-pad` / `--word-ar-w` | `760px` / `136px` / `200px` / `40px` (20px ≤599px) / `176px` | the word page sheet's measure and side padding, its row label column, the ≥1200px "On this page" aside, and the hero's Arabic column |
 | `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
 | `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
@@ -304,8 +304,17 @@ a complete sentence ("You have **9 words** to recall." — breaks authored
 between phrase segments, never an orphan word), one blue CTA, the shortcut
 icons, and the yellow highlighter under the phrase itself. The daily goal
 counts answers plus new words met today; it is a ring beside the copy from
-600px and a quiet bar on a phone (the unit lives in the track's aria-label:
-"answers and new words met today"). The week, mastery and backup cards share
+600px and a quiet bar on a phone. The unit is said where it is seen — a
+caption under the ring, words beside the bar — as well as in the track's
+aria-label ("answers and new words met today"). Beside the ring from 600px
+sits the stage's picture tile: a ruled slip in `--mark-soft` carrying the
+step's icon over the logo's yellow dash, with the six spaced days as
+growing dots beneath (1·3·7·14·30·60 — the splash motif, no numbers).
+Open book for recall and learn, the mode's own icon for today's practice,
+a trophy when the day is done; hidden on a phone and in the stacked
+dashboard, where the goal bar alone carries the day. Mastery lists its
+three states as icon rows — graduation cap, open book, star — the cap on
+the highlighter soft, the others on the neutral ground. The week, mastery and backup cards share
 a right rail from 1200px; below that the same cards stack after the
 shortcuts. The card itself is never
 recoloured by the chosen accent; the highlighter and logo blue are the
@@ -343,8 +352,8 @@ one action.
   as a floating panel above it, right-aligned inside the content frame, with
   a light blur on the page behind. Every other screen lives in the Menu.
 - **Home** (#/) is the dashboard: a white recall stage (eyebrow, the one next
-  sentence with the yellow mark, one blue action, the daily goal as a ring
-  from 600px and a quiet bar on a phone), the wallet capture strip on paper under the stage, three shortcut tiles, "Recently added", then the utility
+  sentence with the yellow mark, one blue action, the picture tile and the
+  daily goal as a ring with its caption from 600px and a quiet bar on a phone), the wallet capture strip on paper under the stage, three shortcut tiles, "Recently added", then the utility
   group. The week card (one 40px baseline grammar for all seven days:
   logo-blue bars, today's gold with its ring, future days a dashed baseline
   with a faint tick), mastery and the backup nudge share the right rail from
@@ -360,9 +369,14 @@ one action.
   turns each row into a card. Old `#/words` links and `#/?…` filter links
   land here with their query intact.
 - Activities ≤1023px hide the app bar and show their own header: exit, title,
-  scope, count, 4px progress. Print stays a browse screen and keeps the tab bar.
+  scope, count, 4px progress. At ≤1023px the 4px progress becomes a segmented
+  strip (one segment per item, binned to ≤20; current segment taller in
+  `--brand-fill`) inside the same `role=progressbar` — aria values + live count
+  unchanged; from 1024px the continuous bar returns; numbered steppers not used.
+  Print stays a browse screen and keeps the tab bar.
 - Phones (≤ 599px): answer buttons sit in a fixed opaque bar under the thumb;
-  options stack. Print swaps that bar for Download PDF + an icon-only Print,
+  options stack. The fixed answer bar is retained; text actions never collapse
+  to icon-only. Print swaps that bar for Download PDF + an icon-only Print,
   fixed above the tab bar.
 - Add is two columns from 1024px: form left, a Latest words column right
   (`--add-shelf-w`, 380px; 320px once the labelled rail takes its 240px).
@@ -433,6 +447,17 @@ exception says so in its own comment where it happens.
 - One task per screen: activity header (exit, title, scope, count, 4px
   progress), one card, one answer bar. Bars hide at ≤1023px while work is
   live and return on empty/results states, so no screen is a dead end.
+- Recall (incl. 5-minute review), Quiz, Spell, Cards (Meet/Check) and Match
+  share the practice desk from 1200px: `.activity.pd-desk` caps at
+  `--content-max`; head, answer bar and the stage+rail slab share one outer
+  edge; stage track is `1fr`, rail `clamp(240–300px)` (`--rail-w` floor,
+  `--practice-rail-w`); below 1200px the incumbent card contract stands
+  (660px head/card/bar, Match 860px) and the rail is absent with nothing
+  task-critical lost. At ≥1200px Meet's context and goes-with move from the
+  card to the rail (in-card copies hidden at desk, never both, never
+  neither); Match's pair count and misses move from board header to rail.
+  Gap sentence steps to `--text-2xl` from 600px; revealed word stays
+  `--text-word`.
 - Every study face (front, back, Meet) shares the cream `--paper-card` and
   one edge, composed like a notebook page. The surface is one shared class,
   `.study-surface` (`paper-card`, `--line-strong`, `--r-lg`, `--shadow-1`,
@@ -443,7 +468,10 @@ exception says so in its own comment where it happens.
   660px cap through `--activity-wide` (860px) on its wrapper. No notes, traps or tips sit on the
   card face itself — teaching lives in the feedback after the answer. Foot
   copy is never under 13px, and the fixed phone answer bar never covers the
-  card's foot.
+  card's foot. From 1200px inside the desk slab the study face is flat — no
+  border, radius or shadow of its own; the slab declares elevation once
+  (`--line` + `--shadow-1`). This includes the desk rail: no trap is shown
+  pre-answer at any width; Spell's traps stay in post-answer card feedback.
 - **Use it** is a page in the same 660 column (top-flow in every state,
   never centred mid-screen; shadowless — hairline and `--r-lg` corners
   only), so header, card and bar share one edge: a meta run (level ·

@@ -398,9 +398,10 @@
       const total = s.en.length;
       const boardFresh = !!s.boardFresh;
       const markup = html`
-        <div class="activity activity-wide">
+        <div class="activity activity-wide pd-desk">
           ${VS.ui.activityHead({ back: s.scope.back, title: "Match", sub: s.scope.title, index: s.board, total: s.boards.length })}
           <div class="activity-stage">
+            <div class="pd-layout"><div class="pd-main">
             <section class="match-board study-surface${boardFresh ? " board-fresh" : ""}" aria-label="Matching board" data-no-lookup>
               <p class="sr-only" aria-live="polite" aria-atomic="true" id="matchLive"></p>
               <div class="match-bar">
@@ -419,6 +420,7 @@
                 <div class="match-col" role="group" aria-label="Definitions">${s.meaning.map((w) => tile(w, "meaning"))}</div>
               </div>
             </section>
+            </div><aside class="pd-side"><div class="pd-side-inner"><div class="pd-side-sec"><p class="pd-side-title">Pairs</p><p class="pd-side-big"><b>${s.matched.size}</b> <span>of ${s.en.length}</span></p></div><div class="pd-side-sec"><p class="pd-side-title">This round</p><div class="pd-rows"><div class="pd-row"><span>Wrong taps</span><b>${s.misses}</b></div><div class="pd-row"><span>To review</span><b>${s.missed.size}</b></div></div></div><p class="pd-note"><b>Mixed up two?</b>When a pair is wrong, the line above the board shows how the two words differ, so the next try is easier.</p></div></aside></div>
           </div>
         </div>`;
       s.boardFresh = false;   // consumed once, after building the markup

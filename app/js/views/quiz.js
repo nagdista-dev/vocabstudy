@@ -370,17 +370,17 @@
       }
       if (s.index >= s.questions.length) return html`<div class="activity">${finish()}</div>`;
       const q = s.questions[s.index];
+      const e = VS.store.word(q.w.id) || {};
       return html`
-        <div class="activity">
+        <div class="activity pd-desk">
           ${VS.ui.activityHead({ back: s.scope.back, title: "Quiz", sub: s.scope.title, index: s.index, total: s.questions.length, combo: s.combo })}
           <div class="activity-stage ${s.picked ? "" : "q-fresh"}">
             <p class="sr-only" aria-live="polite" aria-atomic="true" id="quizLive"></p>
-            <section class="question study-surface" ${s.picked ? "" : "data-no-lookup"}>
+            <div class="pd-layout"><div class="pd-main"><section class="question study-surface" ${s.picked ? "" : "data-no-lookup"}>
               ${promptMarkup(q)}
               <div class="options ${s.picked ? "is-resolved" : ""}" role="group" aria-label="Answers" ${s.picked ? "" : html`aria-describedby="quizKeys"`}>${q.options.map((o, i) => optionMarkup(q, o, i))}</div>
               ${s.picked ? "" : html`<p class="sr-only" id="quizKeys">Press 1 to 4 to answer, or Tab and Enter. After you answer, press Enter for the next question.</p>`}
-            </section>
-            ${s.picked ? feedback(q) : ""}
+            </section>${s.picked ? feedback(q) : ""}</div><aside class="pd-side"><div class="pd-side-inner"><div class="pd-side-sec"><p class="pd-side-title">Where this word stands</p>${VS.ui.ruler(e.box || 0)}</div><div class="pd-side-sec"><p class="pd-side-title">This round</p><div class="pd-rows"><div class="pd-row"><span>Right</span><b>${s.right}</b></div><div class="pd-row"><span>To review</span><b>${s.wrong.length}</b></div></div></div></div></aside></div>
           </div>
           ${s.picked ? html`<div class="action-bar"><button class="btn btn-lg btn-primary" type="button" data-action="next" id="nextBtn">
             ${s.index + 1 < s.questions.length ? "Next question" : "See results"} <kbd>Enter</kbd></button></div>` : ""}
