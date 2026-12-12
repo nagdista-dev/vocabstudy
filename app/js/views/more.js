@@ -10,7 +10,7 @@
 
   const GROUPS = [
     ["Explore", ["articles", "votube"]],
-    ["You", ["progress", "share", "backup", "settings"]],
+    ["You", ["progress", "paths", "share", "backup", "settings"]],
     ["VOLISH", ["community", "about"]],
   ];
 

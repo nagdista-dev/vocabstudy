@@ -473,6 +473,18 @@
 .home-accuracy-label .icon { color: var(--ink-3); }
 .home-accuracy .rail-later { font-size: var(--text-2xs); font-weight: 500; }
 
+/* Today's roadmap: the active Path in one quiet card — where you
+   stand (day count, progress, streak, finish), never a second plan. */
+.home-roadmap-title {
+  margin: 0; color: var(--ink-2);
+  font-size: var(--text-sm); font-weight: 600; line-height: 1.4;
+}
+.home-roadmap-day {
+  margin: calc(-1 * var(--s-1)) 0 0; color: var(--ink);
+  font-size: var(--text-2xs); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.home-roadmap-bar { margin-top: var(--s-1); }
+
 /* Backup: one line, one key, one dismiss. */
 .home-backup {
   display: grid; grid-template-columns: minmax(0, 1fr) auto auto;
@@ -538,7 +550,8 @@
   .home-recent { grid-column: 1 / -1; grid-row: 4; }
   .home-week { grid-column: 1; grid-row: 5; }
   .home-mastery { grid-column: 2; grid-row: 5; }
-  .home-backup { grid-column: 1 / -1; grid-row: 6; }
+  .home-roadmap { grid-column: 1 / -1; grid-row: 6; }
+  .home-backup { grid-column: 1 / -1; grid-row: 7; }
   .home-card { align-self: stretch; }
   /* Side by side the two cards stretch to one height; pin accuracy to
      the mastery card's bottom edge so the pair shares a baseline. */
@@ -568,14 +581,15 @@
   @container (max-width: 680px) {
     .home-grid { grid-template-columns: minmax(0, 1fr); }
     .home-hero, .home-shortcuts, .home-week, .home-mastery,
-    .home-capture, .home-recent, .home-backup { grid-column: 1 / -1; }
+    .home-capture, .home-recent, .home-roadmap, .home-backup { grid-column: 1 / -1; }
     .home-hero { grid-row: 1; }
     .home-shortcuts { grid-row: 2; }
     .home-capture { grid-row: 3; }
     .home-recent { grid-row: 4; }
     .home-week { grid-row: 5; }
     .home-mastery { grid-row: 6; }
-    .home-backup { grid-row: 7; }
+    .home-roadmap { grid-row: 7; }
+    .home-backup { grid-row: 8; }
     .home-hero-side { gap: var(--s-3); }
   }
   @container (max-width: 420px) {

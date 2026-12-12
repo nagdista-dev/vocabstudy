@@ -41,6 +41,7 @@ STYLES = [
     "app/css/desktop.css",           # the wordmark + desktop bar line
     "app/css/views/home.css",
     "app/css/views/practice.css",   # the Practice page (#/practice)
+    "app/css/views/paths.css",      # Paths + one roadmap + Today (#/paths, #/today)
     "app/css/views/start.css",   # the first run: country, level, first-word preview
     "app/css/views/library.css",
     "app/css/views/articles.css",  # Articles and the reader
@@ -91,6 +92,7 @@ SCRIPTS = [
     "app/js/core/votube.js",        # Votube: the votubeOnline gate and public feed fetching
     "app/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "app/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
+    "app/js/core/paths.js",         # guided roadmaps: catalog + pure progress math (VS.paths)
     "app/js/core/nav.js",             # the one nav list: sidebar, phone tabs and More read it
     "app/js/core/ai-prompt.js",        # AI prompt builders + answer parsers (split from views/shared.js)
     "app/js/views/shared.js",
@@ -98,6 +100,8 @@ SCRIPTS = [
     "app/js/views/selection-pop.js",  # selection → word pop trigger + tiers (D-019)
     "app/js/views/home.js",
     "app/js/views/practice.js",     # the Practice page (#/practice)
+    "app/js/views/paths.js",        # Paths browse + one roadmap (#/paths, #/paths/<id>)
+    "app/js/views/today.js",        # Today: one day of the active roadmap (#/today)
     "app/js/views/start.js",        # first run: country + level → five starter cards
     "app/js/views/cards.js",
     "app/js/views/recall.js",

@@ -35,6 +35,7 @@
     { id: "recall", label: "Recall", icon: "review", route: "#/recall", count: "due", group: "Study", mobile: "none" },
     { id: "learn", label: "Learn new words", icon: "cards-new", route: "#/new/cards", count: "learnReady", group: "Study", mobile: "none" },
     { id: "practice", label: "Practice", icon: "bolt", route: "#/practice", count: null, group: "Study", mobile: "tab" },
+    { id: "paths", label: "Paths", icon: "graduation-cap", route: "#/paths", count: null, group: "Study", moreGroup: "You", mobile: "more" },
     { id: "progress", label: "Progress", icon: "chart", route: "#/progress", count: null, group: "Study", moreGroup: "You", mobile: "more" },
     { id: "library", label: "Library", icon: "book", route: "#/library", count: "library", group: "Your words", mobile: "tab" },
     { id: "wallet", label: "Wallet", icon: "wallet", route: "#/wallet", count: "wallet", group: "Your words", mobile: "tab" },
@@ -105,6 +106,7 @@
         return c === "practice" ||
           (c === "recall" && p.scope === "quick") ||
           (["cards", "quiz", "spell", "match", "speak", "write"].includes(c) && !(c === "cards" && p.scope === "new"));
+      case "paths": return ["paths", "path", "today"].includes(c);
       case "progress": return c === "progress";
       case "library": return c === "library";
       case "wallet": return c === "wallet";

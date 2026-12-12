@@ -715,6 +715,55 @@ exception says so in its own comment where it happens.
   the capture bar's "Saving to" picker overrides the folder on screen until
   its folder is gone, then falls back silently.
 
+### Paths (`#/paths`, `#/paths/<id>`, `#/today`)
+
+- **Browse is a chooser, read-only.** Title, hint, filter chips (All,
+  the five level routes, Exams, Work), then — when the learner's
+  Settings level has a roadmap and the filter admits it — one featured
+  stage card, and the grid of the rest (the featured roadmap never
+  appears twice). Choosing happens on the detail page, where the plan
+  is already on screen; there is no level picker here, because the
+  level already lives in Settings. Cards carry the level badge (or a
+  plain badge for exams/work), the promise, its week count at 45
+  minutes, a neutral **Free** label and one "View roadmap" link. No
+  skill bar on browse cards: a bar with no legend is decoration, and
+  the split earns its place on the detail page instead.
+- **Colour contract.** Green is completion only — a done task, a done
+  day, a finished phase. **Free is neutral ink on `--note-soft`**, never
+  green (it is a property of the roadmap, not a reward). No yellow
+  anywhere: yellow stays memory, and a roadmap is the app talking. Blue
+  is never a tint: solid `--brand-fill`/`--logo-blue` only for the one
+  primary action, the selected minutes chip, the current phase node
+  and today's week cell; everything else is `--surface`/`--surface-2`/
+  `--note-soft` neutrals. The featured card is the pinned stage
+  (`--hero-bg`, `--r-hero`, white button on blue) — the one stage spend
+  on the page.
+- **One primary per state.** Browse: the featured card's button (grid
+  links stay quiet text links). Detail: the plan card's single action —
+  "Go to today's roadmap", "Start this roadmap" or "Resume this
+  roadmap". Today: the current task's Start, and only once all four
+  tasks are done does "Finish today" take the primary (the finish
+  button is a plain disabled button before that, so two solid blues
+  never share the screen). Mark-done is always quiet.
+- **Detail layout.** On a phone the plan card sits full-width right
+  after the intro — the commitment and its numbers come before the
+  long content, and there is deliberately **no sticky bottom bar**:
+  a sticky call-to-action would spend a second accent over the whole
+  scroll and fight the phone's tab bar for the thumb zone. From
+  1024px the plan becomes the sticky right rail (300px) beside the
+  sections, the practice/Home two-column pattern. Phases show their
+  week ranges at the *selected* daily minutes, so turning the minutes
+  chip re-plans the whole page in one render.
+- **Today** opens with three stats (streak, day, week), then the week
+  strip and the tasks. The strip is one accessible list: a done day is
+  a green check, today is the solid blue circle, a rest day a neutral
+  `--note-soft` circle, and every cell speaks its state in sr-only
+  text. Tasks are explicit — the learner opens the resource, comes
+  back, and taps Mark done; nothing is inferred. Sunday replaces the
+  tasks with the check-in card. All counts, streaks and the projected
+  finish come from `core/paths.js`; the views draw, they never compute
+  a second time.
+
 ### App bar, tabs and More
 
 One primary nav per band — exactly one exposed "Main" landmark and one
@@ -734,7 +783,7 @@ anywhere (see the table). Hidden copies are
   carries `id`, `label`, `icon`, `route`, `count`, `group`, `moreGroup`,
   `external` and `mobile` (`tab` | `more` | `none`), and counts are read
   live from the store. The sidebar groups are Study (Recall, Learn new
-  words, Practice, Progress), Your words (Library, Wallet) and Explore
+  words, Practice, Paths, Progress), Your words (Library, Wallet) and Explore
   (Articles, Votube); a phone shows Home, Library, Practice, Wallet and
   More. There is no `#/explore` route — Explore is a group heading whose
   items link the Articles and Votube pages themselves. Add words is the
@@ -771,7 +820,7 @@ anywhere (see the table). Hidden copies are
 - `#/more` is a real route, phones only: at ≥600px it redirects to
   `#/`. Its `h1` is More, its primary action is Add words, and its
   groups — from each item's `moreGroup` — are Explore (Articles,
-  Votube), You (Progress, Share, Backup & move, Settings) and VOLISH
+  Votube), You (Progress, Paths, Share, Backup & move, Settings) and VOLISH
   (Community, About; external). Rows are at least 56px: icon tile,
   label, count where the item has one, and a chevron. Its footer is
   exactly "Your words stay on this device." Items marked

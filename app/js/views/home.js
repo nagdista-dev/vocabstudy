@@ -413,6 +413,37 @@
       </section>`;
   }
 
+  /* The active roadmap, quietly: core/paths.js owns the math and the
+     store layer owns the pathProgress singleton's persistence, so
+     Home only reads VS.store._state().pathProgress (the same guarded
+     internal surface the Paths views use) and draws the count. No
+     roadmap chosen, no card — Home never invents one. */
+  function roadmapCard() {
+    if (!VS.paths || !VS.store || typeof VS.store._state !== "function" ||
+        typeof VS.paths.byId !== "function" || typeof VS.paths.summary !== "function") return "";
+    let progress = null;
+    try { progress = VS.store._state().pathProgress; } catch (e) { return ""; }
+    if (!progress || !progress.roadmapId) return "";
+    const rm = VS.paths.byId(progress.roadmapId);
+    if (!rm) return "";
+    const s = VS.paths.summary(progress, VS.paths.todayKey());
+    const pct = s.totalDays > 0 ? Math.min(1, s.doneDays / s.totalDays) : 0;
+    const now = Math.min(s.doneDays, s.totalDays);
+    const vmax = s.totalDays > 0 ? s.totalDays : 1;
+    const finish = s.finishKey && typeof VS.paths.formatKey === "function"
+      ? VS.paths.formatKey(s.finishKey) : "";
+    return html`
+      <section class="home-card home-roadmap" aria-labelledby="roadmapTitle">
+        <header class="home-card-head"><h2 id="roadmapTitle">Today's roadmap</h2><a class="home-card-link" href="#/today">Open${icon("arrow-right", "icon-sm")}</a></header>
+        <p class="home-roadmap-title">${rm.badge} · ${rm.title}</p>
+        <p class="home-roadmap-day">Day ${s.dayNumber} of ${s.totalDays}</p>
+        <div class="home-roadmap-bar">
+          <div class="progress" role="progressbar" aria-label="Roadmap progress: ${now} of ${vmax} days done" aria-valuemin="0" aria-valuemax="${vmax}" aria-valuenow="${now}"><i style="--value:${pct}"></i></div>
+        </div>
+        <p class="home-card-note">${VS.plural(s.streak, "day")} streak${finish ? " · finish around " + finish : ""}</p>
+      </section>`;
+  }
+
   function backupCard() {
     const started = VS.store.totals().started;
     if (started < 20) return "";
@@ -513,6 +544,7 @@
             <aside class="home-rail" aria-label="Your week and your progress">
               ${weekCard()}
               ${masteryCard()}
+              ${roadmapCard()}
               ${backupCard()}
             </aside>
           </div>

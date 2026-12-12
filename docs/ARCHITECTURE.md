@@ -113,11 +113,14 @@ instead of defaulting over the database.
 | `core/votube.js` | `VS.votube` — the `votubeOnline` gate (`ask`/`on`/`off`) and public-feed fetching through the owned reader worker (`workers/votube/`, sole transport once `CONFIG.workerUrl` is set; public reader proxies + a Piped rescue remain the unconfigured fallback), classified by one proxy table so reader failures read apart from real YouTube 404s; a best-effort background fetch extracts the channel picture from the channel page (RSS carries none) for the avatar; channels and watched videos live in `core/store-votube.js`, beside `store-articles.js` as a split store file (the table does not list the split store files one by one) |
 | `app/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
 | `core/learner-profile.js` | `VS.myLevel()` / `VS.myDialect()` / `VS.levelProfile()` / `VS.levelPick()` — the learner's chosen level and Arabic dialect (the picker and level chip display English names only; the dialect still anchors AI prompts for the stored Arabic meaning) |
+| `core/paths.js` | `VS.paths` — the guided-roadmap catalog (7 roadmaps) and pure progress math: local date keys, study days from estimated hours, deterministic daily tasks, streaks, one rest day a week and the Sunday check-in; stores nothing (see Paths below) |
 | `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard; the word page (`VS.ui.wordCard`, `VS.views.word`) |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
 | `views/home.js` | `VS.views.home` — the dashboard (`#/`): today's plan stage, capture, shortcuts, recently added, week, mastery, backup |
 | `views/practice.js` | `VS.views.practice` — the Practice page (`#/practice`): next step, today's modes, Focus scopes; data from the local `practiceData()` in this file (moved out of the deleted `shell-menu.js`) |
+| `views/paths.js` | `VS.views.paths` (browse, `#/paths`) and `VS.views.path` (one roadmap, `#/paths/<id>`): level filter, featured roadmap for the learner's level, plan with daily minutes, phases, skill split and free resources; starting/switching/resuming writes the `pathProgress` singleton through the store |
+| `views/today.js` | `VS.views.today` — one generated day of the active roadmap (`#/today`): stats, week strip, four tasks (vocabulary launches `#/recall`), explicit finish, one rest day a week, Sunday check-in |
 | `views/more.js` | `VS.views.more` — the phone More page (`#/more`), rendered from `VS.NAV` |
 | `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
 | `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — choose country + level beside a live first-word preview, save five starter cards |
@@ -132,6 +135,9 @@ instead of defaulting over the database.
 | `#/start` | first run: choose a country, then a CEFR level, then save five starter cards | five bundled starters |
 | `#/` | Home dashboard: today's plan, capture, shortcuts, recently added, week and mastery | every word, newest first in Recently added |
 | `#/practice` | the Practice page: next step, today's modes, Focus scopes | live counts from the store (no words of its own) |
+| `#/paths` | Paths browse: level/exam/work filter chips, a featured roadmap for the learner's level, one card per roadmap | the static catalog in `core/paths.js` (read-only) |
+| `#/paths/<id>` | one roadmap: Your plan (daily minutes, weeks, projected finish), outcomes, how a day works, four phases, skill split, free resources; start / switch / resume | the `pathProgress` singleton (read here, written on start/resume) |
+| `#/today` | Today: streak/day/week stats, this week's strip, today's four tasks or the Sunday check-in; rest day and explicit finish | the active roadmap's generated day (vocabulary opens `#/recall`) |
 | `#/recall` | recall | words due today |
 | `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
 | `#/new/cards` | learn new words | the rest of today's *New words per day*, oldest added first |
@@ -211,7 +217,7 @@ More-page `moreGroup`, `external`, and `mobile`
 
 From 600px a fixed, labelled 240px sidebar replaces the bottom bar:
 logo, outline Add words (`#/add`), Home; Study (Recall, Learn new
-words, Practice, Progress); Your words (Library, Wallet); Explore
+words, Practice, Paths, Progress); Your words (Library, Wallet); Explore
 (Articles, Votube); pinned after a divider at the foot — Share
 (`#/share`), Backup & move (`#/backup`), Settings — then Community and
 About as small external links in a new tab. Explore is a group, not a
@@ -224,7 +230,7 @@ Activities hide the bar below 1024px; the sidebar stays.
 
 `#/more` is a real, phone-only route (at ≥600px it redirects to `#/`):
 `h1` More, primary Add words, groups Explore (Articles, Votube), You
-(Progress, Share, Backup & move, Settings) and VOLISH (Community,
+(Progress, Paths, Share, Backup & move, Settings) and VOLISH (Community,
 About; external); rows at least 56px (icon tile, label, count,
 chevron); footer exactly "Your words stay on this device." Items with
 `mobile: "none"` (Recall, Learn new words) appear in neither the bottom
@@ -276,6 +282,36 @@ standard `.page` frame (content-max + gutter) on the page's
 `--paper`, `--surface` cards, the shared `.view-enter` arrival — no
 dialog, no scrim; from 1200px Focus on is a sticky right rail beside
 the tiles, Home's two-column pattern.
+
+## Paths
+
+Guided roadmaps sit beside the word library; they do not replace it. The
+catalog is static data in `core/paths.js` (`VS.paths.ROADMAPS`, seven
+roadmaps: five CEFR level routes plus IELTS and Work English), each with
+estimated hours, four phases, a six-skill time split and free external
+resources. Hours are estimates — every week count and projected finish
+date is derived from them at the learner's chosen daily minutes (30, 45
+or 60), never stored as a promise.
+
+Progress is one singleton, `pathProgress`, in the store's `meta` records
+(`core/db.js` `META_KEYS`, `core/store.js` defaults/normalize): the
+active roadmap id, start key, daily minutes and a `days` map. It is
+written only through the store's `_state()`/`_save()` surface (the same
+one `core/celebrate.js` uses) and only by the Paths and Today views;
+`core/paths.js` itself stays pure and stores nothing.
+
+The rhythm is **six study days plus a Sunday check-in**, with **one rest
+day a week** (`weekRestLeft`): a rest day counts for the streak and sets
+no tasks. The streak rule lives in `core/paths.js` — consecutive complete
+days (four tasks done, a rest day, or a Sunday check-in), with today
+still incomplete allowed to look back to yesterday. A day's four tasks
+are generated deterministically from roadmap + phase + date + minutes
+(`generateDay`); the vocabulary task launches the real thing (`#/recall`,
+the words due today), the others open their named free resources, and a
+day is banked only by the learner's explicit "Finish today" tap.
+Switching roadmaps archives the old progress on the new singleton's
+plain `previous` field — nothing is lost, and the archived roadmap's
+page offers Resume, which swaps the two back.
 
 ## Home's plan
 

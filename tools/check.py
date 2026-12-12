@@ -541,6 +541,21 @@ def check_celebrate(errors: list[str]) -> None:
         errors.extend(fails or ["test_celebrate.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
 
 
+def check_paths(errors: list[str]) -> None:
+    """Guided roadmaps (catalog, date math, daily generation) as pinned."""
+    test = ROOT / "tools" / "tests" / "test_paths.js"
+    if not test.exists():
+        errors.append("tools/tests/test_paths.js is missing")
+        return
+    node = shutil.which("node")
+    if not node:
+        return
+    run = subprocess.run([node, str(test)], capture_output=True, text=True)
+    if run.returncode:
+        fails = [line.strip() for line in run.stdout.splitlines() if "FAIL" in line or "CRASHED" in line]
+        errors.extend(fails or ["test_paths.js crashed: " + ((run.stderr or run.stdout).strip().splitlines() or ["?"])[-1]])
+
+
 def check_notify(errors: list[str]) -> None:
     """Toast/notify behaviour (queue, freeze, seam, durations) as pinned."""
     test = ROOT / "tools" / "tests" / "test_notify.js"
@@ -986,6 +1001,7 @@ def main(argv: list[str]) -> int:
     check_store(errors)
     check_boot(errors)
     check_celebrate(errors)
+    check_paths(errors)
     check_notify(errors)
     check_styles(errors)
     check_custom_properties(errors)

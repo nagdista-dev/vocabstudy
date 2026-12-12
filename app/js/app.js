@@ -5,6 +5,9 @@
      #/                      home: today's plan, a word to save, and your recent words
      #/library               the library: every word, with search, filters and actions
      #/practice              today's plan: next step, today's modes, scopes to focus on
+     #/paths                 guided roadmaps: pick one, follow it a day at a time
+     #/paths/<id>            one roadmap: plan, phases, skills and free resources
+     #/today                 today's roadmap session (Sunday: the weekly check-in); #/today/quiz stays the activity scope
      #/recall                daily recall: the words due today
      #/quick                 the 5-minute review: the 10 words that matter most, for five minutes
      #/new/cards             learn the next new words from your library
@@ -76,6 +79,13 @@
     if (parts[0] === "settings") return { view: "settings", query };
     if (parts[0] === "progress" || parts[0] === "stats" || parts[0] === "week") return { view: "progress", query };
     if (parts[0] === "wallet") return { view: "wallet", query };
+    // Paths (#/paths, one roadmap at #/paths/<id>) and Today (#/today, the
+    // active roadmap's day). The bare-today guard keeps #/today/quiz on
+    // the SCOPES/MODES rule below.
+    if (parts[0] === "paths") {
+      return parts[1] ? { view: "path", id: parts[1], query } : { view: "paths", query };
+    }
+    if (parts[0] === "today" && !parts[1]) return { view: "today", query };
     // Confusing pairs: the list, a new comparison, or one saved pair.
     if (parts[0] === "pairs") {
       if (parts[1] === "new") return { view: "pairs", mode: "new", query };
@@ -163,7 +173,7 @@
      reads as "the page takes time to open". The plain fade carries a
      tab switch; drill-downs (to a word, back to a list) keep the
      crossfade, where continuity is what the learner tracks. */
-  const TAB_VIEWS = ["home", "library", "practice", "wallet", "progress", "more"];
+  const TAB_VIEWS = ["home", "library", "practice", "paths", "today", "wallet", "progress", "more"];
   let firstNavigation = true;   // cold load only: focus starts at the document top (DECIDE-01)
   /* Hash history for View Transition direction: returning to the previous
      entry is "backward", anything else is "forward". Only pushed to in
@@ -216,7 +226,7 @@
   function go() {
     const token = ++navToken;
     let params = parse(location.hash);
-    if (["home", "library", "practice", "settings", "word", "lookup", "more"].includes(params.view) && firstRun()) {
+    if (["home", "library", "practice", "settings", "word", "lookup", "more", "paths", "path", "today"].includes(params.view) && firstRun()) {
       // replace, not push: the empty Home is not a place to go back to.
       VS.replaceAddress("#/start");
       params = parse("#/start");
@@ -483,7 +493,8 @@
   // aria-current for them, so the learner is never on a page the bar
   // does not name.
   const MORE_ON = ["more", "articles", "article", "votube", "votubeChannels", "votubeChannel",
-    "votubeWatch", "progress", "share", "shared", "backup", "data", "transfer", "settings", "pairs", "import"];
+    "votubeWatch", "progress", "share", "shared", "backup", "data", "transfer", "settings", "pairs", "import",
+    "paths", "path", "today"];
 
   /* A count pill: the exact number, capped only where the rail always
      capped it (Library, Wallet). Yellow keeps one meaning — due-and-
