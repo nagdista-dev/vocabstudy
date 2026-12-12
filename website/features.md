@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-12
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
-**Author:** Nagdista (https://nagdista.com/)
+**Author:** Mahmoud Elnagdy (@nagdista) — https://nagdista.com/
 **Licence:** MIT
 
 ## What VOLISH is

@@ -1,8 +1,11 @@
 # Product
 
 ## What it is
-VOLISH is a free, open-source, local-first app for **Arabic speakers
-learning English vocabulary**. The learner tells it a word they want to
+VOLISH is a free, open-source, local-first learning workspace for
+**Arabic speakers learning English** — the name blends Vo- (vocabulary)
+with -lish (English), and in Arabic the brand is ڤوليش. Vocabulary is its
+core, with a reading room (Articles) and VoTube (your own YouTube channels)
+around it. The learner tells it a word they want to
 remember; the app fills in the rest, teaches it, and brings it back on spaced
 days (1, 3, 7, 14, 30, 60) until it stays.
 

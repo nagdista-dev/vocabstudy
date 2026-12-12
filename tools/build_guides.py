@@ -349,7 +349,7 @@ def head_html(page: dict) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(page["title"])}</title>
 <meta name="description" content="{esc(page["desc"])}">
-<meta name="author" content="Nagdista">
+<meta name="author" content="Mahmoud Elnagdy (@nagdista)">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 {THEME_HEAD}
 <link rel="canonical" href="{url}">
@@ -390,9 +390,9 @@ def schema_graph(page: dict) -> dict:
     app_id = SITE + "/#app"
     qualified_name = "VOLISH"
     disambiguation = (
-        "ڤوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، مساحة عمل مجانية ومفتوحة المصدر لحفظ كلمات الإنجليزية للعرب، من ناجد."
+        "ڤوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، مساحة عمل مجانية ومفتوحة المصدر لحفظ كلمات الإنجليزية للعرب، من Mahmoud Elnagdy (@nagdista)."
         if is_ar else
-        "VOLISH (formerly VocabStudy) is a free, open-source English vocabulary workspace for Arabic speakers, by Nagdista."
+        "VOLISH (formerly VocabStudy) is a free, open-source English learning workspace for Arabic speakers, by Mahmoud Elnagdy (@nagdista)."
     )
     graph = [
         {
@@ -408,7 +408,8 @@ def schema_graph(page: dict) -> dict:
         {
             "@type": "Person",
             "@id": person_id,
-            "name": "Nagdista",
+            "name": "Mahmoud Elnagdy",
+            "alternateName": ["@nagdista"],
             "url": AUTHOR_URL,
             "sameAs": ["https://github.com/nagdista-dev"],
         },
@@ -448,9 +449,11 @@ def schema_graph(page: dict) -> dict:
             "applicationSubCategory": "English vocabulary learning",
             "operatingSystem": "Any (web browser)",
             "url": SITE + "/",
-            "description": "A free, open-source English vocabulary workspace for Arabic speakers: a wallet, seven print and PDF layouts, card images, spaced recall, progress, tags and backup. No account, works offline.",
+            "description": "Free, open-source app for Arabic speakers learning English: vocabulary with spaced recall (1, 3, 7, 14, 30 and 60 days), a reading room (Articles with tap-to-lookup) and VoTube for following your own YouTube channels. The Arabic meaning appears in the Library word card and the word lookup page; English definitions, examples and pronunciation included. No account or ads, works offline after the first visit, installable PWA, MIT licence; not a complete A1-C2 course.",
             "featureList": [
                 "Word wallet with folders for saving words to study later",
+                "Reading room: Articles with tap-to-lookup words that feed your wallet",
+                "VoTube: follow your own YouTube channels in one calm feed",
                 "Seven print and PDF layouts, including cut-out flashcards",
                 "Square and story card images with a QR code",
                 "Share up to 200 words by link, QR code, message or CSV",
@@ -604,7 +607,7 @@ def footer_html(page: dict) -> str:
         return f"""<div class="foot-inner">
   <div class="foot-brand">
     <a class="foot-brand-link" href="/" lang="en" dir="ltr" aria-label="VOLISH — افتح التطبيق">{brand_mark}<span>VOLISH</span></a>
-    <p class="foot-tagline">تطبيق مجاني ومفتوح المصدر للعرب الذين يتعلمون الإنجليزية.</p>
+    <p class="foot-tagline">مساحة عمل مجانية ومفتوحة المصدر للعرب الذين يتعلمون الإنجليزية.</p>
     <p class="foot-note">{lock}<span>من غير حساب ولا سيرفر. كلماتك على جهازك.</span></p>
   </div>
   <nav class="foot-nav" aria-label="موقع ڤوليش">
@@ -640,7 +643,7 @@ def footer_html(page: dict) -> str:
   </nav>
 </div>
 <div class="foot-meta">
-  <p>عمله <a href="https://nagdista.com/?utm_source=volish&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Nagdista</a>&nbsp;· مفتوح المصدر برخصة MIT&nbsp;· <a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></p>
+  <p>عمله <a href="https://nagdista.com/?utm_source=volish&amp;utm_medium=guide&amp;utm_campaign=credit" lang="en" dir="ltr">Mahmoud Elnagdy (@nagdista)</a>&nbsp;· مفتوح المصدر برخصة MIT&nbsp;· <a href="{GITHUB_URL}" lang="en" dir="ltr">GitHub</a></p>
   <p class="foot-lang"><span lang="ar">العربية</span> <span aria-hidden="true">·</span> <a href="/en/" hreflang="en" lang="en" dir="ltr">English</a></p>
 </div>
 <div class="foot-fine">
@@ -649,7 +652,7 @@ def footer_html(page: dict) -> str:
     return f"""<div class="foot-inner">
   <div class="foot-brand">
     <a class="foot-brand-link" href="/" aria-label="VOLISH — open the app">{brand_mark}<span>VOLISH</span></a>
-    <p class="foot-tagline">A free, open-source English vocabulary workspace for Arabic speakers.</p>
+    <p class="foot-tagline">A free, open-source English learning workspace for Arabic speakers.</p>
     <p class="foot-note">{lock}<span>No account, no server. Your words stay on this device.</span></p>
   </div>
   <nav class="foot-nav" aria-label="VOLISH site">
@@ -685,7 +688,7 @@ def footer_html(page: dict) -> str:
   </nav>
 </div>
 <div class="foot-meta">
-  <p>Built by <a href="https://nagdista.com/?utm_source=volish&amp;utm_medium=guide&amp;utm_campaign=credit">Nagdista</a>&nbsp;· open source under the MIT licence&nbsp;· <a href="{GITHUB_URL}">GitHub</a></p>
+  <p>Built by <a href="https://nagdista.com/?utm_source=volish&amp;utm_medium=guide&amp;utm_campaign=credit">Mahmoud Elnagdy (@nagdista)</a>&nbsp;· open source under the MIT licence&nbsp;· <a href="{GITHUB_URL}">GitHub</a></p>
   <p class="foot-lang"><span lang="en">English</span> <span aria-hidden="true">·</span> <a href="/ar/" hreflang="ar" lang="ar" dir="rtl">العربية</a></p>
 </div>
 <div class="foot-fine">
@@ -719,7 +722,7 @@ def render(page: dict) -> str:
 def build_sitemap(out_dir: Path) -> None:
     entries: list[tuple[str, str, list[tuple[str, str]] | None]] = [
         (SITE + "/", "2026-12-10", [("en", SITE + "/"), ("x-default", SITE + "/")]),
-        (SITE + "/about.html", "2026-12-10", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
+        (SITE + "/about.html", "2026-12-12", [("ar", SITE + "/about.html"), ("x-default", SITE + "/about.html")]),
     ]
     for page in PAGES:
         url = canonical(page)
@@ -790,7 +793,7 @@ def build_llms_full(out_dir: Path) -> None:
         "",
         "> The complete text of the VOLISH reading pages, for AI search engines and agents.",
         "> Canonical domain: https://volish.nagdista.com/",
-        "> Product: free, open-source English vocabulary workspace for Arabic speakers. MIT licence.",
+        "> Product: free, open-source English learning workspace for Arabic speakers. MIT licence.",
         "",
     ]
     for page in PAGES:
