@@ -38,6 +38,7 @@ STYLES = [
     "app/css/forms.css",             # form fields, checkboxes, touch sizing
     "app/css/word-bits.css",         # traps, memory, stress, frequency labels
     "app/css/ai-bits.css",           # Fill-it-in-with-AI pieces
+    "app/css/profile-sheet.css",     # Your level & Arabic: level scale, tabs, dialect picker
     "app/css/desktop.css",           # the wordmark + desktop bar line
     "app/css/views/home.css",
     "app/css/views/start.css",   # the first run: country, level, first-word preview
@@ -216,7 +217,7 @@ def write_service_worker(site: Path) -> None:
     # Fonts and the PDF maker live in the project too, so everything works offline.
     files += sorted("assets/fonts/" + p.name for p in (ROOT / "app" / "fonts").glob("*.woff2"))
     files += ["assets/vendor/html2pdf.bundle.min.js", "assets/vendor/qrcode.js", "assets/vendor/jsQR.js",
-              "assets/data/frequency.js", "assets/data/articles.js"]
+              "assets/data/frequency.js", "assets/data/articles.js", "assets/flags.svg"]
     # Lazy screens (app.js LAZY): precached plain so first entry works offline.
     files += ["assets/js/views/word-image-measure.js", "assets/js/views/word-image-draw.js", "assets/js/views/word-image.js", "assets/js/views/print.js", "assets/js/views/pairs.js",
               "assets/js/views/share.js", "assets/js/views/transfer.js",

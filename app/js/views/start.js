@@ -26,48 +26,39 @@
   "use strict";
   const { html, icon } = VS;
 
-  const LEVELS = [
-    ["A1", "Beginner", "Everyday words: food, home, family."],
-    ["A2", "Elementary", "Simple sentences about things you know."],
-    ["B1", "Intermediate", "Work and travel. Say what you think."],
-    ["B2", "Upper-intermediate", "News and study. Harder ideas, in longer texts."],
-    ["C1", "Advanced", "Long, serious writing for work and study."],
-    ["C2", "Proficient", "English at its hardest."],
-  ];
+  /* Level codes and names come from the one source (VS.LEVELS in
+     core/learner-profile.js, shared with the profile sheet); only the
+     first-run tip under each card is local copy. */
+  const LEVEL_TIPS = {
+    A1: "Everyday words: food, home, family.",
+    A2: "Simple sentences about things you know.",
+    B1: "Work and travel. Say what you think.",
+    B2: "News and study. Harder ideas, in longer texts.",
+    C1: "Long, serious writing for work and study.",
+    C2: "English at its hardest.",
+  };
+  const LEVELS = (VS.LEVELS || []).map((l) => [l.code, l.name, LEVEL_TIPS[l.code] || l.desc]);
 
   /* The country list is built from VS.DIALECTS — the one source for the
      Arabic the app writes in. These are the two extra pieces each entry
      needs: an ISO stamp and an English name for the country and the
      dialect. Egypt is first because it is the default. */
-  const COUNTRY_META = {
-    eg: ["EG", "Egypt", "Egyptian Arabic"],
-    sa: ["SA", "Saudi Arabia", "Saudi Arabic"],
-    ae: ["AE", "United Arab Emirates", "Emirati Arabic"],
-    kw: ["KW", "Kuwait", "Kuwaiti Arabic"],
-    qa: ["QA", "Qatar", "Qatari Arabic"],
-    bh: ["BH", "Bahrain", "Bahraini Arabic"],
-    om: ["OM", "Oman", "Omani Arabic"],
-    ye: ["YE", "Yemen", "Yemeni Arabic"],
-    iq: ["IQ", "Iraq", "Iraqi Arabic"],
-    sy: ["SY", "Syria", "Syrian Arabic"],
-    lb: ["LB", "Lebanon", "Lebanese Arabic"],
-    jo: ["JO", "Jordan", "Jordanian Arabic"],
-    ps: ["PS", "Palestine", "Palestinian Arabic"],
-    sd: ["SD", "Sudan", "Sudanese Arabic"],
-    ly: ["LY", "Libya", "Libyan Arabic"],
-    tn: ["TN", "Tunisia", "Tunisian Arabic"],
-    dz: ["DZ", "Algeria", "Algerian Arabic"],
-    ma: ["MA", "Morocco", "Moroccan Arabic"],
-    mr: ["MR", "Mauritania", "Mauritanian Arabic"],
-    so: ["SO", "Somalia", "Somali Arabic"],
-    dj: ["DJ", "Djibouti", "Djiboutian Arabic"],
-    km: ["KM", "Comoros", "Comorian Arabic"],
-    msa: ["AR", "Clear Arabic", "Modern Standard Arabic"],
-  };
   const COUNTRY_ORDER = [
     "eg", "sa", "ae", "kw", "qa", "bh", "om", "ye", "iq", "sy", "lb", "jo",
     "ps", "sd", "ly", "tn", "dz", "ma", "mr", "so", "dj", "km", "msa",
   ];
+  /* ISO stamp, English country name and display dialect all come from the
+     one source (VS.DIALECT_META / VS.dialectDisplayName in learner-profile.js,
+     shared with the profile sheet) so first run and Settings never drift. */
+  const COUNTRY_META = {};
+  COUNTRY_ORDER.forEach((value) => {
+    const m = (VS.DIALECT_META || {})[value] || {};
+    COUNTRY_META[value] = [
+      m.iso || value.slice(0, 2).toUpperCase(),
+      m.country || value.toUpperCase(),
+      VS.dialectDisplayName ? VS.dialectDisplayName(value) : value.toUpperCase(),
+    ];
+  });
 
   const COUNTRIES = (() => {
     const list = COUNTRY_ORDER
@@ -152,9 +143,14 @@
   /** What the country choice does, in one plain sentence. The page is
       English only; the dialect itself shows up later, in the meanings. */
   function dialectLine(c) {
-    return c.value === "msa"
-      ? "New words you add later will be explained in simple Arabic."
-      : `New words you add later will be explained in ${c.dialect}.`;
+    const note = ((VS.DIALECT_META || {})[c.value] || {}).note || "";
+    if (c.value === "msa" || note.includes("Modern Standard")) {
+      return "New words you add later will be explained in simple Arabic.";
+    }
+    if (note.includes("clear everyday")) {
+      return "New words you add later will be explained in clear everyday Arabic.";
+    }
+    return `New words you add later will be explained in ${c.dialect}.`;
   }
 
   function levelHint(lv) {
@@ -186,7 +182,7 @@
           </select>
           <span class="start-select-chev" aria-hidden="true">${icon("chevron-down")}</span>
         </div>
-        <p class="start-hint" id="startDialectNote" aria-live="polite"><span data-dialect-line>${dialectLine(c)}</span> <span class="start-hint-tail">You can change your country in Settings.</span></p>
+        <p class="start-hint" id="startDialectNote" aria-live="polite"><span data-country-flag>${VS.flagChip ? VS.raw(VS.flagChip(c.value, "start-country-flag")) : ""}</span><span data-dialect-line>${dialectLine(c)}</span> <span class="start-hint-tail">You can change your country in Settings.</span></p>
       </fieldset>`;
   }
 
@@ -262,6 +258,8 @@
     const el = root.querySelector("[data-dialect-line]");
     if (!el) return;
     el.textContent = dialectLine(countryOf());
+    const flag = root.querySelector("[data-country-flag]");
+    if (flag && VS.flagChip) flag.innerHTML = VS.flagChip(country);
     restart(el.closest(".start-hint") || el, "is-swapping");
   }
 

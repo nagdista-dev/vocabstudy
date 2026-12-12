@@ -114,6 +114,7 @@ a.start-brand:focus-visible { outline: 3px solid var(--brand); outline-offset: 2
 }
 .start-hint b { color: var(--ink-2); font-weight: 600; }
 .start-hint-tail { color: var(--ink-3); }
+.start-hint .flag-chip { width: 24px; height: 16px; margin-inline-end: var(--s-2); vertical-align: -2px; }
 .start-hint.is-swapping { animation: start-swap var(--base) var(--ease); }
 
 /* ── Country: an honest, visible native select ─────────────────── */
