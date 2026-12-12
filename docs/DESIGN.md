@@ -30,8 +30,9 @@ Everything serves long, focused sessions:
 - **One action accent at a time** — ink blue by default, plus eight alternates in
   Settings → Look (teal, sky, violet, plum, rose, cocoa, amber, graphite) —
   and **one for memory** (highlighter yellow). All nine flat colours pass AA on
-  their surfaces. The picker is a 3×3 grid at ≥600px; on a phone it is two
-  columns.
+  their surfaces. The picker is a row of circle swatches (44px targets,
+  28px discs) that wraps; the name rides on the button for screen readers,
+  with no visible label on the disc.
 - **Green / red only for right / wrong.** Never decoration.
 - **One pinned stage, then scarcity.** The first-run hero is the logo-blue
   stage (`--hero-bg` = `--logo-blue`, sampled from the favicon) in both
@@ -291,7 +292,7 @@ no numbers) and Progress ("Your words on the ruler").
 longest real gap (from the day it was last seen, late days included), said only for a due word remembered now after 3+ days.
 
 **The maker's credit (V4.6, `VS.credit`)** — "Made by Nagdista" — lives in
-exactly four places: the setup footer, Settings → App & data, the
+exactly four places: the setup footer, Settings → Help & about, the
 about.html footer and the printed page / every PDF page. It is ink, never
 brand, opens in a new tab, and its link carries only utm source tags. Never
 in an activity, never a popup.
@@ -833,6 +834,21 @@ anywhere (see the table). Hidden copies are
 - Start over lives in Settings and Backup & export: backup first, then type
   RESET. The install invitation and update bar float above the tab bar,
   never over a primary button, and never inside an activity or on Add.
+
+### Settings (`#/settings`)
+
+- A study-desk index: every section open in a white hairline card, rows
+  label-left / control-right. From 1024px a sticky rail carries a live
+  one-line summary per section (`aria-current="location"` on the current
+  one); below it a horizontal chip strip jumps instead (`aria-pressed`).
+  A jump scrolls to and focuses the section heading — no re-render.
+- Binary prefs are switches (`.switch`); multi-way prefs and tri-state
+  ones (Grammar check, Votube feed: ask / on / off) stay segmented.
+- Sound opens with a full-width hear preview (a speak button, so the
+  current voice, speed and recorded choice are heard before changed).
+  Look opens with the study-surface preview (`.mark` word; the IPA line
+  only while Pronunciation is on), theme thumbnail cards, and the accent
+  circle swatches.
 
 ### Mixed direction
 

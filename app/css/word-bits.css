@@ -94,17 +94,6 @@
 .ar-pick-opt b { font-size: var(--text-md); }
 .ar-pick .hint { margin: var(--s-2) 0 0; }
 
-/* Settings: the basics first, the other twenty under one row (app.js settingsMarkup). */
-.more-settings { margin-top: var(--s-4); border-top: 1px solid var(--line); }
-.more-settings > summary { display: flex; align-items: center; gap: var(--s-2); min-height: var(--tap); padding: var(--s-3) 0;
-  font-weight: 700; cursor: pointer; list-style: none; }
-.more-settings > summary::-webkit-details-marker { display: none; }
-.more-settings > summary .hint { font-weight: 400; margin-inline-start: auto; }
-.more-settings[open] > summary { color: var(--brand); }
-/* Same rhythm as the basics above it (.sheet-body is a grid with a gap; <details> isn't). */
-.more-settings-body { display: grid; gap: var(--s-5); padding-bottom: var(--s-2); }
-@media (max-width: 599px) { .more-settings-body { gap: var(--s-4); } }
-
 /* A service that isn't answering (Settings → Auto-fill, core/autofill.js VS.google): said plainly, not as an error. */
 .setting-status { display: flex; align-items: flex-start; gap: var(--s-2); margin: 0; padding: var(--s-2) var(--s-3);
   border-radius: var(--r-md); background: var(--note-soft); color: var(--note-ink); font-size: var(--text-sm); line-height: 1.5; }

@@ -275,6 +275,10 @@
 :root { --sw-blue: #2b48d6; --sw-teal: #0a6f6a; --sw-sky: #0e6688; --sw-violet: #6a3fc4;
         --sw-plum: #8a2f6b; --sw-rose: #b8325f; --sw-cocoa: #7a4a2b; --sw-amber: #8a5600; --sw-graphite: #3d4452; }
 
+/* Theme thumbnails in Settings → Look: the Light and Night desk colours,
+   constants in both themes — a thumbnail always previews the desk it picks. */
+:root { --thumb-light: #f3f5f9; --thumb-night: #0a0c11; --thumb-night-line: #2a3140; }
+
 /* Accent colours (Settings → Look). Only the action colour changes;
    the highlighter, right and wrong keep their meaning. All pass AA. */
 :root[data-accent="teal"]     { --brand: #0a6f6a; --brand-hover: #085a56; --brand-soft: #d9f1ef; }

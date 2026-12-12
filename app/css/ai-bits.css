@@ -113,5 +113,3 @@
   background: var(--brand-soft); color: var(--ink); font-size: var(--text-sm); }
 .remind-sum .icon { color: var(--brand); flex: none; }
 
-/* Settings: the same two buttons, for good. */
-.feedback-setting .row .btn { gap: var(--s-2); }
