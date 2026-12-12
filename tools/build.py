@@ -247,8 +247,8 @@ def main() -> int:
     shutil.rmtree(SITE_DIR, ignore_errors=True)
     SITE_DIR.mkdir(parents=True)
     (SITE_DIR / "index.html").write_text(
-        render("", "VOLISH — Vocabulary Workspace for Arabic Speakers",
-               "Free open-source vocabulary workspace for Arabic speakers: wallet, 112 usage traps, 7 print/PDF layouts, QR cards, AI cards, quiz, tags, backup. No account.", ""),
+        render("", "VOLISH — Free App to Learn English for Arabic Speakers",
+               "Free app for Arabic speakers learning English: vocabulary with spaced review, reading articles and VoTube channels. No account, works offline.", ""),
         encoding="utf-8")
     write_service_worker(SITE_DIR)
     # The reading pages, sitemap and llms-full.txt are generated beside the

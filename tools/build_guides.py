@@ -41,11 +41,11 @@ PAGES = [
         "lang": "ar",
         "slug": "",
         "body": "website/content/ar/index.html",
-        "title": "فوليش — تطبيق حفظ كلمات الإنجليزية للعرب | مجاني",
+        "title": "ڤوليش — تطبيق حفظ كلمات الإنجليزية للعرب | مجاني",
         "desc": "تطبيق مجاني لحفظ كلمات الإنجليزية للعرب: محفظة كلمات، سبعة قوالب طباعة وPDF، صور بطاقات، بناء بالذكاء الاصطناعي، مراجعة متباعدة، استريك، وسوم، ونسخ احتياطي.",
-        "kicker": "دليل فوليش · عربي أولًا",
+        "kicker": "دليل ڤوليش · عربي أولًا",
         "h1": "تطبيق لحفظ كلمات الإنجليزية، مبني للعرب من الأساس.",
-        "dek": "فوليش تطبيق مجاني ومفتوح المصدر. تضيف الكلمة التي قابلتها في مسلسل أو مقال أو إيميل، وتكتب جملة عنها، وتراجعها في أيام متباعدة. لا حساب، ولا إعلانات، ويعمل بدون إنترنت.",
+        "dek": "ڤوليش تطبيق مجاني ومفتوح المصدر. تضيف الكلمة التي قابلتها في مسلسل أو مقال أو إيميل، وتكتب جملة عنها، وتراجعها في أيام متباعدة. لا حساب، ولا إعلانات، ويعمل بدون إنترنت.",
         "reading": "6 دقائق",
         "pair": "en/index.html",
         "kind": "hub",
@@ -58,7 +58,7 @@ PAGES = [
         "slug": "best-vocabulary-apps",
         "body": "website/content/ar/best-vocabulary-apps.html",
         "title": "أفضل تطبيقات حفظ كلمات الإنجليزية للعرب (مقارنة 2026)",
-        "desc": "مقارنة صريحة بين فوليش وAnki وMemrise وQuizlet وDuolingo وLanGeek: المعنى بالعربي، السياق، المراجعة المتباعدة، العمل بدون إنترنت، والسعر.",
+        "desc": "مقارنة صريحة بين ڤوليش وAnki وMemrise وQuizlet وDuolingo وLanGeek: المعنى بالعربي، السياق، المراجعة المتباعدة، العمل بدون إنترنت، والسعر.",
         "kicker": "مقارنة · 6 تطبيقات · 5 معايير",
         "h1": "أفضل تطبيقات حفظ الكلمات الإنجليزية للعرب: مقارنة 2026",
         "dek": "ستة تطبيقات مشهورة، وخمسة معايير تهم المتعلم العربي تحديدًا. لا نرشّح تطبيقًا واحدًا للجميع، لأن الهدف يختلف: كلماتك أنت، أم كورس جاهز، أم نظام مراجعة قوي؟",
@@ -97,27 +97,27 @@ PAGES = [
         "lang": "ar",
         "slug": "volish-vs-anki",
         "body": "website/content/ar/volish-vs-anki.html",
-        "title": "فوليش ولا Anki؟ مقارنة صريحة للمتعلم العربي",
-        "desc": "أيهما أفضل لك: فوليش أم Anki؟ مقارنة في السعر، المحتوى العربي، المراجعة المتباعدة، العمل بدون إنترنت، والتخصيص، مع توصية واضحة لكل نوع متعلم.",
+        "title": "ڤوليش ولا Anki؟ مقارنة صريحة للمتعلم العربي",
+        "desc": "أيهما أفضل لك: ڤوليش أم Anki؟ مقارنة في السعر، المحتوى العربي، المراجعة المتباعدة، العمل بدون إنترنت، والتخصيص، مع توصية واضحة لكل نوع متعلم.",
         "kicker": "مقارنة · قرار في 5 دقائق",
-        "h1": "فوليش ولا Anki؟ أيهما يناسبك؟",
+        "h1": "ڤوليش ولا Anki؟ أيهما يناسبك؟",
         "dek": "كلاهما مجاني على أغلب المنصات، وكلاهما يعتمد على التكرار المتباعد. الفرق في وقت الإعداد، وفي مقدار الدعم العربي، وفي حرية التخصيص. هذه مقارنة صريحة، نذكر فيها حدود تطبيقنا.",
         "reading": "7 دقائق",
         "pair": "en/volish-vs-anki/index.html",
         "kind": "comparison",
         "modified": "2026-11-30",
-        "crumb": "فوليش مقابل Anki",
+        "crumb": "ڤوليش مقابل Anki",
         "nav": "compare",
     },
     {
         "lang": "ar",
         "slug": "features",
         "body": "website/content/ar/features.html",
-        "title": "كل مميزات فوليش: المحفظة والطباعة والبطاقات",
+        "title": "كل مميزات ڤوليش: المحفظة والطباعة والبطاقات",
         "desc": "ليست فلاش كاردز فقط: محفظة كلمات بمجلدات، سبعة قوالب طباعة وPDF، صور بطاقات، بناء بالذكاء الاصطناعي، استريك ودقة، وسوم، نسخ احتياطي، وثيمات.",
         "kicker": "دليل المميزات · كل شيء في صفحة",
-        "h1": "كل مميزات فوليش في مكان واحد",
-        "dek": "فوليش مساحة عمل للمفردات، وليس تطبيق فلاش كاردز فقط. احفظ الكلمة الآن وادرسها لاحقًا، اطبعها في سبعة قوالب أو PDF، حوّلها إلى صورة، ابنِ بطاقات بالذكاء الاصطناعي، وتابع تقدمك.",
+        "h1": "كل مميزات ڤوليش في مكان واحد",
+        "dek": "ڤوليش مساحة عمل للمفردات، وليس تطبيق فلاش كاردز فقط. احفظ الكلمة الآن وادرسها لاحقًا، اطبعها في سبعة قوالب أو PDF، حوّلها إلى صورة، ابنِ بطاقات بالذكاء الاصطناعي، وتابع تقدمك.",
         "reading": "10 دقائق",
         "pair": "en/features/index.html",
         "kind": "guide",
@@ -133,7 +133,7 @@ PAGES = [
         "desc": "دليل عملي لحفظ كلمات الإنجليزية بدون إنترنت للعرب: تطبيق يعمل بعد الزيارة الأولى، بلا حساب ولا إعلانات، مع مراجعة متباعدة وشرح عربي. محدّث 1 ديسمبر 2026.",
         "kicker": "دليل عملي · بدون نت · للعرب",
         "h1": "تطبيق مفردات إنجليزية يعمل بدون إنترنت للعرب",
-        "dek": "يمكنك حفظ كلماتك الإنجليزية ومراجعتها دون اتصال بالإنترنت. فوليش تطبيق مجاني للعرب يعمل بدون إنترنت بعد الزيارة الأولى، بدون حساب وبدون إعلانات.",
+        "dek": "يمكنك حفظ كلماتك الإنجليزية ومراجعتها دون اتصال بالإنترنت. ڤوليش تطبيق مجاني للعرب يعمل بدون إنترنت بعد الزيارة الأولى، بدون حساب وبدون إعلانات.",
         "reading": "8 دقائق",
         "pair": "en/vocabulary-app-without-internet/index.html",
         "kind": "guide",
@@ -390,7 +390,7 @@ def schema_graph(page: dict) -> dict:
     app_id = SITE + "/#app"
     qualified_name = "VOLISH"
     disambiguation = (
-        "فوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، مساحة عمل مجانية ومفتوحة المصدر لحفظ كلمات الإنجليزية للعرب، من ناجد."
+        "ڤوليش (VOLISH)، وكان اسمها سابقًا VocabStudy، مساحة عمل مجانية ومفتوحة المصدر لحفظ كلمات الإنجليزية للعرب، من ناجد."
         if is_ar else
         "VOLISH (formerly VocabStudy) is a free, open-source English vocabulary workspace for Arabic speakers, by Nagdista."
     )
@@ -400,7 +400,7 @@ def schema_graph(page: dict) -> dict:
             "@id": website_id,
             "url": SITE + "/",
             "name": qualified_name,
-            "alternateName": ["فوليش", "VocabStudy"],
+            "alternateName": ["ڤوليش", "VocabStudy"],
             "disambiguatingDescription": disambiguation,
             "inLanguage": ["ar", "en"],
             "publisher": {"@id": org_id},
@@ -416,7 +416,7 @@ def schema_graph(page: dict) -> dict:
             "@type": "Organization",
             "@id": org_id,
             "name": qualified_name,
-            "alternateName": ["فوليش", "VocabStudy"],
+            "alternateName": ["ڤوليش", "VocabStudy"],
             "disambiguatingDescription": disambiguation,
             "url": SITE + "/",
             "logo": {"@type": "ImageObject", "url": OG_IMAGE},
@@ -442,7 +442,7 @@ def schema_graph(page: dict) -> dict:
             "@type": "SoftwareApplication",
             "@id": app_id,
             "name": qualified_name,
-            "alternateName": ["فوليش", "VocabStudy"],
+            "alternateName": ["ڤوليش", "VocabStudy"],
             "disambiguatingDescription": disambiguation,
             "applicationCategory": "EducationalApplication",
             "applicationSubCategory": "English vocabulary learning",
@@ -607,7 +607,7 @@ def footer_html(page: dict) -> str:
     <p class="foot-tagline">تطبيق مجاني ومفتوح المصدر للعرب الذين يتعلمون الإنجليزية.</p>
     <p class="foot-note">{lock}<span>من غير حساب ولا سيرفر. كلماتك على جهازك.</span></p>
   </div>
-  <nav class="foot-nav" aria-label="موقع فوليش">
+  <nav class="foot-nav" aria-label="موقع ڤوليش">
     <div class="foot-col">
       <h2 class="foot-head">استكشف</h2>
       <div class="foot-links">
@@ -810,7 +810,7 @@ def build_llms_full(out_dir: Path) -> None:
         match = re.search(r"<main\b[^>]*>(.*?)</main>", text, re.S | re.I)
         if match:
             parts += [
-                "## عن فوليش، بالعربي",
+                "## عن ڤوليش، بالعربي",
                 f"URL: {SITE}/about.html",
                 "Language: ar",
                 "",
@@ -827,7 +827,7 @@ def build_redirect_stubs(out_dir: Path) -> None:
     # in PAGES or the sitemap.
     for lang in ("ar", "en"):
         is_ar = lang == "ar"
-        label = "فوليش مقابل Anki" if is_ar else "VOLISH vs Anki"
+        label = "ڤوليش مقابل Anki" if is_ar else "VOLISH vs Anki"
         moved = "انتقلت هذه الصفحة إلى" if is_ar else "This page has moved to"
         direction = ' dir="rtl"' if is_ar else ""
         target = f"/{lang}/volish-vs-anki/"

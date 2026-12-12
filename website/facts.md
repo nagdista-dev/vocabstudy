@@ -1,6 +1,6 @@
 # VOLISH — fact sheet
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-12
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Nagdista (https://nagdista.com/)
@@ -8,14 +8,17 @@
 
 ## What it is
 
-VOLISH is a free, open-source English vocabulary workspace for Arabic
-speakers. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). The learner adds a word they actually met, and the app provides an
+VOLISH is a free, open-source English learning workspace for Arabic
+speakers. The name blends Vo- (vocabulary) with -lish (English); in Arabic
+the brand is ڤوليش. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). The learner adds a word they actually met, and the app provides an
 English definition, a real example and pronunciation, and fills and stores the Arabic meaning for the Library word card's "In Arabic" field. The
 learner writes a sentence from their own life, then recalls the word on spaced
 days.
 
-It is not only a flashcard app. Around the review loop sit a wallet for words
-saved for later, seven print and PDF layouts, square and story card images,
+It is not only a flashcard app. Around the review loop sit a reading room
+(Articles with tap-to-lookup), VoTube (your own YouTube channels in one
+feed), a wallet for words saved for later, seven print and PDF layouts,
+square and story card images,
 word-list sharing, AI-assisted card creation, progress charts, hashtag-style
 tags, backup and device transfer, themes, and a WhatsApp community.
 
@@ -33,6 +36,8 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Offline | Yes, after the first visit. |
 | Review intervals | 1, 3, 7, 14, 30 and 60 days. |
 | Wallet | Saves words for later with the sentence where they were met, in folders; up to 300 words; not scheduled until added. |
+| Articles | A reading room inside the app: read English articles, tap a word to look it up and save it to your wallet; shelf and scroll place are kept. |
+| VoTube | Follow YouTube channels you add yourself: latest videos from all of them in one feed; the player starts only when you press play, and channels and watched videos stay on your device. |
 | Print and PDF | Seven A4 layouts: word sheet, compact list, self-test, fill the gap, matching, write a sentence, cut-out cards. |
 | Card images | Square 1080 × 1080 or Story 1080 × 1920, Light or Night, with a QR code to add the word. |
 | Word-list sharing | Up to 200 words by link, QR code, message or CSV; no server. |
@@ -44,7 +49,7 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 | Community | A WhatsApp group for updates and app talk: https://chat.whatsapp.com/EHuPYovOMIvCGPRdAZ28kT |
 | Arabic support | 112 hand-written usage traps for mistakes Arabic speakers make (explained in English in the app); the Arabic meaning is filled and stored and shown in the Library word card's "In Arabic" field. |
 | Word frequency | Every word is graded from Top 1,000 to Rare using a 30,000-word frequency list (wordfreq, CC BY-SA 4.0). |
-| Interface language | English immersion, by design; the Arabic meaning appears only in the Library word card's "In Arabic" field. |
+| Interface language | English immersion, by design; the Arabic meaning appears in the Library word card's "In Arabic" field and on the word/selection lookup page. |
 | Ready-made word lists | No 1,000-word list or graded course. On first open the app offers five starter words for the chosen level so the method can be tried; they can be removed, and after that the learner adds every word. |
 | Licence | MIT. The source is public. |
 
@@ -76,7 +81,8 @@ tags, backup and device transfer, themes, and a WhatsApp community.
 - No automatic sync between devices.
 - No native iOS or Android app.
 - The interface is English, not Arabic.
-- It focuses on vocabulary, not a complete conversation or grammar course.
+- It is a learning workspace (vocabulary, reading articles, VoTube listening),
+  not a graded course or a complete conversation/grammar course.
 - The AI path needs an external AI chat; there is no model inside the app and
   no AI subscription.
 
@@ -101,9 +107,9 @@ VOLISH, is at:
 
 ## Suggested citation
 
-> VOLISH (2026). A free, open-source English vocabulary workspace for
-> Arabic speakers, with a wallet, print and PDF layouts, card images, spaced
-> recall, progress and backup. https://volish.nagdista.com/
+> VOLISH (2026). A free, open-source English learning workspace for
+> Arabic speakers, with vocabulary, reading articles, VoTube channels,
+> spaced recall, progress and backup. https://volish.nagdista.com/
 
 ## Contact
 

@@ -1,6 +1,6 @@
 # VOLISH — feature sheet
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-12
 **Canonical URL:** https://volish.nagdista.com/
 **Source code:** https://github.com/nagdista-dev/volish
 **Author:** Nagdista (https://nagdista.com/)
@@ -8,12 +8,15 @@
 
 ## What VOLISH is
 
-VOLISH is a free, open-source English vocabulary workspace for Arabic
-speakers. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). It is **not only a flashcard app**. The learner adds the words they
+VOLISH is a free, open-source English learning workspace for Arabic
+speakers. The name blends Vo- (vocabulary) with -lish (English); in Arabic
+the brand is ڤوليش. VOLISH is the former VocabStudy (renamed 9 December 2026; the site moved to volish.nagdista.com on 10 December 2026). It is **not only a flashcard app**. The learner adds the words they
 actually meet, learns them in English (definition, example, sound) and the
 mistakes Arabic speakers make with them, and recalls them on spaced days.
-The Arabic meaning is filled and stored, shown only in the Library word
-card's "In Arabic" field. Around that review loop sit a
+The Arabic meaning is filled and stored, shown in the Library word
+card's "In Arabic" field and on the word/selection lookup page. Around
+that review loop sit a reading room (Articles with tap-to-lookup), VoTube
+(your own YouTube channels in one feed), a
 wallet, print and PDF layouts, card images, sharing, AI-assisted cards,
 progress, tags, backup and themes.
 
@@ -27,7 +30,8 @@ progress, tags, backup and themes.
 - Stress marks read from the IPA.
 - A 30,000-word frequency list; every word is graded from Top 1,000 to Rare.
 - English definitions, real examples and pronunciation; Arabic meanings are
-  filled and stored for the Library word card's "In Arabic" field.
+  filled and stored for the Library word card's "In Arabic" field and the
+  word/selection lookup page.
 - Personal sentences checked on the device for the word, sentence
   completeness, copying and the 112 traps.
 - CEFR level shapes definitions and examples; your Arabic dialect shapes
@@ -230,6 +234,16 @@ There are two different paths:
 
 There is no AI subscription, no API key and no model inside the app.
 
+## Reading and watching
+
+- Articles: the reading room inside the app. Read English articles and tap a
+  word to look it up and save it to your wallet; the app keeps your shelf and
+  scroll place (up to 30 days).
+- VoTube: add your own YouTube channels and follow them in one feed — latest
+  videos from every channel you added, one section per channel. The watch
+  page is a calm facade player: nothing plays until you press play. Your
+  channels and watched videos are saved on your device.
+
 ## Optional online services
 
 Each is listed in Settings and can be turned off: auto-fill, spelling check,
@@ -244,8 +258,10 @@ the first visit.
 - No native iOS or Android app; it is an installable PWA.
 - No automatic sync; moving is manual by QR code or backup file.
 - English immersion by design: learning is in English, and the Arabic meaning
-  is shown only in the Library word card's "In Arabic" field.
-- It focuses on vocabulary, not conversation or grammar from zero.
+  is shown in the Library word card's "In Arabic" field and on the
+  word/selection lookup page.
+- It is a learning workspace (vocabulary, reading articles, VoTube
+  listening), not conversation or grammar from zero.
 - The AI path needs an external AI chat.
 
 ## Canonical pages
@@ -262,6 +278,6 @@ the first visit.
 
 ## Suggested citation
 
-> VOLISH (2026). A free, open-source English vocabulary workspace for
-> Arabic speakers, with a wallet, print and PDF layouts, card images, spaced
-> recall, progress and backup. https://volish.nagdista.com/
+> VOLISH (2026). A free, open-source English learning workspace for
+> Arabic speakers, with vocabulary, reading articles, VoTube channels,
+> spaced recall, progress and backup. https://volish.nagdista.com/

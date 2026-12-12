@@ -672,7 +672,7 @@ ARABIC_R2_ALLOWLIST = [
     # Schema alternateName for the brand on reading pages
     # (app/page.html): machine-readable site identity, not a
     # word meaning shown in the learning environment.
-    {"file": "app/page.html", "needle": "فوليش"},
+    {"file": "app/page.html", "needle": "ڤوليش"},
     # views/import-ai.js parses the learner's own typed text: splitting on
     # the Arabic comma and joining an Arabic receipt back with it. Parsing
     # and echoing the learner's text, not displaying a translation.
