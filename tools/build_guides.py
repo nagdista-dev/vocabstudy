@@ -65,7 +65,7 @@ PAGES = [
         "reading": "9 دقائق",
         "pair": "en/best-vocabulary-apps/index.html",
         "kind": "comparison",
-        "modified": "2026-11-30",
+        "modified": "2026-12-12",
         "crumb": "أفضل التطبيقات",
         "nav": "compare",
         "itemlist": [
@@ -169,7 +169,7 @@ PAGES = [
         "reading": "9 min read",
         "pair": "ar/best-vocabulary-apps/index.html",
         "kind": "comparison",
-        "modified": "2026-11-30",
+        "modified": "2026-12-12",
         "crumb": "Best apps",
         "nav": "compare",
         "itemlist": [
