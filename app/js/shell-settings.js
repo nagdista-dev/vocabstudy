@@ -177,10 +177,10 @@
       <section class="settings-sec">
         ${secHead("settings-data", "Your data & the app", "Everything lives on this device.")}
         <div class="settings-card">
-          ${row("Backup & export", "Saved in this browser only. Back it up, restore it on another device, or export your words.",
-            html`<a class="btn" href="#/data">Open<span class="sr-only"> backup and export</span></a>`)}
+          ${row("Backup & move", "Saved in this browser only. Back it up, restore it on another device, or export your words.",
+            html`<a class="btn" href="#/backup">Open<span class="sr-only"> backup and move</span></a>`)}
           ${row("Move to another device", "Send everything to another device by QR code.",
-            html`<a class="btn" href="#/transfer">${icon("qr", "icon-sm")} Open<span class="sr-only"> move to another device</span></a>`)}
+            html`<a class="btn" href="#/backup?section=move">${icon("qr", "icon-sm")} Open<span class="sr-only"> move to another device</span></a>`)}
           <div class="settings-row settings-row-wide"><div class="settings-row-text"><b>Install VOLISH</b></div><div class="settings-row-ctl"><span class="settings-install">${VS.installMarkup()}</span></div></div>
         </div>
       </section>

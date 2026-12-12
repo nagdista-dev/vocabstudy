@@ -41,7 +41,7 @@ Everything serves long, focused sessions:
   index card on `--surface`, not a blue panel (see "The signature").
   Personalization lives in content actions. **VOLISH blue is `#2b48d6`
   solid or it is not blue at all — the action blue is never used as a tint: blue is a solid field, a line, or text, and light blue is simply not our colour. The cool neutrals (`--paper`, `--note-soft`) are slate greys, not blue tints, and the night `--brand-fill` (`#3653de`) is the same blue lifted for dark surfaces, not a second brand blue.** Selected/current is that same solid
-  reversal everywhere (rail, tabs, top bar, Menu dialog, chips,
+  reversal everywhere (sidebar, bottom bar, top bar, chips,
   segmented controls — logo blue with white text); large form cards
   (Start levels) and choice cards (see Buttons) are the documented
   exceptions: paper fill with a blue edge (Start levels: 2px logo-blue and
@@ -73,18 +73,18 @@ Everything serves long, focused sessions:
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
 | `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards and Articles — defined once in tokens.css (the word page sheet is `--surface`, see The word page) |
 | `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
-| `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the rail sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
+| `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding; inside the desk clamp the stage track takes priority at this width and grows past it once the sidebar sits at its 240px floor; the desk itself caps at `--content-max` from a 1360px viewport |
 | `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / Articles / reset + first-run tablet page |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
 | `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout); the practice desk rail (all five practice views; floor `--rail-w` 240px via clamp) |
 | `--word-page-max` / `--word-label-w` / `--word-aside-w` / `--word-pad` / `--word-ar-w` | `760px` / `136px` / `200px` / `40px` (20px ≤599px) / `176px` | the word page sheet's measure and side padding, its row label column, the ≥1200px "On this page" aside, and the hero's Arabic column |
 | `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
 | `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
-| `--rail-w` / `--rail-w-icon` / `--rail-offset` | `240px` / `76px` / `0px` (→ `76px` from 600px, → `240px` from 1024px) | the rail's two widths and the layout shift it causes on `#view` and the app-bar frame; splash/start force the offset back to 0 |
-| `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--paper)` / `var(--line)` / `var(--surface-2)` / `var(--hero-bg)` | the rail is the page's own paper field (bar + rail one L-shaped surface in both themes); current is the pinned stage fill (logo blue), its label/detail in `--hero-ink` (detail at 94%) |
-| `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-fill` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--mark)` / `var(--hero-ink)` | the pinned stage (first-run hero; also the rail's current fill): stage, text, quiet text, rules, tracks, the goal fill and the on-stage focus ring — identical in both themes |
+| `--rail-w` / `--rail-offset` | `240px` / `0px` (→ `240px` from 600px) | the sidebar's width and the layout shift it causes on `#view` and the app-bar frame; splash/start force the offset back to 0 |
+| `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--paper)` / `var(--line)` / `var(--surface-2)` / `var(--hero-bg)` | the sidebar is the page's own paper field (bar + sidebar one L-shaped surface in both themes); current is the pinned stage fill (logo blue), its label/detail in `--hero-ink` (detail at 94%) |
+| `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-fill` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--mark)` / `var(--hero-ink)` | the pinned stage (first-run hero; also the sidebar's current fill): stage, text, quiet text, rules, tracks, the goal fill and the on-stage focus ring — identical in both themes |
 | `--hero-btn-bg` / `--hero-btn-ink` / `--hero-field-bg` / `--hero-edge` | `var(--logo-white)` / `var(--logo-blue)` / `var(--surface)` / white at 58% | the stage's inverted key (white fill, logo-blue ink), the fill for any field placed on the stage, and the stage edge — night: key fill softens to `--ink`, field on `--paper` |
-| `--home-rail-w` / `--home-side-w` / `--add-shelf-w` / `--print-side-w` | `320px` / `196px` / `380px` / `340px` (≥1024px: `300px` / `232px` / `320px` / `300px`) | right-rail widths on two-column screens, the Home hero's cream goal margin (600px up), and two shelf widths; the labelled rail takes its 240px and these give back the rest. Home actually uses its stats rail from 1200px |
+| `--home-rail-w` / `--home-side-w` / `--add-shelf-w` / `--print-side-w` | `320px` / `196px` / `380px` / `340px` (≥1024px: `300px` / `232px` / `320px` / `300px`) | right-rail widths on two-column screens, the Home hero's cream goal margin (600px up), and two shelf widths; the sidebar takes its 240px and these give back the rest. Home actually uses its stats rail from 1200px |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
 | `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | The Library card's "In Arabic" field and the learner's own Arabic runs (notes, typed Arabic); Atkinson after Plex covers Latin strays inside Arabic runs |
 | `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
@@ -99,17 +99,17 @@ One rule per concern, written once. Screens use them; they never restate them.
 | Name | Width | Queries |
 | --- | --- | --- |
 | phone | < 600px | `max-width: 599px` (narrow phones: `max-width: 374px`) |
-| tablet | 600–1023px | `min-width: 600px` / `max-width: 1023px` |
-| desktop | ≥ 1024px | `min-width: 1024px` (the labelled rail and the bar search) |
+| tablet | 600–1023px | `min-width: 600px` / `max-width: 1023px` (the labelled sidebar) |
+| desktop | ≥ 1024px | `min-width: 1024px` (the bar search) |
 | desktop-wide | ≥ 1200px | `min-width: 1200px` (Home's week/mastery rail; the Library's full table columns) |
 
 `about.html` is a marketing page with its own reading widths and is exempt. Older view CSS still carries one-off widths from before this rule; they retire when the file is touched — do not add new ones outside the four.
 
 **Documented breakpoint exceptions** (gated in `tools/check.py`):
 
-- Height queries, not widths: `menu.css` landscape sheet (`max-height: 540px`) and
-  the first-run laptop-height rules (`start.css`: `min-height: 821px` /
-  `max-height: 820px`) — the sheet and the reassurance are height problems.
+- Height queries, not widths: the first-run laptop-height rules
+  (`start.css`: `min-height: 821px` / `max-height: 820px`) — the
+  reassurance is a height problem.
 - Week strips: `max-width: 360px` shortens "Today" to "Now" (see Phones first).
 - Container queries, content-driven by definition: the word entry
   (`library.css`: `@container word-entry (max-width: 420px)` — the ruler score
@@ -124,7 +124,7 @@ One rule per concern, written once. Screens use them; they never restate them.
   corrected to the canonical `max-width: 374px` — no exception needed.)
 
 **Layers (`--z-*`):** base 1 · sticky 10 · bar 20 (app bar, tab bar and the
-rail — the rail stacks with the bars, under sheets) · float 30 · sheet 40 ·
+sidebar — the sidebar stacks with the bars, under sheets) · float 30 · sheet 40 ·
 toast 50 · dialog 60. No raw z-index numbers anywhere (the gate's one
 confetti allowlist aside). The toast, update bar
 and install card float above the action bar, never over a primary button.
@@ -149,7 +149,7 @@ is the value.
 
 **Touch:** every control is ≥ 44×44 (`--tap`, min-width *and* min-height
 in the `system.css` floor) on every screen, phone or desktop. Small inline
-links (#tags, rail links) keep their look and get an invisible `::after`
+links (#tags, sidebar links) keep their look and get an invisible `::after`
 hit ring. **Documented sub-44px exceptions** (each ≥24px, the WCAG AA
 floor): the `.tok` word-picker tokens in a passage (`views/import.css` —
 dense inline text; 44px boxes would shred the paragraph), the guide
@@ -170,7 +170,7 @@ width.
 | Danger | `.btn-danger` (cannot undo) / `.btn-danger-quiet` (a door to it) | loss |
 | Icon | `.icon-btn` | one size, `--tap` square, always with `aria-label` |
 
-`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's neutral outlined Practise action, play icon in identity blue untiled; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `menu.css`, `forms.css`, `word-bits.css`, `ai-bits.css`, `desktop.css`) — a component another screen uses (`.page-head`, `.chip`, `.switch`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout.
+`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's neutral outlined Practise action, play icon in identity blue untiled; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `forms.css`, `word-bits.css`, `ai-bits.css`, `desktop.css`) — a component another screen uses (`.page-head`, `.chip`, `.switch`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout. The settings page, confirm and sheet styling formerly in `menu.css` now lives in `overlays.css`.
 **Choice cards** (`.choice`, `.sense-opt`, `.ar-pick-opt`) are rows you pick
 one of — one border, brand on hover, paper fill with the brand border when chosen.
 **Switch** (`.switch`, `components.css`) is the binary on/off control:
@@ -203,7 +203,9 @@ right-answer streak (combo) is green.
 | New / Learning / Mastered | a word's status | Box 3, Level 2 |
 | Your words | the library | Deck, Collection |
 | Wallet | words kept from examples, waiting to be learned | Saved, Inbox, Queue |
-| Keep | the Menu group: Add words, Wallet, Words you mix up (and Print, Share, Shared with you) — what the learner keeps and sends | Library (the group; the Library page itself keeps its name) |
+| Sidebar groups | Study (Recall, Learn new words, Practice, Progress), Your words (Library, Wallet) and Explore (Articles, Votube), with Share, Backup & move and Settings pinned at the foot | Menu groups, Keep |
+| More | the phone bottom bar's fifth stop and its page (`#/more`) — Explore, You and VOLISH groups for everything the bar does not show | Menu |
+| Backup & move | the one page (`#/backup`) holding Backup & export and Move to another device | Data, Transfer (as place names) |
 | Articles | the reading place (`#/articles`) and the articles in it | Reading room, Read (as a place name) |
 | Votube | the local watch place (`#/votube`) | YouTube feed, Subscriptions |
 | Where you met it | the learner's own sentence | Context, Source |
@@ -346,18 +348,16 @@ one action.
   stylesheet is a bug.
 - 4px spacing grid (`--s-1` … `--s-8`).
 - App bar: 60px on phones, 64px from 600px; opaque paper with a 1px line.
-  One primary nav per band (see "App bar, tabs and Menu" for the matrix):
-  phones keep five bottom tabs (Home, Library, Practice, Wallet, More); from
-  600px a fixed rail takes over — icons only at 600–1023px, labelled at
-  1024px. From 600px the bar holds the country (flag chip + name, collapsing
-  to flag + ISO on a very narrow bar), the streak and the profile; on a
-  phone the country control leaves the bar entirely — brand and profile
-  avatar only, the avatar opening the same sheet. The bar search joins at
-  1024px. The rail's foot holds Progress,
-  Menu and Settings. The Menu trigger is icon-only on a tablet rail and
-  labelled in the desktop foot; it opens as a bottom sheet below 1024px and
-  as a floating panel above it, right-aligned inside the content frame, with
-  a light blur on the page behind. Every other screen lives in the Menu.
+  One primary nav per band (see "App bar, tabs and More" for the matrix):
+  phones keep five bottom tabs (Home, Library, Practice, Wallet, More);
+  from 600px a fixed, labelled 240px sidebar takes over, grouped Study /
+  Your words / Explore with Share, Backup & move and Settings pinned at
+  its foot and Community and About as small external links. From 600px
+  the bar holds the country (flag chip + name, collapsing to flag + ISO
+  on a very narrow bar), the streak and the profile; on a phone the
+  country control leaves the bar entirely — brand and profile avatar
+  only, the avatar opening the same sheet. The bar search joins at
+  1024px.
 - **Home** (#/) is the dashboard: a white recall stage with a step eyebrow
   and date, the one sentence with the yellow mark, the blue action and its
   quick-review second, the estimate chip, and the daily goal on its cream
@@ -395,7 +395,7 @@ one action.
   to icon-only. Print swaps that bar for Download PDF + an icon-only Print,
   fixed above the tab bar.
 - Add is two columns from 1024px: form left, a Latest words column right
-  (`--add-shelf-w`, 380px; 320px once the labelled rail takes its 240px).
+  (`--add-shelf-w`, 380px; 320px once the sidebar takes its 240px).
 - Touch targets ≥ 44px (`--tap`) everywhere — the touch-floor list in
   `system.css` sets it per control, so a new control joins that list rather
   than sizing itself.
@@ -715,7 +715,7 @@ exception says so in its own comment where it happens.
   the capture bar's "Saving to" picker overrides the folder on screen until
   its folder is gone, then falls back silently.
 
-### App bar, tabs and Menu
+### App bar, tabs and More
 
 One primary nav per band — exactly one exposed "Main" landmark and one
 `aria-current="page"` at every width and mode, with one stated exception:
@@ -725,50 +725,73 @@ anywhere (see the table). Hidden copies are
 
 | Mode | <600 | 600–1023 | 1024–1199 | ≥1200 |
 | --- | --- | --- | --- | --- |
-| browse | five bottom tabs own current | icon rail owns; no bar search | labelled rail owns; bar search; dashboard stays one column | labelled rail owns; dashboard gains its right rail |
-| activity | own head; tab bar hidden | icon rail persists; bar hidden | rail and bar persist | rail and bar persist |
-| read/article | bar persists; tab bar hidden | icon rail and bar persist; no tab bar | rail and bar persist | rail and bar persist |
-| start / splash | all chrome hidden | all hidden | all hidden | all hidden, **no rail offset** |
+| browse | five bottom tabs own current; More owns `#/more` and the no-tab pages | sidebar owns; no bar search | sidebar owns; bar search; dashboard stays one column | sidebar owns; dashboard gains its right rail |
+| activity | own head; tab bar hidden | sidebar persists; bar hidden | sidebar and bar persist | sidebar and bar persist |
+| read/article | bar persists; tab bar hidden | sidebar and bar persist; no tab bar | sidebar and bar persist | sidebar and bar persist |
+| start / splash | all chrome hidden | all hidden | all hidden | all hidden, **no sidebar offset** |
 
-- The five primary destinations are Home, Library, Practice, Wallet and
-  Explore, in that order. A phone shows Home, Library, Practice, Wallet and
-  More (Explore lives inside the Menu); the rail shows all five; its foot
-  holds Progress, Menu and Settings. Practice opens the Practice page
-  (`#/practice`). Add lives on Home's capture strip, the
-  Library's "Add words" and the Menu — never a tab of its own.
-- The rail is fixed below the bar from 600px. At 600–1023px it is 76px of
-  icons with an aria-label and a tooltip; at 1024px it widens to 240px and
-  shows the labels and counts. The brand anchors at its head (mark only on a
-  tablet, mark and wordmark on a desktop). Current is the solid logo-blue
-  reversal (`--rail-current` = logo blue) with `--hero-ink` label, icon and
-  count — never a pale fill. It never rebuilds under focus (capture/restore
-  by `data-nav-id`); crossing a band with focus in the hiding nav lands
-  focus on `#view`. Resizing across 600/1024 swaps the current owner
-  immediately (matchMedia listeners).
-- Articles is entered from Explore (rail and Menu), Home's Articles row and
-  the Menu — deliberately not a sixth tab. The Menu dialog never carries
-  `aria-current` — its current row is visual only (`.is-current`). The
-  country control at the bar's start opens the same level-and-dialect sheet
-  as the profile chip. There are no breadcrumbs: the highlighted nav and
-  each page's own title already say where you are.
-- The Menu opens as a bottom sheet below 1024px and as a floating panel
-  from 1024px; the pinning math that keeps the panel inside the content
-  frame beside the labelled rail lands at 1200px, where progress, backup,
-  print and share still dot it. Practice modes, Print, Share, Pairs, Backup
-  & transfer and Settings live there — one entry each, over the current
-  filter where that applies. Progress sits at the end of the dialog's
-  Study group.
+- One list draws both navs: `VS.NAV` in `app/js/core/nav.js` — each item
+  carries `id`, `label`, `icon`, `route`, `count`, `group`, `moreGroup`,
+  `external` and `mobile` (`tab` | `more` | `none`), and counts are read
+  live from the store. The sidebar groups are Study (Recall, Learn new
+  words, Practice, Progress), Your words (Library, Wallet) and Explore
+  (Articles, Votube); a phone shows Home, Library, Practice, Wallet and
+  More. There is no `#/explore` route — Explore is a group heading whose
+  items link the Articles and Votube pages themselves. Add words is the
+  sidebar's outline action and the More page's primary action; Home's
+  capture strip and the Library's "Add words" remain its other doors, and
+  it is never a bottom-tab stop.
+- The sidebar is fixed below the bar from 600px and labelled at 240px:
+  the logo at its head, the outline Add words action, Home, then the
+  three groups, and pinned at its foot after a divider — Share
+  (`#/share`), Backup & move (`#/backup`) and Settings — with Community
+  and About as small external links opening in a new tab. Current is the
+  solid logo-blue reversal (`--rail-current` = logo blue) with
+  `--hero-ink` label, icon and count — never a pale fill. It never
+  rebuilds under focus (capture/restore by `data-nav-id`); crossing
+  600px with focus in the hiding nav lands focus on `#view`, and
+  resizing across 600px swaps the current owner immediately
+  (matchMedia listeners).
+- Counts ride on five items: Recall shows `totals().due` in the
+  highlighter (yellow means memory); Learn new words shows the same
+  learn-ready count Home shows — today's allowance left, capped at the
+  unlearned queue; Library shows `totals().words`, capped at `99+`;
+  Wallet shows `wallet().length`; Articles shows `VS_ARTICLES.length`.
+- Articles is entered from the Explore group and Home's Articles row —
+  deliberately not a sixth bottom tab. Active families: the activities
+  keep Practice current; `#/library?…` keeps Library and `#/wallet?…`
+  keeps Wallet; Articles and Votube carry their own items (the Article
+  and Votube channel/watch pages included). On a phone the More tab is
+  current on `#/more` itself and on the no-tab pages — Articles, Votube,
+  Progress, Share, Backup & move and Settings — because the bar has no
+  stop that is theirs. The country control at the bar's start opens the
+  same level-and-dialect sheet as the profile chip. There are no
+  breadcrumbs: the highlighted nav and each page's own title already say
+  where you are.
+- `#/more` is a real route, phones only: at ≥600px it redirects to
+  `#/`. Its `h1` is More, its primary action is Add words, and its
+  groups — from each item's `moreGroup` — are Explore (Articles,
+  Votube), You (Progress, Share, Backup & move, Settings) and VOLISH
+  (Community, About; external). Rows are at least 56px: icon tile,
+  label, count where the item has one, and a chevron. Its footer is
+  exactly "Your words stay on this device." Items marked
+  `mobile: "none"` (Recall, Learn new words) appear in neither the
+  bottom bar nor More — they live on Home and the Practice page.
+- Print & PDF stays in the Library's More actions, and Tricky words /
+  Words you mix up stay on the Practice page — neither moves into the
+  sidebar foot or the More groups.
 
 ### The Practice page (`#/practice`)
 
-- Practice is a **page**, not a popup: the rail and phone-tab Practice
+- Practice is a **page**, not a popup: the sidebar and phone-tab Practice
   doors are ordinary links to `#/practice`, carrying `aria-current`
   while the learner is on the page (and during the activities, as
   before). Back leaves it like every other page; there is no scrim,
   no dialog and nothing to dismiss. The Library's list-scoped
   "Practise" menu and Home's shortcuts keep their own direct links
-  unchanged. The Menu keeps its Practice group too — the page is the
-  daily door, the Menu the full map.
+  unchanged. The sidebar's Study group links Recall and Learn new
+  words directly; this page remains the door to today's modes and
+  scopes.
 - A full-frame page on the standard `.page` frame (content-max +
   gutter, so its edges sit on the same lines as every other page —
   a centred narrow column read as inset content) on the page's own
@@ -778,9 +801,8 @@ anywhere (see the table). Hidden copies are
   `--practice-rail-w` right rail beside the tiles (Home's two-column
   pattern); below that everything stacks in order. It scrolls with
   the window and arrives with the shared `.view-enter` lift.
-- Built from live store data on every render (`VS.practiceData()` in
-  `shell-menu.js`, rendered by `views/practice.js` like
-  `indexGroups()`): the header says
+- Built from live store data on every render (`practiceData()` in
+  `views/practice.js`): the header says
   `"{due} due · {learnable today} new words left today"`, where the
   learnable count is today's allowance left, capped at the unlearned
   queue — never the bare allowance.
@@ -799,7 +821,7 @@ anywhere (see the table). Hidden copies are
   → Match step (never two), "Done today ✓" when `doneToday` says so
   for today's words, otherwise a short hint ("Write a sentence",
   "Say it aloud"). Match hides below two of today's words and Speak
-  hides where Speak is off or the browser cannot listen — the Menu's rules. Statuses
+  hides where Speak is off or the browser cannot listen. Statuses
   stay ink, never green: green is right/wrong only.
 - **Focus on** is one card of hairline-separated rows (Tricky words,
   Words you mix up, Your whole library) with plain-ink counts — never
@@ -831,7 +853,10 @@ anywhere (see the table). Hidden copies are
 - Share-the-app is its own sheet of brand-mark channels. The community door
   (one WhatsApp group) is always on Home once the library has a word — no
   dismiss, no cooldown, so every newcomer sees it — and permanently in
-  Settings/Menu, never as a popup.
+  Settings and the More page's VOLISH group, never as a popup.
+- The Share page also gains a "Shared with you" door to
+  `#/wallet?folder=shared` and a "Share VOLISH" button opening the
+  app-share sheet.
 
 ### Articles (`#/articles`)
 
@@ -843,8 +868,8 @@ anywhere (see the table). Hidden copies are
 ### Votube (`#/votube`)
 
 - The Library stays the one word list. Votube is an Explore satellite like
-  Articles — Explore + Menu, never a tab, no chrome count, never
-  the hero stage or yellow.
+  Articles — in the Explore group (sidebar and More page), never a
+  bottom tab, no chrome count, never the hero stage or yellow.
 - Feed: one section per channel — newest unwatched lead, watched quiet
   in ink-3; yellow stays memory-only.
 - One channel page (`#/votube/channel/<id>`), then a full-page watch
@@ -870,8 +895,8 @@ anywhere (see the table). Hidden copies are
 
 ### The card studio (`#/image`)
 
-- Reached only from a word's card ("Card image"); it is in no nav, tab or
-  Menu. Dictionary fields only — never the learner's notes or sentences.
+- Reached only from a word's card ("Card image"); it is in no nav or tab.
+  Dictionary fields only — never the learner's notes or sentences.
   Square or story, Daylight or Lamplight, editorial typography, branding,
   and a QR that opens the whole entry ready to add. Canvas faces are
   Instrument Serif (the written word), Newsreader (body/label,
@@ -946,12 +971,12 @@ The splash is the one scripted exception: its beat sheet is the
 fades in once, and only marks that carry meaning draw. Nothing
 animates layout: only opacity and transform move (the highlighter's
 `background-size` and the mic's shadow are paint-only). No *animated* blur:
-the only blurs are static backdrop tints (the Meet bar, the Menu backdrop
-with its `prefers-reduced-transparency` fallback, the studio veil).
+the only blurs are static backdrop tints (the Meet bar, the studio
+veil).
 
 | Moment | Animation |
 | --- | --- |
-| A new screen | one 240ms fade (`.view-enter`, opacity floored at .4; no lift on the screen itself — small blocks settling into a live screen keep theirs) — or, on a drill-down where the View Transitions API is available, an opacity-only root crossfade at the same 240ms (`forward`/`backward` types from the hash history; no directional drift, because the root snapshot includes the persistent bar, rail and tab bar and sliding them reads as a jump; never wrapped around lazy loads, dialogs or re-renders, and suppressed under reduced motion). Switching between the primary places (Home, Library, Practice, Wallet, Progress) skips the View Transition entirely: capturing the old page leaves the tap unanswered, and a tab must answer in the same frame — the pressed tab's current state is drawn before any transition starts, and the fade alone carries the switch. A navigation that restores a saved scroll place applies it before the new snapshot is captured, so the reveal never jumps from the list top to the saved place. Re-rendering the same screen drops the class first, so typing, filtering and answering never replay it |
+| A new screen | one 240ms fade (`.view-enter`, opacity floored at .4; no lift on the screen itself — small blocks settling into a live screen keep theirs) — or, on a drill-down where the View Transitions API is available, an opacity-only root crossfade at the same 240ms (`forward`/`backward` types from the hash history; no directional drift, because the root snapshot includes the persistent bar, sidebar and tab bar and sliding them reads as a jump; never wrapped around lazy loads, dialogs or re-renders, and suppressed under reduced motion). Switching between the primary places (Home, Library, Practice, Wallet, Progress) skips the View Transition entirely: capturing the old page leaves the tap unanswered, and a tab must answer in the same frame — the pressed tab's current state is drawn before any transition starts, and the fade alone carries the switch. A navigation that restores a saved scroll place applies it before the new snapshot is captured, so the reveal never jumps from the list top to the saved place. Re-rendering the same screen drops the class first, so typing, filtering and answering never replay it |
 | Home on arrival | streak chip pops, goal track fills; the chips are already still. Crossing the daily goal or moving the streak pops once (`.is-just-done` / `.is-fresh`, compared against the previous strip) |
 | First run | view-enter fade only; preview word settles 240ms on level change |
 | A new quiz question | question and options settle in together (`q-fresh`, the `.view-enter` lift) |
@@ -1020,5 +1045,5 @@ deliberately, not by accident in a tier change.
 
 ## Files
 
-`tokens.css` → `base.css` → `shell.css` → `components.css` → `overlays.css` → `menu.css` → `forms.css` → `word-bits.css` → `ai-bits.css` → `desktop.css` → `views/*.css` → `motion.css` → `celebrate.css`
+`tokens.css` → `base.css` → `shell.css` → `components.css` → `overlays.css` → `forms.css` → `word-bits.css` → `ai-bits.css` → `desktop.css` → `views/*.css` → `motion.css` → `celebrate.css`
 → `system.css`. Screens combine components; they never restyle them.

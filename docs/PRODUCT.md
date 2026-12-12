@@ -69,7 +69,10 @@ face for English words and a well-sized Arabic face for the Library card's
 Two surfaces share one library. **Home** (#/) is the dashboard: today's plan
 stage, the quiet capture strip under it, three practice shortcuts, recently
 added, and the week and mastery cards. **Library** (#/library) is the whole
-word list: status tabs, filters, sort, and one row per word. Around them:
+word list: status tabs, filters, sort, and one row per word. Navigation
+is one list (`VS.NAV`): a labelled sidebar from 600px and a bottom bar
+with a More page below it, so every surface is reachable without opening
+anything else. Around them:
 
 - **Activities** — learn, recall, quiz, spell, match, use it, speak, pairs and
   Quick 5. They open from either surface and come back to the list.

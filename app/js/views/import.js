@@ -13,7 +13,7 @@
 
    The library holds each word once: words already in it are marked
    "In your library" and skipped. Everything is saved on this device.
-   A spreadsheet is imported in Backup & export (views/data.js), not here.
+   A spreadsheet is imported in Backup & move (views/data.js), not here.
    core/importer.js parses tables; core/store.js keeps the words.
    ------------------------------------------------------------------ */
 (function () {
@@ -713,7 +713,7 @@
           </div>
 
           <div class="add-foot">
-            <a class="add-file-link" href="#/data">${icon("folder", "icon-sm")} Have a spreadsheet? Import a .csv or .tsv</a>
+            <a class="add-file-link" href="#/backup">${icon("folder", "icon-sm")} Have a spreadsheet? Import a .csv or .tsv</a>
             <p class="add-privacy">${icon("lock", "icon-sm")} Only the English word is looked up online.</p>
           </div>
         </div>`;

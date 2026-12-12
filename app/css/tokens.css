@@ -218,14 +218,13 @@
   --provider-claude: #bc5835;      --provider-claude-soft: #faebe4;
   --state-max: 560px;      /* system states (404, load failure) */
   --bar-h: 64px;
-  /* The rail (Phase 2): aliases over the surface ladder, so night follows
-     for free. --rail-offset is the layout shift the rail causes: 0 on a
-     phone, 76px from 600px, 240px from 1024px (shell.css); splash/start
+  /* The rail: aliases over the surface ladder, so night follows for
+     free. --rail-offset is the layout shift the rail causes: 0 on a
+     phone, the full labelled 240px from 600px (shell.css); splash/start
      force it back to 0. --rail-current is logo blue: the current place
      shares the stage's material in every accent, its foregrounds ride
      --hero-ink. */
   --rail-w: 240px;
-  --rail-w-icon: 76px;
   --rail-offset: 0px;
   --rail-bg: var(--surface);
   --rail-line: var(--line);
@@ -254,18 +253,17 @@
   --z-dialog: 60;          /* modal dialogs (they use the top layer anyway) */
 }
 
-/* The rail is the frame at every width from 600px: icons only on a tablet,
-   labelled from 1024px. It takes its width from the layout; the right rails
-   give back what it takes. The phone keeps the bottom tabs. */
+/* The rail is the frame at every width from 600px: the full labelled
+   sidebar. It takes its width from the layout; the right rails give
+   back what it takes. The phone keeps the bottom tabs. */
 @media (min-width: 600px) {
-  :root { --rail-offset: var(--rail-w-icon); }
+  :root { --rail-offset: var(--rail-w); }
 }
 @media (max-width: 599px) {
   :root { --word-pad: 20px; }
 }
 @media (min-width: 1024px) {
   :root {
-    --rail-offset: var(--rail-w);
     --home-rail-w: 300px;
     --home-side-w: 232px;
     --add-shelf-w: 320px;

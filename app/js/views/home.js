@@ -157,37 +157,10 @@
       </div>`;
   }
 
-  /* A reason to come back tomorrow: the forecast, and one tap to put the
-     reminder in the learner's own calendar. */
+  /* Suggested default hour for the daily-reminder chooser (below). */
   const reminderAt = () => {
     const h = new Date().getHours();
     return h < 7 ? 20 : h >= 23 ? 21 : h + 1;
-  };
-  const reminderAdded = () => VS.store.reminder();
-
-  function tomorrow(p) {
-    if (!p.t.started || (p.next && (p.next.key === "recall" || p.next.key === "learn"))) return "";
-    const n = (VS.store.forecast()[1] || {}).count || 0;
-    const min = Math.max(1, Math.round((n * 20) / 60));
-    const offer = !reminderAdded() && !VS.store.settings().reminderHidden;
-    return html`
-      <div class="home-tomorrow">
-        <p>${n
-          ? html`Tomorrow you will recall <b>${VS.plural(n, "word")}</b> — about ${VS.plural(min, "minute")}.`
-          : html`Nothing due tomorrow — a good day to add new words.`}</p>
-        ${offer ? html`
-          <div class="home-remind-row">
-            <button class="btn home-remind" type="button" data-action="daily-reminder" title="Choose the time and the days, then add it to your calendar">${icon("clock", "icon-sm")}
-              Set a study reminder</button>
-            <button class="icon-btn home-remind-x" type="button" data-action="reminder-hide" aria-label="Hide the reminder offer">${icon("x", "icon-sm")}</button>
-          </div>` : ""}
-      </div>`;
-  }
-
-  VS.actions["reminder-hide"] = () => {
-    VS.store.setSetting("reminderHidden", true);
-    VS.app.render();
-    VS.toast("Hidden. It's in Settings → Daily reminder whenever you want it.");
   };
 
   /* ── The study reminder: you choose the time and the days first ── */
@@ -455,50 +428,9 @@
           <h2 id="backupTitle">Back up your words</h2>
           <p>${VS.plural(started, "word")} · ${last ? VS.plural(days, "day") + " ago" : "never backed up"}</p>
         </div>
-        <a class="btn home-backup-btn" href="#/data">Back up</a>
+        <a class="btn home-backup-btn" href="#/backup">Back up</a>
         <button class="icon-btn home-backup-x" type="button" data-action="backup-ignore" aria-label="Hide backup reminder for a week">${icon("x", "icon-sm")}</button>
       </section>`;
-  }
-
-  /* Thursday and Friday: the week's report is ready. */
-  function weekReady() {
-    const start = VS.week.reportDue();
-    if (!start) return "";
-    const last = start !== VS.week.range().start;
-    return html`
-      <div class="recall-strip week-ready">
-        <a class="recall-strip-main week-ready-main" href="#/progress?start=${start}">
-          <span class="week-ready-ico" aria-hidden="true">${icon("trophy")}</span>
-          <span class="week-ready-copy"><b>${last ? "Last week's report" : "Your week is ready"}</b>
-            <span class="hint">What you did, and one thing for next week.</span></span>
-          <span class="week-ready-cta"><span class="week-ready-cta-label">Open your week</span>${icon("arrow-right", "icon-sm")}</span>
-        </a>
-      </div>`;
-  }
-
-  function readingRow() {
-    const list = Array.isArray(window.VS_ARTICLES) ? window.VS_ARTICLES : [];
-    if (!list.length) return "";
-    const next = list.find((a) => !VS.store.articleIsRead(a.id)) || list[0];
-    return html`
-      <a class="reading-row" href="#/articles">
-        <span class="reading-row-ico">${icon("read", "icon-sm")}</span>
-        <span class="reading-row-copy"><b>Articles</b><span class="hint">Next: ${next.title}</span></span>
-        ${icon("arrow-right", "icon-sm reading-row-go")}
-      </a>`;
-  }
-
-  function communityCard() {
-    if (VS.store.totals().words < 1) return "";
-    return html`
-      <aside class="community-row" aria-labelledby="community-title">
-        <span class="community-ico">${icon("whatsapp", "icon-sm")}</span>
-        <span class="community-copy">
-          <b id="community-title">The VOLISH community</b>
-          <span class="hint">Updates and app talk on WhatsApp.</span>
-        </span>
-        <a class="btn btn-tonal community-join" href="${VS.COMMUNITY_URL}" target="_blank" rel="noopener">Join<span class="sr-only"> the VOLISH community on WhatsApp (opens in a new tab)</span>${icon("external", "icon-sm")}</a>
-      </aside>`;
   }
 
   VS.actions["backup-ignore"] = () => {
@@ -541,7 +473,6 @@
           : hit === 60 ? `${hit} days in a row — your memory has a rhythm now.`
           : `${hit} days in a row.`;
       }
-      const more = [weekReady(), tomorrow(p), readingRow(), communityCard()].filter(Boolean);
       const stickyHref = p.next ? p.next.href : "#/library";
       const stickyLabel = p.next ? cta : "Open library";
       return html`
@@ -584,7 +515,6 @@
               ${masteryCard()}
               ${backupCard()}
             </aside>
-            ${more.length ? html`<div class="home-utils" role="group" aria-label="More for you">${more}</div>` : ""}
           </div>
           ${p.next ? html`
             <div class="home-sticky-bar" hidden aria-hidden="true">

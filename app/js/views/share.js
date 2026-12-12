@@ -296,7 +296,7 @@
     a.download = "volish-" + (s.title || "shared").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) + ".csv";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    VS.toast("File saved. Your friend opens it in Backup & export → Import words.");
+    VS.toast("File saved. Your friend opens it in Backup & move → Import words.");
   }
 
   function sourceBar() {
@@ -410,6 +410,14 @@
             </section>
           </aside>
         </div>
+
+        <section class="card share-card" aria-labelledby="shareMoreTitle">
+          <h2 id="shareMoreTitle">More sharing</h2>
+          <div class="row">
+            <a class="btn" href="#/wallet?folder=shared">${icon("folder", "icon-sm")} Shared with you</a>
+            <button class="btn btn-quiet" type="button" data-action="share-app">${icon("link", "icon-sm")} Share VOLISH</button>
+          </div>
+        </section>
 
         <div class="share-dock" aria-hidden="true">
           <button class="btn btn-primary btn-block" type="button" data-action="share-go" tabindex="-1">${icon("share", "icon-sm")}<span data-share-go>Share ${VS.plural(s.picked.size, "word")}</span></button>

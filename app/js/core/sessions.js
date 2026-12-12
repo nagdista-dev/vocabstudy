@@ -23,10 +23,10 @@
   const ACTIVITY_VIEWS = ["cards", "quiz", "spell", "match", "speak", "write"];
   const LAST_URL_VIEWS = ["library", "wallet", "progress", "articles", "votube"];
   /* Routes that must never be recorded as "where to reopen": share
-     payloads live in their hashes, and start/reset/data/transfer,
-     settings, the word page and lookup are one-way doors a cold
-     launch must never restore into. */
-  const NO_ROUTE_VIEWS = ["share", "shared", "image", "start", "reset", "data", "transfer", "settings", "word", "lookup"];
+     payloads live in their hashes, and start/reset/backup (the old
+     data/transfer doors), more, settings, the word page and lookup
+     are one-way doors a cold launch must never restore into. */
+  const NO_ROUTE_VIEWS = ["share", "shared", "image", "start", "reset", "data", "transfer", "backup", "more", "settings", "word", "lookup"];
   const DAY = 864e5;
   /* Every kv key a form draft can own (exact keys and prefixes alike):
      purgeAll() removes them all, so Start over leaves no draft behind. */
@@ -327,7 +327,7 @@
       // #/word (the word page) never records; #/word/cards… is an
       // activity over one word and still records, so "word" here is
       // matched bare, not followed by a mode.
-      if (/^#\/(shared?|image|start|reset|data|transfer|settings|lookup)(\?|\/|$)|^#\/word\/?(\?|$)/.test(hash)) return;
+      if (/^#\/(shared?|image|start|reset|data|transfer|backup|more|settings|lookup)(\?|\/|$)|^#\/word\/?(\?|$)/.test(hash)) return;
       lastRouteObj = { hash, view: v, at: Date.now() };
       scheduleStore(LAST_KEY, 150);
       if (LAST_URL_VIEWS.includes(v)) {

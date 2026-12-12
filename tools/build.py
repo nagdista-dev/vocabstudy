@@ -33,8 +33,7 @@ STYLES = [
     "app/css/base.css",
     "app/css/shell.css",            # layout containers, app bar, icons (was components.css)
     "app/css/components.css",        # buttons, surfaces, small parts
-    "app/css/overlays.css",          # sheets, toasts, scrims
-    "app/css/menu.css",              # the Menu panel, confirm, swatches, entrance
+    "app/css/overlays.css",          # sheets, toasts, scrims, confirm, settings page, entrance
     "app/css/forms.css",             # form fields, checkboxes, touch sizing
     "app/css/word-bits.css",         # traps, memory, stress, frequency labels
     "app/css/ai-bits.css",           # Fill-it-in-with-AI pieces
@@ -50,6 +49,7 @@ STYLES = [
     "app/css/views/import.css",
     "app/css/views/data.css",
     "app/css/views/wallet.css",
+    "app/css/views/more.css",      # More (#/more): the phone full-page map
     "app/css/views/votube.css",   # Votube feed, channel and watch pages
     "app/css/views/reset.css",
     "app/css/word-card.css",     # the word page (#/word?id=…, a page of its own)
@@ -69,7 +69,7 @@ SCRIPTS = [
     "app/js/core/store-votube.js",   # Votube channels + watched videos (split from store.js)
     "app/js/core/store-library.js", # user-word library + merge/import (split from store.js)
     "app/js/core/pair-parse.js",    # the AI's comparison of two words → fields (views/pairs.js)
-    "app/js/core/backup.js",      # one full backup, shared by Backup & export and Start over
+    "app/js/core/backup.js",      # one full backup, shared by Backup & move and Start over
     "app/js/core/speech.js",
     "app/js/core/listen.js",
     "app/js/core/sfx.js",
@@ -91,6 +91,7 @@ SCRIPTS = [
     "app/js/core/votube.js",        # Votube: the votubeOnline gate and public feed fetching
     "app/js/core/share.js",         # words in a link: the Share with page (docs/SHARE.md)
     "app/js/core/learner-profile.js", # the learner's level + dialect (AI prompts read them)
+    "app/js/core/nav.js",             # the one nav list: sidebar, phone tabs and More read it
     "app/js/core/ai-prompt.js",        # AI prompt builders + answer parsers (split from views/shared.js)
     "app/js/views/shared.js",
     "app/js/views/word-pop.js",       # the lookup page for a tapped/selected word (D-019)
@@ -116,8 +117,8 @@ SCRIPTS = [
     "app/js/views/wallet.js",
     "app/js/views/votube.js",     # Votube feed, channel and watch pages
     "app/js/views/data.js",
+    "app/js/views/more.js",        # More (#/more): every place outside the phone tab bar
     "app/js/views/reset.js",
-    "app/js/shell-menu.js",     # Menu panel data (extracted from app.js)
     "app/js/shell-settings.js", # Settings page + markup (extracted from app.js)
     "app/js/shell-install.js",    # PWA registration + install invitation (extracted from app.js)
     "app/js/app.js",

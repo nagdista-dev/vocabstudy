@@ -384,7 +384,7 @@ runCase("case4 sticky error", () => {
     kind: "error", sticky: true, id: "persist",
     title: "Words not saved",
     body: "Your words are here now. Close the app and they are gone.",
-    action: { label: "Open Backup & export", href: "#/data" },
+    action: { label: "Open Backup & move", href: "#/backup" },
     onDismiss: (r) => reasons.push(r),
   });
   flushAnnounce();
@@ -396,7 +396,7 @@ runCase("case4 sticky error", () => {
   eq("error: alert announcer prefix", alertText(), "Error: Words not saved Your words are here now. Close the app and they are gone.");
   eq("error: live announcer untouched", liveText(), "");
   const a = q(".toast-action");
-  ok("error: link action", !!a && a.tagName === "A" && a.href === "#/data");
+  ok("error: link action", !!a && a.tagName === "A" && a.href === "#/backup");
   eq("error: no timers (sticky)", pendingDelays(), []);
   ok("error: has-notice on body", document.body.classList.contains("has-notice"));
   advance(60000);
@@ -416,7 +416,7 @@ runCase("case4 sticky error", () => {
   VS.notify({
     kind: "error", sticky: true, id: "persist2", title: "Words not saved",
     body: "Your words are here now. Close the app and they are gone.",
-    action: { label: "Open Backup & export", href: "#/data" },
+    action: { label: "Open Backup & move", href: "#/backup" },
     onDismiss: (r) => reasons2.push(r),
   });
   flushAnnounce();
@@ -696,7 +696,7 @@ runCase("case13 migration pins", () => {
   const appJs = read("app/js/app.js");
   ok("D1: persist notify exact", appJs.indexOf('title: "Words not saved"') >= 0
     && appJs.indexOf('body: "Your words are here now. Close the app and they are gone."') >= 0
-    && appJs.indexOf('label: "Open Backup & export"') >= 0);
+    && appJs.indexOf('label: "Open Backup & move"') >= 0);
   ok("D3: autofill notify exact", read("app/js/core/autofill.js").indexOf(
     'VS.notify({kind:"info", title:"Word saved", body:"We will add the meaning later. You do not need to do anything."})') >= 0);
   ok("D3: data notify exact", read("app/js/views/data.js").indexOf(

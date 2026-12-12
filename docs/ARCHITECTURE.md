@@ -93,6 +93,7 @@ instead of defaulting over the database.
 | `core/vs.js` | `VS`, `VS.addWords`, `VS.wordKey`, `VS.arKey`, `VS.wordId`, `VS.findWord`, `VS.findSameWord`, `VS.parseTags`, `VS.allTags`, `VS.html`, `VS.shuffle`, dates, toast |
 | `core/word-forms.js` | `VS.IRREGULAR`, `VS.STAND_INS` (brought ← bring, my ← your) |
 | `core/icons.js` | `VS.icon(name)`, `VS.brandMark` |
+| `core/nav.js` | `VS.NAV` — the one navigation list (id, label, icon, route, live count, sidebar group, More-page group, external, mobile tab/more/none) drawn by the sidebar, the phone bottom bar and the More page |
 | `core/db.js` | `VS.db` — the IndexedDB engine (`volish`, schema v1; the legacy `vocabstudy` database is fingerprint-verified copy-migrated into an empty target and deleted only if still unchanged): stores `kv`, `meta`, `library`, `progress`, `notes`, `wallet`, `walletFolders`, `pairs`, `history`; state↔record mapping, the fingerprint diff a flush writes through, and the migration from the old localStorage blob (read, written/merged, verified, deleted) |
 | `core/store.js` | `VS.store` — library, progress, spaced repetition, settings, wallet, backup; `ready` (the boot load), `flush()` (database caught up), `loaded()`, `storageMode()` |
 | `core/speech.js` | `VS.speech.say()` — browser voices |
@@ -116,13 +117,13 @@ instead of defaulting over the database.
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard; the word page (`VS.ui.wordCard`, `VS.views.word`) |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
 | `views/home.js` | `VS.views.home` — the dashboard (`#/`): today's plan stage, capture, shortcuts, recently added, week, mastery, backup |
-| `views/practice.js` | `VS.views.practice` — the Practice page (`#/practice`): next step, today's modes, Focus scopes; data from `VS.practiceData()` |
+| `views/practice.js` | `VS.views.practice` — the Practice page (`#/practice`): next step, today's modes, Focus scopes; data from the local `practiceData()` in this file (moved out of the deleted `shell-menu.js`) |
+| `views/more.js` | `VS.views.more` — the phone More page (`#/more`), rendered from `VS.NAV` |
 | `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
 | `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — choose country + level beside a live first-word preview, save five starter cards |
 | `views/votube.js` | `VS.views.votube` (feed), `VS.views.votubeChannels` (every channel), `VS.views.votubeChannel` (one channel), `VS.views.votubeWatch` (full-page watch, read mode) — façade player, nothing plays until play is pressed |
-| `views/*.js` | one screen each: home, library, cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
-| `shell-menu.js` | `VS.indexGroups()` (Menu data) and `VS.practiceData()` (Practice page data) — live store reads; the Menu renders in `app.js`, the Practice page in `views/practice.js` (see Navigation) |
-| `app.js` | router, app bar, Menu, settings, click + keyboard handling, focus keeping, boot |
+| `views/*.js` | one screen each: home, library, cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet, more |
+| `app.js` | router, app bar, sidebar and bottom bar, settings, click + keyboard handling, focus keeping, boot |
 
 ## Routes
 
@@ -141,6 +142,7 @@ instead of defaulting over the database.
 | `#/pick/<mode>?filters` | activity | a filtered list from the library |
 | `#/library[?filters]` (old `#/words?…` and `#/?…` links land here) | the library: every word with status tabs, filters and sort | filtered and sorted |
 | `#/wallet` | words kept from examples, waiting to be learned | wallet entries |
+| `#/more` | More page (phones only; at ≥600px it redirects to `#/`): Add words primary, then Explore, You and VOLISH groups | live counts from `VS.NAV` |
 | `#/articles` | the reading place: tap any English word to open its lookup page; Keep puts it in the Wallet | the learner's articles |
 | `#/share[?filters]` | choose words, say what they are, send by link, QR, message or CSV | the filtered library list |
 | `#/shared?d=<payload>` | open a received list, preview it, add or save for later | the words inside the link |
@@ -150,9 +152,10 @@ instead of defaulting over the database.
 | `#/votube/watch/<video id>` | one video in Votube: façade player, no autoplay; thumbnails and a play check load when it opens, the video stream only when play is pressed | that video |
 | `#/add[?tab=text\|ai\|ai-topic\|ai-ar]` | add words: one word, from text, or with AI | — |
 | `index.html?share-text=…` | a word or short phrase shared to the app → Wallet; longer text → `VS.capture` → Add words | — |
-| `#/data` | backup, restore, export | — |
+| `#/backup[?section=move]` | Backup & move: backup, restore and export, with the Move-to-another-device QR section embedded (the `views/data.js` view; QR component from `views/transfer.js`) | — |
+| `#/data` | redirect → `#/backup` (the old address keeps working) | — |
 | `#/progress[?start=YYYY-MM-DD]` (old `#/stats`, `#/week` land here) | your week, Saturday to Friday, then charts and memory boxes | history |
-| `#/transfer` | move to another device by QR code | everything |
+| `#/transfer` | redirect → `#/backup?section=move` (the old address keeps working) | everything |
 | `#/print/<scope>[/layout][?filters]` | print / PDF | recall, tricky, all, today, new or pick |
 | `#/image?id=<word>` | Card studio: shape, paper, focus, 2× PNG | that word |
 | `#/word?id=<wordId>` | one word's dictionary sheet (`VS.ui.wordCard` in `views/shared.js`: hero, hairline rows, memory band; sticky "On this page" aside from 1200px, mini header, Previous/Next over the list captured at open; bare `#/word` only — `#/word/<mode>` stays the per-word activity) | that word |
@@ -195,16 +198,39 @@ If a library is emptied later, Home does not return to the marketing lesson:
 "Get 5 starter words" for the current level (`seed-starters`; it sends a
 learner with no profile to `#/start` instead).
 
-## Navigation and the Menu
+## Navigation
 
-`PRIMARY` in `app.js` is the one list of daily destinations: Home, Library,
-Practice, Wallet, Explore. It is drawn twice: the fixed rail from 600px
-(icons only at 600–1023px, labels and counts from 1024px) and the five-stop
-phone tab bar below 600px (Home, Library, Practice, Wallet, More — More opens
-the Menu). The rail's foot adds Progress, Menu and Settings. Practice opens
-the Practice page (`#/practice`). Add is not a tab: it is
-Home's capture strip, the Library's "Add words" and a Menu entry. Activities
-hide the bar below 1024px; the rail stays.
+`VS.NAV` (`core/nav.js`) is the one navigation list: each item carries
+`id`, `label`, `icon`, `route`, a live `count`, its sidebar `group`, its
+More-page `moreGroup`, `external`, and `mobile`
+(`tab` | `more` | `none`). Counts are read live: Recall =
+`totals().due`; Learn new words = the same learn-ready count as Home
+(`min(VS.newLeftToday(), newWords().length)`); Library =
+`totals().words`, capped at `99+`; Wallet = `wallet().length`; Articles
+= `VS_ARTICLES.length`.
+
+From 600px a fixed, labelled 240px sidebar replaces the bottom bar:
+logo, outline Add words (`#/add`), Home; Study (Recall, Learn new
+words, Practice, Progress); Your words (Library, Wallet); Explore
+(Articles, Votube); pinned after a divider at the foot — Share
+(`#/share`), Backup & move (`#/backup`), Settings — then Community and
+About as small external links in a new tab. Explore is a group, not a
+route: `parse()` in `app.js` has no `#/explore` view, and its items link
+the Articles and Votube pages. Below 600px the bottom bar shows Home,
+Library, Practice, Wallet and More (`#/more`). Add words is never a
+bottom-tab stop: it is Home's capture strip, the Library's "Add words",
+the sidebar's outline action and the More page's primary action.
+Activities hide the bar below 1024px; the sidebar stays.
+
+`#/more` is a real, phone-only route (at ≥600px it redirects to `#/`):
+`h1` More, primary Add words, groups Explore (Articles, Votube), You
+(Progress, Share, Backup & move, Settings) and VOLISH (Community,
+About; external); rows at least 56px (icon tile, label, count,
+chevron); footer exactly "Your words stay on this device." Items with
+`mobile: "none"` (Recall, Learn new words) appear in neither the bottom
+bar nor More — they live on Home and the Practice page. Print & PDF
+stays in the Library's More actions, and Tricky words / Words you mix
+up stay on the Practice page.
 
 The bar's country control, `#barCountry`, shows the country the learner chose
 — from 600px only; the phone bar carries the brand and the profile avatar
@@ -215,44 +241,28 @@ it follows a change made in the profile sheet. The button itself opens
 that sheet (`data-action="open-profile"`); on a very narrow bar the name
 collapses to the ISO code beside the flag and keeps its full aria-label.
 
-The Menu (`#railMenu` in the rail foot, `#tabMore` on a phone →
-`<dialog id="indexDialog">`) is the complete map. It
-is not another route: `indexGroups()` builds the groups from live store data
-on every open — Study (ending with Progress), Practice, Keep, The app — with counts and
-the current place via `aria-current`. `indexMarkup()` gives the three learning groups (Study, Practice, Keep) the panel and puts The app in a tinted utility band under them, closed by the privacy promise as one line. Practice only appears once
-there are words, practises today's words when it can, and drops Matching below
-two words or Speaking where the browser cannot listen. Routes that exist only
-here (`share`, `shared`, `print`, `data`, `transfer`, every
-practice mode, Articles, plus Learn new words at `#/new/cards`) are listed in
-`INDEX_PLACES` or detected from the route; both triggers show a dot while one
-of them is open.
+Active-state ownership: exactly one Main landmark and one
+`aria-current="page"` per band, rendered only on the visible copy (the
+sidebar from 600px, the bottom bar below it). The activities keep
+Practice current; `#/library?…` keeps Library and `#/wallet?…` keeps
+Wallet; Articles and Votube carry their own items. On a phone the More
+tab is current on `#/more` itself and on the no-tab pages (Articles,
+Votube, Progress, Share, Backup & move, Settings).
 
-`bindIndexDialog()` adds the behaviour the native modal does not guarantee:
-a Tab loop that includes the search field, a pointer-position backdrop
-fallback for browsers without `closedby`, `aria-expanded` on the trigger, and
-closing on `hashchange`. `filterIndex()` searches a `data-search` key built
-from each row's group, label, description and English/Arabic keywords, updates
-the visible count, the context note (`#indexNote`) and the no-results state,
-and announces the result once typing settles. On touch the sheet keeps the
-height it opened with while filtering, so results never move the field.
-`Ctrl/⌘ K` opens the Menu; Escape clears the search before it closes; Enter
-opens the first match.
-
-Focus starts on the search field on a fine-pointer desktop and on the close
-button elsewhere, then returns to the trigger. The panel is a floating,
-right-aligned panel under the bar from 1024px, as wide as the app's content
-frame and blurred over the page behind (the right-edge math that clears the
-labelled rail lands at 1200px), a 560px bottom sheet from 600px, and full
-width on a phone; below 1024px a group rail follows the scroll and jumps to
-any group. The body scrolls while the head stays put.
+Redirects keep old addresses working: `#/data` → `#/backup` and
+`#/transfer` → `#/backup?section=move`. Reachability is in the open:
+Share, Backup & move, Settings, Progress, Articles and Votube are
+sidebar items and More-page rows, and Recall and Learn new words are
+Study-group items on the sidebar (on Home and the Practice page on a
+phone). The visual contract is [DESIGN.md](DESIGN.md) → App bar, tabs
+and More.
 
 The **Practice page** (`#/practice`, `views/practice.js`) is the
-rail/tab Practice door's own page — a route like Home and Library, so
-Back leaves it and the door carries `aria-current` (also during the
-activities, per `navOn()` in `app.js`); the Menu's Practice group stays
-as the full map. `VS.practiceData()` (`shell-menu.js`) builds its
-numbers and statuses from the live store on every render, like
-`indexGroups()`: due count, learnable-today count
+sidebar/bottom-bar Practice door's own page — a route like Home and
+Library, so Back leaves it and the door carries `aria-current` (also
+during the activities). `practiceData()` (local to
+`views/practice.js`) builds its numbers and statuses from the live
+store on every render: due count, learnable-today count
 (`min(VS.newLeftToday(), newWords().length)`), today's-words count and
 per-mode status, tricky/pairs/library counts, and the one next step
 (recall → learn → practise today → done, exactly one primary button,
@@ -365,8 +375,9 @@ remaps incoming entries and unions words by id, skipping words now in the
 library.
 
 The wallet is reached from the phone tab bar (fourth stop, with a count
-badge), from the rail's Wallet stop (with its count), and from the Menu on
-every screen size. Progress lives in the rail foot and the Menu.
+badge) and from the sidebar's Your words group (with its count).
+Progress lives in the sidebar's Study group and, on a phone, in the
+More page's You group.
 `VS.walletCapture`
 is the one capture path shared by the wallet's pocket and Home's compact box:
 it keeps typed Arabic as the entry itself (English comes later through Make

@@ -1,12 +1,17 @@
-/* views/data.js — "Backup & export": your data, in your hands.
+/* views/data.js — "Backup & move": your data, in your hands.
    ------------------------------------------------------------------
    Everything lives in this browser, so this screen makes it easy to
    keep a copy, move to another device, or take your words elsewhere:
 
      Full backup (.json)   choose where to save: progress, settings, notes, words
      Restore               replace everything, or merge with this device
+     Move to another       the QR transfer card (views/transfer.js),
+       device              loaded lazily and embedded below
      Export words          CSV for Excel / Sheets, with your progress
      Copy as table         tab-separated, ready to paste into a sheet
+
+   #/backup is the canonical route; app.js rewrites the old #/data and
+   #/transfer addresses here, and VS.views.data stays as an alias.
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -53,8 +58,24 @@
     return "Last backup: " + (days === 0 ? "today" : days === 1 ? "yesterday" : days + " days ago") + ".";
   }
 
-  VS.views.data = {
-    title: () => "Backup & export",
+  // The embedded QR transfer (views/transfer.js), loaded on first
+  // mount: started once per entry, mounted on every render, left on
+  // the way out — the same lifecycle the standalone page runs.
+  let transferReady = false;
+  let transferStarted = false;
+  let moveFocused = false;
+
+  const transferActions = {};
+  ["qr-send", "qr-receive", "qr-speed", "qr-stop", "qr-merge", "qr-replace"].forEach((name) => {
+    transferActions[name] = (el, e) => {
+      if (VS.transfer && VS.transfer.actions[name]) VS.transfer.actions[name](el, e);
+    };
+  });
+
+  VS.views.backup = {
+    title: () => "Backup & move",
+
+    start() { transferStarted = false; moveFocused = false; },
 
     render() {
       const t = VS.store.totals();
@@ -62,7 +83,7 @@
       return html`
         <div class="page data-page view-enter">
           <header class="page-head"><div>
-            <h1>Backup &amp; export</h1>
+            <h1>Backup &amp; move</h1>
             <p class="hint">${VS.plural(VS.allWords().length, "word")} · ${VS.plural(notes, "note")} · ${t.started} studied. ${lastBackupText()}</p>
           </div></header>
 
@@ -78,15 +99,7 @@
             <p class="file-meta">Recall schedule, notes, history and settings — one file, opened on any device.</p>
           </section>
 
-          <section class="card data-list" aria-label="Move and export">
-            <div class="data-row">
-              <div class="data-row-head">
-                <h2>Move to another device</h2>
-                <p>Show a moving QR code here, read it on the other device. No internet, no account.</p>
-              </div>
-              <a class="btn" href="#/transfer">${icon("qr", "icon-sm")} Open QR transfer</a>
-            </div>
-
+          <section class="card data-list" aria-label="Restore and export">
             <div class="data-row">
               <div class="data-row-head">
                 <h2>Restore a backup</h2>
@@ -129,6 +142,16 @@
             </div>
           </section>
 
+          <section class="backup-move" aria-labelledby="backup-move-title">
+            <div class="data-row-head">
+              <h2 id="backup-move-title" tabindex="-1">Move to another device</h2>
+              <p>Show a moving QR code here, read it on the other device. No internet, no account.</p>
+            </div>
+            ${typeof VS.transferCard === "function"
+              ? VS.transferCard()
+              : html`<p class="hint">Loading the QR transfer…</p>`}
+          </section>
+
           <section class="data-start" aria-labelledby="start-over-title">
             <div>
               <h2 id="start-over-title">Start over</h2>
@@ -138,11 +161,36 @@
           </section>
 
           <p class="hint data-foot">Use <b>Import words</b> above to bring a CSV export back.
-            Word sheets and PDFs: <a href="#/print/all">Print &amp; PDF</a>.</p>
+            Word sheets and PDFs: <a href="#/print/pick">Print &amp; PDF</a>.</p>
         </div>`;
     },
 
-    mount(root) {
+    mount(root, params) {
+      // The QR card: load its script once, start it once per entry, and
+      // mount it on every render (its send loop and camera re-arm here).
+      if (!transferReady) {
+        VS.loadView("assets/js/views/transfer.js").then(() => {
+          transferReady = true;
+          if (VS.app.current() === "backup") VS.app.render();
+        }).catch(() => { /* the placeholder stays; the backup jobs still work */ });
+      } else if (VS.transfer) {
+        if (!transferStarted) { VS.transfer.start(); transferStarted = true; }
+        VS.transfer.mount(root);
+      }
+      // #/backup?section=move (where #/transfer lands): land on the
+      // move heading, once per entry, the settings-jump way. The
+      // router hands mount the raw query, so the section is read from
+      // it (a parsed params.section would win the same way).
+      const moveSection = params && (params.section || new URLSearchParams(params.query || "").get("section"));
+      if (moveSection === "move" && !moveFocused) {
+        const heading = VS.$("#backup-move-title", root);
+        if (heading) {
+          moveFocused = true;
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          heading.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+          heading.focus({ preventScroll: true });
+        }
+      }
       // The visible buttons open the hidden pickers: a hidden input inside a
       // label cannot take keyboard focus, so Tab would skip the whole action.
       VS.$$("[data-pick]", root).forEach((btn) => btn.addEventListener("click", () => {
@@ -236,7 +284,9 @@
       }));
     },
 
-    actions: {
+    leave() { if (VS.transfer) VS.transfer.leave(); },
+
+    actions: Object.assign({
       "data-backup"(el) {
         const label = el.textContent;
         el.disabled = true;
@@ -259,6 +309,10 @@
           .then(() => VS.toast("Copied — paste it into Google Sheets or Excel."))
           .catch(() => VS.toast("Copying isn't allowed here — use Download CSV."));
       },
-    },
+    }, transferActions),
   };
+
+  // The old door, kept registered: #/data rewrites to #/backup in the
+  // router before it can land here, but nothing breaks if it does.
+  VS.views.data = VS.views.backup;
 })();

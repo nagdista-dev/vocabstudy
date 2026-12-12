@@ -10,11 +10,11 @@
    around them takes the extra touch area, so the type stays quiet and the target big. */
 
 /* ── Touch floor: 44 px ─────────────────────────────────────────── */
-.today-steps a, .chip, .bar-link, .bar-index, .seg button, .word-other, .word-hear, .check,
+.today-steps a, .chip, .bar-link, .seg button, .word-other, .word-hear, .check,
 .speak-btn, .icon-btn, .backup-dismiss,
 .lib-actions > summary, .lib-bar summary, .lib-filter-btn, .meaning-list .btn, .mine-del,
 .summary-actions .btn, .empty-actions .btn,
-.index-link, .index-jump button, .rail-link,
+.rail-link, .more-row,
 .practice-tile, .practice-row, .practice-mode,
 .settings-nav-item, .settings-thumb, .settings-swatch, .shortcuts summary,
 .word-reset, .meaning-this, .meaning-use, .wallet-folder-tag,
@@ -52,8 +52,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
 
 /* ── Less motion means no entrance at all ───────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  .view-enter, .enter, .flash, .summary, .toast, .toast-stamp, .sheet, .index-dialog { animation: none !important; transition: none !important; }
-  .index-dialog[open]::backdrop { animation: none !important; }
+  .view-enter, .enter, .flash, .summary, .toast, .toast-stamp, .sheet { animation: none !important; transition: none !important; }
 }
 
 /* ── One stacking order ─────────────────────────────────────────── */
@@ -90,26 +89,21 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .toast { border: 1px solid CanvasText; }
   .toast-stamp { border-color: CanvasText; }
   .toast-action-primary { forced-color-adjust: none; background: ButtonFace; color: ButtonText; border: 1px solid ButtonText; }
-  /* The Menu keeps its doors visible when the system flattens the paper:
-     the current place uses the system highlight. */
-  .bar-index, .bar-country {
+  /* The nav keeps its current place visible when the system flattens
+     the paper: the current place uses the system highlight. */
+  .bar-country {
     forced-color-adjust: none; border: 1px solid ButtonText;
     background: ButtonFace; color: ButtonText;
   }
-  .bar-index[aria-expanded="true"], .bar-link[aria-current="page"],
-  .index-link.is-current, .rail-link[aria-current="page"],
+  .bar-link[aria-current="page"],
+  .rail-link[aria-current="page"],
   .tab-link[aria-current="page"] {
     forced-color-adjust: none; background: Highlight; color: HighlightText;
   }
-  .bar-index[aria-expanded="true"] .icon, .bar-link[aria-current="page"] .bar-ico,
+  .bar-link[aria-current="page"] .bar-ico,
   .bar-link[aria-current="page"] .bar-label,
-  .index-link.is-current .index-link-label,
-  .index-link.is-current .index-link-detail,
-  .index-link.is-current .index-link-ico,
-  .index-link.is-current .index-link-go,
-  .rail-link[aria-current="page"] .rail-link-label,
+  .rail-link[aria-current="page"] .rail-label,
   .rail-link[aria-current="page"] .rail-detail,
-  .rail-link[aria-current="page"] .index-link-ico,
   .tab-link[aria-current="page"] .tab-ico,
   .tab-link[aria-current="page"] .tab-label { color: HighlightText; background: transparent; }
   /* Match tiles: the marks (dot, ✓, ✗) carry the state when fills are repainted. */
@@ -117,11 +111,7 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .tile.is-done { border-color: CanvasText; background: Canvas; color: CanvasText; }
   .tile.is-wrong { border-color: CanvasText; border-inline-start-width: 3px; }
   .option.is-right, .option.is-wrong { border-color: CanvasText; }
-  .index-count { forced-color-adjust: none; background: Mark; color: MarkText; }
-  .index-jump button[aria-current="true"] {
-    forced-color-adjust: none; border-radius: var(--r-sm);
-    background: Highlight; color: HighlightText;
-  }
+  .rail-link[aria-current="page"] .count { background: transparent; color: HighlightText; }
   /* The Practice page's cards and tiles keep their edges when fills
      flatten; the primary button takes ButtonFace like every action. */
   .practice-next, .practice-tile, .practice-focus, .practice-empty,

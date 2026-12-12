@@ -21,7 +21,7 @@ Arabic. See decision 1.
 | F2 | Audience stated as A2–C1, B1–C1 and A1–C2 | PRODUCT, DESIGN, ARCHITECTURE | Designed around A2–C1; setup offers A1–C2. |
 | F3 | "Data never leaves the device" and "no server" vs LanguageTool, Tatoeba, Google/MyMemory/dictionary auto-fill, the Votube worker and browser speech recognition | PRODUCT, ARCHITECTURE | Library, progress and notes stay on the device; optional features are named and send only what they need. This protects the promise from being called false. |
 | F4 | Boot stages: `opening → words → plan → ready` vs `… → today → …` | SPLASH, DESIGN | SPLASH is the contract; DESIGN corrected to `plan`. |
-| F5 | Menu groups: ARCHITECTURE "Study, Practice, Library, Progress, The app" vs DESIGN glossary "Keep" (and "never Library" as a group) with Progress inside Study | ARCHITECTURE, DESIGN | DESIGN wins: Study (ending with Progress), Practice, Keep, The app. |
+| F5 | Menu groups: ARCHITECTURE "Study, Practice, Library, Progress, The app" vs DESIGN glossary "Keep" (and "never Library" as a group) with Progress inside Study | ARCHITECTURE, DESIGN | DESIGN wins: Study (ending with Progress), Practice, Keep, The app. **Superseded 2026-12-12:** the Menu overlay was deleted in the sidebar + More navigation change — there is no Menu and no Keep group; groups now live in `VS.NAV` (sidebar Study / Your words / Explore with a pinned foot; More-page Explore / You / VOLISH). See DESIGN → App bar, tabs and More and ARCHITECTURE → Navigation. |
 | F6 | Start screen: ARCHITECTURE shows a learner card with **Arabic country names** and "cards are never previewed"; DESIGN shows an English-only screen with a live first-word preview | ARCHITECTURE, DESIGN | DESIGN wins (it also satisfies D-019, which allows Arabic in two places only). **Confirm against `views/start.js` (V1).** |
 | F7 | Home section order differed in three places | PRODUCT, ARCHITECTURE, DESIGN | Stage → capture strip → three shortcuts → recently added → utility group. **Confirm in `views/home.js` (V2).** |
 | F8 | Daily goal: "answers" (ARCHITECTURE) vs "answers plus new words met" (DESIGN, store) | ARCHITECTURE | Answers plus new words met today. |
@@ -52,7 +52,9 @@ Recommendation first; nothing below is applied to the docs until you agree.
    Arabic queries. Dropping them removes the discovery channel.
 2. **Quick 5 loads 10 words** (ARCHITECTURE routes table). *Recommend change
    the code to 5.* A name is a promise; if 10 is better, rename to Quick 10
-   everywhere (PRODUCT, DESIGN, the Menu).
+   everywhere (PRODUCT, DESIGN, the Menu). *(Follow-up, 2026-12-12: the
+   Menu named here was deleted in the sidebar + More navigation change;
+   the Quick 5 name now lives in PRODUCT, DESIGN and the Practice page.)*
 3. **Arabic dialect greetings vs D-019.** *Recommend Latin-script greetings*
    (Ezzayyak, Shlonak, Keefak, Labas) with native-speaker review and
    gender-neutral forms. Alternative: amend D-019 with a third Arabic home.
@@ -100,7 +102,7 @@ Recommendation first; nothing below is applied to the docs until you agree.
 | V4 | Routes and views not in the docs: `#/explore`, `#/pairs`, the bookmarks-bar button, `core/share.js`, `views/pairs.js` missing from the load-order table, `views/*.js` list still names `stats` and `week` though both land on `#/progress` | completeness |
 | V5 | Is "More examples" (Tatoeba) switchable? PRODUCT says every network call is optional | F3 |
 | V6 | Are the five starter cards removable like any word? | F1 |
-| V7 | `indexGroups()` group names | F5 |
+| V7 | `indexGroups()` group names | F5 — **superseded 2026-12-12:** `indexGroups()` was deleted with the Menu; group names now live in `VS.NAV` (`core/nav.js`) |
 | V8 | `sitemap.xml` composition: 12 generated pages + app + about = 14 | F13 |
 
 ---

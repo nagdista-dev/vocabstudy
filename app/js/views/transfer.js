@@ -13,6 +13,10 @@
             this device the same way a backup file is merged: for every
             word the stronger memory wins, notes are kept from both.
 
+   The screen below is VS.transfer (start/mount/leave/actions plus the
+   card markup in VS.transferCard()); Backup & move (views/data.js)
+   embeds that card, and VS.views.transfer keeps the standalone page.
+
    Frame text:  VS1:<session>:<z|u>:<part>:<parts>:<base64 data>
                 z = deflate-compressed, u = plain UTF-8
    Libraries (assets/vendor, tools/vendor.py): qrcode.js draws the codes
@@ -250,28 +254,63 @@
       </div>`;
   }
 
-  VS.views.transfer = {
-    title: () => "Move to another device",
+  /* The shared transfer: one state machine, drawn two ways. The
+     standalone page (VS.views.transfer) and the card embedded in
+     Backup & move (VS.transferCard) run exactly this logic; the
+     actions read and write the same module state either way. */
+  function leaveTransfer() {
+    clearInterval(timer);
+    stopCamera();
+    if (wake) { wake.release().catch(() => {}); wake = null; }
+  }
 
-    start() { s = { mode: "" }; },
+  function cardMarkup() {
+    if (!s) s = { mode: "" };
+    return html`
+      <section class="card transfer-card">
+        ${s.error ? html`<div class="transfer-error" role="alert"><p>${s.error}</p>
+          <div class="row"><button class="btn" type="button" data-action="qr-stop">Try again</button>
+          <a class="btn btn-quiet" href="#/backup">Use a backup file</a></div></div>`
+          : s.mode === "send" ? sendMarkup() : s.mode === "receive" ? receiveMarkup() : chooseMarkup()}
+      </section>`;
+  }
 
-    render() {
-      return html`
-        <div class="page transfer-page view-enter">
-          <header class="page-head"><div>
-            <h1>Move to another device</h1>
-            <p class="hint">Phone to laptop, laptop to phone — through the camera, with no internet and no account.</p>
-          </div></header>
-          <section class="card transfer-card">
-            ${s.error ? html`<div class="transfer-error" role="alert"><p>${s.error}</p>
-              <div class="row"><button class="btn" type="button" data-action="qr-stop">Try again</button>
-              <a class="btn btn-quiet" href="#/data">Use a backup file</a></div></div>`
-              : s.mode === "send" ? sendMarkup() : s.mode === "receive" ? receiveMarkup() : chooseMarkup()}
-          </section>
-        </div>`;
+  const transferActions = {
+    "qr-send"() { startSend(); },
+    "qr-receive"() { startReceive(); },
+    "qr-speed"() { s.speed = s.speed === "normal" ? "slow" : "normal"; VS.app.render(); },
+    "qr-stop"() { leaveTransfer(); s = { mode: "" }; VS.app.render(); },
+    "qr-merge"() {
+      if (!VS.store.mergeJSON(s.ready.text)) { VS.toast("Nothing was added — the words from the other device didn't arrive whole. Try the move again."); return; }
+      VS.toast("Merged. Your words are on this device now.");
+      VS.store.flush().then(async (ok) => {
+        if (!ok) VS.toast("Couldn't save on this device — that merge didn't stick. Try again.");
+        if (VS.sessions && VS.sessions.purgeSessionsOnly) await VS.sessions.purgeSessionsOnly();   // merge: sessions only (decision 16)
+        setTimeout(() => location.reload(), ok ? 0 : 6000);
+      });
     },
+    "qr-replace": async () => {
+      const payload = s.ready.text;
+      const yes = await VS.confirm({
+        title: "Use the other device's data?",
+        body: "Words and progress here that the other device doesn't have will be lost. This can't be undone.",
+        confirmLabel: "Replace",
+      });
+      if (!yes) return;
+      if (!VS.store.importJSON(payload)) { VS.toast("Nothing changed — the words from the other device didn't arrive whole. Try the move again."); return; }
+      VS.toast("Replaced. This device now matches the other one.");
+      VS.store.flush().then(async (ok) => {
+        if (!ok) VS.toast("Couldn't save on this device — that replacement didn't stick. Try again.");
+        if (VS.sessions && VS.sessions.purgeAll) await VS.sessions.purgeAll();   // purge deletes land before the reload (idempotent)
+        setTimeout(() => location.reload(), ok ? 0 : 6000);
+      });
+    },
+  };
 
+  VS.transfer = {
+    start() { s = { mode: "" }; },
     mount() {
+      if (!s) s = { mode: "" };
       if (s.mode === "send") {
         loop();
         if (navigator.wakeLock && !wake) navigator.wakeLock.request("screen").then((w) => { wake = w; }).catch(() => {});
@@ -284,43 +323,32 @@
         scan(video, VS.$("#qrScan"));
       }
     },
+    leave: leaveTransfer,
+    actions: transferActions,
+    card: cardMarkup,
+  };
+  VS.transferCard = cardMarkup;
 
-    leave() {
-      clearInterval(timer);
-      stopCamera();
-      if (wake) { wake.release().catch(() => {}); wake = null; }
+  VS.views.transfer = {
+    title: () => "Move to another device",
+
+    start() { VS.transfer.start(); },
+
+    render() {
+      return html`
+        <div class="page transfer-page view-enter">
+          <header class="page-head"><div>
+            <h1>Move to another device</h1>
+            <p class="hint">Phone to laptop, laptop to phone — through the camera, with no internet and no account.</p>
+          </div></header>
+          ${cardMarkup()}
+        </div>`;
     },
 
-    actions: {
-      "qr-send"() { startSend(); },
-      "qr-receive"() { startReceive(); },
-      "qr-speed"() { s.speed = s.speed === "normal" ? "slow" : "normal"; VS.app.render(); },
-      "qr-stop"() { VS.views.transfer.leave(); s = { mode: "" }; VS.app.render(); },
-      "qr-merge"() {
-        if (!VS.store.mergeJSON(s.ready.text)) { VS.toast("Nothing was added — the words from the other device didn't arrive whole. Try the move again."); return; }
-        VS.toast("Merged. Your words are on this device now.");
-        VS.store.flush().then(async (ok) => {
-          if (!ok) VS.toast("Couldn't save on this device — that merge didn't stick. Try again.");
-          if (VS.sessions && VS.sessions.purgeSessionsOnly) await VS.sessions.purgeSessionsOnly();   // merge: sessions only (decision 16)
-          setTimeout(() => location.reload(), ok ? 0 : 6000);
-        });
-      },
-      "qr-replace": async () => {
-        const payload = s.ready.text;
-        const yes = await VS.confirm({
-          title: "Use the other device's data?",
-          body: "Words and progress here that the other device doesn't have will be lost. This can't be undone.",
-          confirmLabel: "Replace",
-        });
-        if (!yes) return;
-        if (!VS.store.importJSON(payload)) { VS.toast("Nothing changed — the words from the other device didn't arrive whole. Try the move again."); return; }
-        VS.toast("Replaced. This device now matches the other one.");
-        VS.store.flush().then(async (ok) => {
-          if (!ok) VS.toast("Couldn't save on this device — that replacement didn't stick. Try again.");
-          if (VS.sessions && VS.sessions.purgeAll) await VS.sessions.purgeAll();   // purge deletes land before the reload (idempotent)
-          setTimeout(() => location.reload(), ok ? 0 : 6000);
-        });
-      },
-    },
+    mount(root) { VS.transfer.mount(root); },
+
+    leave() { VS.transfer.leave(); },
+
+    actions: transferActions,
   };
 })();

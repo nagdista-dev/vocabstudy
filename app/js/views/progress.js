@@ -2,7 +2,7 @@
    ------------------------------------------------------------------
    The standalone stats page and week report retired into this one screen
    in the 2026-12-09 IA merge: #/progress is the tab, and the old #/stats
-   and #/week addresses (bookmarks, the rail, the week-ready strip) land
+   and #/week addresses (bookmarks and the rail) land
    here too, ?start= intact. The week report comes first — it is the
    Saturday-to-Friday ritual object — then the long-term charts.
    Sections live in views/week.js (report) and views/stats.js (charts).

@@ -16,9 +16,9 @@
                              modes: cards | quiz | spell | match | speak | write
      #/library?tag=IELTS     the library, with filters in the address (#/words and old #/? links land here)
      #/add                   add words: one word, from text, or with AI
-     #/data                  backup, restore (merge/replace), export words
+     #/backup                Backup & move: backup, restore, export words, QR move (#/data and #/transfer redirect here)
      #/reset                 start over: backup first, then type RESET
-     #/transfer              move words and progress to another device by QR code
+     #/more                  More: every place outside the phone tab bar (desktop never lands here)
      #/wallet                words kept from examples, waiting to be learned
      #/votube                Votube: latest videos from the channels you added
      #/votube/channels       every channel you added: search, states, retry or remove
@@ -68,6 +68,8 @@
     if (!parts.length) return query ? { view: "library", query } : { view: "home", query };
     if (parts[0] === "library" || parts[0] === "words") return { view: "library", query };
     if (parts[0] === "add") return { view: "import", query };
+    if (parts[0] === "backup") return { view: "backup", query };
+    if (parts[0] === "more") return { view: "more", query };
     if (parts[0] === "data") return { view: "data" };
     if (parts[0] === "reset") return { view: "reset" };
     if (parts[0] === "transfer") return { view: "transfer" };
@@ -161,7 +163,7 @@
      reads as "the page takes time to open". The plain fade carries a
      tab switch; drill-downs (to a word, back to a list) keep the
      crossfade, where continuity is what the learner tracks. */
-  const TAB_VIEWS = ["home", "library", "practice", "wallet", "progress"];
+  const TAB_VIEWS = ["home", "library", "practice", "wallet", "progress", "more"];
   let firstNavigation = true;   // cold load only: focus starts at the document top (DECIDE-01)
   /* Hash history for View Transition direction: returning to the previous
      entry is "backward", anything else is "forward". Only pushed to in
@@ -214,7 +216,7 @@
   function go() {
     const token = ++navToken;
     let params = parse(location.hash);
-    if (["home", "library", "practice", "settings", "word", "lookup"].includes(params.view) && firstRun()) {
+    if (["home", "library", "practice", "settings", "word", "lookup", "more"].includes(params.view) && firstRun()) {
       // replace, not push: the empty Home is not a place to go back to.
       VS.replaceAddress("#/start");
       params = parse("#/start");
@@ -227,6 +229,22 @@
     // land on #/library with the same filters in the address.
     if (params.view === "library" && /^(?:#\/words(?:[/?]|$)|#\/\?)/.test(location.hash)) {
       VS.replaceAddress("#/library" + (params.query ? "?" + params.query : ""));
+      params = parse(location.hash);
+    }
+    // The merged Backup & move page keeps its old doors: #/data lands on
+    // #/backup and #/transfer on its QR section, rewritten in place like
+    // the library alias above. More is a phone page only: on a wide
+    // screen there is no More page (the sidebar holds its places), so
+    // the address goes home instead of drawing it.
+    if (params.view === "data") {
+      VS.replaceAddress("#/backup");
+      params = parse(location.hash);
+    } else if (params.view === "transfer") {
+      VS.replaceAddress("#/backup?section=move");
+      params = parse(location.hash);
+    }
+    if (params.view === "more" && mqDesktop.matches) {
+      VS.replaceAddress("#/");
       params = parse(location.hash);
     }
     if (LAZY[params.view] && !VS.views[params.view]) {
@@ -242,7 +260,6 @@
     }
     const view = VS.views[params.view] || VS.views.notfound;
     const prevName = current && current.name;
-    closeIndex();
     if (current && current.view.leave) current.view.leave();
     VS.speech.stop();
     current = { name: params.view, view, params };
@@ -450,67 +467,81 @@
   };
 
   /* ── Navigation ──────────────────────────────────────────────────
-  /* One list of destinations, drawn the same way everywhere: five labelled
-     links in the top bar on wide screens and a bottom tab bar on phones
-     (where the thumb is) — the same five in the same order, so the mental
-     model does not change at 1024px. Add is the raised centre tab on
-     phones. The Menu holds every other place. Activities hide the bars
-     so nothing distracts. */
-  /* Tab hrefs are last-context doors (decision 10): the library filters,
-     wallet folder/search and progress week the learner last stood in —
-     recorded as hashes by VS.sessions.noteRoute — falling back to the
-     bare place on a first visit or with sessions unavailable. Resolved
-     fresh on every renderBar, so no closure can go stale. */
+     One list (core/nav.js VS.NAV) drawn the same way everywhere: the
+     labelled sidebar from 600px (Add-words outline button, Home, the
+     Study / Your words / Explore groups, then Share / Backup & move /
+     Settings pinned at the foot with Community and About under them)
+     and the phone's bottom tabs (Home, Library, Practice, Wallet,
+     More). More is a real link to the #/more page, never a panel.
+     Activities hide the bars so nothing distracts. Tab and rail hrefs
+     are last-context doors (VS.navHref). */
   const lastHref = (view, fallback) => {
     try { return (VS.sessions && VS.sessions.lastUrl(view)) || fallback; } catch (e) { return fallback; }
   };
-  /* The primary places are the same five in the same order on every screen:
-     Home, Library, Practice, Wallet, Explore. On a phone they are the bottom
-     tabs; from 600px they are the rail (icons only on tablets, labelled from
-     1024px). Practice opens the Practice page; the Menu itself
-     is a footer door in the rail and the "More" tab on a phone. */
-  const PRIMARY = [
-    { id: "home", label: "Home", icon: "home", href: () => "#/", match: ["home"] },
-    { id: "library", label: "Library", icon: "book", href: () => lastHref("library", "#/library"), match: ["library"], count: "library" },
-    { id: "practice", label: "Practice", icon: "bolt", href: () => "#/practice", match: ["practice"] },
-    { id: "wallet", label: "Wallet", icon: "wallet", href: () => lastHref("wallet", "#/wallet"), match: ["wallet"], count: "wallet" },
-    { id: "explore", label: "Explore", icon: "read", href: () => lastHref("articles", "#/articles"), match: ["articles", "article", "votube", "votubeChannels", "votubeChannel", "votubeWatch"] },
-  ];
   const ACTIVITIES = ["cards", "quiz", "spell", "match", "recall", "speak", "write", "quick"];
-  // Screens that live only in the Menu: the trigger keeps a small dot for
-  // them, so a learner knows the screen they are on is still inside the panel.
-  const INDEX_PLACES = ["share", "shared", "print", "data", "transfer",
-    "cards", "quiz", "spell", "match", "speak", "write", "articles", "article",
-    "votube", "votubeChannels", "votubeChannel", "votubeWatch",
-    "pairs", "settings", "word", "lookup"];
-  // Places the rail also shows: there the dot means "only in the Menu"
-  // (Print, Share, Backup…), not "in the Menu at all".
-  const RAIL_PLACES = ["home", "library", "wallet", "cards", "quiz", "spell",
-    "match", "speak", "write", "articles", "article", "votube", "votubeChannels",
-    "votubeChannel", "votubeWatch", "pairs", "settings"];
+  // Screens with no bottom-tab stop of their own: the More tab carries
+  // aria-current for them, so the learner is never on a page the bar
+  // does not name.
+  const MORE_ON = ["more", "articles", "article", "votube", "votubeChannels", "votubeChannel",
+    "votubeWatch", "progress", "share", "shared", "backup", "data", "transfer", "settings", "pairs", "import"];
 
-  function navOn(n) {
-    if (n.id === "practice") return current.name === "practice" || ACTIVITIES.includes(current.name);
-    return n.match.includes(current.name);
+  /* A count pill: the exact number, capped only where the rail always
+     capped it (Library, Wallet). Yellow keeps one meaning — due-and-
+     recall — so only the Recall pill wears --mark. */
+  function navPill(item, count) {
+    if (!count) return "";
+    const shown = (item.count === "library" || item.count === "wallet") && count > 99 ? "99+" : count;
+    return html`<span class="count${item.count === "due" ? " is-due" : ""}" aria-hidden="true">${shown}</span>`;
   }
 
-  /* One link, drawn by the rail or the phone's tab bar: every primary
-     place is a page, Practice included. `ownCurrent` is the band
-     owner: only the visible copy carries aria-current, so the a11y
-     tree holds one current page per band. */
-  function primaryMarkup(due, kept, cls, ownCurrent, list) {
-    return (list || PRIMARY).map((n) => {
-      const on = ownCurrent && navOn(n);
-      const count = n.count === "library" ? (VS.store.totals().words || 0)
-        : n.count === "wallet" ? (kept || 0) : 0;
-      const countMarkup = count ? html`<span class="count" aria-hidden="true">${count > 99 ? "99+" : count}</span>` : "";
-      const label = n.count === "library" && count ? `${n.label} — ${VS.plural(count, "word")}`
-        : n.label;
-      const inner = html`<span class="${cls}-ico" aria-hidden="true">${icon(n.icon)}${cls === "tab" ? countMarkup : ""}</span><span class="${cls}-label">${n.label}</span>${cls === "rail" ? countMarkup : ""}`;
-      // Every primary place is a page now (Practice included), so the
-      // door is always a link.
-      return html`<a class="${cls}-link" data-nav-id="${n.id}" href="${n.href()}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</a>`;
-    });
+  function railLinkMarkup(item, ownCurrent) {
+    const on = ownCurrent && VS.navOn(item);
+    const inner = html`<span class="rail-ico" aria-hidden="true">${icon(item.icon)}</span><span class="rail-label">${item.label}</span>${navPill(item, VS.navCount(item))}`;
+    return html`<a class="rail-link" data-nav-id="${item.id}" href="${VS.navHref(item)}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(item)}">${inner}</a>`;
+  }
+
+  function railGroupMarkup(title, items, ownCurrent) {
+    const gid = "rail-g-" + title.toLowerCase().replace(/\s+/g, "-");
+    return html`<div class="rail-group" role="group" aria-labelledby="${gid}"><p class="rail-group-title" id="${gid}">${title}</p>${items.map((i) => railLinkMarkup(i, ownCurrent))}</div>`;
+  }
+
+  /* The sidebar: the Add-words outline button and Home, then the three
+     learning groups in a scroll area; the pinned foot (Share, Backup
+     & move, Settings, then the two external text links) never scrolls
+     away. */
+  function railMarkup(ownCurrent) {
+    const add = VS.navItem("add");
+    const addOn = ownCurrent && VS.navOn(add);
+    const byGroup = (g) => VS.NAV.filter((n) => n.group === g);
+    const ext = byGroup("external").map((item) =>
+      html`<a class="rail-ext-link" data-nav-id="${item.id}" href="${VS.navHref(item)}" target="_blank" rel="noopener">${icon(item.icon, "icon-sm")}<span>${item.label}</span><span class="sr-only"> (opens in a new tab)</span></a>`);
+    return html`
+      <div class="rail-scroll">
+        <a class="rail-add" data-nav-id="add" href="${VS.navHref(add)}" ${addOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(add)}"><span class="rail-ico" aria-hidden="true">${icon(add.icon)}</span><span class="rail-label">${add.label}</span></a>
+        <div class="rail-group">${railLinkMarkup(VS.navItem("home"), ownCurrent)}</div>
+        ${railGroupMarkup("Study", byGroup("Study"), ownCurrent)}
+        ${railGroupMarkup("Your words", byGroup("Your words"), ownCurrent)}
+        ${railGroupMarkup("Explore", byGroup("Explore"), ownCurrent)}
+      </div>
+      <div class="rail-foot">
+        ${byGroup("pinned").map((i) => railLinkMarkup(i, ownCurrent))}
+        <div class="rail-ext">${ext}</div>
+      </div>`;
+  }
+
+  function tabMarkup(ownCurrent) {
+    // Five stops on a phone, in this order: Home, Library, Practice,
+    // Wallet, More. More is a real link to the #/more page.
+    const on = ownCurrent && MORE_ON.includes(current.name);
+    return html`${["home", "library", "practice", "wallet"].map((id) => {
+        const item = VS.navItem(id);
+        const isOn = ownCurrent && VS.navOn(item);
+        const inner = html`<span class="tab-ico" aria-hidden="true">${icon(item.icon)}${navPill(item, VS.navCount(item))}</span><span class="tab-label">${item.label}</span>`;
+        return html`<a class="tab-link" data-nav-id="${item.id}" href="${VS.navHref(item)}" ${isOn ? VS.raw('aria-current="page"') : ""} aria-label="${VS.navAriaLabel(item)}">${inner}</a>`;
+      })}
+      <a class="tab-link" data-nav-id="more" href="#/more" ${on ? VS.raw('aria-current="page"') : ""} aria-label="More">
+        <span class="tab-ico" aria-hidden="true">${icon("grid")}</span><span class="tab-label">More</span>
+      </a>`;
   }
 
   /* Words due today on the installed app's icon (Badging API, where the
@@ -531,36 +562,6 @@
   const mqWide = window.matchMedia("(min-width: 1024px)");
   const navBand = () => (mqWide.matches ? "wide" : mqDesktop.matches ? "desktop" : "narrow");
 
-  /* The rail: five everyday places, then Progress / Menu / Settings at the
-     foot. The Menu is the complete map; the rail is the daily path. */
-  function railMarkup(ownCurrent) {
-    const due = VS.store.totals().due;
-    const kept = VS.store.wallet().length;
-    return html`
-      <div class="rail-group rail-group-main">${primaryMarkup(due, kept, "rail", ownCurrent)}</div>
-      <div class="rail-foot">
-        <a class="rail-link" data-nav-id="progress" href="${lastHref("progress", "#/progress")}" ${ownCurrent && current.name === "progress" ? VS.raw('aria-current="page"') : ""} aria-label="Progress">
-          <span class="rail-ico" aria-hidden="true">${icon("chart")}</span><span class="rail-label">Progress</span>
-        </a>
-        <button class="rail-link" id="railMenu" type="button" data-action="toggle-index" aria-expanded="${indexOpen()}" aria-controls="indexDialog" aria-haspopup="dialog" aria-label="Menu — every place">
-          <span class="rail-ico" aria-hidden="true">${icon("menu")}</span><span class="rail-label">Menu</span><span class="rail-menu-dot" aria-hidden="true"></span>
-        </button>
-        <a class="rail-link" data-nav-id="settings" href="#/settings" ${ownCurrent && current.name === "settings" ? VS.raw('aria-current="page"') : ""} aria-label="Settings">
-          <span class="rail-ico" aria-hidden="true">${icon("gear")}</span><span class="rail-label">Settings</span>
-        </a>
-      </div>`;
-  }
-
-  function tabMarkup(ownCurrent) {
-    const due = VS.store.totals().due;
-    const kept = VS.store.wallet().length;
-    // Five stops on a phone: Home, Library, Practice, Wallet and More.
-    // Explore is the one daily place that lives inside the Menu here.
-    return html`${primaryMarkup(due, kept, "tab", ownCurrent, PRIMARY.filter((n) => n.id !== "explore"))}
-      <button class="tab-link" id="tabMore" type="button" data-action="toggle-index" data-nav-id="more" aria-expanded="${indexOpen()}" aria-controls="indexDialog" aria-haspopup="dialog" aria-label="More — every place">
-        <span class="tab-ico" aria-hidden="true">${icon("grid")}</span><span class="tab-label">More</span>
-      </button>`;
-  }
   function renderBar() {
     const due = VS.store.totals().due;
     const kept = VS.store.wallet().length;
@@ -586,6 +587,7 @@
     const railFocusKey = railNav ? focusKey(railNav) : null;
     const words = VS.store.totals().words;
     const navSig = [current.name, current.params.scope || "", due, kept, words, modeNow,
+      (window.VS_ARTICLES || []).length, VS.navCount("learn"),
       lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", "")].join("|");
     if (tabBar) {
       if (navSig !== lastTabSig) {
@@ -607,7 +609,9 @@
       // The rail's own signature: route, badges and last-context doors.
       const t = VS.store.totals();
       const railSig = [current.name, current.params.scope || "", due, kept, t.words,
+        (window.VS_ARTICLES || []).length, VS.navCount("learn"),
         lastHref("library", ""), lastHref("wallet", ""), lastHref("progress", ""),
+        lastHref("articles", ""), lastHref("votube", ""),
         navBand(), modeNow].join("|");
       if (railSig !== lastRailSig) {
         railNav.innerHTML = String(railMarkup(railOwn));
@@ -615,18 +619,6 @@
       }
       restoreFocus(railFocusKey, railNav);
     }
-    // The Menu doors say when the current screen lives inside the panel.
-    const inMenu = INDEX_PLACES.includes(current.name)
-      && !(railBand && RAIL_PLACES.includes(current.name));
-    ["railMenu", "tabMore"].forEach((id) => {
-      const btn = VS.$("#" + id);
-      if (!btn) return;
-      btn.dataset.current = inMenu ? "true" : "false";
-      btn.setAttribute("aria-expanded", String(indexOpen()));
-      btn.setAttribute("aria-label", inMenu
-        ? "Menu — every place. Current page is in the menu"
-        : "Menu — every place");
-    });
     // The country control beside the wordmark, from 600px: a phone bar
     // keeps the brand and the avatar only (the avatar opens the same
     // sheet). It shows the learner's own Arabic the way setup asked for
@@ -703,6 +695,13 @@
   });
   function onBandChange() {
     if (!current) return;
+    // More is a phone page: widening past 600px sends it home (the
+    // sidebar holds its places there), in the same operation.
+    if (current.name === "more" && mqDesktop.matches) {
+      VS.replaceAddress("#/");
+      go();
+      return;
+    }
     const ae = document.activeElement;
     const hides = (boxId) => !!boxId && (
       (mqDesktop.matches && boxId === "tabBar") ||
@@ -717,373 +716,6 @@
   }
   [mqDesktop, mqWide].forEach((mq) => {
     if (mq.addEventListener) mq.addEventListener("change", onBandChange);
-  });
-
-  /* ── The Menu: every place, one page ────────────────────────────
-     The bar holds the places a learner needs every day. Everything else
-     — practice, progress, sharing, printing, settings, the community —
-     lives here, in one panel that stays legible as the app grows. A native
-     dialog gives the focus trap, Escape and the dimmed page for free; the
-     same map is a floating panel from 1024px and a bottom sheet below it.
-     It is rebuilt on every open, so its counts are true at the moment it
-     appears. One search field is the short way through the map. */
-  const KEYHINT = /Mac|iPhone|iPad|iPod/.test(navigator.platform || navigator.userAgent) ? "⌘K" : "Ctrl K";
-  let indexStatusTimer = 0;
-
-  /* The key a search compares: lower case, no accents, no punctuation.
-     Arabic diacritics go too, so an Arabic word finds the same row. */
-  const indexKey = (value) => String(value || "")
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/\p{M}+/gu, "")
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-
-  function indexLinkMarkup(link, groupTitle) {
-    // The detail line already names the count; the badge is the visual echo,
-    // not a second number to read aloud.
-    const count = link.count ? html`<span class="index-count" aria-hidden="true">${link.count > 99 ? "99+" : link.count}</span>` : "";
-    const external = link.external
-      ? html`${icon("external", "icon-sm index-link-go")}<span class="sr-only"> (opens in a new tab)</span>`
-      : "";
-    const end = count || external ? html`<span class="index-link-end">${count}${external}</span>` : "";
-    const key = indexKey([groupTitle, link.label, link.detail, link.keywords].join(" "));
-    const inner = html`
-      <span class="index-link-ico" aria-hidden="true">${icon(link.icon)}</span>
-      <span class="index-link-copy"><span class="index-link-label">${link.label}</span><span class="index-link-detail">${link.detail}</span></span>
-      ${end}`;
-    // The dialog never carries aria-current (any band): the current place
-    // is visual only — .is-current + data-current — mirrored by menu.css.
-    const cur = link.on ? VS.raw('data-current="true"') : "";
-    return link.href
-      ? html`<a class="index-link ${link.on ? "is-current" : ""}" href="${link.href}" data-search="${key}" ${link.external ? VS.raw('target="_blank" rel="noopener"') : ""} data-action="close-index" ${cur}>${inner}</a>`
-      : html`<button class="index-link ${link.on ? "is-current" : ""}" type="button" data-search="${key}" data-action="${link.action}" ${cur}>${inner}</button>`;
-  }
-
-  function indexGroupMarkup(group) {
-    return html`
-      <section class="index-group" id="index-group-${group.id}" aria-labelledby="index-${group.id}">
-        <div class="index-group-head">
-          <h3 id="index-${group.id}">${group.title}</h3>
-        </div>
-        <div class="index-links">${group.links.map((link) => indexLinkMarkup(link, group.title))}</div>
-      </section>`;
-  }
-
-  /* The three learning groups fill the panel (Progress is the Study
-     group's last row since the Phase 2 dedupe). The app group sits in a
-     quieter band under them on a computer; on a sheet it joins the same
-     list. */
-  const INDEX_MAIN = ["study", "practice", "library"];
-
-  function indexMarkup() {
-    const groups = VS.indexGroups();
-    const t = VS.store.totals();
-    const note = t.due ? `${VS.plural(t.due, "word")} due today`
-      : t.words ? "Nothing due today" : "Your first word is waiting";
-    const main = groups.filter((g) => INDEX_MAIN.includes(g.id));
-    const rail = groups.filter((g) => !INDEX_MAIN.includes(g.id));
-    return html`
-      <div class="index-head">
-        <div class="index-head-inner">
-          <div class="index-head-copy">
-            <h2 id="indexTitle">Menu</h2>
-            <p class="index-note" id="indexNote" data-default="${note}">${note}</p>
-          </div>
-          <button class="icon-btn index-close" type="button" data-action="close-index" aria-label="Close the menu">${icon("x")}</button>
-          <div class="index-search" role="search">
-            <label class="field" for="indexSearch">
-              ${icon("search", "icon-sm")}
-              <span class="sr-only">Search every place and action</span>
-              <input id="indexSearch" type="search" placeholder="Search the menu" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-controls="indexResults">
-            </label>
-            <kbd class="index-kbd" aria-hidden="true">${KEYHINT}</kbd>
-            <button class="index-search-clear" type="button" data-action="clear-index-search" hidden>Clear</button>
-          </div>
-          <nav class="index-jump" aria-label="Jump to a group">
-            ${groups.map((group) => html`<button type="button" data-action="jump-index" data-target="index-group-${group.id}">${group.title}</button>`)}
-          </nav>
-        </div>
-      </div>
-      <div class="index-body" id="indexResults">
-        <div class="index-groups">
-          <div class="index-main">${main.map(indexGroupMarkup)}</div>
-          <aside class="index-rail" aria-label="The app">
-            ${rail.map(indexGroupMarkup)}
-            <p class="index-promise">${icon("lock", "icon-sm")}<span>Your words stay on this device. No account, no server, no tracking.</span></p>
-          </aside>
-        </div>
-        <div class="index-empty" id="indexEmpty" hidden>
-          <p><strong>Nothing in the menu matches “<span id="indexEmptyQuery"></span>”.</strong></p>
-          <p>Try a shorter word, or show the whole menu.</p>
-          <button class="btn btn-tonal" type="button" data-action="clear-index-search">Show the whole menu</button>
-        </div>
-        <p class="sr-only" id="indexStatus" role="status" aria-live="polite"></p>
-      </div>`;
-  }
-
-  /* Search the map in place. The input lives in the head, outside the
-     results, so typing never steals its focus. Only groups with a match
-     stay on the page; the note says how many places are left. */
-  function filterIndex(dlg, raw) {
-    const input = dlg.querySelector("#indexSearch");
-    const query = String(raw == null ? (input ? input.value : "") : raw).trim();
-    const tokens = indexKey(query).split(" ").filter(Boolean);
-    // Read the full panel before hiding anything: a bottom sheet measured
-    // after the filter would already be short, and pinning that would move
-    // the field. This is the height the learner opened.
-    const openHeight = dlg.getBoundingClientRect().height;
-    const links = [...dlg.querySelectorAll(".index-link")];
-    let count = 0;
-    links.forEach((link) => {
-      const hit = !tokens.length || tokens.every((t) => (link.dataset.search || "").includes(t));
-      link.hidden = !hit;
-      if (hit) count += 1;
-    });
-    dlg.querySelectorAll(".index-group").forEach((group) => {
-      group.hidden = ![...group.querySelectorAll(".index-link")].some((link) => !link.hidden);
-    });
-    const searching = !!tokens.length;
-    // A new result set starts at its first row, even if the map was scrolled
-    // to the last group when the learner began typing.
-    const body = dlg.querySelector(".index-body");
-    if (body) body.scrollTop = 0;
-    // A bottom sheet would shrink upward as results disappear, moving the
-    // field out from under the thumb. Hold the height it opened with until
-    // the search is cleared, so the panel stays put.
-    if (searching && matchMedia("(max-width: 1023px)").matches && !dlg.dataset.pinned) {
-      dlg.style.height = `${openHeight}px`;
-      dlg.dataset.pinned = "true";
-    }
-    dlg.dataset.searching = searching ? "true" : "false";
-    if (!searching && dlg.dataset.pinned) {
-      dlg.style.height = "";
-      delete dlg.dataset.pinned;
-    }
-    const note = dlg.querySelector("#indexNote");
-    if (note) note.textContent = !searching ? (note.dataset.default || "")
-      : count ? `${count} ${count === 1 ? "place matches" : "places match"}` : "No place matches";
-    const clear = dlg.querySelector(".index-search-clear");
-    if (clear) clear.hidden = !searching;
-    const kbd = dlg.querySelector(".index-kbd");
-    if (kbd) kbd.hidden = searching;
-    const empty = dlg.querySelector("#indexEmpty");
-    if (empty) empty.hidden = !searching || count > 0;
-    const emptyQuery = dlg.querySelector("#indexEmptyQuery");
-    if (emptyQuery) emptyQuery.textContent = query;
-    // Keep the live announcement short and still while the learner types.
-    const status = dlg.querySelector("#indexStatus");
-    if (status) {
-      clearTimeout(indexStatusTimer);
-      indexStatusTimer = setTimeout(() => {
-        status.textContent = searching
-          ? (count ? `${count} ${count === 1 ? "place matches" : "places match"} ${query}.` : `No place matches ${query}.`)
-          : "";
-      }, 300);
-    }
-    syncIndexJump(dlg);
-  }
-
-  /* Which group owns the top of the scroll? The rail follows along, so the
-     learner can see where they are and jump elsewhere in one tap. */
-  function syncIndexJump(dlg) {
-    const body = dlg.querySelector(".index-body");
-    const jump = dlg.querySelector(".index-jump");
-    if (!body || !jump) return;
-    const groups = [...body.querySelectorAll(".index-group")].filter((g) => !g.hidden);
-    if (!groups.length) return;
-    // Compare painted positions, not `offsetTop`: that one is measured from
-    // the dialog, while the reader is measured from the scrollport.
-    const top = body.getBoundingClientRect().top + 8;
-    // The last group may be shorter than the scrollport: at the bottom it
-    // owns the view even though its heading never reaches the top edge.
-    const atEnd = body.scrollHeight > body.clientHeight + 2 &&
-      body.scrollTop + body.clientHeight >= body.scrollHeight - 2;
-    let current = atEnd ? groups[groups.length - 1] : groups[0];
-    if (!atEnd) groups.forEach((g) => { if (g.getBoundingClientRect().top <= top) current = g; });
-    const id = "index-group-" + current.id.replace("index-group-", "");
-    jump.querySelectorAll("button").forEach((btn) => {
-      if (btn.dataset.target === id) btn.setAttribute("aria-current", "true");
-      else btn.removeAttribute("aria-current");
-    });
-  }
-
-  /* A group name in the rail is a door: the body scrolls to that group and
-     the first row takes focus, so a keyboard lands where the thumb did. */
-  function jumpIndex(dlg, target) {
-    const section = dlg && target && dlg.querySelector("#" + target);
-    const body = dlg && dlg.querySelector(".index-body");
-    if (!section || !body) return false;
-    const first = section.querySelector(".index-link");
-    if (first) first.focus({ preventScroll: true });
-    // Both boxes are read in viewport coordinates: `offsetTop` counts from
-    // the dialog (the fixed offset parent), so using it as a scrollTop would
-    // overshoot by the head and hide the first rows of the group.
-    const top = body.scrollTop + section.getBoundingClientRect().top - body.getBoundingClientRect().top;
-    const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-    body.scrollTo({ top: Math.max(0, top - 4), behavior: smooth ? "smooth" : "auto" });
-    syncIndexJump(dlg);
-    return true;
-  }
-
-  function bindIndexDialog(dlg) {
-    if (!dlg || dlg.dataset.bound) return;
-    dlg.dataset.bound = "true";
-    // `closedby="any"` gives modern browsers a reliable light-dismiss. Safari
-    // does not support it yet, so retain the same behavior there by measuring
-    // the pointer against the dialog, not its padded content target.
-    if (!("closedBy" in HTMLDialogElement.prototype)) {
-      let pressedOutside = false;
-      const outside = (e) => {
-        const r = dlg.getBoundingClientRect();
-        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-      };
-      dlg.addEventListener("pointerdown", (e) => { pressedOutside = outside(e); });
-      dlg.addEventListener("pointerup", (e) => {
-        if (pressedOutside && outside(e)) dlg.close();
-        pressedOutside = false;
-      });
-    }
-    // Typing filters the map; the input is outside the results, so it keeps focus.
-    dlg.addEventListener("input", (e) => {
-      if (e.target && e.target.id === "indexSearch") filterIndex(dlg, e.target.value);
-    });
-    // The rail follows the scroll, so the group under the thumb stays named.
-    let jumpFrame = 0;
-    dlg.addEventListener("scroll", () => {
-      if (jumpFrame) return;
-      jumpFrame = requestAnimationFrame(() => {
-        jumpFrame = 0;
-        syncIndexJump(dlg);
-      });
-    }, true);
-    // Escape clears a search before it closes the map.
-    dlg.addEventListener("cancel", (e) => {
-      const input = dlg.querySelector("#indexSearch");
-      if (input && input.value) {
-        e.preventDefault();
-        input.value = "";
-        filterIndex(dlg, "");
-        input.focus();
-      }
-    });
-    // A modal dialog traps Tab in Chromium, but the last control can still
-    // hand focus to the browser chrome. Keep the loop inside the panel.
-    dlg.addEventListener("keydown", (e) => {
-      if (e.target && e.target.id === "indexSearch" && e.key === "Enter" && e.target.value.trim()) {
-        const first = [...dlg.querySelectorAll(".index-link")].find((el) => !el.hidden && el.getClientRects().length);
-        if (first) { e.preventDefault(); first.click(); }
-        return;
-      }
-      if (e.key === "ArrowDown" && e.target && e.target.id === "indexSearch") {
-        const first = [...dlg.querySelectorAll(".index-link")].find((el) => !el.hidden && el.getClientRects().length);
-        if (first) { e.preventDefault(); first.focus(); }
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const items = [...dlg.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
-        .filter((el) => el.getClientRects().length);
-      if (!items.length) return;
-      const first = items[0], last = items[items.length - 1];
-      const active = document.activeElement;
-      if (e.shiftKey && (active === first || !dlg.contains(active))) {
-        e.preventDefault(); last.focus();
-      } else if (!e.shiftKey && (active === last || !dlg.contains(active))) {
-        e.preventDefault(); first.focus();
-      }
-    });
-    dlg.addEventListener("close", () => {
-      clearTimeout(indexStatusTimer);
-      setIndexExpanded(false);
-    });
-    // A pinned search height is a pixel snapshot: let the sheet adapt when
-    // the phone turns or the window changes shape.
-    window.addEventListener("resize", () => {
-      if (!dlg.open || !dlg.dataset.pinned) return;
-      dlg.style.height = "";
-      delete dlg.dataset.pinned;
-    });
-    // Browser back/forward can change the screen under the panel. Close it so
-    // the map never floats over a page it was not built for.
-    window.addEventListener("hashchange", () => { if (dlg.open) dlg.close(); });
-  }
-
-  function ensureIndexDialog() {
-    let dlg = VS.$("#indexDialog");
-    if (!dlg) {
-      dlg = document.createElement("dialog");
-      dlg.id = "indexDialog";
-      dlg.className = "index-dialog";
-      dlg.setAttribute("closedby", "any");
-      dlg.setAttribute("aria-labelledby", "indexTitle");
-      dlg.setAttribute("aria-describedby", "indexNote");
-      document.body.appendChild(dlg);
-    }
-    bindIndexDialog(dlg);
-    return dlg;
-  }
-
-  function openIndex() {
-    const dlg = ensureIndexDialog();
-    dlg.innerHTML = String(indexMarkup());
-    dlg.dataset.searching = "false";
-    delete dlg.dataset.pinned;
-    dlg.style.height = "";
-    if (!dlg.open) {
-      dlg.showModal();
-    }
-    setIndexExpanded(true);
-    // A computer can type straight away; a thumb gets a quiet close button
-    // and no keyboard over the map.
-    const search = dlg.querySelector("#indexSearch");
-    const close = dlg.querySelector(".index-close");
-    if (search && matchMedia("(pointer: fine)").matches && matchMedia("(min-width: 1024px)").matches) {
-      search.focus({ preventScroll: true });
-    } else if (close) {
-      close.focus({ preventScroll: true });
-    }
-    syncIndexJump(dlg);
-    VS.installNudgeHide();
-  }
-
-  function closeIndex() {
-    clearTimeout(indexStatusTimer);
-    const dlg = VS.$("#indexDialog");
-    if (dlg) {
-      delete dlg.dataset.pinned;
-      dlg.dataset.searching = "false";
-      dlg.style.height = "";
-    }
-    if (dlg && dlg.open) dlg.close();
-    setIndexExpanded(false);
-  }
-
-  function indexOpen() {
-    const dlg = VS.$("#indexDialog");
-    return !!(dlg && dlg.open);
-  }
-
-  /* The Menu has two doors (the rail foot and the phone's More tab); both
-     say whether the panel is open. renderBar() syncs them too, but opening
-     or closing the dialog does not re-render the shell. */
-  function setIndexExpanded(on) {
-    ["railMenu", "tabMore"].forEach((id) => {
-      const btn = VS.$("#" + id);
-      if (btn) btn.setAttribute("aria-expanded", on ? "true" : "false");
-    });
-  }
-
-  // Ctrl/⌘K is the short way to the map from any screen. Other open
-  // dialogs own the keyboard, so the shortcut waits until they close.
-  document.addEventListener("keydown", (e) => {
-    if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
-    if (String(e.key).toLowerCase() !== "k") return;
-    if ([...document.querySelectorAll("dialog[open]")].some((d) => d.id !== "indexDialog")) return;
-    e.preventDefault();
-    if (!current) return;   // still loading the state (VS.store.ready): no screen to put the menu over
-    if (!indexOpen()) openIndex();
-    const search = VS.$("#indexSearch");
-    if (search) search.focus({ preventScroll: true });
   });
 
   /* ── Settings ─────────────────────────────────────────────────── */
@@ -1118,31 +750,15 @@
   Object.assign(GLOBAL, {
     speak(el) { VS.speech.say(el.dataset.say, el); },
     "word-image"(el) { VS.openWordImage(el.dataset.id); },
-    "share-app"() { closeIndex(); VS.openAppShare(); },
-    "toggle-index"() { indexOpen() ? closeIndex() : openIndex(); },
-    "close-index"() { closeIndex(); },
-    "clear-index-search"() {
-      const dlg = VS.$("#indexDialog");
-      const input = dlg && dlg.querySelector("#indexSearch");
-      if (!input) return;
-      input.value = "";
-      filterIndex(dlg, "");
-      input.focus();
-    },
-    "jump-index"(el) { jumpIndex(VS.$("#indexDialog"), el && el.dataset.target); },
-    // Older cached markup still says More: it opens the Menu now.
-    "open-more"() { openIndex(); },
-    "close-more"() { closeIndex(); },
-    "more-share"() { closeIndex(); VS.openAppShare(); },
-    "more-settings"() { closeIndex(); VS.actions["open-settings"](); },
+    "share-app"() { VS.openAppShare(); },
     async reload() { await VS.store.flush(); location.reload(); },
     // Shim kept under its old name: every caller that opened the sheet
-    // now navigates to the settings page.
+    // now navigates to the settings page. Its cold fallback is More on
+    // a phone (settings lives there) and Home on a wide screen.
     "open-settings"() {
-      closeIndex();
       if (location.hash !== "#/settings") location.hash = "#/settings";
     },
-    "close-settings"() { VS.backOr("#/"); },
+    "close-settings"() { VS.backOr(mqDesktop.matches ? "#/" : "#/more"); },
     setting(el) {
       const raw = el.dataset.value;
       const value = raw === "true" ? true : raw === "false" ? false : isNaN(raw) ? raw : Number(raw);
@@ -1231,7 +847,7 @@
 
   document.addEventListener("keydown", (e) => {
     // An open dialog owns the keyboard while it is up.
-    if (e.ctrlKey || e.metaKey || e.altKey || VS.$("#indexDialog")?.open) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
     if (tag === "BUTTON" && (e.key === "Enter" || e.key === " ")) return;   // let the focused button act
@@ -1292,7 +908,6 @@
   const brandLink = VS.$("#brandLink");
   if (brandLink) brandLink.setAttribute("aria-label", "VOLISH — home");
   fill("barSearchIco", icon("search", "icon-sm"));
-  bindIndexDialog(VS.$("#indexDialog"));
   // The bar's search is the desktop door into the Library: Enter (or the
   // slash key from anywhere) lands on that filtered list, never on a new
   // screen of its own. The Library's own field serves tablet and phone.
@@ -1320,7 +935,7 @@
   // State machine: persist error -> sticky "persist" card. A successful
   // flush (VS.store.onPersisted) dismisses it as "recovered" and clears any
   // cooldown. A manual Dismiss ("dismissed") sets a 10-minute memory-only
-  // cooldown during which errors stay silent. Following the Backup & export
+  // cooldown during which errors stay silent. Following the Backup & move
   // link dismisses as "action": navigation is not recovery, sets no cooldown.
   // The 60s throttle is the floor in every case.
   let persistToastAt = 0;
@@ -1340,7 +955,7 @@
       kind: "error", sticky: true, id: "persist",
       title: "Words not saved",
       body: "Your words are here now. Close the app and they are gone.",
-      action: { label: "Open Backup & export", href: "#/data" },
+      action: { label: "Open Backup & move", href: "#/backup" },
       onDismiss: (reason) => {
         if (persistDismiss === dismiss) persistDismiss = null;
         if (reason === "dismissed") persistCooldownUntil = Date.now() + 10 * 60 * 1000;
@@ -1417,7 +1032,7 @@
       bar.className = "update-bar storage-bar";
       bar.setAttribute("role", "status");
       bar.innerHTML = String(memoryMode
-        ? html`<span>This browser couldn't open its database, so words won't be saved after you close this tab. Use Backup & export to keep a copy.</span>`
+        ? html`<span>This browser couldn't open its database, so words won't be saved after you close this tab. Use Backup & move to keep a copy.</span>`
         : html`<span>This copy keeps its own separate library. Open <a href="https://volish.nagdista.com">https://volish.nagdista.com</a> for your main library.</span>`);
       const dismiss = document.createElement("button");
       dismiss.type = "button";

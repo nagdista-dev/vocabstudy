@@ -73,6 +73,9 @@
         .then(() => { dataPromise = null; return true; })
         .catch(() => { dataPromise = null; dataFailed = true; return false; })
         .then((ok) => {
+          // The sidebar's Articles pill reads the shelf size: redraw the
+          // bars now it has landed, instead of at the next navigation.
+          if (ok && VS.app && VS.app.bar) VS.app.bar();
           const here = VS.app && VS.app.current && VS.app.current();
           const onReading = here === "articles" || here === "article";
           const busy = (VS.app && VS.app.current && VS.app.current() === "word") || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
@@ -860,8 +863,8 @@
       const prefs = root.querySelector("#readingPrefs");
       if (prefs && !prefs.dataset.bound) {
         prefs.dataset.bound = "true";
-        // closedby="any" is not in Safari yet; measure the press like the
-        // Menu does, so a tap on the dim area still closes the sheet.
+        // closedby="any" is not in Safari yet; measure the press, so a
+        // tap on the dim area still closes the sheet.
         const outside = (e) => {
           const r = prefs.getBoundingClientRect();
           return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;

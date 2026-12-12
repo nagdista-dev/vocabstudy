@@ -1,7 +1,7 @@
 /* core/backup.js — the full backup, saved the same way from every screen.
    ------------------------------------------------------------------
    A backup is the only copy of a learner's words that leaves this
-   browser. "Backup & export" and "Start over" both go through here so
+   browser. "Backup & move" and "Start over" both go through here so
    the file name, the contents and the moment we call it saved can
    never drift apart.
 

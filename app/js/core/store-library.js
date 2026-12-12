@@ -179,7 +179,7 @@
     },
 
     /* Backup marker: current exports use "volish"; the former brand marker is still accepted on merge/import. */
-    /** Everything, as a JSON string — for Backup & export — except the
+    /** Everything, as a JSON string — for Backup & move — except the
         Votube video cache: cached feeds and fetch stamps refetch on
         demand, so a backup (and the QR codes built from one) stays
         small without losing channels, lists or watched marks. */

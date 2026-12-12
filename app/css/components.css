@@ -1,6 +1,6 @@
 /* components.css — buttons, surfaces and small parts: the primitives
    every screen combines. Screens combine these; they never restyle them.
-   (Layout/shell, overlays, the Menu, forms, word bits, AI bits and the
+   (Layout/shell, overlays, forms, word bits, AI bits and the
    desktop bar live in their own files beside this one, in the same
    cascade order — see tools/build.py STYLES. Extracted 2026-12-09.) */
 

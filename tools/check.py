@@ -648,9 +648,6 @@ ARABIC_R2_ALLOWLIST = [
     # lookup cannot be completed (or no gloss exists) — nowhere else.
     {"file": "app/js/views/word-pop.js",
      "pattern": r'^const POP_HELP = Object\.freeze\(\{ autofillOff: "[^"]+", offline: "[^"]+", noWord: "[^"]+", noPhrase: "[^"]+", noGloss: "[^"]+", inBox: "[^"]+", tapOneWord: "[^"]+" \}\);$'},
-    # shell-menu.js is deliberately outside the R2 scan set: its Arabic
-    # strings are invisible menu-search keywords (the learner types Arabic
-    # to find an item), never rendered text.
     # Share-the-app invitation texts in views/shared.js (APP_SHARE_AR,
     # one per dialect, plus the email subject built from the same text):
     # the D-005 marketing surface, not the learning environment. Each
@@ -794,7 +791,7 @@ def check_arabic_display(errors: list[str]) -> None:
             if (_ARABIC_SCRIPT.search(work) or _ARABIC_ESCAPE.search(work)) and not _arabic_allowlisted(ARABIC_R2_ALLOWLIST, rel, work):
                 errors.append(
                     f"{rel}:{n}: arabic-display R2 — Arabic-script literal "
-                    "(allowed only in the Library card; share-app texts/menu keyword are allowlisted)")
+                    "(allowed only in the Library card; the share-app texts are allowlisted)")
     # R3 — cardFront anywhere under assets/js/.
     for f in sorted((ROOT / "app" / "js").rglob("*.js")):
         rel = str(f.relative_to(ROOT))
@@ -924,7 +921,7 @@ def check_design_tokens(errors: list[str]) -> None:
         # Radius: no px literals outside the token forms. calc() contents
         # are validated, not stripped blindly: a radius calc must reference
         # var(--r-*) and may carry no bare px length except the permitted
-        # ±1px adjustment (the menu.css search-clear form).
+        # ±1px adjustment.
         for m in re.finditer(r"border-radius\s*:\s*([^;{}]+);", text):
             value = m.group(1).strip()
             if _design_allowlisted(rel, "radius", value):

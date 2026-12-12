@@ -11,7 +11,7 @@
 dialog.sheet.profile-sheet {
   /* No display here: an author display on a closed <dialog> overrides the
      UA `dialog:not([open]) { display: none }`, leaving the closed sheet
-     rendered at the foot of the page (the menu.css trap). Flex applies
+     rendered at the foot of the page (the overlays.css trap). Flex applies
      only while open, below. */
   flex-direction: column; overflow: hidden;
   max-height: calc(100dvh - 32px);
