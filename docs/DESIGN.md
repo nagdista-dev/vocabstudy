@@ -81,7 +81,7 @@ Everything serves long, focused sessions:
 | `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--paper)` / `var(--line)` / `var(--surface-2)` / `var(--hero-bg)` | the rail is the page's own paper field (bar + rail one L-shaped surface in both themes); current is the pinned stage fill (logo blue), its label/detail in `--hero-ink` (detail at 94%) |
 | `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-fill` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--mark)` / `var(--hero-ink)` | the pinned stage (home + first-run heroes): stage, text, quiet text, rules, tracks, the goal fill and the on-stage focus ring — identical in both themes |
 | `--hero-btn-bg` / `--hero-btn-ink` / `--hero-field-bg` / `--hero-edge` | `var(--logo-white)` / `var(--logo-blue)` / `var(--surface)` / white at 58% | the stage's inverted key (white fill, logo-blue ink), the fill for any field placed on the stage, and the stage edge — night: key fill softens to `--ink`, field on `--paper` |
-| `--home-rail-w` / `--add-shelf-w` / `--wallet-rail-w` / `--print-side-w` | `320px` / `380px` / `340px` / `340px` (≥1024px: `300px` / `320px` / `300px` / `300px`) | right-rail widths on two-column screens; the labelled rail takes its 240px and these give back the rest. Home actually uses its rail from 1200px |
+| `--home-rail-w` / `--add-shelf-w` / `--print-side-w` | `320px` / `380px` / `340px` (≥1024px: `300px` / `320px` / `300px`) | right-rail widths on two-column screens; the labelled rail takes its 240px and these give back the rest. Home actually uses its rail from 1200px |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
 | `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | The Library card's "In Arabic" field and the learner's own Arabic runs (notes, typed Arabic); Atkinson after Plex covers Latin strays inside Arabic runs |
 | `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
@@ -133,7 +133,7 @@ Reading text is 15–17px; a definition longer than a line is left-aligned.
 tracks and the highlighter's own corners; **6px** (`--r-sm`) for
 tags, counts, badges and chips; **8px** (`--r-md`) for controls: buttons,
 fields, segmented controls, speaker squares, tab highlights, the toast;
-**12px** (`--r-lg`) for surfaces: cards, sheets, dialogs, the wallet pocket.
+**12px** (`--r-lg`) for surfaces: cards, sheets, dialogs, the wallet capture bar.
 `--r-hero` **20px** is the stage panels' alone (home + first-run heroes) —
 it never leaks to cards or tiles inside them. Tiles echo the logo (square,
 corner ⅙–⅓ of size: icon tiles, the country stamp, the Add tile);
@@ -562,11 +562,20 @@ exception says so in its own comment where it happens.
 
 - Words saved for later — typed here or kept while reading — are unscheduled
   and never mixed into recall scopes or counts.
-- One slip per word: its number, the word, its English "Meaning" (definition)
-  when known, the where-you-met-it sentence, its source lead, the day, and
-  its folder tag;
-  two doors (Make with AI, Add now) and remove. The bulk AI action is tonal,
-  never the page's primary.
+- A capture bar across the top (the word slot, the "Saving to" picker and
+  Save in one grid row from 1024px; stacked rows below, so the field is
+  never starved at phone or 600px widths), then the folder chips sharing a
+  row with the wallet search. The current folder is the solid logo-blue
+  reversal, like every other current place.
+- One slip per word in a two-column grid from 1024px (one column below):
+  its number and folder tag on a top row, the word large with copy and
+  speak, its English "Meaning" (definition) when known, the
+  where-you-met-it sentence in a mark-soft block with the word marked
+  (long sentences clamp to three lines behind "Show full sentence"), its
+  source lead and saved day; two doors (Make with AI, Add now) and remove.
+  Add now carries the tonal brand treatment; Make with AI is the plain
+  secondary door, and the bulk AI actions (the bar's and the capture
+  foot's) stay tonal, never the page's primary.
 - English is looked up only when Auto-fill is on (and online). Clear asks in
   the confirm sheet, names its scope in the title, and clears only what is
   on screen.
@@ -575,8 +584,8 @@ exception says so in its own comment where it happens.
   in-memory only — never in the URL, and sessions' browse-signature base is
   untouched (the wallet appends sort and filter locally).
 - Tick slips to act on them together from the bulk bar, one Undo per action;
-  the pocket's "Saving to" picker overrides the folder on screen until its
-  folder is gone, then falls back silently.
+  the capture bar's "Saving to" picker overrides the folder on screen until
+  its folder is gone, then falls back silently.
 
 ### App bar, tabs and Menu
 

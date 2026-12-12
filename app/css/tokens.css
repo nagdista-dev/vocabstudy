@@ -226,7 +226,6 @@
      rail takes its 240px (main columns keep their measure). */
   --home-rail-w: 320px;
   --add-shelf-w: 380px;
-  --wallet-rail-w: 340px;
   --print-side-w: 340px;
   --votube-rail-w: 320px;
   --tab-h: 69px;        /* the phone tab bar summed: 6px pad + 56px links + 6px pad + 1px line */
@@ -254,7 +253,6 @@
     --rail-offset: var(--rail-w);
     --home-rail-w: 300px;
     --add-shelf-w: 320px;
-    --wallet-rail-w: 300px;
     --print-side-w: 300px;
     --votube-rail-w: 300px;
   }
