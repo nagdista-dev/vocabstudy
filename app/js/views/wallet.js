@@ -1,14 +1,14 @@
 /* views/wallet.js — words saved for later, filed in folders.
    ------------------------------------------------------------------
    A learner's pocket of slips, not a second library. Words arrive three
-   ways: typed into the pocket ("save it for later" — English or Arabic,
-   Arabic kept exactly as written), kept from a word card while reading
-   with the sentence that made them tap, or sent by a friend. Nothing here
-   is studied or scheduled until the learner chooses one of two doors on a
-   slip: Make with AI (Add → With AI for English, Add → From Arabic for an
-   Arabic slip, the sentence and the Arabic carried into the prompt) or Add
-   now (the library, or the Add form when Auto-fill is off). The word leaves
-   when it is added.
+   ways: typed into the capture bar at the top of the page ("save it for
+   later" — English or Arabic, Arabic kept exactly as written), kept from
+   a word card while reading with the sentence that made them tap, or sent
+   by a friend. Nothing here is studied or scheduled until the learner
+   chooses one of two doors on a slip: Make with AI (Add → With AI for
+   English, Add → From Arabic for an Arabic slip, the sentence and the
+   Arabic carried into the prompt) or Add now (the library, or the Add
+   form when Auto-fill is off). The word leaves when it is added.
 
    Folders are a filing cabinet, not a second wallet: General is where quick
    saves land, Shared is where a friend's words land, and the learner can
@@ -16,10 +16,11 @@
    exists once in the whole wallet. The chosen folder lives in the address
    (#/wallet?folder=film), so it survives a refresh and can be linked.
 
-   The page has its own shape — a pocket on the desk and the slips it holds —
-   but it is built from the app's parts and tokens. Colour only where it
-   means something: the accent on actions, the highlighter on the word
-   inside its sentence (the learner's memory).
+   The page shape is a capture bar across the top — keep a word there, with
+   the folder it will land in — then the folder chips and search, then the
+   slips it holds. It is built from the app's parts and tokens. Colour only
+   where it means something: the accent on actions, the highlighter on the
+   word inside its sentence (the learner's memory).
 
    The wallet is content, not progress (core/store.js): it and its folders
    survive Reset progress, travel in the backup, and merge by word. Removing
@@ -256,9 +257,11 @@
     return "From the example for";
   }
 
-  /** One slip: its number, the word and its sound, its English meaning when one
-      was looked up, where you met it (the sentence with the word marked), where
-      it came from and when, its folder tag, and the two doors plus remove. */
+  /** One slip: a top row (tick, number, folder tag), then the word and its
+      sound, its English meaning when one was looked up, where you met it
+      (the sentence with the word marked), where it came from and when, and
+      the two doors plus remove. The folder tag sits on the top row because
+      it is where the slip lives, not part of the word's story below it. */
   function slip(e, i) {
     const lead = sourceLead(e.kind);
     const from = e.source ? html`${lead} <b ${arNameAttrs(e.source)}>${e.kind === "shared" ? e.source : VS.cap(e.source)}</b>` : "";
@@ -266,14 +269,19 @@
     const inName = folderName(e.folder);
     return html`
       <li class="wallet-slip ${isArabic ? "is-arabic" : ""}" data-id="${e.id}">
-        <div class="wallet-slip-head">
+        <div class="wallet-slip-top">
           <label class="wallet-select-label"><input type="checkbox" class="wallet-select" data-id="${e.id}"
             aria-label="Select “${e.word}”" ${st.selIds.has(e.id) ? VS.raw("checked") : ""}></label>
           <span class="wallet-slip-n" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
+          <button class="wallet-folder-tag" type="button" data-action="wallet-move" data-id="${e.id}"
+            aria-label="Move “${VS.cap(e.word)}” — in ${inName}. Change folder" title="Change folder">
+            ${icon("folder", "icon-sm")}<span ${arNameAttrs(inName)}>${inName}</span></button>
+        </div>
+        <div class="wallet-slip-head">
           <h2 class="wallet-word ${isArabic ? "is-arabic" : ""}" ${isArabic ? VS.raw('lang="ar" dir="rtl"') : VS.raw('lang="en"')}>${VS.cap(e.word)}</h2>
-          ${isArabic ? "" : VS.ui.speakButton(e.word, `Hear “${e.word}”`)}
           <button class="icon-btn wallet-copy" type="button" data-action="wallet-copy" data-id="${e.id}"
             aria-label="Copy “${e.word}”" title="Copy">${icon("copy", "icon-sm")}</button>
+          ${isArabic ? "" : VS.ui.speakButton(e.word, `Hear “${e.word}”`)}
         </div>
         ${isArabic
           ? html`<p class="wallet-next">${icon("arrow-right", "icon-sm")}<span>English comes next — Make with AI or Add now.</span></p>`
@@ -282,21 +290,16 @@
               <p class="wallet-def-label">Meaning</p>
               <p class="wallet-def">${e.definition}</p>
             </div>` : ""}
-        ${e.sentence ? html`<blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote>` : ""}
-        ${e.sentence && String(e.sentence).length > 90 ? html`<button class="link-btn wallet-sentence-toggle" type="button" data-action="wallet-sentence-toggle" data-id="${e.id}" aria-expanded="false">Show full sentence</button>` : ""}
+        ${e.sentence ? html`<div class="wallet-sentence-wrap"><blockquote class="wallet-sentence" ${VS.isArabicTyping(e.sentence) ? VS.raw('lang="ar" dir="rtl"') : VS.raw('dir="auto"')}>“${sentence(e)}”</blockquote></div>${String(e.sentence).length > 90 ? html`<button class="link-btn wallet-sentence-toggle" type="button" data-action="wallet-sentence-toggle" data-id="${e.id}" aria-expanded="false">Show full sentence</button>` : ""}` : ""}
         <div class="wallet-meta">
-          <button class="wallet-folder-tag" type="button" data-action="wallet-move" data-id="${e.id}"
-            aria-label="Move “${VS.cap(e.word)}” — in ${inName}. Change folder" title="Change folder">
-            ${icon("folder", "icon-sm")}<span ${arNameAttrs(inName)}>${inName}</span></button>
-          <span class="wallet-sep" aria-hidden="true">·</span>
           <span class="wallet-meta-text">${from}${from ? html`<span class="wallet-sep" aria-hidden="true">·</span>` : ""}<span>Saved ${VS.ui.dateText(e.added)}</span></span>
           ${!isArabic && !e.definition ? html`<span class="wallet-sep" aria-hidden="true">·</span><span class="wallet-status-chip">No meaning yet</span>` : ""}
         </div>
         <div class="wallet-actions">
-          <button class="btn btn-tonal wallet-ai" type="button" data-action="wallet-ai" data-id="${e.id}"
+          <button class="btn wallet-ai" type="button" data-action="wallet-ai" data-id="${e.id}"
             title="Ask ChatGPT or Claude for its Arabic, definition and example — then check it and add it">
             ${icon("bolt", "icon-sm")}<span>Make with AI</span></button>
-          <button class="btn wallet-add" type="button" data-action="wallet-add" data-id="${e.id}"
+          <button class="btn btn-tonal wallet-add" type="button" data-action="wallet-add" data-id="${e.id}"
             title="${VS.autofill.enabled()
               ? "Add it to your words now — its meaning, Arabic and example fill in by themselves. Edit it any time."
               : "Open the Add form with this word filled in (Auto-fill is off)"}">
@@ -763,101 +766,94 @@
                   : "Words you're saving for later. Nothing here is studied until you choose to learn it."
                 : n
                   ? html`<b>${VS.plural(n, "word")}</b> in <b ${arNameAttrs(name)}>${name}</b>. Add one when you're ready — nothing here is studied until you do.`
-                  : html`No words in <b ${arNameAttrs(name)}>${name}</b> yet. Save one in the pocket, or move one here from another folder.`}</p>
+                  : html`No words in <b ${arNameAttrs(name)}>${name}</b> yet. Save one above, or move one here from another folder.`}</p>
             </div>
           </header>
 
-          <nav class="wallet-folders" aria-label="Wallet folders">
-            <a class="chip wallet-folder-chip" href="#/wallet" ${inAll ? VS.raw('aria-current="true"') : ""}>
-              <span class="wallet-folder-name">All</span><span class="chip-n">${counts.all}</span></a>
-            ${folders().map((f) => html`
-              <a class="chip wallet-folder-chip" href="${folderHref(f.id)}" ${st.folder === f.id ? VS.raw('aria-current="true"') : ""}>
-                <span class="wallet-folder-name" ${arNameAttrs(f.name)}>${f.name}</span><span class="chip-n">${counts.by[f.id] || 0}</span></a>`)}
-            <button class="chip wallet-folder-new" type="button" data-action="wallet-folders">
-              ${icon("plus", "icon-sm")}<span>New folder</span></button>
-          </nav>
-
-          <div class="wallet-grid">
-            <aside class="wallet-pocket" aria-labelledby="walletKeepTitle">
-              <span class="wallet-pocket-edge is-back" aria-hidden="true"></span>
-              <span class="wallet-pocket-edge is-front" aria-hidden="true"></span>
-              <div class="wallet-pocket-in">
-                <div class="wallet-pocket-head">
-                  <h2 class="wallet-pocket-title" id="walletKeepTitle">Keep a word</h2>
-                  ${n ? html`<span class="wallet-pocket-count">${VS.plural(n, "word")} saved</span>` : ""}
-                </div>
-                <p class="wallet-dest">${icon("folder", "icon-sm")}<label class="wallet-dest-pick"><span>Saving to</span>
+          <aside class="wallet-pocket" aria-labelledby="walletKeepTitle">
+            <div class="wallet-pocket-in">
+              <h2 id="walletKeepTitle" class="sr-only">Keep a word</h2>
+              <form class="wallet-keep" data-form="wallet-keep" autocomplete="off" aria-label="Save a word in your wallet">
+                <span class="field wallet-keep-field">
+                  <input name="word" dir="auto" value="${st.draft}" placeholder="Word or phrase…" aria-label="A word or phrase — English or Arabic"
+                    spellcheck="false" autocapitalize="off" maxlength="80" enterkeyhint="done" required/>
+                </span>
+                <label class="wallet-dest"><span>Saving to</span>
                   <select class="wallet-dest-select" data-wallet-dest aria-label="Saving to">
                     ${folders().map((f) => html`<option value="${f.id}" dir="auto" ${VS.isArabicTyping(f.name) ? VS.raw('lang="ar"') : ""} ${f.id === effDest ? VS.raw("selected") : ""}>${f.name}</option>`)}
-                  </select></label></p>
-                <form class="wallet-keep" data-form="wallet-keep" autocomplete="off" aria-label="Save a word in your wallet">
-                  <div class="wallet-keep-line">
-                    <span class="field wallet-keep-field">
-                      <input name="word" dir="auto" value="${st.draft}" placeholder="Word or phrase" aria-label="A word or phrase — English or Arabic"
-                        spellcheck="false" autocapitalize="off" maxlength="80" enterkeyhint="done" required/>
-                    </span>
-                    <button class="btn btn-primary wallet-keep-btn" type="submit" aria-label="Save this word in your wallet">
-                      ${icon("plus", "icon-sm")}<span>Save</span></button>
-                  </div>
-                  ${st.sentence
-                    ? html`<label class="field wallet-keep-sentence"><span class="sr-only">Where you met it (optional)</span>
-                        <textarea name="sentence" rows="2" dir="auto" maxlength="300" placeholder="Where you met it — the sentence you read or heard (optional)">${st.draftSentence}</textarea></label>`
-                    : html`<button class="link-btn wallet-keep-more" type="button" data-action="wallet-keep-more">${icon("plus", "icon-sm")}<span>Add where you met it</span></button>`}
-                  <p class="wallet-keep-hint">English or Arabic — Arabic is saved exactly as you write it.</p>
-                </form>
-                ${n > 1 ? html`
-                  <div class="wallet-pocket-foot">
-                    <button class="btn btn-tonal wallet-all" type="button" data-action="wallet-ai-all"
-                      title="One prompt for ${n > 30 ? "the 30 newest words" : "every word"} ${inAll ? "here" : "in " + name}, each with its sentence">
-                      ${icon("bolt", "icon-sm")}<span>Make ${n > 30 ? "30" : "all"} with AI</span></button>
-                    <p class="hint">One prompt. Each word keeps its sentence.</p>
-                  </div>` : ""}
-              </div>
-            </aside>
+                  </select></label>
+                <button class="btn btn-primary wallet-keep-btn" type="submit" aria-label="Save this word in your wallet">
+                  ${icon("plus", "icon-sm")}<span>Save</span></button>
+                ${st.sentence
+                  ? html`<label class="field wallet-keep-sentence"><span class="sr-only">Where you met it (optional)</span>
+                      <textarea name="sentence" rows="2" dir="auto" maxlength="300" placeholder="Where you met it — the sentence you read or heard (optional)">${st.draftSentence}</textarea></label>`
+                  : html`<button class="link-btn wallet-keep-more" type="button" data-action="wallet-keep-more">${icon("plus", "icon-sm")}<span>Add where you met it</span></button>`}
+                <p class="wallet-keep-hint">English or Arabic — Arabic is saved exactly as you write it.</p>
+              </form>
+              ${n > 1 ? html`
+                <div class="wallet-pocket-foot">
+                  <button class="btn btn-tonal wallet-all" type="button" data-action="wallet-ai-all"
+                    title="One prompt for ${n > 30 ? "the 30 newest words" : "every word"} ${inAll ? "here" : "in " + name}, each with its sentence">
+                    ${icon("bolt", "icon-sm")}<span>Make ${n > 30 ? "30" : "all"} with AI</span></button>
+                  <p class="hint">One prompt. Each word keeps its sentence.</p>
+                </div>` : ""}
+            </div>
+          </aside>
 
-            <section class="wallet-slips" aria-label="${inAll ? "Words saved for later" : "Words in " + name}">
-              ${n ? html`
-                <div class="wallet-tools-wrap">
-                  <div class="wallet-tools">
-                    <label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">Search ${inAll ? "your wallet" : name}</span>
-                      <input type="search" data-wallet-q maxlength="120" value="${st.q}" placeholder="Search ${inAll ? "your wallet" : name}" autocomplete="off" spellcheck="false"/>
-                      <button class="icon-btn wallet-search-clear" type="button" data-action="wallet-search-clear" aria-label="Clear search" title="Clear search" ${st.q ? "" : VS.raw("hidden")}>${icon("x", "icon-sm")}</button></label>
-                    <label class="wallet-sort"><span class="sr-only">Sort</span>
-                      <select class="wallet-sort-select" data-wallet-sort aria-label="Sort">
-                        <option value="new" ${st.sort === "new" ? VS.raw("selected") : ""}>Newest</option>
-                        <option value="old" ${st.sort === "old" ? VS.raw("selected") : ""}>Oldest</option>
-                        <option value="az" ${st.sort === "az" ? VS.raw("selected") : ""}>A to Z</option>
-                      </select></label>
-                    <p class="wallet-count" aria-live="polite"></p>
-                    ${view.length ? html`<button class="link-btn wallet-select-shown" type="button" data-action="wallet-select-shown" aria-pressed="${allViewSel ? "true" : "false"}">${allViewSel ? "Clear selection" : "Select all shown"}</button>` : ""}
-                  </div>
-                  <div class="wallet-qf" role="group" aria-label="Quick filters">
-                    ${QF_DEFS.map(([key, label]) => html`<button class="chip wallet-qf-chip" type="button" data-action="wallet-qf" data-qf="${key}" aria-pressed="${st.qf === key ? "true" : "false"}"><span>${label}</span><span class="chip-n">${qCounts[key]}</span></button>`)}
-                  </div>
-                </div>
-                <ol class="wallet-slip-list">${view.map((e, i) => slip(e, i))}</ol>
-                <p class="wallet-none hint" ${view.length ? VS.raw("hidden") : ""}><span class="wallet-none-msg"><span class="wallet-none-termwrap" ${st.q ? "" : VS.raw("hidden")}>${inAll ? "Nothing in your wallet" : html`Nothing in <b ${arNameAttrs(name)}>${name}</b>`} matches “<b data-wallet-q-term></b>”.</span><span class="wallet-none-filterwrap" ${st.q ? VS.raw("hidden") : ""}>Nothing matches the current filter.</span></span><span class="wallet-none-actions"><button class="btn btn-quiet wallet-none-btn" type="button" data-action="wallet-search-clear" ${st.q ? "" : VS.raw("hidden")}>Clear search</button><button class="btn btn-quiet wallet-none-btn" type="button" data-action="wallet-show-all">Show all</button></span></p>
-                ${st.selIds.size ? bulkBarMarkup() : ""}
-                <footer class="wallet-end">
-                  <p class="hint">Saved on this device, inside your backup.</p>
-                  <button class="btn btn-danger-quiet wallet-clear" type="button" data-action="wallet-clear">
-                    ${icon("trash", "icon-sm")}<span>${inAll ? "Clear wallet" : "Clear folder"}</span></button>
-                </footer>`
-              : total === 0 ? html`
-                <div class="empty wallet-empty">
-                  <h2>Your wallet is empty</h2>
-                  <p>Keep a word here when you meet it — type it in the pocket, or tap a word you don't know while reading and save it with its sentence. New words land in <b ${arNameAttrs(dest)}>${dest}</b>.</p>
-                  <div class="row empty-actions"><a class="btn" href="#/library">Open your library</a></div>
-                </div>`
-              : html`
-                <div class="empty wallet-empty wallet-folder-empty">
-                  <span class="wallet-empty-mark" aria-hidden="true">${icon("folder", "icon-lg")}</span>
-                  <h2>Nothing in “<span ${arNameAttrs(name)}>${name}</span>” yet</h2>
-                  <p>Save a word in the pocket above and it lands here. Or move one in from another folder with the folder tag on its slip.</p>
-                  <div class="row empty-actions"><a class="btn" href="#/wallet">Show all words</a></div>
-                </div>`}
-            </section>
+          <div class="wallet-folder-row">
+            <nav class="wallet-folders" aria-label="Wallet folders">
+              <a class="chip wallet-folder-chip" href="#/wallet" ${inAll ? VS.raw('aria-current="true"') : ""}>
+                <span class="wallet-folder-name">All</span><span class="chip-n">${counts.all}</span></a>
+              ${folders().map((f) => html`
+                <a class="chip wallet-folder-chip" href="${folderHref(f.id)}" ${st.folder === f.id ? VS.raw('aria-current="true"') : ""}>
+                  <span class="wallet-folder-name" ${arNameAttrs(f.name)}>${f.name}</span><span class="chip-n">${counts.by[f.id] || 0}</span></a>`)}
+              <button class="chip wallet-folder-new" type="button" data-action="wallet-folders">
+                ${icon("plus", "icon-sm")}<span>New folder</span></button>
+            </nav>
+            ${n ? html`<label class="field wallet-search">${icon("search", "icon-sm")}<span class="sr-only">Search ${inAll ? "your wallet" : name}</span>
+              <input type="search" data-wallet-q maxlength="120" value="${st.q}" placeholder="Search ${inAll ? "your wallet" : name}" autocomplete="off" spellcheck="false"/>
+              <button class="icon-btn wallet-search-clear" type="button" data-action="wallet-search-clear" aria-label="Clear search" title="Clear search" ${st.q ? "" : VS.raw("hidden")}>${icon("x", "icon-sm")}</button></label>` : ""}
           </div>
+
+          <section class="wallet-slips" aria-label="${inAll ? "Words saved for later" : "Words in " + name}">
+            ${n ? html`
+              <div class="wallet-tools-wrap">
+                <div class="wallet-tools">
+                  <label class="wallet-sort"><span class="sr-only">Sort</span>
+                    <select class="wallet-sort-select" data-wallet-sort aria-label="Sort">
+                      <option value="new" ${st.sort === "new" ? VS.raw("selected") : ""}>Newest</option>
+                      <option value="old" ${st.sort === "old" ? VS.raw("selected") : ""}>Oldest</option>
+                      <option value="az" ${st.sort === "az" ? VS.raw("selected") : ""}>A to Z</option>
+                    </select></label>
+                  <p class="wallet-count" aria-live="polite"></p>
+                  ${view.length ? html`<button class="link-btn wallet-select-shown" type="button" data-action="wallet-select-shown" aria-pressed="${allViewSel ? "true" : "false"}">${allViewSel ? "Clear selection" : "Select all shown"}</button>` : ""}
+                </div>
+                <div class="wallet-qf" role="group" aria-label="Quick filters">
+                  ${QF_DEFS.map(([key, label]) => html`<button class="chip wallet-qf-chip" type="button" data-action="wallet-qf" data-qf="${key}" aria-pressed="${st.qf === key ? "true" : "false"}"><span>${label}</span><span class="chip-n">${qCounts[key]}</span></button>`)}
+                </div>
+              </div>
+              <ol class="wallet-slip-list">${view.map((e, i) => slip(e, i))}</ol>
+              <p class="wallet-none hint" ${view.length ? VS.raw("hidden") : ""}><span class="wallet-none-msg"><span class="wallet-none-termwrap" ${st.q ? "" : VS.raw("hidden")}>${inAll ? "Nothing in your wallet" : html`Nothing in <b ${arNameAttrs(name)}>${name}</b>`} matches “<b data-wallet-q-term></b>”.</span><span class="wallet-none-filterwrap" ${st.q ? VS.raw("hidden") : ""}>Nothing matches the current filter.</span></span><span class="wallet-none-actions"><button class="btn btn-quiet wallet-none-btn" type="button" data-action="wallet-search-clear" ${st.q ? "" : VS.raw("hidden")}>Clear search</button><button class="btn btn-quiet wallet-none-btn" type="button" data-action="wallet-show-all">Show all</button></span></p>
+              ${st.selIds.size ? bulkBarMarkup() : ""}
+              <footer class="wallet-end">
+                <button class="btn btn-danger-quiet wallet-clear" type="button" data-action="wallet-clear">
+                  ${icon("trash", "icon-sm")}<span>${inAll ? "Clear wallet" : "Clear folder"}</span></button>
+                <p class="hint">Saved on this device, inside your backup.</p>
+              </footer>`
+            : total === 0 ? html`
+              <div class="empty wallet-empty">
+                <h2>Your wallet is empty</h2>
+                <p>Keep a word here when you meet it — type it above, or tap a word you don't know while reading and save it with its sentence. New words land in <b ${arNameAttrs(dest)}>${dest}</b>.</p>
+                <div class="row empty-actions"><a class="btn" href="#/library">Open your library</a></div>
+              </div>`
+            : html`
+              <div class="empty wallet-empty wallet-folder-empty">
+                <span class="wallet-empty-mark" aria-hidden="true">${icon("folder", "icon-lg")}</span>
+                <h2>Nothing in “<span ${arNameAttrs(name)}>${name}</span>” yet</h2>
+                <p>Save a word above and it lands here. Or move one in from another folder with the folder tag on its slip.</p>
+                <div class="row empty-actions"><a class="btn" href="#/wallet">Show all words</a></div>
+              </div>`}
+          </section>
         </div>`;
     },
 
@@ -879,7 +875,7 @@
             sentence: sentenceBox ? sentenceBox.value : "",
             folder: effectiveDest(),
             input,
-            anchor: form.querySelector(".wallet-keep-line"),
+            anchor: form.querySelector(".wallet-keep-field"),
           });
           if (!r.ok) { if (input) input.focus(); return; }
           st.q = ""; st.qf = "all"; st.sort = "new"; st.sentence = false; st.draft = ""; st.draftSentence = "";
