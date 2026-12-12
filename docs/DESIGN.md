@@ -101,7 +101,7 @@ One rule per concern, written once. Screens use them; they never restate them.
 | phone | < 600px | `max-width: 599px` (narrow phones: `max-width: 374px`) |
 | tablet | 600–1023px | `min-width: 600px` / `max-width: 1023px` (the labelled sidebar) |
 | desktop | ≥ 1024px | `min-width: 1024px` (the bar search) |
-| desktop-wide | ≥ 1200px | `min-width: 1200px` (Home's week/mastery rail; the Library's full table columns) |
+| desktop-wide | ≥ 1200px | `min-width: 1200px` (Home's progress rail; the Library's full table columns) |
 
 `about.html` is a marketing page with its own reading widths and is exempt. Older view CSS still carries one-off widths from before this rule; they retire when the file is touched — do not add new ones outside the four.
 
@@ -301,33 +301,33 @@ in an activity, never a popup.
 ## The signature
 
 Home opens with one white index card — the recall stage, not a logo-blue
-panel. A small eyebrow names the step (Recall, Learn, Practise, All done)
-beside the date, then the next action in a complete sentence ("You have
-**9 words** to recall." — breaks authored between phrase segments, never an
-orphan word), a quiet method line, one blue CTA with the quick review beside
-it, and a clock chip with the step's estimate. The accent is spent only
-where it selects or acts: the CTA, the shortcut icons, the hand-authored
-highlighter under the phrase, and the daily goal's fill. The daily goal
-counts answers plus new words met today; from 600px it sits in a cream
-`--paper-card` margin at the card's end — a ring with its label and caption
-— and on a phone it becomes the card's full-width cream footer band: label,
-`14 / 50`, track and the same caption. The unit is said where it is seen,
-as well as in the track's aria-label ("answers and new words met today").
-Beside the ring from 600px sits the stage's picture tile: a ruled slip
-carrying the step's icon over the logo's yellow dash, with the six spaced
-days as growing dots beneath (1·3·7·14·30·60 — the splash motif, no
-numbers). Open book for recall and learn, the mode's own icon for today's
-practice, a trophy when the day is done; hidden on a phone, where the goal
-band alone carries the day. The picture stays in the stacked 600–680px
-dashboard rather than competing with the headline. Mastery is a segmented
-ring of the whole library — green mastered, highlighter learning, neutral
-new, `5 of 20` in its centre — with the three states as icon rows: trophy,
-open book, star. The week card leads with its answer and day count, then
-the seven bars. The week, mastery and backup cards share a right rail from
-1200px; when the dashboard has at least 680px of content (a 1024px screen)
-week and mastery share a row under the recent list; on smaller screens they
-stack. The card itself is never recoloured by the chosen accent; the
-highlighter and logo blue are the fixed identity.
+panel. The date and streak sit at its head, then the next action in a
+complete sentence ("You have **3 words** to recall." — breaks authored
+between phrase segments, never an orphan word), a quiet method line, one
+blue CTA with the step's estimate beside it (beneath it on a phone), and a
+compact map of the day's stages: numbered marks joined by a line, the
+current stage filled, done stages checked, and stages that do not exist
+today left out. The accent is spent only where it selects or acts: the CTA,
+the current stage's mark, the shortcut icons, the hand-authored highlighter
+under the phrase, and the daily goal's fill. The daily goal counts answers
+plus new words met today; from 600px it sits in a cream `--paper-card`
+margin at the card's end — a ring with its label and caption — and on a
+phone it becomes the card's full-width cream footer band: label, `14 / 50`,
+track and the same caption. The unit is said where it is seen, as well as
+in the track's aria-label ("answers and new words met today"). The cream
+margin also carries the stage's picture from 600px: a small stack of index
+cards with the highlighted word, the brand tab and the six spaced days as
+growing dots (1·3·7·14·30·60 — the splash motif, no numbers). A phone keeps
+a small slip beside the CTA instead, and the goal band alone carries the
+day. Mastery and the week share one progress card, never two: "This week"
+with its answers and days studied, seven bars (today in highlighter gold
+with its ring, past answers in `--chart-brand`, future days a dashed
+baseline), then a 10px segmented mastery track — green mastered, highlighter
+learning, neutral new — with the three counts beneath. The full report stays
+on #/progress. The progress card, recently added (the three newest words),
+the roadmap and the backup nudge share a right rail from 1200px; below that
+they stack full-width, progress first. The card itself is never recoloured
+by the chosen accent; the highlighter and logo blue are the fixed identity.
 
 Under the stage sits the capture strip, on paper: type a word there and a
 highlighter band draws under exactly what you typed (its
@@ -358,25 +358,22 @@ one action.
   country control leaves the bar entirely — brand and profile avatar
   only, the avatar opening the same sheet. The bar search joins at
   1024px.
-- **Home** (#/) is the dashboard: a white recall stage with a step eyebrow
-  and date, the one sentence with the yellow mark, the blue action and its
-  quick-review second, the estimate chip, and the daily goal on its cream
-  margin — a ring with label and caption from 600px, a label + track +
-  `14 / 50` footer band on a phone (or a ≤420px container). The picture tile
-  stays in that margin from 600px. On paper under the stage: the wallet
-  capture strip, three shortcut tiles (icon, action, count; the hover arrow
-  and long labels only where the tile is wide enough), "Recently added"
-  (word, sense, example, status, hear), then the week and mastery stats and
-  the backup nudge. The stats share a right rail from 1200px (sticky on tall
-  desktops), share a row at 680px+ of dashboard width, and stack on a phone
-  before the utility group. The week card (answers + days studied above one 40px
-  baseline grammar for all seven days: `--chart-brand` bars for contrast in
-  both Light and Night, today's gold with its ring, future days a dashed
-  baseline), the segmented mastery ring and the backup nudge keep their own
-  card grammar. The utility group (the week's report when ready, tomorrow,
-  Articles, the community) always follows the list in DOM order; it is full
-  width under the dashboard. The stage's action clones into a sticky key at
-  ≤1023px once it leaves the screen.
+- **Home** (#/) is the dashboard: a white recall stage with date and streak,
+  the one sentence with the yellow mark, the blue action and its estimate,
+  the compact stage map, and the daily goal on its cream margin — a ring
+  with label and caption from 600px, a label + track + `14 / 50` footer band
+  on a phone (or a ≤420px container). The cream margin keeps the picture
+  slip from 600px. On paper under the stage: the wallet capture strip, three
+  shortcut tiles (icon, action, count; the hover arrow and long labels only
+  where the tile is wide enough), one progress card (this week's answers and
+  days over seven bars, then the segmented mastery track and counts),
+  "Recently added" (the three newest: word, sense, status, hear; the example
+  stays on phones and tablets), the active roadmap and the backup nudge. The
+  progress, recently added, roadmap and backup cards share a right rail from
+  1200px (sticky on tall desktops); below 1200px they stack full-width under
+  the stage, progress first. From 600–1199px the progress card splits the
+  week and mastery into two columns inside the full-width card. The stage's
+  action clones into a sticky key at ≤1023px once it leaves the screen.
 - **The Library** (#/library) is the word list: title, counts, Practise,
   Add words and the quiet More-actions menu, status tabs, Filters and Sort
   (the bar search on desktop), then one table. Desktop rows read word ·

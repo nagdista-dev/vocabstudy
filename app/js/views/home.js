@@ -8,10 +8,10 @@
      3. Practise today's words — Quiz, Spell, Match (and Speak when it's on)
 
    Around the hero: three shortcuts, one quiet capture box (a word goes to
-   the wallet), the words you added most recently, and — from 600px — the
-   week, mastery and a backup nudge. The whole word list lives on its own
-   page (views/library.js). English only: the two Arabic homes are the
-   Library word card and the lookup page (D-019).
+   the wallet), one compact progress card (the week and mastery together),
+   the words you added most recently, and a backup nudge. The whole word
+   list lives on its own page (views/library.js). English only: the two
+   Arabic homes are the Library word card and the lookup page (D-019).
    ------------------------------------------------------------------ */
 (function () {
   "use strict";
@@ -23,6 +23,54 @@
     match: { icon: "match", name: "Match", cta: "Start matching" },
     write: { icon: "pen", name: "Use it", cta: "Write a sentence" },
     speak: { icon: "mic", name: "Speak", cta: "Start speaking" },
+  };
+
+  /* The Home illustrations: paper geometry, drawn inline so they take the
+     page's tokens (and Night) instead of carrying their own colours. They
+     are decorative; every meaning is in the copy beside them. */
+  const ART = {
+    /* A stack of index cards on the desk: the highlighted word, the brand
+       tab, and the six spaced days (1·3·7·14·30·60) as growing dots. */
+    slip: VS.raw(`<svg class="home-art-scene" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
+      <rect x="22" y="14" width="86" height="74" rx="3" fill="var(--paper-card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+      <rect x="14" y="8" width="86" height="74" rx="3" fill="var(--paper-card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+      <rect x="6" y="2" width="86" height="74" rx="3" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+      <rect x="64" y="2" width="24" height="18" rx="3" fill="var(--logo-blue)"/>
+      <rect x="70" y="9" width="12" height="3" rx="1.5" fill="var(--logo-yellow)"/>
+      <rect x="14" y="26" width="46" height="9" rx="2" fill="var(--mark)"/>
+      <path d="M16 30.5h38" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>
+      <path d="M14 46h58M14 54h66M14 62h44" stroke="var(--line)" stroke-width="1.5" stroke-linecap="round"/>
+      <g fill="var(--ink-2)">
+        <circle cx="30" cy="90" r="1.6"/><circle cx="40" cy="90" r="2.2"/><circle cx="51" cy="90" r="2.8"/>
+        <circle cx="63" cy="90" r="3.4"/><circle cx="76" cy="90" r="4"/>
+        <circle cx="90" cy="90" r="4.6" fill="var(--mark)" stroke="var(--ink-2)" stroke-width="1"/>
+      </g>
+    </svg>`),
+    /* A quiet week: seven day marks, today's one lit. */
+    week: VS.raw(`<svg class="home-week-art" viewBox="0 0 140 64" aria-hidden="true" focusable="false">
+      <path d="M8 52h124" stroke="var(--line-strong)" stroke-width="1.5" stroke-linecap="round"/>
+      <g fill="none" stroke="var(--line-strong)" stroke-width="1.2" stroke-dasharray="3 3">
+        <rect x="12" y="38" width="10" height="14" rx="2"/><rect x="29" y="30" width="10" height="22" rx="2"/>
+        <rect x="46" y="42" width="10" height="10" rx="2"/><rect x="80" y="34" width="10" height="18" rx="2"/>
+        <rect x="97" y="40" width="10" height="12" rx="2"/><rect x="114" y="44" width="10" height="8" rx="2"/>
+      </g>
+      <rect x="63" y="22" width="10" height="30" rx="2" fill="var(--mark)" stroke="var(--line-strong)" stroke-width="1"/>
+      <circle cx="68" cy="12" r="3" fill="var(--brand-fill)"/>
+    </svg>`),
+    /* An empty list waiting for its first card. */
+    recent: VS.raw(`<svg class="home-recent-art" viewBox="0 0 160 120" aria-hidden="true" focusable="false">
+      <rect x="30" y="20" width="100" height="80" rx="4" fill="var(--paper-card)" stroke="var(--line-strong)" stroke-width="1.5"/>
+      <rect x="20" y="10" width="100" height="80" rx="4" fill="var(--surface)" stroke="var(--line-strong)" stroke-width="1.5"/>
+      <path d="M34 30h48M34 42h66M34 54h38M34 66h54" stroke="var(--line)" stroke-width="1.5" stroke-linecap="round"/>
+      <rect x="32" y="38" width="30" height="8" rx="2" fill="var(--mark)"/>
+      <path d="M34 42h26" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round"/>
+      <g fill="none" stroke="var(--line-strong)" stroke-width="1.4">
+        <circle cx="34" cy="86" r="2"/><circle cx="44" cy="86" r="2.6"/><circle cx="56" cy="86" r="3.2"/>
+        <circle cx="70" cy="86" r="3.8"/><circle cx="86" cy="86" r="4.4"/>
+      </g>
+      <circle cx="132" cy="94" r="18" fill="var(--logo-blue)"/>
+      <path d="M124 94h16M132 86v16" stroke="var(--logo-white)" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>`),
   };
 
   /* Each step knows whether it's done, open, or still waiting. */
@@ -91,17 +139,39 @@
     };
   }
 
-  /* The step's own name over the sentence: which part of the day this is. */
-  function kicker(p) {
-    if (!p.next) return (p.t.started || p.newLeft)
-      ? { icon: "check", text: "All done" }
-      : { icon: "book-open", text: "Start here" };
-    if (p.next.key === "recall") return { icon: "review", text: "Recall" };
-    if (p.next.key === "learn") return { icon: "cards-new", text: "Learn" };
-    return { icon: p.next.icon, text: "Practise" };
-  }
-
   const minutes = (n) => Math.max(1, Math.round((n * 20) / 60));
+
+  /* The day's stages under the action: a map, not three more buttons.
+     Only stages that exist today are shown — no invented "Learn" when
+     there is nothing new, no "Practise" before a word has been met. */
+  function homeSteps(p) {
+    if (!VS.allWords().length) return "";
+    const remaining = VS.newLeftToday();
+    const practice = p.steps.filter((s) => s.key !== "recall" && s.key !== "learn");
+    const practiceDone = practice.length > 0 && practice.every((s) => s.done);
+    const stages = [{
+      label: "Recall",
+      done: !p.t.due && p.t.started > 0,
+      now: p.next ? p.next.key === "recall" : false,
+    }];
+    if (p.newLeft > 0 || p.t.newToday > 0) stages.push({
+      label: "Learn",
+      done: !p.next || (p.next.key !== "learn" && (p.newLeft === 0 || remaining === 0)),
+      now: p.next ? p.next.key === "learn" : false,
+    });
+    if (p.learned > 0 || (p.next && p.next.key !== "recall" && p.next.key !== "learn")) stages.push({
+      label: "Practise",
+      done: practiceDone && !p.next,
+      now: p.next ? p.next.key !== "recall" && p.next.key !== "learn" : false,
+    });
+    return html`
+      <ol class="home-steps" aria-label="Today's plan">
+        ${stages.map((s, i) => html`<li class="${s.done ? "is-done" : s.now ? "is-now" : "is-next"}" ${s.now ? VS.raw('aria-current="step"') : ""}>
+          <span class="home-step-mark" aria-hidden="true">${s.done ? icon("check", "icon-sm") : i + 1}</span>
+          <span class="home-step-label">${s.label}</span>
+        </li>`)}
+      </ol>`;
+  }
 
   /* Crossing moments worth one replay: the goal flipping to reached, and
      the streak moving. Compared against the previous render; the first
@@ -133,28 +203,13 @@
     const band = html`
       <div class="home-goal-band ${stateCls}">
         <div class="home-goal-band-head">
-          <span class="home-goal-band-label">${seal} Daily goal</span>
+          <span class="home-goal-band-label">${seal} Daily goal <small>answers + new words</small></span>
           <b>${shown} / ${target}</b>
         </div>
         <span class="home-goal-track" role="progressbar" aria-label="Daily goal: ${shown} of ${target}" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${shown}"><i style="--fill:${pct / 100}"></i></span>
-        <small class="home-goal-band-note">answers + new words met today</small>
       </div>`;
     homeGoalJustDone = false;   // consumed by the render above
     return { target, done, pct, markup, band };
-  }
-
-  /* The hero's picture: one composed tile beside the goal ring — an open
-     book over the six spaced days (1·3·7·14·30·60, the splash's motif,
-     dots growing as the gaps widen), the icon changing with the step:
-     book for recall/learn, the mode's own icon for today's practice, a
-     trophy when the day is done. Decorative: the headline says the step. */
-  function heroArt(p) {
-    const name = !p.next ? (p.t.started || p.newLeft ? "trophy" : "book-open")
-      : (p.next.key === "recall" || p.next.key === "learn") ? "book-open" : p.next.icon;
-    return html`
-      <div class="home-hero-art" aria-hidden="true">
-        <span class="home-art-tile">${icon(name, "home-art-ico")}<span class="home-art-mark"></span><span class="home-art-ruler">${[0, 1, 2, 3, 4, 5].map((i) => html`<i style="--d:${i}"></i>`)}</span></span>
-      </div>`;
   }
 
   /* Suggested default hour for the daily-reminder chooser (below). */
@@ -286,7 +341,7 @@
               aria-label="A word or phrase — English or Arabic — to save to your wallet for later"
               spellcheck="false" autocapitalize="off" enterkeyhint="done"/>
           </span>
-          <button class="btn btn-primary" type="submit" aria-label="Save this word in your wallet">${icon("plus", "icon-sm")}<span class="add-label">Save</span></button>
+          <button class="btn" type="submit" aria-label="Save this word in your wallet">${icon("plus", "icon-sm")}<span class="add-label">Save</span></button>
         </div>
         <p class="quick-wallet">
           ${kept
@@ -312,13 +367,16 @@
     const quickN = VS.store.quickWords(10).length;
     const trickyN = VS.store.trickyWords().length;
     return html`
-      <nav class="home-shortcuts" aria-label="More ways to study today">
-        ${shortcut("new", "cards-new", "Learn new words", "Learn",
-          newCount ? html`${newCount} ready` : "None today", "#/new/cards")}
-        ${shortcut("quick", "bolt", "5-minute review", "Quick 5",
-          quickN ? html`${VS.plural(quickN, "word")}` : "None yet", "#/quick")}
-        ${shortcut("tricky", "swap", "Words you mix up", "Mix-ups",
-          trickyN ? html`${trickyN} to fix` : "All clear", "#/tricky/quiz")}
+      <nav class="home-shortcuts-wrap" aria-label="More ways to study today">
+        <p class="home-shortcuts-cap">Other ways to study</p>
+        <div class="home-shortcuts">
+          ${shortcut("new", "cards-new", "Learn new words", "New words",
+            newCount ? html`${newCount} ready` : "None today", "#/new/cards")}
+          ${shortcut("quick", "bolt", "5-minute review", "Quick 5",
+            quickN ? html`${VS.plural(quickN, "word")}` : "None yet", "#/quick")}
+          ${shortcut("tricky", "swap", "Words you mix up", "Mix-ups",
+            trickyN ? html`${trickyN} to fix` : "All clear", "#/tricky/quiz")}
+        </div>
       </nav>`;
   }
 
@@ -328,12 +386,12 @@
       <section class="home-card home-recent" aria-labelledby="recentTitle">
         <header class="home-card-head"><h2 id="recentTitle">Recently added</h2></header>
         <div class="home-recent-empty">
-          <span class="home-recent-ico" aria-hidden="true">${icon("book-open")}</span>
+          <span class="home-recent-figure" aria-hidden="true">${ART.recent}</span>
           <p>No words yet. Add the first one above, or open your library to start with five.</p>
           <a class="btn" href="#/library">Open library</a>
         </div>
       </section>`;
-    const recent = all.slice().sort((a, b) => (a.added < b.added ? -1 : a.added > b.added ? 1 : 0)).slice(-4).reverse();
+    const recent = all.slice().sort((a, b) => (a.added < b.added ? -1 : a.added > b.added ? 1 : 0)).slice(-3).reverse();
     return html`
       <section class="home-card home-recent" aria-labelledby="recentTitle">
         <header class="home-card-head">
@@ -359,57 +417,53 @@
       </section>`;
   }
 
-  function weekCard() {
+  /* One progress card, one grammar: the week in answers and days, mastery
+     in words. Both stay visible; the full detail lives on #/progress. */
+  function progressCard() {
     const week = VS.week.summary();
-    const max = Math.max(20, ...week.days.map((d) => (d.row ? d.row.answered : 0)));
-    return html`
-      <section class="home-card home-week" aria-labelledby="weekTitle">
-        <header class="home-card-head"><h2 id="weekTitle">This week</h2><a class="home-card-link" href="#/progress">Open${icon("arrow-right", "icon-sm")}</a></header>
-        ${week.answers
-          ? html`<p class="home-week-total">${icon("chart", "icon-sm")}<span><b>${week.answers}</b> ${week.answers === 1 ? "answer" : "answers"}</span><span class="home-week-sep" aria-hidden="true">·</span><span><b>${week.studied}</b> ${week.studied === 1 ? "day" : "days"} studied</span></p>`
-          : ""}
-        <ol class="home-week-bars" aria-label="Answers each day this week">
-          ${week.days.map((d) => {
-            const n = d.row ? d.row.answered : 0;
-            const dayDate = new Date(d.date + "T12:00:00");
-            const code = dayDate.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 2);
-            const dayLong = dayDate.toLocaleDateString("en-GB", { weekday: "long" });
-            const h = n ? Math.max(8, Math.round((n / max) * 100)) : 0;
-            return html`<li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}">
-              <span class="home-week-bar" title="${n} answers"><i class="${n ? "" : "is-zero"}" style="--h:${h}%"></i></span>
-              <small><span aria-hidden="true">${code}</span><span class="sr-only">${dayLong}: ${VS.plural(n, "answer")}${d.today ? ", today" : ""}</span></small>
-            </li>`;
-          })}
-        </ol>
-        ${week.answers === 0
-          ? html`<p class="home-card-note">Study today and your week fills in.</p>`
-          : ""}
-      </section>`;
-  }
-
-  function masteryCard() {
     const s = VS.store.statsFor(VS.allWords());
-    const hist = VS.store.history();
-    const answered = hist.reduce((n, r) => n + r.answered, 0);
-    const right = hist.reduce((n, r) => n + r.right, 0);
     const pm = s.total ? Math.round((s.mastered / s.total) * 100) : 0;
     const pl = s.total ? Math.round((s.learning / s.total) * 100) : 0;
+    const max = Math.max(20, ...week.days.map((d) => (d.row ? d.row.answered : 0)));
+    const bars = html`
+      <ol class="home-week-bars" aria-label="Answers each day this week">
+        ${week.days.map((d) => {
+          const n = d.row ? d.row.answered : 0;
+          const dayDate = new Date(d.date + "T12:00:00");
+          const code = dayDate.toLocaleDateString("en-GB", { weekday: "short" }).slice(0, 2);
+          const dayLong = dayDate.toLocaleDateString("en-GB", { weekday: "long" });
+          const h = n ? Math.max(8, Math.round((n / max) * 100)) : 0;
+          return html`<li class="${d.today ? "is-today" : ""} ${d.future ? "is-future" : ""}">
+            <span class="home-week-bar" title="${n} answers"><i class="${n ? "" : "is-zero"}" style="--h:${h}%"></i></span>
+            <small><span aria-hidden="true">${code}</span><span class="sr-only">${dayLong}: ${VS.plural(n, "answer")}${d.today ? ", today" : ""}</span></small>
+          </li>`;
+        })}
+      </ol>`;
     return html`
-      <section class="home-card home-mastery" aria-labelledby="masteryTitle">
-        <header class="home-card-head"><h2 id="masteryTitle">Mastery</h2><p class="home-mastery-total">${VS.plural(s.total, "word")}</p></header>
-        <div class="home-mastery-top">
-          <div class="home-mastery-ring" role="progressbar" aria-label="Mastery: ${s.mastered} of ${s.total} words mastered"
-               aria-valuemin="0" aria-valuemax="${s.total}" aria-valuenow="${s.mastered}"
-               style="--pm:${pm};--pl:${pl}">
-            <span class="home-mastery-ring-num"><b>${s.mastered}</b><small>of ${s.total}</small></span>
-          </div>
-          <dl class="home-mastery-keys">
-            <div><span class="home-stat-ico is-mastered" aria-hidden="true">${icon("trophy", "icon-sm")}</span><dt>Mastered</dt><dd>${s.mastered}</dd></div>
-            <div><span class="home-stat-ico is-learning" aria-hidden="true">${icon("book-open", "icon-sm")}</span><dt>Learning</dt><dd>${s.learning}</dd></div>
-            <div><span class="home-stat-ico is-new" aria-hidden="true">${icon("star", "icon-sm")}</span><dt>New</dt><dd>${s.new}</dd></div>
-          </dl>
+      <section class="home-card home-progress" aria-labelledby="progressTitle">
+        <header class="home-card-head"><h2 id="progressTitle">Progress</h2><a class="home-card-link" href="#/progress">Open progress${icon("arrow-right", "icon-sm")}</a></header>
+        <p class="home-progress-summary">
+          ${week.answers
+            ? html`<span class="home-progress-scope">This week:</span><span class="home-progress-figures"><b>${week.answers}</b> ${week.answers === 1 ? "answer" : "answers"} · <b>${week.studied}</b> ${week.studied === 1 ? "day" : "days"} studied</span>`
+            : html`<span>No answers this week yet</span>`}
+        </p>
+        ${week.answers ? bars : html`
+          <div class="home-week-empty">
+            <span class="home-week-figure" aria-hidden="true">${ART.week}</span>
+            <p>Study today and your week fills in.</p>
+          </div>`}
+        <div class="home-progress-mastery">
+          <p class="home-progress-mastery-head"><span>${icon("trophy", "icon-sm")} Mastery</span><b>${s.mastered} of ${s.total}</b></p>
+          <span class="home-mastery-track" role="progressbar" aria-label="Mastery: ${s.mastered} of ${s.total} words mastered"
+                aria-valuemin="0" aria-valuemax="${Math.max(1, s.total)}" aria-valuenow="${s.mastered}">
+            <i style="--pm:${pm}%;--pl:${pl}%"></i>
+          </span>
+          <p class="home-progress-counts">
+            <span><i class="is-mastered" aria-hidden="true"></i>${s.mastered} mastered</span>
+            <span><i class="is-learning" aria-hidden="true"></i>${s.learning} learning</span>
+            <span><i class="is-new" aria-hidden="true"></i>${s.new} new</span>
+          </p>
         </div>
-        <div class="home-accuracy"><span class="home-accuracy-label">${icon("target", "icon-sm")} Accuracy</span><b>${answered ? VS.accuracyText(right, answered) : "—"}</b></div>
       </section>`;
   }
 
@@ -480,7 +534,6 @@
     render() {
       const p = plan();
       const h = headline(p);
-      const k = kicker(p);
       const heroState = p.next ? "" : (p.t.started || p.newLeft ? "is-done" : "");
       const estimate = h.estimate || "";
       const celOn = !VS.celebrate || VS.celebrate.enabled() !== false;
@@ -490,7 +543,6 @@
       const streakFresh = prevStreak !== null && streak > prevStreak;
       prevStreak = streak;
       const g = goal(p.t, celOn);
-      const quickN = VS.store.quickWords(10).length;
       const cta = h.cta || (p.next && (p.next.key === "recall" ? "Start recall"
         : p.next.key === "learn" ? "Learn new words"
         : p.next.cta || "Start " + p.next.name.toLowerCase()));
@@ -513,11 +565,8 @@
               <section class="home-hero ${heroState}" aria-labelledby="home-title">
                 <div class="home-hero-main">
                   <div class="home-hero-top">
-                    <p class="home-hero-eyebrow">
-                      <span class="home-hero-stamp" aria-hidden="true">${icon(k.icon, "icon-sm")}</span>
-                      <span class="home-hero-eyebrow-text">${k.text}</span>
-                    </p>
                     <time class="home-hero-date" datetime="${VS.todayKey()}">${todayDateText()}</time>
+                    ${streak ? html`<span class="home-hero-streak ${streakFresh ? "is-fresh" : ""}">${icon("flame", "icon-sm")} ${VS.plural(streak, "day")} streak</span>` : ""}
                   </div>
                   <h1 id="home-title" tabindex="-1">${h.markup}</h1>
                   <p class="home-hero-line">${h.line}</p>
@@ -526,24 +575,20 @@
                     ${p.next
                       ? html`<a class="btn btn-primary home-hero-cta" href="${p.next.href}"><span>${cta}</span>${icon("arrow-right", "icon-sm")}</a>`
                       : html`<a class="btn btn-primary home-hero-cta" href="#/library"><span>Open library</span>${icon("arrow-right", "icon-sm")}</a>`}
-                    ${quickN >= 2 ? html`<a class="btn home-hero-second" href="#/quick">${icon("bolt", "icon-sm")}<span>Just 5 minutes</span></a>` : ""}
+                    ${estimate ? html`<span class="home-hero-estimate">${icon("clock", "icon-sm")}<span>${estimate}</span></span>` : ""}
+                    <span class="home-hero-figure" aria-hidden="true">${ART.slip}</span>
                   </div>
-                  ${(estimate || streak) ? html`
-                    <div class="home-hero-meta">
-                      ${estimate ? html`<span class="home-hero-chip">${icon("clock", "icon-sm")}<span>${estimate}</span></span>` : ""}
-                      ${streak ? html`<span class="home-hero-streak ${streakFresh ? "is-fresh" : ""}">${icon("flame", "icon-sm")} ${VS.plural(streak, "day")} streak</span>` : ""}
-                    </div>` : ""}
+                  ${homeSteps(p)}
                 </div>
-                <div class="home-hero-side">${g.markup}${heroArt(p)}</div>
+                <div class="home-hero-side">${g.markup}<span class="home-hero-art" aria-hidden="true">${ART.slip}</span></div>
                 ${g.band}
               </section>
               ${shortcuts(p)}
               <div class="home-capture">${addBox()}</div>
-              ${recently()}
             </div>
             <aside class="home-rail" aria-label="Your week and your progress">
-              ${weekCard()}
-              ${masteryCard()}
+              ${progressCard()}
+              ${recently()}
               ${roadmapCard()}
               ${backupCard()}
             </aside>
