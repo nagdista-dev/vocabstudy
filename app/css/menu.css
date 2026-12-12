@@ -525,8 +525,8 @@ kbd {
 }
 /* Persistent storage notices (app.js): they wear the update-bar shape but
    carry a sentence or two, so the text takes the room and links stay readable. */
-.update-bar.storage-bar span { flex: 1; line-height: 1.4; }
-.update-bar.storage-bar a { color: inherit; text-underline-offset: 2px; }
+.update-bar.storage-bar span { flex: 1; min-width: 0; line-height: 1.4; }
+.update-bar.storage-bar a { color: inherit; text-underline-offset: 2px; overflow-wrap: anywhere; }
 /* Break reminder (core/study-time.js) — calm, never blocks the screen. */
 .break-card {
   position: fixed; z-index: var(--z-float); right: var(--s-5); bottom: var(--s-5);

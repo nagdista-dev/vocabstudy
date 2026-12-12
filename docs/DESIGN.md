@@ -84,7 +84,7 @@ Everything serves long, focused sessions:
 | `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--paper)` / `var(--line)` / `var(--surface-2)` / `var(--hero-bg)` | the rail is the page's own paper field (bar + rail one L-shaped surface in both themes); current is the pinned stage fill (logo blue), its label/detail in `--hero-ink` (detail at 94%) |
 | `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-fill` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--mark)` / `var(--hero-ink)` | the pinned stage (first-run hero; also the rail's current fill): stage, text, quiet text, rules, tracks, the goal fill and the on-stage focus ring — identical in both themes |
 | `--hero-btn-bg` / `--hero-btn-ink` / `--hero-field-bg` / `--hero-edge` | `var(--logo-white)` / `var(--logo-blue)` / `var(--surface)` / white at 58% | the stage's inverted key (white fill, logo-blue ink), the fill for any field placed on the stage, and the stage edge — night: key fill softens to `--ink`, field on `--paper` |
-| `--home-rail-w` / `--add-shelf-w` / `--print-side-w` | `320px` / `380px` / `340px` (≥1024px: `300px` / `320px` / `300px`) | right-rail widths on two-column screens; the labelled rail takes its 240px and these give back the rest. Home actually uses its rail from 1200px |
+| `--home-rail-w` / `--home-side-w` / `--add-shelf-w` / `--print-side-w` | `320px` / `196px` / `380px` / `340px` (≥1024px: `300px` / `232px` / `320px` / `300px`) | right-rail widths on two-column screens, the Home hero's cream goal margin (600px up), and two shelf widths; the labelled rail takes its 240px and these give back the rest. Home actually uses its stats rail from 1200px |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
 | `--font-arabic` | IBM Plex Sans Arabic, then Atkinson Hyperlegible Next | The Library card's "In Arabic" field and the learner's own Arabic runs (notes, typed Arabic); Atkinson after Plex covers Latin strays inside Arabic runs |
 | `--font-ipa` | Noto Serif 400 | IPA upright and example sentences italic — see Type |
@@ -299,26 +299,33 @@ in an activity, never a popup.
 ## The signature
 
 Home opens with one white index card — the recall stage, not a logo-blue
-panel. The accent is spent only where it selects or acts: the next action in
-a complete sentence ("You have **9 words** to recall." — breaks authored
-between phrase segments, never an orphan word), one blue CTA, the shortcut
-icons, and the yellow highlighter under the phrase itself. The daily goal
-counts answers plus new words met today; it is a ring beside the copy from
-600px and a quiet bar on a phone. The unit is said where it is seen — a
-caption under the ring, words beside the bar — as well as in the track's
-aria-label ("answers and new words met today"). Beside the ring from 600px
-sits the stage's picture tile: a ruled slip in `--mark-soft` carrying the
-step's icon over the logo's yellow dash, with the six spaced days as
-growing dots beneath (1·3·7·14·30·60 — the splash motif, no numbers).
-Open book for recall and learn, the mode's own icon for today's practice,
-a trophy when the day is done; hidden on a phone and in the stacked
-dashboard, where the goal bar alone carries the day. Mastery lists its
-three states as icon rows — graduation cap, open book, star — the cap on
-the highlighter soft, the others on the neutral ground. The week, mastery and backup cards share
-a right rail from 1200px; below that the same cards stack after the
-shortcuts. The card itself is never
-recoloured by the chosen accent; the highlighter and logo blue are the
-fixed identity.
+panel. A small eyebrow names the step (Recall, Learn, Practise, All done)
+beside the date, then the next action in a complete sentence ("You have
+**9 words** to recall." — breaks authored between phrase segments, never an
+orphan word), a quiet method line, one blue CTA with the quick review beside
+it, and a clock chip with the step's estimate. The accent is spent only
+where it selects or acts: the CTA, the shortcut icons, the hand-authored
+highlighter under the phrase, and the daily goal's fill. The daily goal
+counts answers plus new words met today; from 600px it sits in a cream
+`--paper-card` margin at the card's end — a ring with its label and caption
+— and on a phone it becomes the card's full-width cream footer band: label,
+`14 / 50`, track and the same caption. The unit is said where it is seen,
+as well as in the track's aria-label ("answers and new words met today").
+Beside the ring from 600px sits the stage's picture tile: a ruled slip
+carrying the step's icon over the logo's yellow dash, with the six spaced
+days as growing dots beneath (1·3·7·14·30·60 — the splash motif, no
+numbers). Open book for recall and learn, the mode's own icon for today's
+practice, a trophy when the day is done; hidden on a phone, where the goal
+band alone carries the day. The picture stays in the stacked 600–680px
+dashboard rather than competing with the headline. Mastery is a segmented
+ring of the whole library — green mastered, highlighter learning, neutral
+new, `5 of 20` in its centre — with the three states as icon rows: trophy,
+open book, star. The week card leads with its answer and day count, then
+the seven bars. The week, mastery and backup cards share a right rail from
+1200px; when the dashboard has at least 680px of content (a 1024px screen)
+week and mastery share a row under the recent list; on smaller screens they
+stack. The card itself is never recoloured by the chosen accent; the
+highlighter and logo blue are the fixed identity.
 
 Under the stage sits the capture strip, on paper: type a word there and a
 highlighter band draws under exactly what you typed (its
@@ -351,16 +358,25 @@ one action.
   labelled in the desktop foot; it opens as a bottom sheet below 1024px and
   as a floating panel above it, right-aligned inside the content frame, with
   a light blur on the page behind. Every other screen lives in the Menu.
-- **Home** (#/) is the dashboard: a white recall stage (eyebrow, the one next
-  sentence with the yellow mark, one blue action, the picture tile and the
-  daily goal as a ring with its caption from 600px and a quiet bar on a phone), the wallet capture strip on paper under the stage, three shortcut tiles, "Recently added", then the utility
-  group. The week card (one 40px baseline grammar for all seven days:
-  logo-blue bars, today's gold with its ring, future days a dashed baseline
-  with a faint tick), mastery and the backup nudge share the right rail from
-  1200px; between 600 and 1199px they stack after the shortcuts. The
-  utility group (the week's report when ready, Articles, the community)
-  always follows the list. The stage's action clones into a sticky key above
-  the tab bar once it leaves the screen.
+- **Home** (#/) is the dashboard: a white recall stage with a step eyebrow
+  and date, the one sentence with the yellow mark, the blue action and its
+  quick-review second, the estimate chip, and the daily goal on its cream
+  margin — a ring with label and caption from 600px, a label + track +
+  `14 / 50` footer band on a phone (or a ≤420px container). The picture tile
+  stays in that margin from 600px. On paper under the stage: the wallet
+  capture strip, three shortcut tiles (icon, action, count; the hover arrow
+  and long labels only where the tile is wide enough), "Recently added"
+  (word, sense, example, status, hear), then the week and mastery stats and
+  the backup nudge. The stats share a right rail from 1200px (sticky on tall
+  desktops), share a row at 680px+ of dashboard width, and stack on a phone
+  before the utility group. The week card (answers + days studied above one 40px
+  baseline grammar for all seven days: `--chart-brand` bars for contrast in
+  both Light and Night, today's gold with its ring, future days a dashed
+  baseline), the segmented mastery ring and the backup nudge keep their own
+  card grammar. The utility group (the week's report when ready, tomorrow,
+  Articles, the community) always follows the list in DOM order; it is full
+  width under the dashboard. The stage's action clones into a sticky key at
+  ≤1023px once it leaves the screen.
 - **The Library** (#/library) is the word list: title, counts, Practise,
   Add words and the quiet More-actions menu, status tabs, Filters and Sort
   (the bar search on desktop), then one table. Desktop rows read word ·
@@ -420,10 +436,11 @@ Home is never a place to go back to), and all chrome hides (`body[data-mode="sta
   card — Add a word, or "Get 5 starter words" — not a marketing lesson.
 - On desktop the preview sits centered beside the form, and at laptop
   height (≤820px) the reassurance sits beside the CTA; at ≤1023px the
-  CTA alone docks sticky at the form's foot while the reassurance flows
-  after it at the scroll's end (no large bottom void). Reduced motion
-  removes every entrance; the preview word's mark draws on landing and
-  on a level swap, and the level cards rise in a short stagger.
+  CTA docks in a sticky opaque paper bar at the form's foot while the
+  reassurance flows after it at the scroll's end (no large bottom void).
+  Reduced motion removes every entrance; the preview word's mark draws
+  on landing and on a level swap, and the level cards rise in a short
+  stagger.
 
 ## The About page (`about.html`)
 

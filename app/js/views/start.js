@@ -182,7 +182,7 @@
           </select>
           <span class="start-select-chev" aria-hidden="true">${icon("chevron-down")}</span>
         </div>
-        <p class="start-hint" id="startDialectNote" aria-live="polite"><span data-country-flag>${VS.flagChip ? VS.raw(VS.flagChip(c.value, "start-country-flag")) : ""}</span><span data-dialect-line>${dialectLine(c)}</span> <span class="start-hint-tail">You can change your country in Settings.</span></p>
+        <p class="start-hint" id="startDialectNote" aria-live="polite">${VS.flagChip ? VS.raw(`<span data-country-flag>${VS.flagChip(c.value, "start-country-flag")}</span>`) : ""}<span data-dialect-line>${dialectLine(c)}</span> <span class="start-hint-tail">You can change your country in Settings.</span></p>
       </fieldset>`;
   }
 
@@ -259,7 +259,7 @@
     if (!el) return;
     el.textContent = dialectLine(countryOf());
     const flag = root.querySelector("[data-country-flag]");
-    if (flag && VS.flagChip) flag.innerHTML = VS.flagChip(country);
+    if (flag && VS.flagChip) flag.innerHTML = VS.flagChip(country, "start-country-flag");
     restart(el.closest(".start-hint") || el, "is-swapping");
   }
 
@@ -372,11 +372,13 @@
             <form class="start-form" id="startForm" novalidate aria-label="Choose your country and level">
               ${countryField(c)}
               ${levelField()}
-              <div class="start-actions">
-                <button class="btn btn-primary btn-lg start-cta" type="submit">
-                  <span data-cta-label>${ctaLabel(known)}</span>
-                  ${icon("arrow-right", "icon-sm")}
-                </button>
+              <div class="start-submit">
+                <div class="start-actions">
+                  <button class="btn btn-primary btn-lg start-cta" type="submit">
+                    <span data-cta-label>${ctaLabel(known)}</span>
+                    ${icon("arrow-right", "icon-sm")}
+                  </button>
+                </div>
                 <p class="start-reassure">${icon("lock", "icon-sm")}<span>
                   ${known ? "You can change both answers at any time in Settings."
                     : "5 complete starter words, saved on this device. No account needed."}

@@ -1,10 +1,11 @@
 /* views/home.css — Home, the dashboard at #/.
    ------------------------------------------------------------------
-   One white hero answers "what now?", three shortcuts widen the day,
-   the capture box keeps a word for later, the words you added most
-   recently stay in reach, and the week / mastery / backup cards sit in
-   a quiet right rail on a desktop. Home is English only; the word list
-   and its filters live on their own page (views/library.css). */
+   One white "today" card answers "what now?" — the recall sentence on
+   the left, the day's goal on a cream margin at the right. Under it the
+   three shortcuts, the capture strip and the words you added most
+   recently; the week, mastery and backup cards share the right rail on
+   a desktop. Home is English only; the word list and its filters live
+   on their own page (views/library.css). */
 
 .home-page { display: block; container-type: inline-size; }
 .home-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4); }
@@ -13,43 +14,51 @@
    so the week and mastery cards can sit side by side. */
 .home-main, .home-rail { display: contents; }
 
-/* ── The hero: one white card, one next step ───────────────────── */
+/* ── The today card: one sentence, one goal ────────────────────── */
 .home-hero {
-  display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-4);
-  align-items: center;
-  padding: var(--s-5);
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
   background: var(--surface);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: var(--r-hero);
   box-shadow: var(--shadow-1);
+  overflow: hidden;
 }
-.home-hero-main { display: grid; gap: var(--s-3); min-width: 0; }
-.home-eyebrow {
-  margin: 0; color: var(--ink-3);
-  font-size: var(--text-2xs); font-weight: 600;
-  letter-spacing: .08em; text-transform: uppercase;
+.home-hero-main {
+  display: grid; gap: var(--s-3); align-content: center;
+  min-width: 0; padding: var(--s-5) var(--s-5) var(--s-4);
 }
-.home-hero-streak {
-  display: inline-flex; align-items: center; gap: 6px;
-  margin: 0; color: var(--on-mark-soft);
-  font-size: var(--text-xs); font-weight: 600;
+.home-hero-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-3); min-width: 0;
 }
-.home-hero-streak .icon { color: var(--mark); }
-.home-celebrate {
-  display: flex; align-items: flex-start; gap: var(--s-2);
-  margin: 0; padding: var(--s-2) var(--s-3);
+.home-hero-eyebrow {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-width: 0; margin: 0;
+}
+.home-hero-stamp {
+  display: grid; place-items: center; flex: none;
+  width: 30px; height: 30px;
   border-radius: var(--r-md);
   background: var(--mark-soft); color: var(--on-mark-soft);
-  font-size: var(--text-xs); font-weight: 500; line-height: 1.5;
 }
-.home-celebrate .icon { color: var(--mark); flex: none; margin-top: 2px; }
+.home-hero-stamp .icon { width: 17px; height: 17px; }
+.home-hero-eyebrow-text {
+  color: var(--ink-2); font-size: var(--text-2xs); font-weight: 700;
+  letter-spacing: .09em; line-height: 1.2; text-transform: uppercase; white-space: nowrap;
+}
+.home-hero-date {
+  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500;
+  line-height: 1.3; text-align: end; white-space: nowrap;
+}
+.home-hero.is-done .home-hero-stamp { background: var(--good-soft); color: var(--good); }
 .home-hero h1 {
   margin: 0;
   color: var(--ink);
   font-family: var(--font-body); font-weight: 700;
-  font-size: clamp(1.65rem, 1.1rem + 2.2vw, 2.2rem);
-  line-height: 1.16; letter-spacing: 0; text-wrap: pretty;
+  font-size: clamp(1.7rem, 1.05rem + 2.6vw, 2.45rem);
+  line-height: 1.18; letter-spacing: 0; text-wrap: pretty;
   overflow-wrap: anywhere;
 }
 /* Breaks are authored between phrase segments (views/home.js), never
@@ -66,72 +75,127 @@
 .home-hero button:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .home-hero-line {
   margin: 0; color: var(--ink-2);
-  font-size: var(--text-sm); line-height: 1.5; max-width: 52ch;
+  font-size: var(--text-sm); line-height: 1.55; max-width: 48ch;
 }
 .home-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
 .home-hero-cta { min-height: 48px; padding-inline: var(--s-5); }
-.home-hero-cta .icon { margin-inline-start: 2px; }
+.home-hero-cta .icon { margin-inline-start: 2px; transition: transform var(--fast) var(--ease); }
+.home-hero-cta:hover .icon { transform: translateX(2px); }
 .home-hero-second { min-height: 48px; }
-.home-hero.is-done .home-hero-cta { background: var(--brand-fill); }
+.home-celebrate {
+  display: flex; align-items: flex-start; gap: var(--s-2);
+  margin: 0; padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  background: var(--mark-soft); color: var(--on-mark-soft);
+  font-size: var(--text-xs); font-weight: 500; line-height: 1.5;
+}
+.home-celebrate .icon { color: var(--on-mark-soft); flex: none; margin-top: 2px; }
+.home-hero-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2);
+  margin: 0;
+}
+.home-hero-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px var(--s-2); border-radius: var(--r-sm);
+  background: var(--surface-2); color: var(--ink-2);
+  font-size: var(--text-2xs); font-weight: 600; line-height: 1.25;
+  white-space: nowrap;
+}
+.home-hero-chip .icon { color: var(--ink-3); }
+.home-hero-streak {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px var(--s-2); border-radius: var(--r-sm);
+  background: var(--mark-soft); color: var(--on-mark-soft);
+  font-size: var(--text-2xs); font-weight: 600; line-height: 1.25; white-space: nowrap;
+}
+.home-hero-streak .icon { color: var(--on-mark-soft); }
+:root[data-theme="night"] .home-hero-streak .icon,
+:root[data-theme="night"] .home-celebrate .icon,
+:root[data-theme="night"] .home-hero-stamp .icon { color: var(--mark); }
 
-/* The daily goal: a ring on a tablet/desktop, a quiet bar on a phone. */
-.home-goal { display: none; }
+/* ── The goal: a cream margin on a wide card, a footer band on a phone ── */
+.home-goal {
+  display: grid; justify-items: center; gap: var(--s-2);
+  min-width: 0; text-align: center;
+}
+.home-goal-label {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--ink-2); font-size: var(--text-2xs); font-weight: 700;
+  letter-spacing: .07em; line-height: 1.2; text-transform: uppercase;
+}
+.home-goal-label .icon { color: var(--ink-3); }
+.home-goal.is-done .home-goal-label .icon { color: var(--good); }
 .home-goal-ring {
   position: relative; display: grid; place-items: center;
-  width: 100px; height: 100px; border-radius: var(--r-pill);
-  background: conic-gradient(var(--brand-fill) calc(var(--pct) * 1%), var(--surface-2) 0);
+  width: 104px; height: 104px; border-radius: var(--r-pill);
+  background: conic-gradient(var(--chart-brand) calc(var(--pct) * 1%), var(--surface-2) 0);
 }
 .home-goal-ring::before {
-  content: ""; position: absolute; inset: 9px;
+  content: ""; position: absolute; inset: 10px;
   border-radius: var(--r-pill); background: var(--surface);
 }
-.home-goal-num { position: relative; z-index: var(--z-base); display: grid; justify-items: center; gap: 1px; }
-.home-goal-num b { color: var(--ink); font-size: var(--text-md); font-weight: 700; font-variant-numeric: tabular-nums; }
-.home-goal-num small { color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; }
+.home-goal-num { position: relative; z-index: var(--z-base); display: grid; justify-items: center; gap: 0; }
+.home-goal-num b { color: var(--ink); font-size: var(--text-md); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.home-goal-num small { color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; line-height: 1.2; }
 .home-goal.is-done .home-goal-ring { background: conic-gradient(var(--good) 100%, var(--good) 0); }
-.home-goal-bar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--s-2);
-  margin-top: var(--s-3); color: var(--ink-2);
-  font-size: var(--text-2xs); font-weight: 500;
+.home-goal-cap {
+  max-width: 100%; margin: 0;
+  color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500;
+  line-height: 1.4;
 }
-.home-goal-bar-label { font-weight: 500; }
-.home-goal-bar b { margin-inline-start: auto; color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* The phone footer: the same numbers as a quiet band. Its base styles
+   live here so a very narrow desktop column can borrow it too. */
+.home-goal-band {
+  display: none; gap: 6px;
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  background: var(--paper-card);
+  border-top: 1px solid var(--line);
+}
+.home-goal-band-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.home-goal-band-label {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--ink-2); font-size: var(--text-2xs); font-weight: 700;
+  letter-spacing: .06em; line-height: 1.2; text-transform: uppercase;
+}
+.home-goal-band-label .icon { color: var(--ink-3); }
+.home-goal-band.is-done .home-goal-band-label .icon { color: var(--good); }
+.home-goal-band-head b { color: var(--ink); font-size: var(--text-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
 .home-goal-track {
-  flex-basis: 100%; height: 6px; overflow: hidden;
+  display: block; height: 6px; overflow: hidden;
   border-radius: var(--r-sm); background: var(--surface-2);
 }
 .home-goal-track i {
-  display: block; height: 100%; width: calc(var(--fill) * 100%);
-  border-radius: var(--r-sm); background: var(--brand-fill);
+  display: block; width: 100%; height: 100%;
+  border-radius: var(--r-sm); background: var(--chart-brand);
+  transform: scaleX(var(--fill, 0)); transform-origin: left;
+  transition: transform var(--draw) var(--ease);
 }
-.home-goal-bar.is-done .home-goal-track i { background: var(--good); }
-.home-goal-bar-sub { color: var(--ink-3); }
-.home-goal-cap {
-  display: block; width: 132px; margin-top: var(--s-2);
-  color: var(--ink-3); font-size: var(--text-xs); font-weight: 500;
-  line-height: 1.4; text-align: center;
-}
+.home-goal-band.is-done .home-goal-track i { background: var(--good); }
+.home-goal-band-note { color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; line-height: 1.4; }
 
-/* The hero's side column (from 600px): the picture tile over the goal
-   ring. The tile is a ruled notebook slip in --mark-soft with the step's
-   icon and the logo's yellow dash under it; the dots under it are the
-   six spaced days, growing as the gaps widen (no numbers: the splash
-   owns those). Hidden on a phone, where the goal bar carries the day. */
+/* The hero's cream margin (from 600px): the goal ring over one small
+   ruled slip — the step's icon over the logo's yellow dash, with the six
+   spaced days as growing dots beneath (no numbers: the splash owns
+   those). The slip is a second card tucked into the margin. */
 .home-hero-side { display: none; }
-.home-hero-art { display: grid; justify-items: center; gap: var(--s-2); }
+.home-hero-art { display: grid; justify-items: center; min-width: 0; }
 .home-art-tile {
+  position: relative;
   display: grid; justify-items: center; gap: var(--s-2);
-  width: 132px; padding: var(--s-3) var(--s-2) var(--s-2);
-  background-color: color-mix(in srgb, var(--mark-soft) 60%, var(--surface));
+  width: 100px; padding: var(--s-3) var(--s-2) var(--s-2);
+  background-color: var(--surface);
   background-image: repeating-linear-gradient(to bottom, transparent 0 13px, color-mix(in srgb, var(--line) 55%, transparent) 14px);
   border: 1px solid var(--line); border-radius: var(--r-lg);
+  /* One small card tucked behind another: a paper edge, not a shadow. */
+  box-shadow: var(--shadow-1), 4px 4px 0 0 var(--surface), 4px 4px 0 1px var(--line);
 }
-.home-art-ico { width: 44px; height: 44px; color: var(--brand); }
-.home-art-mark { width: 34px; height: 6px; border-radius: var(--r-xs); background: var(--mark); }
-.home-art-ruler { display: flex; align-items: center; gap: var(--s-2); }
+.home-art-ico { width: 36px; height: 36px; color: var(--brand); }
+.home-art-mark { width: 30px; height: 5px; border-radius: var(--r-xs); background: var(--mark); }
+.home-art-ruler { display: flex; align-items: center; gap: 6px; }
 .home-art-ruler i {
   display: block; flex: none;
-  width: calc(4px + (var(--d) * 1px)); height: calc(4px + (var(--d) * 1px));
+  width: calc(3px + (var(--d) * 1px)); height: calc(3px + (var(--d) * 1px));
   border-radius: 50%; background: var(--line-strong);
 }
 .home-art-ruler i:last-child { background: var(--mark); box-shadow: inset 0 0 0 1px var(--line-strong); }
@@ -139,7 +203,9 @@
 /* ── Three shortcuts: the rest of the day in one row ───────────── */
 .home-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); container-type: inline-size; }
 .home-shortcut {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico label" "note note";
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "ico label go" "ico note go";
   gap: 2px var(--s-2); align-items: center;
   min-width: 0; padding: var(--s-3);
   background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
@@ -163,16 +229,25 @@
 .home-shortcut-short { display: none; }
 /* Short labels follow the tiles' own width, not the viewport: narrow
    tiles (the desktop rail's main column, a stacked tablet) get the
-   short form so a label never wraps to two lines. */
+   short form and drop the hover arrow, so a label never wraps. */
 @container (max-width: 680px) {
+  .home-shortcut { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico label" "ico note"; }
   .home-shortcut-long { display: none; }
   .home-shortcut-short { display: inline; }
+  .home-shortcut-go { display: none; }
 }
 .home-shortcut-note {
   grid-area: note; min-width: 0; color: var(--ink-3);
   font-size: var(--text-2xs); font-weight: 500; line-height: 1.35;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
+.home-shortcut-go {
+  grid-area: go; display: grid; place-items: center;
+  color: var(--ink-3); opacity: .38; transform: translateX(-2px);
+  transition: opacity var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.home-shortcut:hover .home-shortcut-go,
+.home-shortcut:focus-visible .home-shortcut-go { opacity: 1; transform: none; }
+@media (hover: none) { .home-shortcut-go { display: none; } }
 
 /* ── Capture: one quiet box, kept for later ───────────────────── */
 .home-capture {
@@ -231,10 +306,15 @@
   color: var(--brand); font-size: var(--text-2xs); font-weight: 600; text-decoration: none;
 }
 .home-card-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.home-card-link .icon { transition: transform var(--fast) var(--ease); }
+.home-card-link:hover .icon,
+.home-card-link:focus-visible .icon { transform: translateX(2px); }
 .home-card-note { margin: 0; color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; }
 .home-card-note b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
 
-/* Recently added: word, sense, example, status — one row, one door. */
+/* Recently added: word, sense, example, status — one row, one door.
+   The word wears the same highlighter as the Library row: permanently
+   for New and Learning, a sweep on hover for Mastered. */
 .home-recent { padding: 0; gap: 0; overflow: hidden; }
 .home-recent > .home-card-head { padding: var(--s-4) var(--s-5) var(--s-3); }
 .home-recent-list { display: grid; }
@@ -248,16 +328,36 @@
 .home-word:hover { background: var(--surface-hover); }
 .home-word-open:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; border-radius: var(--r-sm); }
 .home-word-open {
-  display: grid; gap: 2px; min-width: 0;
+  display: grid; gap: 2px; min-width: 0; align-content: center;
+  min-height: var(--tap);
   padding: 0; border: 0; background: none; color: inherit;
   font: inherit; text-align: start; cursor: pointer;
 }
 .home-word-head { display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; min-width: 0; }
 .home-word-head b {
+  width: fit-content; max-width: 100%; min-width: 0;
   color: var(--ink); font-size: var(--text-md); font-weight: 700; line-height: 1.3;
-  overflow-wrap: anywhere;
+  letter-spacing: .01em; padding-inline: .06em; margin-inline: -.06em;
+  overflow-wrap: anywhere; hyphens: auto;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  border-radius: var(--r-xs);
+  background-image: linear-gradient(transparent 55%, var(--mark) 55%, var(--mark) 92%, transparent 92%);
+  background-repeat: no-repeat; background-size: 0% 100%;
+  transition: background-size 220ms var(--ease);
 }
-.home-word-sense { color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; line-height: 1.4; }
+.home-word-open:hover .home-word-head b,
+.home-word-open:focus-visible .home-word-head b { background-size: 100% 100%; }
+.home-word[data-status="new"] .home-word-head b,
+.home-word[data-status="learning"] .home-word-head b { background-size: 100% 100%; }
+:root[data-theme="night"] .home-word-open:hover .home-word-head b,
+:root[data-theme="night"] .home-word-open:focus-visible .home-word-head b {
+  background-image: linear-gradient(var(--mark), var(--mark)); color: var(--on-mark);
+}
+:root[data-theme="night"] .home-word[data-status="new"] .home-word-head b,
+:root[data-theme="night"] .home-word[data-status="learning"] .home-word-head b {
+  background-image: linear-gradient(var(--mark), var(--mark)); color: var(--on-mark);
+}
+.home-word-sense { color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; line-height: 1.4; }
 .home-word-sense::before { content: "·"; margin-inline-end: var(--s-1); color: var(--ink-3); }
 .home-word-ex {
   min-width: 0; color: var(--ink-2);
@@ -266,13 +366,15 @@
 }
 .home-word-status {
   display: inline-flex; align-items: center; gap: 6px;
-  color: var(--ink-2); font-size: var(--text-xs); font-weight: 500; white-space: nowrap;
+  padding: 4px var(--s-2); border-radius: var(--r-sm);
+  background: var(--surface-2); color: var(--ink-2);
+  font-size: var(--text-2xs); font-weight: 500; white-space: nowrap;
 }
 .home-word-status i { display: block; width: 7px; height: 7px; border-radius: var(--r-pill); background: var(--ink-3); }
 .home-word-status[data-s="learning"] i { background: var(--on-mark-soft); }
 .home-word-status[data-s="mastered"] i { background: var(--good); }
 .home-word .speak-btn {
-  width: 40px; height: 40px; border: 1px solid var(--line); border-radius: var(--r-lg);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
   background: var(--surface); color: var(--ink-2);
 }
 .home-word .speak-btn:hover { border-color: var(--line-strong); color: var(--ink); }
@@ -286,11 +388,22 @@
 .home-recent-empty p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; }
 .home-recent-empty .btn { justify-self: start; }
 
-/* This week: seven bars, today in the highlighter. */
+/* This week: the summary, then seven bars, today in the highlighter.
+   The card is a column so the chart can take the height a stretched
+   tablet row gives it, keeping the day labels on the card's bottom edge. */
+.home-week { display: flex; flex-direction: column; }
+.home-week-total {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--s-1);
+  margin: calc(-1 * var(--s-1)) 0 0;
+  color: var(--ink-2); font-size: var(--text-2xs); font-weight: 500; line-height: 1.4;
+}
+.home-week-total .icon { flex: none; color: var(--brand); }
+.home-week-total b { color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.home-week-sep { color: var(--ink-3); }
 .home-week-bars {
   list-style: none; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
-  align-items: end; gap: 5px; height: 128px;
-  margin: var(--s-2) 0 0; padding: 0;
+  align-items: end; gap: 5px; flex: 1 1 auto; min-height: 124px;
+  margin: 0; padding: 0;
 }
 .home-week-bars li { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: stretch; gap: 6px; height: 100%; min-width: 0; }
 .home-week-bar { display: flex; align-items: flex-end; justify-content: center; height: 100%; }
@@ -298,40 +411,55 @@
   display: block; width: 100%; max-width: 30px;
   height: var(--h, 0%); min-height: 4px;
   border-radius: var(--r-sm) var(--r-sm) 0 0;
-  background: var(--brand-fill);
+  background: var(--chart-brand);
 }
 .home-week-bar i.is-zero { height: 4px; background: var(--line-strong); border-radius: var(--r-xs); }
 .home-week-bars .is-today .home-week-bar i { background: var(--mark); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .home-week-bars .is-today .home-week-bar i.is-zero { height: 6px; background: var(--mark); }
-.home-week-bars .is-future .home-week-bar i { opacity: .45; }
+.home-week-bars .is-future .home-week-bar i {
+  height: 4px; background: transparent;
+  border: 1px dashed var(--line-strong); border-radius: var(--r-xs);
+}
 .home-week-bars small { color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; text-align: center; line-height: 1.3; }
 .home-week-bars .is-today small { color: var(--ink); font-weight: 600; }
 
-/* Mastery: one stacked bar and the three counts. */
-.home-mastery-total { margin: 0; color: var(--ink-3); font-size: var(--text-sm); font-weight: 500; font-variant-numeric: tabular-nums; }
-.home-mastery-total b { color: var(--ink); font-size: var(--text-lg); font-weight: 700; }
-.home-mastery-bar { display: flex; height: 10px; overflow: hidden; border-radius: var(--r-sm); background: var(--surface-2); }
-.home-mastery-bar i { display: block; width: var(--w, 0%); height: 100%; }
-.home-mastery-bar .is-mastered { background: var(--good); }
-.home-mastery-bar .is-learning { background: var(--mark); }
-.home-mastery-bar .is-new { background: var(--line); }
-/* One row per state, each with its own mark: a cap for words kept for
-   good, an open book for words being learned, a star for words not yet
-   met. The cap's ground is the highlighter soft — mastered is memory
-   made; the others stay on the neutral ground. */
-.home-mastery-keys { display: grid; margin: 0; }
+/* Mastery: one segmented ring (the whole library) and the three states.
+   The trophy is words kept for good, the open book words being learned,
+   the star words not yet met. */
+.home-mastery-total { margin: 0; color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; font-variant-numeric: tabular-nums; }
+.home-mastery-top {
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  align-items: center; gap: var(--s-3) var(--s-4); min-width: 0;
+}
+.home-mastery-ring {
+  position: relative; display: grid; place-items: center;
+  width: 96px; height: 96px; flex: none; border-radius: var(--r-pill);
+  background: conic-gradient(
+    var(--good) 0 calc(var(--pm) * 1%),
+    var(--mark) calc(var(--pm) * 1%) calc((var(--pm) + var(--pl)) * 1%),
+    var(--surface-2) calc((var(--pm) + var(--pl)) * 1%) 100%
+  );
+}
+.home-mastery-ring::before {
+  content: ""; position: absolute; inset: 10px;
+  border-radius: var(--r-pill); background: var(--surface);
+}
+.home-mastery-ring-num { position: relative; z-index: var(--z-base); display: grid; justify-items: center; gap: 0; }
+.home-mastery-ring-num b { color: var(--ink); font-size: var(--text-lg); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.home-mastery-ring-num small { color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; line-height: 1.2; }
+.home-mastery-keys { display: grid; margin: 0; min-width: 0; }
 .home-mastery-keys > div {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
-  gap: var(--s-3); min-width: 0; padding: var(--s-2) 0;
+  gap: var(--s-2); min-width: 0; padding: 5px 0;
 }
 .home-mastery-keys > div + div { border-top: 1px solid var(--line); }
 .home-stat-ico {
   display: grid; place-items: center;
-  width: 34px; height: 34px; flex: none;
+  width: 30px; height: 30px; flex: none;
   border-radius: var(--r-md); background: var(--surface-2); color: var(--ink-2);
 }
-.home-stat-ico.is-mastered { background: var(--mark-soft); color: var(--on-mark-soft); }
-.home-stat-ico.is-learning { color: var(--brand); }
+.home-stat-ico.is-mastered { background: var(--good-soft); color: var(--good); }
+.home-stat-ico.is-learning { background: var(--mark-soft); color: var(--on-mark-soft); }
 .home-stat-ico.is-new { color: var(--ink-3); }
 .home-mastery-keys dt { color: var(--ink-2); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; }
 .home-mastery-keys dd { margin: 0; color: var(--ink); font-size: var(--text-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -343,11 +471,6 @@
 .home-accuracy b { color: var(--ink); font-size: var(--text-sm); font-weight: 600; }
 .home-accuracy-label { display: inline-flex; align-items: center; gap: 6px; }
 .home-accuracy-label .icon { color: var(--ink-3); }
-.home-card-note .icon { vertical-align: -2px; margin-inline-end: 2px; color: var(--brand); }
-/* svg is display:block (base.css): the week note's icon rides a flex row
-   so it stays on the text line instead of taking one of its own. */
-.home-week-note { display: flex; align-items: center; gap: var(--s-1); }
-.home-week-note .icon { margin: 0; }
 .home-accuracy .rail-later { font-size: var(--text-2xs); font-weight: 500; }
 
 /* Backup: one line, one key, one dismiss. */
@@ -358,12 +481,12 @@
 .home-backup-copy { display: grid; gap: 2px; min-width: 0; }
 .home-backup-copy h2 { margin: 0; color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
 .home-backup-copy p { margin: 0; color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; line-height: 1.4; }
-.home-backup-btn { min-height: 40px; padding-inline: var(--s-4); }
+.home-backup-btn { padding-inline: var(--s-4); }
 .home-backup-x { color: var(--ink-3); }
 
 /* ── The rest of the day ────────────────────────────────────────
    The week's report, tomorrow, Articles and the community are one
-   quiet surface under the main column. */
+   quiet surface after the day's cards. */
 .home-utils {
   display: grid;
   margin: 0;
@@ -377,6 +500,7 @@
 .home-utils > .reading-row:hover { background: var(--surface-2); }
 .home-utils > .week-ready { background: var(--mark-soft); }
 .home-utils > .week-ready:hover { background: var(--mark-soft); }
+.home-utils > .week-ready .hint { color: var(--on-mark-soft); }
 .home-utils > .home-tomorrow { display: grid; gap: var(--s-2) var(--s-4); align-items: center; padding: var(--s-4) var(--s-5); }
 .home-tomorrow p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; }
 .home-tomorrow b { color: var(--ink); font-weight: 600; }
@@ -409,7 +533,9 @@
 .reading-row-copy { display: grid; gap: 2px; min-width: 0; }
 .reading-row-copy b { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
 .reading-row-copy .hint { font-size: var(--text-2xs); font-weight: 500; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.reading-row-go { color: var(--ink-3); }
+.reading-row-go { color: var(--ink-3); transition: transform var(--fast) var(--ease); }
+.reading-row:hover .reading-row-go,
+.reading-row:focus-visible .reading-row-go { transform: translateX(2px); }
 .community-row {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--s-3); align-items: center;
@@ -446,12 +572,19 @@
 
 /* ── Tablet and desktop ───────────────────────────────────────── */
 @media (min-width: 600px) {
-  .home-hero-side { display: grid; justify-items: center; align-content: start; gap: var(--s-3); }
-  .home-goal { display: block; }
-  .home-goal-bar { display: none; }
-  .home-hero { grid-template-columns: minmax(0, 1fr) auto; padding: var(--s-5) var(--s-6); }
+  .home-hero { grid-template-columns: minmax(0, 1fr) var(--home-side-w); }
+  .home-hero-main { gap: var(--s-4); padding: var(--s-6); }
+  .home-hero-stamp { width: 34px; height: 34px; }
+  .home-hero-side {
+    display: grid; justify-items: center; align-content: center; gap: var(--s-4);
+    min-width: 0; padding: var(--s-5) var(--s-4);
+    background: var(--paper-card);
+    border-inline-start: 1px solid var(--line);
+  }
+  .home-goal-ring { width: 112px; height: 112px; }
+  .home-goal-num b { font-size: var(--text-lg); }
   .home-hero-streak { display: none; }
-  .home-shortcut { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico label" "ico note"; padding: var(--s-3) var(--s-4); }
+  .home-shortcut { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "ico label go" "ico note go"; padding: var(--s-3) var(--s-4); }
   .home-shortcut-ico { align-self: start; }
   .home-capture { padding: var(--s-4) var(--s-5); }
   .home-week, .home-mastery { display: grid; }
@@ -465,27 +598,36 @@
 @media (min-width: 600px) and (max-width: 1199px) {
   .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
   /* Visual order equals DOM order below the rail: the main column's
-     cards first, then week + mastery side by side, then backup. */
+     cards first, then week + mastery side by side, then backup, then
+     the utility group. */
   .home-hero { grid-column: 1 / -1; grid-row: 1; }
   .home-shortcuts { grid-column: 1 / -1; grid-row: 2; }
   .home-capture { grid-column: 1 / -1; grid-row: 3; background: var(--surface); }
   .home-recent { grid-column: 1 / -1; grid-row: 4; }
-  .home-utils { grid-column: 1 / -1; grid-row: 5; }
-  .home-week { grid-column: 1; grid-row: 6; }
-  .home-mastery { grid-column: 2; grid-row: 6; }
-  .home-backup { grid-column: 1 / -1; grid-row: 7; }
+  .home-week { grid-column: 1; grid-row: 5; }
+  .home-mastery { grid-column: 2; grid-row: 5; }
+  .home-backup { grid-column: 1 / -1; grid-row: 6; }
+  .home-utils { grid-column: 1 / -1; grid-row: 7; }
   .home-card { align-self: stretch; }
   /* Side by side the two cards stretch to one height; pin accuracy to
      the mastery card's bottom edge so the pair shares a baseline. */
   @container (min-width: 680.01px) {
-    .home-mastery { grid-template-rows: auto auto auto 1fr auto; }
-    .home-mastery .home-accuracy { grid-row: 5; }
+    .home-mastery { grid-template-rows: auto 1fr auto; }
+    .home-mastery .home-accuracy { grid-row: 3; }
   }
 }
 
-/* A portrait tablet has room for the cards but not for the week and
-   mastery side by side inside a 600px column. Stack the dashboard at the
-   same point the library turns its table into cards. */
+/* Sticky hero CTA clone (<=1023px once the hero button leaves the screen). */
+.home-sticky-bar {
+  position: fixed; z-index: var(--z-sticky);
+  right: var(--gutter); bottom: calc(var(--s-4) + env(safe-area-inset-bottom));
+}
+.home-sticky-bar[hidden] { display: none; }
+.home-sticky-cta { box-shadow: var(--shadow-2); }
+@media (min-width: 1024px) { .home-sticky-bar { display: none; } }
+
+/* A portrait tablet stacks week + mastery under the main column, but
+   keeps the goal margin in the hero so the card stays balanced. */
 @media (min-width: 600px) {
   @container (max-width: 680px) {
     .home-grid { grid-template-columns: minmax(0, 1fr); }
@@ -495,21 +637,23 @@
     .home-shortcuts { grid-row: 2; }
     .home-capture { grid-row: 3; }
     .home-recent { grid-row: 4; }
-    .home-utils { grid-row: 5; }
-    .home-week { grid-row: 6; }
-    .home-mastery { grid-row: 7; }
-    .home-backup { grid-row: 8; }
+    .home-week { grid-row: 5; }
+    .home-mastery { grid-row: 6; }
+    .home-backup { grid-row: 7; }
+    .home-utils { grid-row: 8; }
+    .home-hero-side { gap: var(--s-3); }
+  }
+  @container (max-width: 420px) {
     .home-hero { grid-template-columns: minmax(0, 1fr); }
-    .home-hero-art { display: none; }
-    .home-goal { display: none; }
-    .home-goal-bar { display: flex; }
+    .home-hero-side { display: none; }
+    .home-goal-band { display: grid; }
   }
 }
 
 @media (min-width: 1200px) {
   .home-grid {
     grid-template-columns: minmax(0, 1fr) var(--home-rail-w);
-    column-gap: var(--s-5); row-gap: 0;
+    column-gap: var(--s-5); row-gap: var(--s-4);
     align-items: start;
   }
   .home-main {
@@ -520,27 +664,49 @@
     display: grid; grid-column: 2; grid-row: 1; gap: var(--s-4);
     align-content: start; min-width: 0;
   }
+  .home-utils { grid-column: 1; grid-row: 2; }
   /* In the narrow rail the copy takes the first row whole and the
      button drops below it, so the count line never orphans its "·". */
   .home-backup { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "copy x" "btn x"; }
   .home-backup-copy { grid-area: copy; }
   .home-backup-btn { grid-area: btn; justify-self: start; }
   .home-backup-x { grid-area: x; }
-  .home-shortcut { grid-template-columns: auto minmax(0, 1fr); }
-  .home-week-bars { height: 132px; }
+  .home-shortcut { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .home-week-bars { min-height: 132px; }
+}
+@media (min-width: 1200px) and (min-height: 821px) {
+  .home-rail { position: sticky; top: calc(var(--bar-h) + var(--s-5)); }
 }
 
 /* ── The phone ────────────────────────────────────────────────── */
 @media (max-width: 599px) {
+  .home-page:has(.home-sticky-bar:not([hidden])) { padding-bottom: calc(var(--s-8) + var(--s-4)); }
+  .home-sticky-bar {
+    left: var(--gutter); right: var(--gutter);
+    bottom: calc(var(--tab-h) + var(--s-2) + env(safe-area-inset-bottom));
+    padding: var(--s-2); border-radius: var(--r-lg);
+    background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-2);
+  }
+  .home-sticky-cta { width: 100%; box-shadow: none; }
   .home-grid { gap: var(--s-4); }
-  .home-hero { padding: var(--s-4); border-radius: var(--r-lg); box-shadow: none; }
-  .home-hero-main { gap: var(--s-3); }
-  .home-hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
-  .home-hero-cta, .home-hero-second { width: 100%; }
-  .home-week, .home-mastery, .home-backup { display: none; }
+  .home-hero { border-radius: var(--r-lg); box-shadow: none; }
+  .home-hero-main { gap: var(--s-3); padding: var(--s-4) var(--s-4) var(--s-4); }
+  .home-hero-stamp { width: 28px; height: 28px; }
+  .home-hero-cta { width: 100%; }
+  .home-hero-actions { display: flex; flex-direction: column; align-items: stretch; gap: var(--s-1); }
+  .home-hero-second {
+    align-self: flex-start; min-height: var(--tap); padding: 0 var(--s-2);
+    border-color: transparent; background: transparent; color: var(--brand);
+  }
+  .home-hero-second:hover { background: var(--brand-soft); border-color: transparent; }
+  .home-goal-band { display: grid; }
+  /* Stats stay on the phone, compact and after the day's words. */
+  .home-backup { padding: var(--s-3) var(--s-4); gap: var(--s-2); }
+  .home-backup-btn { padding-inline: var(--s-3); }
   .home-shortcuts { gap: 6px; }
-  .home-shortcut { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ico" "label" "note"; gap: 4px; padding: var(--s-3) var(--s-2); }
-  .home-shortcut-ico { width: 36px; height: 36px; background: transparent; }
+  .home-shortcut { grid-template-columns: minmax(0, 1fr); grid-template-areas: "ico" "label" "note"; gap: 6px; padding: var(--s-3) var(--s-2); }
+  .home-shortcut-go { display: none; }
+  .home-shortcut-ico { width: 32px; height: 32px; }
   .home-shortcut-label { font-size: var(--text-xs); }
   .home-shortcut-long { display: none; }
   .home-shortcut-short { display: inline; }
@@ -560,16 +726,26 @@
   .home-card { padding: var(--s-4); }
   .home-recent { padding: 0; }
   .home-recent > .home-card-head { padding: var(--s-4) var(--s-4) var(--s-2); }
-  .home-word { padding: var(--s-3) var(--s-4); gap: var(--s-2); }
-  .home-word-ex { display: none; }
-  .home-word-head { gap: 6px; }
-  /* The dot carries the state visually; the word stays for readers. */
-  .home-word-status { font-size: 0; }
+  .home-word {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "open speak" "status speak";
+    gap: 3px var(--s-2); padding: var(--s-3) var(--s-4);
+  }
+  .home-word-open { grid-area: open; }
+  .home-word-head { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .home-word-sense::before { content: none; }
+  .home-word-ex {
+    display: block; margin-top: 1px;
+    font-size: var(--text-xs); line-height: 1.45;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .home-word-status { grid-area: status; justify-self: start; padding: 3px var(--s-2); font-size: var(--text-2xs); }
   .home-word-sense {
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
     overflow: hidden;
   }
-  .home-word .speak-btn { width: 40px; height: 40px; }
+  .home-word .speak-btn { grid-area: speak; align-self: center; }
+  .home-week-bars { min-height: 112px; }
   .home-utils > .home-tomorrow { padding: var(--s-4); }
   /* Scoped past library.css, which would shrink this to an icon box. */
   .home-utils .week-ready-main { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: var(--s-4); }
@@ -584,29 +760,44 @@
 }
 
 @media (max-width: 374px) {
-  .home-hero h1 { font-size: 1.5rem; }
+  .home-hero h1 { font-size: 1.55rem; }
+  .home-hero-eyebrow-text { letter-spacing: .05em; }
   .home-card-head h2 { font-size: var(--text-md); }
-  .home-shortcut { padding-inline: var(--s-1); }
+  .home-shortcut { padding: var(--s-2); }
   .home-shortcut-label { font-size: var(--text-2xs); }
-  .home-shortcut-note { display: none; }
-  .home-word-status { font-size: 0; }
+  .home-mastery-ring { width: 84px; height: 84px; }
+  .home-mastery-ring::before { inset: 9px; }
+  .home-mastery-keys > div { gap: 6px; }
+  .home-mastery-keys dt { font-size: var(--text-xs); }
+  .home-mastery-keys dd { font-size: var(--text-md); }
 }
 
-/* Forced colours: the goal, the week bars and the mastery bar are data
+/* Forced colours: the goal, the week bars and the mastery ring are data
    fills and must survive the UA repaint; the mark keeps its band. */
 @media (forced-colors: active) {
   .home-hero, .home-card, .home-shortcut { border-color: ButtonText; }
   .home-hero .mark { forced-color-adjust: none; }
-  .home-goal-ring { border: 2px solid ButtonText; }
-  .home-goal-ring::before { border: 1px solid ButtonText; }
+  .home-goal-ring {
+    forced-color-adjust: none;
+    background: conic-gradient(Highlight calc(var(--pct) * 1%), Canvas 0);
+    border: 2px solid ButtonText;
+  }
+  .home-goal-ring::before { background: Canvas; border: 1px solid ButtonText; }
+  .home-mastery-ring {
+    forced-color-adjust: none;
+    background: conic-gradient(Highlight calc((var(--pm) + var(--pl)) * 1%), Canvas 0);
+    border: 2px solid ButtonText;
+  }
+  .home-mastery-ring::before { background: Canvas; border: 1px solid ButtonText; }
   .home-goal-track { border: 1px solid ButtonText; }
   .home-goal-track i,
-  .home-week-bar i,
-  .home-mastery-bar i { forced-color-adjust: none; background: Highlight; }
+  .home-week-bar i { forced-color-adjust: none; background: Highlight; }
   .home-week-bar i.is-zero { background: ButtonText; }
+  .home-week-bars .is-future .home-week-bar i { background: transparent; border: 1px dashed ButtonText; }
   .home-week-bars .is-today .home-week-bar i { background: Highlight; box-shadow: inset 0 0 0 1px ButtonText; }
+  .home-word-status i { forced-color-adjust: none; background: CanvasText; }
   .home-art-tile { border-color: ButtonText; }
   .home-art-mark { forced-color-adjust: none; background: Highlight; }
   .home-art-ruler i { background: ButtonText; }
-  .home-art-ruler i:last-child { background: Highlight; }
+  .home-art-ruler i:last-child { forced-color-adjust: none; background: Highlight; }
 }

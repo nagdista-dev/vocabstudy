@@ -52,11 +52,14 @@
    the screen lifts in once and everything you read is already still (V3.14
    — the review caught screenshots "mid-fade"). Only marks that carry
    meaning draw: the highlighter and the goal. */
-.view-enter .today-streak { animation: badge-in var(--base) var(--ease) both; }
-.view-enter .today-goal-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) backwards; }
+.view-enter .home-hero-streak,
+.view-enter .bar-streak { animation: badge-in var(--base) var(--ease) both; }
+.view-enter .home-goal-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) backwards; }
 .view-enter .wk-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) backwards; }
-.today-streak.is-fresh { animation: badge-soft var(--fast) var(--ease) backwards; }
-.today-goal.is-just-done { animation: badge-soft var(--base) var(--ease) backwards; }
+.home-hero-streak.is-fresh,
+.bar-streak.is-fresh { animation: badge-soft var(--fast) var(--ease) backwards; }
+.home-goal.is-just-done,
+.home-goal-band.is-just-done { animation: badge-soft var(--base) var(--ease) backwards; }
 .milestone-hit { animation: badge-soft var(--base) var(--ease) backwards; }
 
 /* A fresh question settles in once, as one piece; the options come with it.

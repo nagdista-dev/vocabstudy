@@ -41,6 +41,7 @@
   --brand-soft: #e5eaff;
   --brand-fill: var(--brand);
   --brand-fill-hover: var(--brand-hover);
+  --chart-brand: var(--brand-fill);
   --on-brand:   #ffffff;
   --caret:        var(--brand-fill);   /* text caret: the accent fill by day, soft ink at night */
 
@@ -234,6 +235,7 @@
      narrow values; the 1024 overrides below retune them once the labelled
      rail takes its 240px (main columns keep their measure). */
   --home-rail-w: 320px;
+  --home-side-w: 196px;   /* the Home hero's cream goal margin: 600–1023px */
   --add-shelf-w: 380px;
   --print-side-w: 340px;
   --votube-rail-w: 320px;
@@ -265,6 +267,7 @@
   :root {
     --rail-offset: var(--rail-w);
     --home-rail-w: 300px;
+    --home-side-w: 232px;
     --add-shelf-w: 320px;
     --print-side-w: 300px;
     --votube-rail-w: 300px;
@@ -383,6 +386,7 @@
   :root[data-theme="night"][data-accent] {
     --brand-soft:  color-mix(in srgb, var(--brand-fill) 20%, var(--surface));
     --brand-hover: color-mix(in srgb, var(--brand) 88%, white);
+    --chart-brand: color-mix(in srgb, var(--brand-fill) 50%, var(--brand));
   }
   :root[data-theme="night"][data-accent="teal"]     { --brand: #8cbab9; --brand-fill: #12907f; --brand-fill-hover: #33a091; --on-brand: #0d1017; }
   :root[data-theme="night"][data-accent="sky"]      { --brand: #96b4c6; --brand-fill: #3590c4; --brand-fill-hover: #51a0cc; --on-brand: #0d1017; }

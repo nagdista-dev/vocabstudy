@@ -71,21 +71,34 @@
     }
     if (n.key === "recall") return {
       markup: html`<span class="hl-phrase">You have</span> <span class="hl-phrase"><mark class="mark">${VS.plural(n.count, "word")}</mark></span> <span class="hl-phrase">to recall.</span>`,
-      line: "About " + VS.plural(minutes(n.count), "minute") + ". Answer from memory before you reveal.",
+      line: "Answer from memory before you reveal.",
+      estimate: "About " + VS.plural(minutes(n.count), "minute"),
     };
     if (n.key === "learn" && !p.t.started && VS.allWords().length === 1) return {
       markup: html`<mark class="mark">${VS.allWords()[0].word}</mark> <span class="hl-phrase">is ready</span> <span class="hl-phrase">to learn.</span>`,
-      line: "Learn it now — it takes about a minute.",
+      line: "Meaning, example and sound.",
+      estimate: "About a minute",
       cta: "Learn it now",
     };
     if (n.key === "learn") return {
       markup: html`<span class="hl-phrase">You have</span> <span class="hl-phrase"><mark class="mark">${VS.plural(n.count, "new word")}</mark></span> <span class="hl-phrase">to learn.</span>`,
       line: "Meet each one once: meaning, example and sound.",
+      estimate: "About " + VS.plural(minutes(n.count), "minute"),
     };
     return {
       markup: html`<span class="hl-phrase">Now practise</span> <span class="hl-phrase">today's words.</span>`,
       line: "Practise the " + VS.plural(p.learned, "word") + " you learned today, a few different ways.",
     };
+  }
+
+  /* The step's own name over the sentence: which part of the day this is. */
+  function kicker(p) {
+    if (!p.next) return (p.t.started || p.newLeft)
+      ? { icon: "check", text: "All done" }
+      : { icon: "book-open", text: "Start here" };
+    if (p.next.key === "recall") return { icon: "review", text: "Recall" };
+    if (p.next.key === "learn") return { icon: "cards-new", text: "Learn" };
+    return { icon: p.next.icon, text: "Practise" };
   }
 
   const minutes = (n) => Math.max(1, Math.round((n * 20) / 60));
@@ -95,31 +108,39 @@
      render (prev null) never fires. */
   let prevGoalReached = null, prevStreak = null;
   let homeGoalJustDone = false;
+  let stickyObs = null;
 
   function goal(t, celOn) {
     const target = VS.store.settings().dailyGoal || 0;
-    if (!target) return { target: 0, done: 0, pct: 0, markup: "", bar: "" };
+    if (!target) return { target: 0, done: 0, pct: 0, markup: "", band: "" };
     const done = (t.today.answered || 0) + (t.today.met || 0);
     const reached = done >= target;
-    homeGoalJustDone = ((prevGoalReached !== null && !prevGoalReached && reached) && celOn) || homeGoalJustDone;
+    const justDone = ((prevGoalReached !== null && !prevGoalReached && reached) && celOn) || homeGoalJustDone;
     prevGoalReached = reached;
     const pct = Math.min(100, Math.round((done / target) * 100));
+    const shown = Math.min(done, target);
+    const stateCls = `${reached ? "is-done" : ""} ${justDone ? "is-just-done" : ""}`.trim();
+    const seal = reached ? icon("check", "icon-sm") : icon("target", "icon-sm");
     const markup = html`
-      <div class="home-goal ${reached ? "is-done" : ""}" style="--pct:${pct}">
-        <span class="home-goal-ring" role="progressbar" aria-label="Daily goal: ${Math.min(done, target)} of ${target} answers and new words met today"
-              aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${Math.min(done, target)}">
-          <span class="home-goal-num"><b>${Math.min(done, target)} / ${target}</b><small>today</small></span>
+      <div class="home-goal ${stateCls}" style="--pct:${pct}">
+        <span class="home-goal-label">${seal} Daily goal</span>
+        <span class="home-goal-ring" role="progressbar" aria-label="Daily goal: ${shown} of ${target} answers and new words met today"
+              aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${shown}">
+          <span class="home-goal-num"><b>${shown} / ${target}</b><small>${reached ? "goal met" : "today"}</small></span>
         </span>
-        <small class="home-goal-cap">Answers + new words met today</small>
+        <small class="home-goal-cap">answers + new words met today</small>
       </div>`;
-    const bar = html`
-      <div class="home-goal-bar ${reached ? "is-done" : ""}">
-        <span class="home-goal-bar-label">Daily goal</span><span class="home-goal-bar-sub">answers + new words today</span>
-        <b>${Math.min(done, target)} / ${target}</b>
-        <span class="home-goal-track" role="progressbar" aria-label="Daily goal: ${Math.min(done, target)} of ${target}" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${Math.min(done, target)}"><i style="--fill:${pct / 100}"></i></span>
+    const band = html`
+      <div class="home-goal-band ${stateCls}">
+        <div class="home-goal-band-head">
+          <span class="home-goal-band-label">${seal} Daily goal</span>
+          <b>${shown} / ${target}</b>
+        </div>
+        <span class="home-goal-track" role="progressbar" aria-label="Daily goal: ${shown} of ${target}" aria-valuemin="0" aria-valuemax="${target}" aria-valuenow="${shown}"><i style="--fill:${pct / 100}"></i></span>
+        <small class="home-goal-band-note">answers + new words met today</small>
       </div>`;
     homeGoalJustDone = false;   // consumed by the render above
-    return { target, done, pct, markup, bar };
+    return { target, done, pct, markup, band };
   }
 
   /* The hero's picture: one composed tile beside the goal ring — an open
@@ -309,6 +330,7 @@
         <span class="home-shortcut-ico" aria-hidden="true">${icon(iconName)}</span>
         <span class="home-shortcut-label"><span class="home-shortcut-long">${title}</span><span class="home-shortcut-short">${short}</span></span>
         <span class="home-shortcut-note">${count}</span>
+        <span class="home-shortcut-go" aria-hidden="true">${icon("arrow-right", "icon-sm")}</span>
       </a>`;
   }
 
@@ -318,12 +340,12 @@
     const trickyN = VS.store.trickyWords().length;
     return html`
       <nav class="home-shortcuts" aria-label="More ways to study today">
-        ${shortcut("new", "plus", "Learn new words", "New words",
-          newCount ? html`${newCount} ready today` : "Nothing new today", "#/new/cards")}
-        ${shortcut("quick", "bolt", "5-minute review", "5-min review",
-          quickN ? html`${VS.plural(quickN, "key word")}` : "None yet", "#/quick")}
+        ${shortcut("new", "cards-new", "Learn new words", "Learn",
+          newCount ? html`${newCount} ready` : "None today", "#/new/cards")}
+        ${shortcut("quick", "bolt", "5-minute review", "Quick 5",
+          quickN ? html`${VS.plural(quickN, "word")}` : "None yet", "#/quick")}
         ${shortcut("tricky", "swap", "Words you mix up", "Mix-ups",
-          trickyN ? html`${VS.plural(trickyN, "word")} to fix` : "Nothing to fix", "#/tricky/quiz")}
+          trickyN ? html`${trickyN} to fix` : "All clear", "#/tricky/quiz")}
       </nav>`;
   }
 
@@ -369,7 +391,10 @@
     const max = Math.max(20, ...week.days.map((d) => (d.row ? d.row.answered : 0)));
     return html`
       <section class="home-card home-week" aria-labelledby="weekTitle">
-        <header class="home-card-head"><h2 id="weekTitle">This week</h2><a class="home-card-link" href="#/progress">Open</a></header>
+        <header class="home-card-head"><h2 id="weekTitle">This week</h2><a class="home-card-link" href="#/progress">Open${icon("arrow-right", "icon-sm")}</a></header>
+        ${week.answers
+          ? html`<p class="home-week-total">${icon("chart", "icon-sm")}<span><b>${week.answers}</b> ${week.answers === 1 ? "answer" : "answers"}</span><span class="home-week-sep" aria-hidden="true">·</span><span><b>${week.studied}</b> ${week.studied === 1 ? "day" : "days"} studied</span></p>`
+          : ""}
         <ol class="home-week-bars" aria-label="Answers each day this week">
           ${week.days.map((d) => {
             const n = d.row ? d.row.answered : 0;
@@ -385,7 +410,7 @@
         </ol>
         ${week.answers === 0
           ? html`<p class="home-card-note">Study today and your week fills in.</p>`
-          : html`<p class="home-card-note home-week-note">${icon("chart", "icon-sm")}<span><b>${week.answers}</b> answers · <b>${week.studied}</b> ${week.studied === 1 ? "day" : "days"} studied</span></p>`}
+          : ""}
       </section>`;
   }
 
@@ -394,20 +419,23 @@
     const hist = VS.store.history();
     const answered = hist.reduce((n, r) => n + r.answered, 0);
     const right = hist.reduce((n, r) => n + r.right, 0);
-    const pct = s.total ? (n) => Math.round((n / s.total) * 100) : () => 0;
+    const pm = s.total ? Math.round((s.mastered / s.total) * 100) : 0;
+    const pl = s.total ? Math.round((s.learning / s.total) * 100) : 0;
     return html`
       <section class="home-card home-mastery" aria-labelledby="masteryTitle">
-        <header class="home-card-head"><h2 id="masteryTitle">Mastery</h2><p class="home-mastery-total"><b>${s.mastered}</b> / ${s.total}</p></header>
-        <div class="home-mastery-bar" aria-hidden="true">
-          <i class="is-mastered" style="--w:${pct(s.mastered)}%"></i>
-          <i class="is-learning" style="--w:${pct(s.learning)}%"></i>
-          <i class="is-new" style="--w:${pct(s.new)}%"></i>
+        <header class="home-card-head"><h2 id="masteryTitle">Mastery</h2><p class="home-mastery-total">${VS.plural(s.total, "word")}</p></header>
+        <div class="home-mastery-top">
+          <div class="home-mastery-ring" role="progressbar" aria-label="Mastery: ${s.mastered} of ${s.total} words mastered"
+               aria-valuemin="0" aria-valuemax="${s.total}" aria-valuenow="${s.mastered}"
+               style="--pm:${pm};--pl:${pl}">
+            <span class="home-mastery-ring-num"><b>${s.mastered}</b><small>of ${s.total}</small></span>
+          </div>
+          <dl class="home-mastery-keys">
+            <div><span class="home-stat-ico is-mastered" aria-hidden="true">${icon("trophy", "icon-sm")}</span><dt>Mastered</dt><dd>${s.mastered}</dd></div>
+            <div><span class="home-stat-ico is-learning" aria-hidden="true">${icon("book-open", "icon-sm")}</span><dt>Learning</dt><dd>${s.learning}</dd></div>
+            <div><span class="home-stat-ico is-new" aria-hidden="true">${icon("star", "icon-sm")}</span><dt>New</dt><dd>${s.new}</dd></div>
+          </dl>
         </div>
-        <dl class="home-mastery-keys">
-          <div><span class="home-stat-ico is-mastered" aria-hidden="true">${icon("graduation-cap", "icon-sm")}</span><dt>Mastered</dt><dd>${s.mastered}</dd></div>
-          <div><span class="home-stat-ico is-learning" aria-hidden="true">${icon("book-open", "icon-sm")}</span><dt>Learning</dt><dd>${s.learning}</dd></div>
-          <div><span class="home-stat-ico is-new" aria-hidden="true">${icon("star", "icon-sm")}</span><dt>New</dt><dd>${s.new}</dd></div>
-        </dl>
         <div class="home-accuracy"><span class="home-accuracy-label">${icon("target", "icon-sm")} Accuracy</span><b>${answered ? VS.accuracyText(right, answered) : "—"}</b></div>
       </section>`;
   }
@@ -479,8 +507,8 @@
     VS.app.render();
   };
 
-  function todayEyebrow() {
-    return new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }).toUpperCase();
+  function todayDateText() {
+    return new Date().toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   }
 
   VS.views.home = {
@@ -489,10 +517,14 @@
     render() {
       const p = plan();
       const h = headline(p);
+      const k = kicker(p);
+      const heroState = p.next ? "" : (p.t.started || p.newLeft ? "is-done" : "");
+      const estimate = h.estimate || "";
       const celOn = !VS.celebrate || VS.celebrate.enabled() !== false;
       const ch = VS.celebrate?.claimHome?.() || null;
       homeGoalJustDone = !!(ch && ch.goalJustDone);
       const streak = p.t.streak || 0;
+      const streakFresh = prevStreak !== null && streak > prevStreak;
       prevStreak = streak;
       const g = goal(p.t, celOn);
       const quickN = VS.store.quickWords(10).length;
@@ -510,42 +542,72 @@
           : `${hit} days in a row.`;
       }
       const more = [weekReady(), tomorrow(p), readingRow(), communityCard()].filter(Boolean);
+      const stickyHref = p.next ? p.next.href : "#/library";
+      const stickyLabel = p.next ? cta : "Open library";
       return html`
         <div class="page home-page view-enter">
           <div class="home-grid">
             <div class="home-main">
-              <section class="home-hero ${p.next ? "" : "is-done"}" aria-labelledby="home-title">
+              <section class="home-hero ${heroState}" aria-labelledby="home-title">
                 <div class="home-hero-main">
-                  <p class="home-eyebrow">Today <span aria-hidden="true">·</span> <time datetime="${VS.todayKey()}">${todayEyebrow()}</time></p>
-                  ${streak ? html`<p class="home-hero-streak">${icon("flame", "icon-sm")} ${VS.plural(streak, "day")} streak</p>` : ""}
-                  ${celebrateCopy ? html`<p class="home-celebrate" role="status">${icon("flame", "icon-sm")} <span>${celebrateCopy}</span></p>` : ""}
+                  <div class="home-hero-top">
+                    <p class="home-hero-eyebrow">
+                      <span class="home-hero-stamp" aria-hidden="true">${icon(k.icon, "icon-sm")}</span>
+                      <span class="home-hero-eyebrow-text">${k.text}</span>
+                    </p>
+                    <time class="home-hero-date" datetime="${VS.todayKey()}">${todayDateText()}</time>
+                  </div>
                   <h1 id="home-title" tabindex="-1">${h.markup}</h1>
                   <p class="home-hero-line">${h.line}</p>
+                  ${celebrateCopy ? html`<p class="home-celebrate" role="status">${icon("flame", "icon-sm")} <span>${celebrateCopy}</span></p>` : ""}
                   <div class="home-hero-actions">
                     ${p.next
                       ? html`<a class="btn btn-primary home-hero-cta" href="${p.next.href}"><span>${cta}</span>${icon("arrow-right", "icon-sm")}</a>`
                       : html`<a class="btn btn-primary home-hero-cta" href="#/library"><span>Open library</span>${icon("arrow-right", "icon-sm")}</a>`}
-                    ${quickN >= 2 ? html`<a class="btn home-hero-second" href="#/quick">Just 5 minutes</a>` : ""}
+                    ${quickN >= 2 ? html`<a class="btn home-hero-second" href="#/quick">${icon("bolt", "icon-sm")}<span>Just 5 minutes</span></a>` : ""}
                   </div>
-                  ${g.bar}
+                  ${(estimate || streak) ? html`
+                    <div class="home-hero-meta">
+                      ${estimate ? html`<span class="home-hero-chip">${icon("clock", "icon-sm")}<span>${estimate}</span></span>` : ""}
+                      ${streak ? html`<span class="home-hero-streak ${streakFresh ? "is-fresh" : ""}">${icon("flame", "icon-sm")} ${VS.plural(streak, "day")} streak</span>` : ""}
+                    </div>` : ""}
                 </div>
-                <div class="home-hero-side">${heroArt(p)}${g.markup}</div>
+                <div class="home-hero-side">${g.markup}${heroArt(p)}</div>
+                ${g.band}
               </section>
               ${shortcuts(p)}
               <div class="home-capture">${addBox()}</div>
               ${recently()}
-              ${more.length ? html`<div class="home-utils" role="group" aria-label="More for you">${more}</div>` : ""}
             </div>
             <aside class="home-rail" aria-label="Your week and your progress">
               ${weekCard()}
               ${masteryCard()}
               ${backupCard()}
             </aside>
+            ${more.length ? html`<div class="home-utils" role="group" aria-label="More for you">${more}</div>` : ""}
           </div>
+          ${p.next ? html`
+            <div class="home-sticky-bar" hidden aria-hidden="true">
+              <a class="btn btn-primary home-sticky-cta" href="${stickyHref}" tabindex="-1"><span>${stickyLabel}</span>${icon("arrow-right", "icon-sm")}</a>
+            </div>` : ""}
         </div>`;
     },
 
     mount(root) {
+      if (stickyObs) { stickyObs.disconnect(); stickyObs = null; }
+      const heroCta = VS.$(".home-hero-cta", root);
+      const stickyBar = VS.$(".home-sticky-bar", root);
+      if (heroCta && stickyBar && "IntersectionObserver" in window) {
+        stickyObs = new IntersectionObserver((entries) => {
+          const entry = entries[0];
+          const show = !entry.isIntersecting && entry.boundingClientRect.top < 72;
+          stickyBar.hidden = !show;
+          stickyBar.setAttribute("aria-hidden", show ? "false" : "true");
+          const link = stickyBar.querySelector("a");
+          if (link) link.tabIndex = show ? 0 : -1;
+        }, { rootMargin: "-64px 0px 0px 0px", threshold: 0 });
+        stickyObs.observe(heroCta);
+      }
       const add = VS.$("#quickWord", root);
       if (add) {
         VS.ui.watchKeyboard(add, { lookup: "Save" });
@@ -588,6 +650,10 @@
 
     keys(e) {
       if (e.key === "n" && VS.$("#quickWord")) { e.preventDefault(); VS.$("#quickWord").focus(); }
+    },
+
+    leave() {
+      if (stickyObs) { stickyObs.disconnect(); stickyObs = null; }
     },
   };
 
