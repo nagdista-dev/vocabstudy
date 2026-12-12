@@ -94,6 +94,15 @@ main, .top-inner {
   .brand { font-size: 1rem; gap: 7px; }
   .brand-mark { width: 29px; height: 29px; }
   .top-nav a { padding: 0 8px; font-size: .95rem; }
+  /* The English nav (312px) is wider than the 288px measure at 320px, so
+     let it wrap onto a centred second row instead of overflowing and
+     clipping the language switch. Links keep their 44px tap height. */
+  .top-nav { flex-wrap: wrap; row-gap: 2px; max-width: 100%; }
+  /* The wrapped English header is 134px tall at 320px, taller than the
+     120px anchor offset; clear it with room to spare. Single-row headers
+     at these widths simply land a little lower. The main ancestor keeps
+     this ahead of the later base section[id] rule on specificity. */
+  main section[id] { scroll-margin-top: 144px; }
 }
 
 /* ── Buttons (this page loads no app styles) ───────────────────── */
@@ -257,16 +266,24 @@ h2 { font-size: clamp(1.55rem, 1.25rem + 1.3vw, 2.15rem); line-height: 1.45; }
 }
 .steps h3 { font-size: 1.18rem; line-height: 1.40; }
 .steps p { color: var(--ink-2); font-size: 1rem; line-height: 1.75; }
-/* One column on phones; two plus a wide third on tablets, where three
-   narrow Arabic columns would wrap every other word; three from 1000px. */
+/* One column on phones; two columns from 760px, where three narrow
+   columns would wrap every other word. Exactly three steps (about.html)
+   fill the second row with a wide third card; four steps (homepages)
+   fill a 2x2 grid, so that wide card must not apply to a fourth item.
+   :nth-child(3):last-child matches only when the third item is also
+   the last, i.e. only in a 3-item list. */
 @media (min-width: 760px) {
   .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .steps > li:last-child { grid-column: 1 / -1; }
-  .steps > li:last-child p { max-width: 62ch; }
+  .steps > li:nth-child(3):last-child { grid-column: 1 / -1; }
+  .steps > li:nth-child(3):last-child p { max-width: 62ch; }
 }
 @media (min-width: 1000px) {
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .steps > li:last-child { grid-column: auto; }
+  .steps > li:nth-child(3):last-child { grid-column: auto; }
+  /* Four steps in three columns would leave step 4 alone in row 2 with
+     two empty tracks; keep four steps at 2x2. Three steps keep 3 columns. */
+  .steps:has(> li:nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* The spaced days: six quiet ticks, the last three already highlighter-warm. */

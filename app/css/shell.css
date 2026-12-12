@@ -208,6 +208,8 @@ main#view { padding-inline-start: var(--rail-offset); }
 }
 .app-bar-inner {
   height: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
   padding-inline: var(--gutter);
   display: flex; align-items: center; gap: var(--s-3);
   container-type: inline-size;

@@ -547,6 +547,13 @@ html[lang="en"] .related p {
 }
 @media (min-width: 600px) {
   .related { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  /* Odd counts (3 on guide pages, 5 on homepages) end on an odd-position
+     card; let it span the row instead of sitting half-width beside an
+     empty track. Even counts (4, e.g. features) end on an even position
+     and are untouched. Two columns are kept at every width: three
+     columns would orphan 4 items (3+1) and leave an empty track
+     beside 5 items (3+2). */
+  .related > a:nth-child(odd):last-child { grid-column: 1 / -1; }
 }
 
 /* ── Screenshots ──────────────────────────────────────────────────────── */

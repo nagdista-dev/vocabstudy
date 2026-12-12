@@ -350,7 +350,7 @@
 
   function weekCard() {
     const week = VS.week.summary();
-    const max = Math.max(1, ...week.days.map((d) => (d.row ? d.row.answered : 0)));
+    const max = Math.max(20, ...week.days.map((d) => (d.row ? d.row.answered : 0)));
     return html`
       <section class="home-card home-week" aria-labelledby="weekTitle">
         <header class="home-card-head"><h2 id="weekTitle">This week</h2><a class="home-card-link" href="#/progress">Open</a></header>

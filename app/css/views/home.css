@@ -107,7 +107,7 @@
 .home-goal-bar.is-done .home-goal-track i { background: var(--good); }
 
 /* ── Three shortcuts: the rest of the day in one row ───────────── */
-.home-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); }
+.home-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); container-type: inline-size; }
 .home-shortcut {
   display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "ico label" "note note";
   gap: 2px var(--s-2); align-items: center;
@@ -124,6 +124,13 @@
 }
 .home-shortcut-label { grid-area: label; min-width: 0; color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.3; }
 .home-shortcut-short { display: none; }
+/* Short labels follow the tiles' own width, not the viewport: narrow
+   tiles (the desktop rail's main column, a stacked tablet) get the
+   short form so a label never wraps to two lines. */
+@container (max-width: 680px) {
+  .home-shortcut-long { display: none; }
+  .home-shortcut-short { display: inline; }
+}
 .home-shortcut-note {
   grid-area: note; min-width: 0; color: var(--ink-3);
   font-size: var(--text-2xs); font-weight: 500; line-height: 1.35;
@@ -148,6 +155,9 @@
   background-size: var(--mark-w, 0px) 100%;
   transition: background-size 260ms var(--ease);
 }
+/* activities.css loads after this file and centres its .field-xl input;
+   the capture box keeps the start-aligned body size at every width. */
+.home-capture .field-xl input { text-align: start; font-size: var(--text-md); letter-spacing: 0; }
 :root[data-theme="night"] .field-xl input {
   background-image: linear-gradient(var(--mark), var(--mark)); color: var(--on-mark);
 }
@@ -163,7 +173,7 @@
   font-size: var(--text-2xs); font-weight: 500; line-height: 1.5;
 }
 .quick-wallet a {
-  display: inline-flex; align-items: center; gap: 4px;
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
   color: var(--brand); font-weight: 600; text-decoration: none;
 }
 .quick-wallet a:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -179,7 +189,7 @@
 .home-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
 .home-card-head h2 { margin: 0; font-size: var(--text-lg); font-weight: 600; line-height: 1.25; }
 .home-card-link {
-  display: inline-flex; align-items: center; gap: 3px;
+  display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
   min-height: var(--tap); padding-inline: var(--s-2);
   color: var(--brand); font-size: var(--text-2xs); font-weight: 600; text-decoration: none;
 }
@@ -262,7 +272,7 @@
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--s-2); margin: 0;
 }
-.home-mastery-keys > div { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; min-width: 0; }
+.home-mastery-keys > div { display: flex; align-items: baseline; justify-content: flex-start; gap: 6px; min-width: 0; }
 .home-mastery-keys dt { color: var(--ink-3); font-size: var(--text-2xs); font-weight: 500; white-space: nowrap; }
 .home-mastery-keys dd { margin: 0; color: var(--ink); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
 .home-accuracy {
@@ -341,7 +351,7 @@
 .community-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--surface-2); color: var(--brand); }
 .community-copy { display: grid; gap: 2px; min-width: 0; }
 .community-copy b { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.35; }
-.community-copy .hint { font-size: var(--text-2xs); font-weight: 500; line-height: 1.45; }
+.community-copy .hint { font-size: var(--text-2xs); font-weight: 500; line-height: 1.45; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .community-join { white-space: nowrap; }
 
 /* ── Empty library (kept for the recovery door) ───────────────── */
@@ -377,20 +387,32 @@
   .home-shortcut-ico { align-self: start; }
   .home-capture { padding: var(--s-4) var(--s-5); }
   .home-week, .home-mastery { display: grid; }
-  .home-backup { display: none; }
+  .home-week-bar i { max-width: 44px; }
+  /* library.css loads after this file and makes the strip a flex row;
+     on Home the week-ready row is the grid above at every wider width. */
+  .home-utils .week-ready-main { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
   .home-utils > .home-tomorrow { grid-template-columns: minmax(0, 1fr) auto; }
 }
 
 @media (min-width: 600px) and (max-width: 1199px) {
   .home-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4); }
+  /* Visual order equals DOM order below the rail: the main column's
+     cards first, then week + mastery side by side, then backup. */
   .home-hero { grid-column: 1 / -1; grid-row: 1; }
   .home-shortcuts { grid-column: 1 / -1; grid-row: 2; }
-  .home-week { grid-column: 1; grid-row: 3; }
-  .home-mastery { grid-column: 2; grid-row: 3; }
-  .home-capture { grid-column: 1 / -1; grid-row: 4; background: var(--surface); }
-  .home-recent { grid-column: 1 / -1; grid-row: 5; }
-  .home-utils { grid-column: 1 / -1; grid-row: 6; }
+  .home-capture { grid-column: 1 / -1; grid-row: 3; background: var(--surface); }
+  .home-recent { grid-column: 1 / -1; grid-row: 4; }
+  .home-utils { grid-column: 1 / -1; grid-row: 5; }
+  .home-week { grid-column: 1; grid-row: 6; }
+  .home-mastery { grid-column: 2; grid-row: 6; }
+  .home-backup { grid-column: 1 / -1; grid-row: 7; }
   .home-card { align-self: stretch; }
+  /* Side by side the two cards stretch to one height; pin accuracy to
+     the mastery card's bottom edge so the pair shares a baseline. */
+  @container (min-width: 680.01px) {
+    .home-mastery { grid-template-rows: auto auto auto 1fr auto; }
+    .home-mastery .home-accuracy { grid-row: 5; }
+  }
 }
 
 /* A portrait tablet has room for the cards but not for the week and
@@ -400,18 +422,18 @@
   @container (max-width: 680px) {
     .home-grid { grid-template-columns: minmax(0, 1fr); }
     .home-hero, .home-shortcuts, .home-week, .home-mastery,
-    .home-capture, .home-recent, .home-utils { grid-column: 1 / -1; }
+    .home-capture, .home-recent, .home-utils, .home-backup { grid-column: 1 / -1; }
     .home-hero { grid-row: 1; }
     .home-shortcuts { grid-row: 2; }
-    .home-week { grid-row: 3; }
-    .home-mastery { grid-row: 4; }
-    .home-capture { grid-row: 5; }
-    .home-recent { grid-row: 6; }
-    .home-utils { grid-row: 7; }
+    .home-capture { grid-row: 3; }
+    .home-recent { grid-row: 4; }
+    .home-utils { grid-row: 5; }
+    .home-week { grid-row: 6; }
+    .home-mastery { grid-row: 7; }
+    .home-backup { grid-row: 8; }
     .home-hero { grid-template-columns: minmax(0, 1fr); }
     .home-goal { display: none; }
     .home-goal-bar { display: flex; }
-    .home-shortcuts { grid-template-columns: minmax(0, 1fr); }
   }
 }
 
@@ -429,14 +451,19 @@
     display: grid; grid-column: 2; grid-row: 1; gap: var(--s-4);
     align-content: start; min-width: 0;
   }
-  .home-backup { display: grid; }
+  /* In the narrow rail the copy takes the first row whole and the
+     button drops below it, so the count line never orphans its "·". */
+  .home-backup { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "copy x" "btn x"; }
+  .home-backup-copy { grid-area: copy; }
+  .home-backup-btn { grid-area: btn; justify-self: start; }
+  .home-backup-x { grid-area: x; }
   .home-shortcut { grid-template-columns: auto minmax(0, 1fr); }
   .home-week-bars { height: 132px; }
 }
 
 /* ── The phone ────────────────────────────────────────────────── */
 @media (max-width: 599px) {
-  .home-grid { gap: var(--s-3); }
+  .home-grid { gap: var(--s-4); }
   .home-hero { padding: var(--s-4); border-radius: var(--r-lg); box-shadow: none; }
   .home-hero-main { gap: var(--s-3); }
   .home-hero-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
@@ -464,14 +491,24 @@
   .home-card { padding: var(--s-4); }
   .home-recent { padding: 0; }
   .home-recent > .home-card-head { padding: var(--s-4) var(--s-4) var(--s-2); }
-  .home-word { padding: var(--s-3) var(--s-4); }
+  .home-word { padding: var(--s-3) var(--s-4); gap: var(--s-2); }
   .home-word-ex { display: none; }
   .home-word-head { gap: 6px; }
+  /* The dot carries the state visually; the word stays for readers. */
+  .home-word-status { font-size: 0; }
+  .home-word-sense {
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2;
+    overflow: hidden;
+  }
   .home-word .speak-btn { width: 40px; height: 40px; }
   .home-utils > .home-tomorrow { padding: var(--s-4); }
-  .week-ready-main { grid-template-columns: auto minmax(0, 1fr); padding: var(--s-4); }
-  .week-ready-cta { grid-column: 1 / -1; justify-self: start; min-height: var(--tap); }
-  .week-ready-cta-label { display: inline; }
+  /* Scoped past library.css, which would shrink this to an icon box. */
+  .home-utils .week-ready-main { display: grid; grid-template-columns: auto minmax(0, 1fr); padding: var(--s-4); }
+  .home-utils .week-ready-main .week-ready-cta {
+    grid-column: 1 / -1; justify-self: start; width: auto; margin-inline-start: 0; padding: 0;
+    min-height: var(--tap);
+  }
+  .home-utils .week-ready-cta-label { display: inline; }
   .reading-row, .community-row { padding: var(--s-3) var(--s-4); }
   .community-row { grid-template-columns: auto minmax(0, 1fr); }
   .community-join { grid-column: 1 / -1; }
@@ -479,8 +516,11 @@
 
 @media (max-width: 374px) {
   .home-hero h1 { font-size: 1.5rem; }
+  .home-card-head h2 { font-size: var(--text-md); }
+  .home-shortcut { padding-inline: var(--s-1); }
+  .home-shortcut-label { font-size: var(--text-2xs); }
   .home-shortcut-note { display: none; }
-  .home-word-status { font-size: var(--text-2xs); }
+  .home-word-status { font-size: 0; }
 }
 
 /* Forced colours: the goal, the week bars and the mastery bar are data
