@@ -168,7 +168,7 @@
     body.innerHTML = String(html`
       <div class="word-edit-wrap">
         <div class="word-edit-head">
-          <h2 id="wordCardTitle" tabindex="-1">Edit <span lang="en">“${VS.cap(w.word)}”</span></h2>
+          <h1 id="wordCardTitle" tabindex="-1">Edit <span lang="en">“${VS.cap(w.word)}”</span></h1>
           <p class="hint">Nothing changes until you press Save.</p>
         </div>
         <form class="word-edit" data-edit-id="${w.id}">
@@ -204,7 +204,7 @@
         </form>
       </div>`);
     // The Edit button just vanished: keep the keyboard at the form's heading, not on <body>.
-    const head = body.querySelector(".word-edit-head h2");
+    const head = body.querySelector(".word-edit-head h1, .word-edit-head h2");
     if (head) head.focus({ preventScroll: true });
     loadEditDraft(w.id);
   };
@@ -559,7 +559,7 @@
   VS.aiQuick = (w) => html`
     <div class="word-ai-wrap">
       <div class="word-edit-head">
-        <h2 id="wordCardTitle" tabindex="-1">Fill in <span lang="en">“${VS.cap(w.word)}”</span> with AI</h2>
+        <h1 id="wordCardTitle" tabindex="-1">Fill in <span lang="en">“${VS.cap(w.word)}”</span> with AI</h1>
         <p class="hint">Ask an AI, paste its answer, and this word updates. Nothing changes until you press Update.</p>
       </div>
       <div class="word-ai">
@@ -778,7 +778,7 @@
     if (!w || !body) return;
     clearCardNote();
     body.innerHTML = String(VS.aiQuick(w));
-    const head = body.querySelector(".word-edit-head h2");
+    const head = body.querySelector(".word-edit-head h1, .word-edit-head h2");
     if (head) head.focus({ preventScroll: true });
     loadWordAiDraft(w.id);
   };
@@ -1033,6 +1033,10 @@
   let cardNoteAction = null;      // the card note's one action (Undo, Settings)
   let wordEntered = false;        // the word view has landed focus on its title
   const cardEl = () => document.querySelector("#view .word-page");
+  let wordNavIds = null;          // the list the learner came from (Previous/Next), captured at open
+  let wordSpyObs = null;          // the aside's scrollspy observer
+  let wordMiniObs = null;         // the sticky mini header's observer
+  let wordChromeDoc = false;      // the word menus' document listeners are bound
 
   /* Are we standing on the word page? Router state first (app.js); the
      page element is the fallback before the first route has landed. */
@@ -1042,6 +1046,38 @@
       if (cur) return cur === "word";
     } catch (e) { /* fall through to the DOM check */ }
     return !!cardEl();
+  }
+
+  /* Previous/Next follow the list the learner actually came from. The
+     capture happens at open, in memory only (like _wordReturnFocusId — no
+     new storage): from the Library it is the filtered list on screen, from
+     Home the Recently added four. At render, a captured list that no longer
+     holds this word falls back to the Library list the sessions remember,
+     then to the whole library in the order words were added. */
+  function captureWordNav() {
+    try {
+      const cur = VS.app && VS.app.current && VS.app.current();
+      if (cur === "library") {
+        const ids = VS.filters.apply(VS.allWords(), VS.filters.parse((location.hash.split("?")[1] || ""))).map((x) => x.id);
+        if (ids.length) return ids;
+      }
+      if (cur === "home") {
+        return VS.allWords().slice()
+          .sort((a, b) => (a.added < b.added ? -1 : a.added > b.added ? 1 : 0)).slice(-4).reverse()
+          .map((x) => x.id);
+      }
+    } catch (e) { /* no capture: the render-time fallbacks below still stand */ }
+    return null;
+  }
+  function wordNavFor(w) {
+    const lists = [wordNavIds];
+    try {
+      const last = VS.sessions && VS.sessions.lastUrl && VS.sessions.lastUrl("library");
+      if (last) lists.push(VS.filters.apply(VS.allWords(), VS.filters.parse((String(last).split("?")[1] || ""))).map((x) => x.id));
+    } catch (e) { /* the whole-library order below still stands */ }
+    lists.push(VS.allWords().map((x) => x.id));
+    for (const ids of lists) { if (ids && ids.includes(w.id)) return ids; }
+    return lists[lists.length - 1];
   }
 
   /* Point the address at a renamed word's new id before the reload that
@@ -1099,6 +1135,11 @@
     // racing this hash assignment (history.back vs fragment push).
     cardId = String(id);
     VS._wordReturnFocusId = String(id);
+    // Stepping Previous/Next inside the word page keeps the list it was
+    // opened from; a fresh arrival always re-captures (null clears a stale
+    // list from an earlier visit, so an old filter can never be followed
+    // into a word opened from somewhere else).
+    if (!onWordPage()) wordNavIds = captureWordNav();
     clearCardNote();
     const target = "#/word?id=" + encodeURIComponent(id);
     if (location.hash === target) refreshWordCard(id);   // already here: redraw in place
@@ -1152,22 +1193,26 @@
     if (action && action.run) action.run();
   };
 
-  /* The focused control's twin after a redraw (same action, same word). */
-  const CARD_FOCUS_KEYS = ["action", "id", "index", "fix"];
+  /* The focused control's twin after a redraw (same action, same word).
+     The mini header clones the speak/Practise controls, so the twin also
+     carries its zone (.word-mini or .word-sheet) — otherwise the first
+     match in DOM order wins, and the mini's copy is inert while the hero
+     is showing. The note textarea twins by its data-note id. */
+  const CARD_FOCUS_KEYS = ["action", "id", "index", "fix", "note"];
   function cardFocusKey(root) {
     const el = document.activeElement;
     if (!el || !root.contains(el)) return null;
     // The toast is about to be hidden by the redraw; it is not a place to
     // return the keyboard to.
     if (el.closest(".word-card-toast")) return null;
-    // Back and Close share data-action="word-close": tell them apart by
-    // class, or a redraw would move the keyboard from one to the other.
+    // Back's class is its twin key: a redraw keeps the keyboard on it.
     if (el.classList.contains("word-back")) return ".word-back";
-    if (el.classList.contains("word-card-close")) return ".word-card-close";
     if (el.id) return "#" + CSS.escape(el.id);
     const parts = CARD_FOCUS_KEYS.filter((k) => el.dataset[k] !== undefined)
       .map((k) => `[data-${k}="${CSS.escape(el.dataset[k])}"]`);
-    return parts.length ? el.tagName.toLowerCase() + parts.join("") : null;
+    if (!parts.length) return null;
+    const zone = el.closest(".word-mini") ? ".word-mini " : el.closest(".word-sheet") ? ".word-sheet " : "";
+    return zone + el.tagName.toLowerCase() + parts.join("");
   }
 
   /** Redraw the word page in place. The window is the scroller now, so its
@@ -1184,9 +1229,12 @@
     root.innerHTML = String(wordPageInner(w));
     window.scrollTo(0, y);
     const target = (focusSel && root.querySelector(focusSel)) || (key && root.querySelector(key)) ||
-      root.querySelector(".word-card-close") || root.querySelector(".word-card-body") || root;
+      root.querySelector(".word-card-title") || root.querySelector(".word-card-body") || root;
     if (!target.hasAttribute("tabindex") && !/^(A|BUTTON|INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) target.setAttribute("tabindex", "-1");
     target.focus({ preventScroll: true });
+    // The redraw replaced every observer's element: re-arm the page chrome
+    // (scrollspy, mini header, menus) on the fresh DOM, in place.
+    armWordChrome();
     return true;
   }
 
@@ -1201,6 +1249,152 @@
     // word already shown: navigate to this word's page instead.
     else if (onWordPage()) location.hash = "#/word?id=" + encodeURIComponent(id);
     else if (!row) VS.app.render();
+  }
+
+  /* ── Word-page chrome: the aside scrollspy, the sticky mini header and
+     the two hero menus. (Re)armed after every in-place redraw (mount's
+     once-guard cannot see those — refreshWordCard swaps innerHTML without
+     calling mount), and torn down in the view's leave(). The document
+     listeners are bound once and read the live DOM, so redraws never stack
+     them; the per-menu toggle listeners bind per node in armWordChrome. ── */
+  function setWordMini(mini, on) {
+    mini.classList.toggle("is-on", on);
+    if (on) { mini.removeAttribute("aria-hidden"); mini.removeAttribute("inert"); }
+    else {
+      // Focus inside the bar must not be dropped to <body> by inert:
+      // hand it to the hero's own hear button first.
+      const ae = document.activeElement;
+      if (ae && mini.contains(ae)) {
+        const heroBtn = document.querySelector(".word-hero .speak-btn");
+        if (heroBtn) heroBtn.focus({ preventScroll: true });
+      }
+      const open = mini.querySelector("details.word-menu[open]");
+      if (open) open.open = false;
+      mini.setAttribute("aria-hidden", "true");
+      mini.setAttribute("inert", "");
+    }
+  }
+  function closeWordMenus(root, except) {
+    root.querySelectorAll("details.word-menu[open]").forEach((d) => { if (d !== except) d.open = false; });
+  }
+  function onWordChromeClick(e) {
+    const root = cardEl();
+    if (!root || !root.contains(e.target)) return;
+    if (!root.querySelector("details.word-menu[open]")) return;
+    if (!e.target.closest("details.word-menu")) closeWordMenus(root);
+  }
+  function onWordChromeKey(e) {
+    if (e.key !== "Escape") return;
+    const root = cardEl();
+    const open = root && root.querySelector("details.word-menu[open]");
+    if (!open) return;
+    open.open = false;
+    const summary = open.querySelector(":scope > summary");
+    if (summary) summary.focus();
+  }
+  function onWordAsideClick(e) {
+    const a = e.target.closest && e.target.closest("a[data-spy]");
+    if (!a) return;
+    const t = document.getElementById(a.dataset.spy);
+    if (!t) return;
+    // Never set the hash: the router would read it as a route. The scroll
+    // is ours, smooth only while motion is allowed.
+    e.preventDefault();
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    t.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" });
+  }
+  function onWordTagKey(e) {
+    if (e.key !== "Enter" || !e.target.classList || !e.target.classList.contains("word-tag-input")) return;
+    const form = e.target.closest(".word-tag-form");
+    const btn = form && form.querySelector('[data-action="word-tag-add-confirm"]');
+    if (btn) { e.preventDefault(); btn.click(); }
+  }
+  function toggleTagForm() {
+    const form = document.getElementById("wordTagForm");
+    const btn = document.querySelector(".word-tag-add-btn");
+    if (!form) return;
+    const open = form.hidden;
+    form.hidden = !open;
+    if (btn) btn.setAttribute("aria-expanded", String(open));
+    if (open) { const i = form.querySelector("input[name=tag]"); if (i) i.focus(); }
+  }
+  function hideTagForm() {
+    const form = document.getElementById("wordTagForm");
+    const btn = document.querySelector(".word-tag-add-btn");
+    if (form) form.hidden = true;
+    if (btn) { btn.setAttribute("aria-expanded", "false"); btn.focus(); }
+  }
+  function armWordChrome() {
+    const root = cardEl();
+    if (!root) return;
+    if (wordSpyObs) { wordSpyObs.disconnect(); wordSpyObs = null; }
+    if (wordMiniObs) { wordMiniObs.disconnect(); wordMiniObs = null; }
+    if (!wordChromeDoc) {
+      wordChromeDoc = true;
+      document.addEventListener("click", onWordChromeClick);
+      document.addEventListener("keydown", onWordChromeKey);
+      root.addEventListener("keydown", onWordTagKey);
+    }
+    root.querySelectorAll("details.word-menu").forEach((d) => {
+      if (d._menuBound) return;
+      d._menuBound = true;
+      d.addEventListener("toggle", () => {
+        const summary = d.querySelector(":scope > summary");
+        if (summary) summary.setAttribute("aria-expanded", d.open ? "true" : "false");
+        if (d.open) closeWordMenus(document, d);
+      });
+    });
+    const aside = root.querySelector(".word-aside");
+    if (aside && !aside._spyBound) { aside._spyBound = true; aside.addEventListener("click", onWordAsideClick); }
+    if (!("IntersectionObserver" in window)) return;
+    const mini = root.querySelector(".word-mini");
+    const hero = root.querySelector(".word-hero");
+    if (mini && hero) {
+      wordMiniObs = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          const bar = document.querySelector(".app-bar");
+          const line = (bar ? bar.offsetHeight : 64) + 8;
+          setWordMini(mini, en.boundingClientRect.bottom <= line);
+        });
+      }, { threshold: 0 });
+      wordMiniObs.observe(hero);
+    }
+    if (aside) {
+      const byKey = {};
+      aside.querySelectorAll("a[data-spy]").forEach((a) => { byKey[a.dataset.spy] = a; });
+      const spySections = [...root.querySelectorAll(".word-sheet [data-spy]")];
+      // The observer only wakes the page up; the choice itself reads the
+      // sections' places against a line 45% down the viewport (the first
+      // section stands until another crosses it), so the top of the page —
+      // where the hero pushes Meaning below the observer's band — still
+      // lights Meaning instead of leaving the last section lit.
+      const updateSpy = () => {
+        if (!spySections.length || !root.isConnected) return;
+        const line = window.innerHeight * 0.45;
+        let current = spySections[0];
+        spySections.forEach((el) => { if (el.getBoundingClientRect().top <= line) current = el; });
+        aside.querySelectorAll("a[data-spy].is-active").forEach((a) => { a.classList.remove("is-active"); a.removeAttribute("aria-current"); });
+        const link = byKey[current.dataset.spy];
+        if (link) { link.classList.add("is-active"); link.setAttribute("aria-current", "location"); }
+      };
+      wordSpyObs = new IntersectionObserver(updateSpy, { rootMargin: "-35% 0px -55% 0px", threshold: 0 });
+      spySections.forEach((el) => wordSpyObs.observe(el));
+      // First paint already carries the rendered active link; measuring
+      // the sections synchronously here would force a full layout inside
+      // mount (the click's critical path). One frame later is free.
+      requestAnimationFrame(updateSpy);
+    }
+  }
+  function disarmWordChrome() {
+    if (wordSpyObs) { wordSpyObs.disconnect(); wordSpyObs = null; }
+    if (wordMiniObs) { wordMiniObs.disconnect(); wordMiniObs = null; }
+    if (wordChromeDoc) {
+      wordChromeDoc = false;
+      document.removeEventListener("click", onWordChromeClick);
+      document.removeEventListener("keydown", onWordChromeKey);
+      const root = cardEl();
+      if (root) root.removeEventListener("keydown", onWordTagKey);
+    }
   }
 
   /* A flagged word (VS.ui.checkLine): fix the spelling, or say it's right. */
@@ -1790,9 +1984,12 @@
     },
 
     /**
-     * The word card: every detail of one word, in one reading column. It is
-     * built only for the word page (#/word?id=…), so a list of 1,000 rows
-     * stays light; VS.openWordCard navigates there.
+     * The word page (#/word?id=…): one word as a dictionary entry on a single
+     * sheet (docs/DESIGN.md → The word page). Built only for this page, so a
+     * list of 1,000 rows stays light; VS.openWordCard navigates there.
+     * The sheet keeps its two old hooks (.word-card-body inside .word-entry):
+     * Edit, Fill in with AI and the meanings list all find the word through
+     * them, and the title keeps its class for mount's landing focus.
      */
     wordCard(w) {
       const s = VS.store.status(w.id);
@@ -1802,22 +1999,111 @@
       const traps = VS.usageTraps(w);
       const mine = w.mine || [];
       const band = VS.frequency.band(w);
-      const related = (w.goes && w.goes.length) || (w.synonyms && w.synonyms.length) || (w.antonyms && w.antonyms.length);
       const state = s === "mastered" ? "Mastered" : s === "learning" ? "Learning" : "New";
-      // Each kind of note gets its own chapter, in the order the traps come:
-      // the mistake written for this meaning first, then grammar, then the rest.
-      const trapGroups = [];
-      traps.forEach((t) => {
-        const g = trapGroups.find((x) => x.kind === t.kind);
-        if (g) g.traps.push(t);
-        else trapGroups.push({ kind: t.kind, label: t.label, traps: [t] });
-      });
-      // Every chapter is named in English only.
-      const sec = (key, title, body) => html`
-        <section class="word-card-sec" data-sec="${key}">
-          <h3 class="word-card-sec-title">${title}</h3>
-          ${body}
-        </section>`;
+      // Tricky is the store's own gate (trickyWords): 3+ wrong, more wrong
+      // than half the right ones, not yet mastered.
+      const tricky = e.wrong >= 3 && e.wrong > e.right / 2 && e.box < 4;
+      const missing = !(w.definition && w.example && w.arabic && w.ipa);
+      // The word's forms by type — mirrors formsHint in core/practice.js
+      // (private there): verbs inflect, a single noun takes its plural,
+      // anything else has nothing honest to list.
+      const formsFor = () => {
+        const clean = String(w.word || "").trim();
+        const headRaw = clean.split(/\s+/)[0] || "";
+        const head = headRaw.toLowerCase();
+        const rest = clean.slice(headRaw.length);
+        if (/verb/i.test(w.type || "")) {
+          const irr = (VS.IRREGULAR && VS.IRREGULAR[head]) || [];
+          if (irr.length) return [headRaw + rest].concat(irr.slice(0, 2).map((f) => f + rest));
+          // Regular endings spelled as they are really spelled (study →
+          // studies/studied, die → dying, stop → stopped): the same rules
+          // VS.wordForms judges answers by, minus its extra candidates.
+          const third = /(s|x|z|ch|sh|o)$/.test(head) ? head + "es" : /[^aeiou]y$/.test(head) ? head.slice(0, -1) + "ies" : head + "s";
+          const doubles = /^[^aeiou]*[aeiou][bdgklmnprt]$/.test(head) || (/[^aeiou][aeiou][bdgmnprt]$/.test(head) && head.length <= 4);
+          const past = /e$/.test(head) ? head + "d" : /[^aeiou]y$/.test(head) ? head.slice(0, -1) + "ied"
+            : doubles ? head + head.slice(-1) + "ed" : head + "ed";
+          const ing = /ie$/.test(head) ? head.slice(0, -2) + "ying"
+            : /e$/.test(head) && !/ee$/.test(head) ? head.slice(0, -1) + "ing"
+            : doubles ? head + head.slice(-1) + "ing" : head + "ing";
+          return [headRaw + rest, third + rest, past + rest, ing + rest];
+        }
+        if (w.type === "Noun" && !/\s/.test(clean)) {
+          return [headRaw, /(s|x|z|ch|sh)$/.test(head) ? head + "es" : /[^aeiou]y$/.test(head) ? head.slice(0, -1) + "ies" : head + "s"];
+        }
+        return [];
+      };
+      const around = [
+        ["Goes with", w.goes || []],
+        ["Similar", w.synonyms || []],
+        ["Opposite", w.antonyms || []],
+        ["Word forms", formsFor()],
+      ].filter((g) => g[1].length);
+      // One line of facts under the headword: IPA and stress first, then
+      // type, level and frequency as plain text (no chips), Tricky last.
+      const metaParts = [];
+      if (w.type) metaParts.push(html`<span>${w.type}</span>`);
+      if (w.level) metaParts.push(html`<b class="word-meta-level ${VS.levelGroup(w.level)}">${w.level}</b>`);
+      if (band) metaParts.push(html`<span>${band.label}</span>`);
+      if (tricky) metaParts.push(html`<span>Tricky</span>`);
+      const dot = () => html`<span aria-hidden="true"> · </span>`;
+      // Every trap source on one part of the sheet: AVOID struck through,
+      // SAY in ink, the why aligned with the sentences. No icons, no tiles.
+      const mistakesBody = html`<div class="word-mistakes">${traps.map((t) => html`
+        <div class="word-mistake">
+          ${t.wrong ? html`<b class="word-mistake-lab is-avoid">AVOID</b><span class="pen-wrong">${t.wrong}</span>` : ""}
+          ${t.right ? html`<b class="word-mistake-lab is-say">SAY</b><span class="word-mistake-right">${t.right}</span>` : ""}
+          ${t.why ? html`<p class="word-mistake-why" dir="${VS.ui.textDir(t.why)}" data-sentence="${t.why}" data-source="${w.word}" data-kind="mistake">${VS.ui.mixed(t.why, { tap: true })}</p>` : ""}
+        </div>`)}</div>`;
+      // The hook's own headword wears the mark, as in the example and the
+      // learner's sentences; the rest stays tappable word by word.
+      const memoryHit = w.memory ? VS.findIn(w, w.memory, true) : null;
+      const memoryBody = w.memory ? html`<p class="word-remember-text" dir="${VS.ui.textDir(w.memory)}"
+          data-sentence="${w.memory}" data-source="${w.word}" data-kind="memory">${memoryHit
+            ? html`${VS.ui.mixed(memoryHit.before, { tap: true })}<mark class="mark">${memoryHit.answer}</mark>${VS.ui.mixed(memoryHit.after, { tap: true })}`
+            : VS.ui.mixed(w.memory, { tap: true })}</p>` : "";
+      const phraseBtn = (p) => html`<button class="tap-word" type="button" data-action="word-pop" data-word="${p}" data-sentence="${p}" data-source="${w.word}" dir="ltr">${p}</button>`;
+      const aroundBody = html`<dl class="word-around">${around.map(([label, list]) => html`
+        <div class="word-around-row"><dt>${label}</dt><dd>${list.map((p, i) => html`${i ? " · " : ""}${phraseBtn(p)}`)}</dd></div>`)}</dl>`;
+      const soundsBody = html`${tips.map((t) => html`<p class="word-sound-line"><b>${t.title}.</b> ${t.text}</p>`)}`;
+      const metHit = w.context ? VS.findIn(w, w.context, true) : null;
+      const whereBody = w.context ? html`
+        <blockquote class="word-met-quote" dir="auto">${metHit ? html`${metHit.before}<mark class="mark">${metHit.answer}</mark>${metHit.after}` : w.context}</blockquote>
+        ${w.source ? html`<p class="word-met-source">From <span class="met-source"${VS.isArabicTyping(w.source) ? VS.raw(' lang="ar" dir="rtl"') : ""}>${w.source}</span></p>` : ""}`
+        : html`<p class="word-band-note">Add the sentence where you first saw this word. It becomes your first cue in Recall.</p>
+          <button class="btn btn-tonal" type="button" data-action="word-edit" data-id="${w.id}">Add where you met it</button>`;
+      const mineBody = html`
+        ${mine.length ? VS.ui.mine(w, true, false) : html`<p class="word-band-note">No sentences yet — write one and it can come back in Recall.</p>`}
+        <a class="btn btn-tonal word-write" href="#/word/write?id=${encodeURIComponent(w.id)}">${icon("pen", "icon-sm")} ${mine.length ? "Write another sentence" : "Write a sentence"}</a>`;
+      const recallBody = html`
+        <div class="word-recall-head">
+          <span>${s === "new" ? "First recall" : "Next recall"}</span>
+          <b>${s === "new" ? "not yet" : whenText(e.due)}</b>
+        </div>
+        ${VS.ui.ruler(e.box)}
+        ${s === "new" ? html`<p class="word-band-note word-recall-note">One right answer starts this word's 1 · 3 · 7 · 14 · 30 · 60 path.</p>` : ""}
+        <div class="word-recall-foot">
+          <span class="word-recall-score">${s === "new" ? `added ${VS.ui.dateText(w.added)}` : `${e.right} right · ${e.wrong} wrong`}</span>
+          ${s === "new" ? "" : html`<button class="link-btn word-reset-btn" type="button" data-action="forget" data-id="${w.id}">Reset progress</button>`}
+        </div>`;
+      const noteBody = html`
+        ${VS.ui.noteBox(w)}
+        <div class="word-tags-line">
+          <span class="word-tags-label">Tags</span>
+          ${w.tags.length ? html`<span class="word-tags-list">${VS.ui.tags(w)}</span>` : ""}
+          <button class="link-btn word-tag-add-btn" type="button" data-action="word-tag-add" aria-expanded="false" aria-controls="wordTagForm">+ Add tag</button>
+        </div>
+        <div class="word-tag-form" id="wordTagForm" hidden>
+          <input class="word-tag-input" name="tag" type="text" maxlength="40" autocomplete="off" placeholder="New tag" aria-label="New tag">
+          <button class="btn btn-tonal" type="button" data-action="word-tag-add-confirm" data-id="${w.id}">Add tag</button>
+          <button class="btn btn-quiet" type="button" data-action="word-tag-add-cancel">Cancel</button>
+        </div>`;
+      const meaningBody = html`
+        ${w.definition
+          ? html`<p class="word-definition" dir="auto">${VS.ui.defTap(w)}</p>`
+          : html`<p class="word-band-note">No definition yet.
+              <button class="link-btn" type="button" data-action="word-edit" data-id="${w.id}">Add a definition</button></p>`}
+        ${VS.autofill.enabled() ? html`<button class="link-btn word-other" type="button" data-action="meaning-list" data-id="${w.id}" aria-expanded="false">${w.definition ? "Other meanings" : "Find a meaning"}</button>` : ""}
+        <div class="meanings" aria-live="polite"></div>`;
       const example = w.example
         ? html`
           <figure class="word-example">
@@ -1829,103 +2115,119 @@
           </div>`
         : html`<p class="hint word-no-ex">No example yet.
             <button class="link-btn" type="button" data-action="word-edit" data-id="${w.id}">Add an example</button></p>`;
-      return html`
-        <div class="word-card-shell">
-          <header class="word-card-head">
-            <span class="word-card-state" data-s="${s}"><i class="word-card-dot" aria-hidden="true"></i>${state}</span>
-            <button class="icon-btn word-card-close" type="button" data-action="word-close" aria-label="Close “${w.word}”" title="Close">${icon("x")}</button>
-          </header>
-          <div class="word-card-toast" role="status" aria-live="polite" hidden>
-            ${icon("info", "icon-sm")}
-            <span class="word-card-toast-text"></span>
-            <button class="word-card-toast-action" type="button" data-action="card-toast-action" hidden></button>
+      // The Practise menu, word-scoped: the same five doors as the Library's
+      // menu over this one word. Match needs two words, so it stays out;
+      // Recall rides the cards door (there is no word-scoped recall route).
+      const modes = [["write", "Use it", "In a sentence", "pen"], ["spell", "Spell", "Hear it, type it", "spell"]]
+        .concat(VS.listen && VS.listen.supported ? [["speak", "Speak", "Say it aloud", "mic"]] : [])
+        .concat([["quiz", "Quiz", "Pick the answer", "quiz"], ["cards", "Recall", "Flip and recall", "cards"]]);
+      const practiseMenu = (cls) => html`
+        <details class="word-menu word-practise ${cls}">
+          <summary class="btn btn-primary word-practise-btn" aria-expanded="false">${icon("play", "icon-sm")} Practise this word ${icon("chevron-down", "icon-sm word-chev")}</summary>
+          <div class="word-menu-panel word-practise-panel">
+            ${modes.map(([m, l, hint, ico]) => html`<a class="word-menu-item" href="#/word/${m}?id=${encodeURIComponent(w.id)}">
+              <span class="word-menu-ico">${icon(ico, "icon-sm")}</span><span class="word-menu-text"><b>${l}</b><small>${hint}</small></span></a>`)}
           </div>
-          <div class="word-card-body">
-            <div class="word-entry">
-              <div class="word-card-hero">
-                <div class="word-card-hero-main">
-                  <div class="word-card-title-row">
-                    <h1 class="word-card-title" id="wordCardTitle" tabindex="-1"><span lang="en">${VS.cap(w.word)}</span>${sense ? html`<span class="sense">${sense.toLowerCase().replace(/\bi\b/g, "I")}</span>` : ""}</h1>
-                    ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
-                  </div>
-                  ${w.ipa ? html`<div class="word-card-sound">${VS.ui.ipa(w)}</div>` : ""}
-                  ${(w.type || w.level || band) ? html`
-                    <div class="word-card-meta">
-                      ${w.type ? html`<span class="word-card-type">${w.type}</span>` : ""}
-                      ${w.level ? html`<span class="word-card-level ${VS.levelGroup(w.level)}" title="CEFR level">${w.level}</span>` : ""}
-                      ${VS.ui.freq(w)}
-                    </div>` : ""}
+        </details>`;
+      const moreMenu = html`
+        <details class="word-menu word-more">
+          <summary class="icon-btn word-more-btn" aria-expanded="false" aria-label="More actions" title="More actions">${icon("more")}</summary>
+          <div class="word-menu-panel word-more-panel">
+            <button class="btn btn-quiet word-menu-item" type="button" data-action="word-image" data-id="${w.id}"><span class="word-menu-ico">${icon("image", "icon-sm")}</span><span class="word-menu-text">Card image</span></button>
+            <a class="btn btn-quiet word-menu-item" href="#/share?ids=${encodeURIComponent(w.id)}"><span class="word-menu-ico">${icon("share", "icon-sm")}</span><span class="word-menu-text">Share</span></a>
+            <button class="btn btn-danger-quiet word-menu-item word-menu-danger" type="button" data-action="word-delete" data-id="${w.id}" aria-label="Delete “${w.word}”"><span class="word-menu-ico">${icon("trash", "icon-sm")}</span><span class="word-menu-text">Delete</span></button>
+          </div>
+        </details>`;
+      const hero = html`
+        <header class="word-hero">
+          <div class="word-hero-grid">
+            <div class="word-hero-main">
+              <p class="word-status" data-s="${s}"><i class="word-status-dot" aria-hidden="true"></i>${state}</p>
+              <div class="word-title-row">
+                <h1 class="word-card-title word-hero-word" id="wordCardTitle" tabindex="-1"><mark class="mark" lang="en">${VS.cap(w.word)}</mark></h1>
+                ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
+                <button class="link-btn word-slow" type="button" data-action="speak" data-say="${w.word}" data-rate="0.7" aria-label="Hear “${w.word}” slowly">Slow</button>
+              </div>
+              ${sense ? html`<p class="word-sense">${sense.toLowerCase().replace(/\bi\b/g, "I")}</p>` : ""}
+              ${(w.ipa || metaParts.length) ? html`<p class="word-meta">${w.ipa ? VS.ui.ipa(w) : ""}${w.ipa && metaParts.length ? dot() : ""}${metaParts.map((p, i) => html`${i ? dot() : ""}${p}`)}</p>` : ""}
+            </div>
+            <div class="word-hero-ar">
+              <p class="word-ar-label">In Arabic</p>
+              ${VS.ui.arabicLine(w) || html`<p class="word-ar-empty">${VS.autofill.pending(w.id) ? (navigator.onLine ? "Filling in…" : "Fills in when online") : "No Arabic meaning yet."}</p>`}
+            </div>
+          </div>
+          <div class="word-hero-actions">
+            ${practiseMenu("word-practise-hero")}
+            <button class="btn btn-tonal" type="button" data-action="word-edit" data-id="${w.id}">Edit</button>
+            ${missing ? html`<button class="link-btn word-ai-btn" type="button" data-action="word-ai" data-id="${w.id}">${icon("sparkles", "icon-sm")} Fill in with AI</button>` : ""}
+            ${moreMenu}
+          </div>
+          ${VS.ui.checkLine(w)}
+        </header>`;
+      const row = (key, title, body, opts) => html`
+        <section class="word-row${opts && opts.tight ? " word-row-tight" : ""}" id="word-${key}" data-spy="${(opts && opts.spy) || "word-" + key}">
+          <h2 class="word-row-label">${title}</h2>
+          <div class="word-row-body">${body}</div>
+        </section>`;
+      const navIds = wordNavFor(w);
+      const at = navIds.indexOf(w.id);
+      const prevW = at > 0 ? VS.byId[navIds[at - 1]] : null;
+      const nextW = at >= 0 && at < navIds.length - 1 ? VS.byId[navIds[at + 1]] : null;
+      const asideItems = [
+        ["word-meaning", "Meaning"],
+        ["word-example", "Example"],
+        traps.length ? ["word-mistakes", "Mistakes to avoid"] : null,
+        w.memory ? ["word-remember", "Remember"] : null,
+        around.length ? ["word-around", "Words around it"] : null,
+        tips.length ? ["word-sounds", "Sounds"] : null,
+        ["word-memory", "Your memory"],
+      ].filter(Boolean);
+      return html`
+        <div class="word-layout-root">
+          <div class="word-mini" aria-hidden="true" inert>
+            <div class="word-mini-bar">
+              <span class="word-mini-word" lang="en">${VS.cap(w.word)}</span>
+              ${VS.ui.speakButton(w.word, `Hear “${w.word}”`)}
+              <span class="word-mini-practise">${practiseMenu("word-practise-mini")}</span>
+            </div>
+          </div>
+          <div class="word-grid">
+            <div class="word-main">
+              <div class="word-sheet">
+                <div class="word-card-toast" role="status" aria-live="polite" hidden>
+                  ${icon("info", "icon-sm")}
+                  <span class="word-card-toast-text"></span>
+                  <button class="word-card-toast-action" type="button" data-action="card-toast-action" hidden></button>
                 </div>
-                <div class="word-card-ar">
-                  <span class="word-card-ar-label">In Arabic</span>
-                  <span class="word-card-ar-dot" aria-hidden="true">·</span>
-                  ${VS.ui.arabicLine(w) || html`<p class="word-card-ar-empty">${VS.autofill.pending(w.id) ? (navigator.onLine ? "Filling in…" : "Fills in when online") : "No Arabic meaning yet."}</p>`}
-                </div>
-                <div class="word-card-hero-foot">
-                  ${w.tags.length ? html`<div class="word-tags word-card-tags">${VS.ui.tags(w)}</div>` : ""}
-                  ${VS.ui.checkLine(w)}
-                  <div class="word-card-actions">
-                    <button class="word-card-act word-card-ai" type="button" data-action="word-ai" data-id="${w.id}">${icon("sparkles", "icon-sm")} Fill in with AI</button>
-                    <span class="word-card-more">
-                      <button class="word-card-act word-card-edit" type="button" data-action="word-edit" data-id="${w.id}">${icon("pen", "icon-sm")} Edit</button>
-                      <button class="word-card-act word-card-image" type="button" data-action="word-image" data-id="${w.id}">${icon("image", "icon-sm")} Card image</button>
-                      <a class="word-card-act word-card-share" href="#/share?ids=${encodeURIComponent(w.id)}">${icon("share", "icon-sm")} Share</a>
-                      <button class="word-card-act word-card-delete" type="button" data-action="word-delete" data-id="${w.id}"
-                        aria-label="Delete “${w.word}”" title="Delete “${w.word}”">${icon("trash", "icon-sm")} Delete</button>
-                    </span>
+                <div class="word-card-body">
+                  <div class="word-entry">
+                    ${hero}
+                    ${row("meaning", "Meaning", meaningBody, { tight: true })}
+                    ${row("example", "Example", example, { tight: true })}
+                    ${traps.length ? row("mistakes", "Mistakes to avoid", mistakesBody) : ""}
+                    ${w.memory ? row("remember", "Remember", memoryBody) : ""}
+                    ${around.length ? row("around", "Words around it", aroundBody) : ""}
+                    ${tips.length ? row("sounds", "Sounds", soundsBody) : ""}
+                    <div class="word-band" id="word-memory" data-spy="word-memory">Your memory of this word</div>
+                    ${row("where", "Where you met it", whereBody, { spy: "word-memory" })}
+                    ${row("mine", "Your sentences", mineBody, { spy: "word-memory" })}
+                    ${row("recall", "Recall", recallBody, { spy: "word-memory" })}
+                    ${row("note", "Note and tags", noteBody, { spy: "word-memory" })}
                   </div>
                 </div>
               </div>
-
-              ${sec("meaning", "Meaning", html`
-                ${w.definition
-                  ? html`<p class="word-definition" dir="auto">${VS.ui.defTap(w)}</p>`
-                  : html`<p class="hint">No definition yet.
-                      <button class="link-btn" type="button" data-action="word-edit" data-id="${w.id}">Add a definition</button></p>`}
-                ${VS.autofill.enabled() ? html`<button class="word-other" type="button" data-action="meaning-list" data-id="${w.id}" aria-expanded="false">${w.definition ? "Other meanings" : "Find a meaning"}</button>` : ""}
-                <div class="meanings" aria-live="polite"></div>`)}
-
-              ${sec("example", "Example", example)}
-
-              ${w.context ? sec("context", "In context", VS.ui.context(w)) : ""}
-
-              ${w.memory ? sec("memory", "Memory", html`
-                <div class="word-memory-hook">
-                  ${icon("bulb", "icon-sm")}
-                  <div><span>A way to remember</span><p dir="${VS.ui.textDir(w.memory)}"
-                    data-sentence="${w.memory}" data-source="${w.word}" data-kind="memory">${VS.ui.mixed(w.memory, { tap: true })}</p></div>
-                </div>`) : ""}
-
-              ${sec("recall", "Recall", html`
-                <div class="word-memory">
-                  <div class="word-memory-head">
-                    <span class="word-memory-label">${s === "new" ? "First recall" : "Next recall"}</span>
-                    <b>${s === "new" ? "not yet" : whenText(e.due)}</b>
-                  </div>
-                  ${VS.ui.ruler(e.box)}
-                  ${s === "new" ? html`<p class="word-memory-note">One right answer starts this word's 1 · 3 · 7 · 14 · 30 · 60 path.</p>` : ""}
-                  <div class="word-memory-foot">
-                    <span class="word-memory-score">${s === "new" ? `added ${VS.ui.dateText(w.added)}` : `${e.right} right · ${e.wrong} wrong`}</span>
-                    ${s === "new" ? "" : html`<button class="word-reset" type="button" data-action="forget" data-id="${w.id}" aria-label="Reset “${w.word}” to new" title="Reset to new — start this word's schedule again">${icon("review", "icon-sm")}</button>`}
-                  </div>
-                </div>`)}
-
-              ${sec("mine", "Your sentences", html`
-                ${mine.length ? VS.ui.mine(w, true, false) : html`<p class="hint">No sentences yet — write one and it can come back in Recall.</p>`}
-                <a class="word-write" href="#/word/write?id=${encodeURIComponent(w.id)}">${icon("pen", "icon-sm")} ${mine.length ? "Write another sentence" : "Write a sentence"}</a>`)}
-
-              ${trapGroups.map((g) => sec("trap-" + g.kind, g.label, html`
-                <div class="usage">${g.traps.map((t) => VS.ui.usageTrap(w, t, false))}</div>`))}
-
-              ${related ? sec("related", "Related words", html`
-                <div class="word-card-rel">${VS.ui.goes(w)}${VS.ui.similar(w)}${VS.ui.opposites(w)}</div>`) : ""}
-
-              ${tips.length ? sec("sound", "Sounds", VS.ui.soundTraps(w)) : ""}
-
-              <section class="word-card-sec word-card-note" data-sec="note">
-                ${VS.ui.noteBox(w)}
-              </section>
+              ${prevW || nextW ? html`<nav class="word-prevnext" aria-label="More words">
+                ${prevW ? html`<a class="btn btn-tonal word-prev" href="#/word?id=${encodeURIComponent(prevW.id)}" aria-label="Previous word: ${prevW.word}">${icon("chevron-right", "icon-sm word-chev-prev")} Previous word</a>` : ""}
+                ${nextW ? html`<a class="btn btn-tonal word-next" href="#/word?id=${encodeURIComponent(nextW.id)}" aria-label="Next word: ${nextW.word}">Next word ${icon("chevron-right", "icon-sm")}</a>` : ""}
+              </nav>` : ""}
+              <p class="word-shortcuts">H hear · P practise · E edit · ← → previous or next word</p>
             </div>
+            <aside class="word-aside">
+              <nav aria-label="On this page">
+                <p class="word-aside-label">On this page</p>
+                ${asideItems.map(([id, label], i) => html`<a class="word-aside-link${i === 0 ? " is-active" : ""}" href="#${id}" data-spy="${id}"${i === 0 ? VS.raw(' aria-current="location"') : ""}><span class="word-aside-dot" aria-hidden="true"></span><span>${label}</span></a>`)}
+              </nav>
+            </aside>
           </div>
         </div>`;
     },
@@ -2184,7 +2486,12 @@
     },
 
     start(params) {
-      cardId = wordIdFrom(params) || null;
+      const id = wordIdFrom(params);
+      cardId = id || null;
+      // Returning to the list should land on the word on screen now, even
+      // when it was reached by stepping Previous/Next (plain anchors that
+      // never pass through openWordCard's one-shot token).
+      if (id) VS._wordReturnFocusId = id;
       wordEntered = false;
       clearCardNote();
     },
@@ -2206,6 +2513,7 @@
     },
 
     mount(root) {
+      armWordChrome();
       if (wordEntered) return;
       wordEntered = true;
       const h = root.querySelector(".word-card-title") || root.querySelector("h1");
@@ -2215,6 +2523,60 @@
       }
     },
 
-    leave() { clearCardNote(); },
+    leave() { disarmWordChrome(); clearCardNote(); },
+
+    /* Page-local actions the global registry cannot know: the Slow rate
+       (data-rate on the button, the settings rate everywhere else), and
+       the inline Add-tag form in the Note and tags row. */
+    actions: {
+      speak(el) { VS.speech.say(el.dataset.say, el, el.dataset.rate ? parseFloat(el.dataset.rate) : undefined); },
+      "word-tag-add"() { toggleTagForm(); },
+      "word-tag-add-cancel"() { hideTagForm(); },
+      "word-tag-add-confirm"(el) {
+        const w = VS.byId[el.dataset.id];
+        const form = el.closest(".word-tag-form");
+        const input = form && form.querySelector("input[name=tag]");
+        if (!w || !input) return;
+        const wanted = VS.parseTags(input.value);
+        if (!wanted.length) { hideTagForm(); return; }
+        // Say why when the new tag cannot land (already there, or the
+        // 12-tag cap parseTags enforces) instead of just closing the form.
+        if (wanted.every((t) => w.tags.includes(t))) { VS.toast("That tag is already on this word."); return; }
+        const tags = VS.parseTags(w.tags.concat(input.value).join(", "));
+        if (tags.length === w.tags.length && tags.every((t, i) => t === w.tags[i])) { VS.toast("A word can have up to 12 tags."); return; }
+        const r = VS.store.editUserWord(w.id, { tags });
+        if (r.error) { VS.toast("That tag didn't save. Try again in Edit."); return; }
+        if (r.id !== w.id) { VS.openWordCard(r.id); return; }
+        w.tags = tags;
+        refreshWordCard(w.id, ".word-tag-add-btn");
+        VS.toast("Tag added.");
+      },
+    },
+
+    /* H hear, P practise, E edit, ←/→ previous/next word. The dispatcher
+       (app.js) already keeps these out of fields and modified keys; while
+       Edit or Fill in with AI is open they stay off, so a stray letter can
+       never navigate away from a draft. */
+    keys(e) {
+      const root = cardEl();
+      if (!root || root.querySelector(".word-edit-wrap, .word-ai-wrap")) return;
+      // A modal confirm (Delete/Reset/Remove) owns the keyboard while open.
+      if (document.querySelector("dialog[open]")) return;
+      const k = e.key;
+      if (k === "h" || k === "H") {
+        const b = root.querySelector(".word-mini.is-on .speak-btn") || root.querySelector(".word-hero .speak-btn");
+        if (b) b.click();
+      } else if (k === "p" || k === "P") {
+        const s = root.querySelector(".word-practise-hero > summary");
+        if (s) s.click();
+      } else if (k === "e" || k === "E") {
+        const b = root.querySelector('[data-action="word-edit"]');
+        if (b) b.click();
+      } else if (k === "ArrowLeft" || k === "ArrowRight") {
+        if (root.querySelector("details.word-menu[open]")) return;
+        const a = root.querySelector(k === "ArrowLeft" ? ".word-prevnext .word-prev" : ".word-prevnext .word-next");
+        if (a) { e.preventDefault(); location.hash = a.getAttribute("href"); }
+      }
+    },
   };
 })();

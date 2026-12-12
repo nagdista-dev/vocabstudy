@@ -13,8 +13,7 @@ Everything below is free. None of it adds a script to the app, so the
 
 ## 0. Before you start
 
-The site must be live on the canonical domain, with HTTPS, and these URLs must
-return `200`:
+The site must be live on the canonical domain, with HTTPS, and every URL in `sitemap.xml` must return `200` (14 on 2026-12-12). The list below is the original ten; the check loop that follows reads the live sitemap, so it cannot go stale:
 
 - https://volish.nagdista.com/
 - https://volish.nagdista.com/about.html
@@ -30,10 +29,12 @@ return `200`:
 Quick check from a terminal:
 
 ```bash
-for path in / /about.html /ar/ /ar/best-vocabulary-apps/ /ar/how-to-memorize-english-words/ /ar/volish-vs-anki/ /en/ /en/best-vocabulary-apps/ /en/how-to-memorize-english-words/ /en/volish-vs-anki/; do
-  printf '%s ' "$path"
-  curl -s -o /dev/null -w '%{http_code}\n' "https://volish.nagdista.com$path"
-done
+curl -s https://volish.nagdista.com/sitemap.xml \
+  | grep -o '<loc>[^<]*</loc>' | sed 's/<[^>]*>//g' \
+  | while read -r url; do
+      printf '%s ' "$url"
+      curl -s -o /dev/null -w '%{http_code}\n' "$url"
+    done
 ```
 
 Also confirm:
@@ -89,11 +90,11 @@ methods. They would add tracking and break the privacy promise.
 2. Enter `sitemap.xml`.
 3. Submit.
 4. Status should become **Success** within a day or two. It can say
-   "Discovered URLs: 10".
+   "Discovered URLs: 14".
 
 ### 1c. Request indexing for the fourteen URLs
 
-Use **URL Inspection** for each URL above, then **Request indexing**. Google
+Use **URL Inspection** for each URL in the sitemap, then **Request indexing**. Google
 limits requests per day, so do them in two batches if needed. Requesting
 indexing is a hint, not a guarantee; the sitemap and internal links do the
 real work.
@@ -102,8 +103,8 @@ real work.
 
 | Report | What it tells you | First check |
 |---|---|---|
-| **Pages** | which URLs are indexed, excluded, or errors | all 10 should be "Indexed" within 2–4 weeks |
-| **Sitemaps** | whether Google read the sitemap | status "Success", 10 discovered |
+| **Pages** | which URLs are indexed, excluded, or errors | all 14 should be "Indexed" within 2–4 weeks |
+| **Sitemaps** | whether Google read the sitemap | status "Success", 14 discovered |
 | **Performance** | queries, impressions, clicks, average position | first Arabic impressions in 2–4 weeks |
 | **Core Web Vitals** | real-user speed and stability | mobile "Good" |
 | **Enhancements** | structured-data warnings | no errors; FAQ rich results are retired, so silence is expected |
@@ -248,7 +249,7 @@ mentions and citations; do not chase a single answer.
 | 2026-11-28 | IndexNow submission accepted: `api.indexnow.org` returned `202`, Bing returned `200` | Nagdista |
 | 2026-12-01 | Deployed commit `25f9793`; 14 URLs verified `200`; two offline-app guides added; IndexNow accepted (`api.indexnow.org` 200, Bing 200) | Nagdista |
 | 2026-12-01 | GitHub Pages was interrupted when the repository was made private; repository returned to public, Pages re-enabled and the custom domain re-saved. Site restored and verified `200` | Nagdista |
-| 2026-12-09 | Rebrand: display name VocabStudy → VOLISH in this rebrand; domain unchanged; slug `vocabstudy-vs-anki` → `volish-vs-anki` with redirect stubs at the old paths | Nagdista |
+| 2026-12-09 | Rebrand: display name VocabStudy → VOLISH; domain unchanged; slug `vocabstudy-vs-anki` → `volish-vs-anki` with redirect stubs at the old paths | Nagdista |
 | 2026-12-10 | D-016 domain migration `vocabstudy.nagdista.com` → `volish.nagdista.com`; sitemap `https://volish.nagdista.com/sitemap.xml` submitted in GSC 2026-12-10, status Success, 14 pages discovered; homepage Request Indexing submitted 2026-12-10 | Nagdista |
 | 2026-12-11 | Daily automation: per-page `modified` dates pinned in schema, sitemap `lastmod` and guide footers (hubs 2026-12-10, offline pair 2026-12-01, rest 2026-11-30; no mtime drift); canonical "workspace" entity wording unified (schema, noscript, llms-full, manifest, GitHub description); TikTok `sameAs` added to SoftwareApplication; `vocabstudy-vs-anki.html` stubs emitted; offline-guide EN title shortened; old-host per-path redirect stubs shipped from `vocabstudy-redirect` repo. Brand site still absent from search snapshots — indexing pending, monitored daily | OpenCode daily automation |
 | 2026-12-12 | Daily automation: Google `site:` indexing confirmed in browser SERP (homepage, about, guides indexed); brand query not yet ranking ("POLISH English app" suggestion remains); Bing brand query absent and `site:` check challenge-blocked; websearch tool shows the memorize guide at #1 for "VOLISH English app". **No code changes shipped** — monitoring only; no IndexNow (no live content change) | OpenCode daily automation |

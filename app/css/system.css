@@ -70,6 +70,8 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .ruler-mini li.is-past { opacity: .6; }
   .word-row-dot, .word-card-dot { forced-color-adjust: none; background: CanvasText !important; }
   .pen-wrong, .usage-wrong > span, .spell-typed { text-decoration-color: CanvasText; }
+  .tap-word { text-decoration-color: CanvasText; }
+  .tap-word:hover, .tap-word:focus-visible { text-decoration-color: Highlight; }
   /* The raised Add is a control first: system colours, a visible edge, no
      brand fill that the system would flatten into the bar. */
   .tab-add .tab-ico {

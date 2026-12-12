@@ -199,6 +199,15 @@
   --reading-max: 900px;    /* the Articles column */
   --narrow-max: 700px;     /* reset, first-run tablet page, empty library */
   --word-dialog-max: 760px;
+  /* The word page sheet (docs/DESIGN.md → The word page): one measure for
+     the sheet, its label column, the aside and the hero's Arabic column.
+     --word-pad is the sheet's side padding; on a phone it steps down to
+     20px (the sheet then sits --s-3 from the screen edge). */
+  --word-page-max: 760px;
+  --word-label-w: 136px;
+  --word-aside-w: 200px;
+  --word-pad: 40px;
+  --word-ar-w: 176px;
   --print-max: 1320px;     /* print controls beside their sheet */
   --form-narrow: 440px;    /* the Spell answer form, centred in its card */
   --sheet-narrow: 440px;   /* narrow sheets and their kin: toast, install, confirm, word-card toast */
@@ -248,6 +257,9 @@
    give back what it takes. The phone keeps the bottom tabs. */
 @media (min-width: 600px) {
   :root { --rail-offset: var(--rail-w-icon); }
+}
+@media (max-width: 599px) {
+  :root { --word-pad: 20px; }
 }
 @media (min-width: 1024px) {
   :root {

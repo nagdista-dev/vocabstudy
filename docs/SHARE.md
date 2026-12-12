@@ -1,5 +1,7 @@
 # Share with — send words to a friend, learn them together
 
+> Status: shipped (`core/share.js`, `views/share.js`; code notes in [ARCHITECTURE.md](ARCHITECTURE.md) → Sharing words). This file is the product spec and its acceptance criteria.
+>
 > Goal: a learner picks any of their words and sends them — as a link, a QR
 > code, a message or a file — and the friend opens them, sees exactly what
 > was sent, adds the ones they want and starts learning. The friend can send
@@ -14,7 +16,7 @@
 | Anyone, one word | "look at this word" | Share from the word's own page, one tap |
 | The friend who receives | see before adding, skip what they know, keep some for later | a preview, "already yours" marked, Add / Save for later, a tag, Learn now |
 | A friend with no app yet | it must just work | the link opens the app with the words first; nothing to install |
-| A friend in another country | Arabic in their own dialect, for their word card | "Keep Arabic meanings for your word cards" on by default (Arabic travels as link data; previews show English definitions), off → auto-fill writes it |
+| A friend in another country | Arabic meanings on their word card | "Keep Arabic meanings for your word cards" is on by default: the sender's Arabic travels as link data and previews show English definitions. Turned off, auto-fill writes standard Arabic (it does not know the friend's dialect; With AI does) |
 
 ## Rules it keeps
 
@@ -31,7 +33,7 @@
 
 `https://volish.nagdista.com/#/shared?d=<payload>`
 
-- payload = base64url( deflate-raw( JSON ) ), JSON
+- payload = `z.` + base64url( deflate-raw( JSON ) ) (`u.` + plain base64url where `CompressionStream` is missing), JSON
   `{ v: 1, t: title, f: from, m: note, k: fields, w: [[word, …fields], …] }`
   — rows of values, not objects, so 40 words stay a few KB.
 - Fields chosen by the sender (`k`): `a` Arabic (data for the recipient's
@@ -46,7 +48,7 @@
 
 ## Sending (`#/share`)
 
-1. **Choose the words.** It starts from where you came: the Words page's
+1. **Choose the words.** It starts from where you came: the Library's
    current filter, one word's page, or everything. A source picker (All · New
    · Learning · Mastered · a tag) and a search narrow the list; every row has
    a checkbox; Select all / None; "12 of 40 chosen".
@@ -96,11 +98,11 @@ sent to VOLISH.
 
 ## Entry points
 
-- Words page: `Share` beside `Print & PDF`, and `Share these words` in Manage.
+- Library: `Share` beside `Print & PDF`, and `Share these words` in Manage.
 - A word's page: a `Share` button beside Edit and Delete.
 
 ## Done when
 
 The codec round-trips Arabic, emoji and 200 words; a link from one browser
 opens in another; checks, traps and every JS file pass; the send and receive
-pages are checked at 375, 768 and 1280 in Light and Night; it is live.
+pages are checked at 375, 768, 1024 and 1280 in Light and Night; it is live.

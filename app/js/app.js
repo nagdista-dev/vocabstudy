@@ -154,6 +154,14 @@
     transfer: ["assets/js/views/transfer.js", null],
   };
   let navToken = 0;
+  /* Primary places (tab/rail switches): between two of these the router
+     skips the View Transition — capturing the old page first leaves the
+     tap unanswered for ~50–150ms on a phone (measured click→visible
+     168ms with VT vs 41ms without, 830 words, 4× CPU throttle), which
+     reads as "the page takes time to open". The plain fade carries a
+     tab switch; drill-downs (to a word, back to a list) keep the
+     crossfade, where continuity is what the learner tracks. */
+  const TAB_VIEWS = ["home", "library", "practice", "wallet", "progress"];
   let firstNavigation = true;   // cold load only: focus starts at the document top (DECIDE-01)
   /* Hash history for View Transition direction: returning to the previous
      entry is "backward", anything else is "forward". Only pushed to in
@@ -233,12 +241,21 @@
       return;
     }
     const view = VS.views[params.view] || VS.views.notfound;
+    const prevName = current && current.name;
     closeIndex();
     if (current && current.view.leave) current.view.leave();
     VS.speech.stop();
     current = { name: params.view, view, params };
     if (VS.sessions) VS.sessions.noteRoute(location.hash, params.view);
     if (view.start) view.start(params);
+    /* The pressed tab lights now, in the hashchange task, before any
+       View Transition captures its snapshots: the old snapshot then
+       already carries the new current tab, so during the crossfade the
+       bar is correct and still instead of fading between places.
+       render() calls renderBar() again after the swap (signatures make
+       the rebuild a no-op then; mode is recomputed against the new
+       DOM). Bar only — the view itself still swaps in enterRender. */
+    renderBar();
     /* View Transition for the entering render only (never VS.app.render()):
        scroll-to-top and focus run inside the update callback, so the old
        snapshot is taken at the old scroll place (no jump-to-top flash) and
@@ -248,16 +265,33 @@
        rejects updateCallbackDone — handled below with one fallback render.
        Skipped under reduced motion, during the splash (body.splashing is
        still on at the first go() after the exit — that exit already
-       animates), on the start/article/print/not-found screens, on a
-       filtered library, and while a dialog or pop is up. */
+       animates), on the start/article/print/not-found screens, and while
+       a dialog or pop is up, and on a switch between primary places
+       (TAB_VIEWS above — the tap must answer in the same frame; the
+       plain .view-enter fade carries those). A filtered library takes
+       the transition too: its filters re-render in place
+       (replaceAddress + VS.app.render()), never through go(), so
+       entering one is an ordinary navigation. */
     const dir = navDir();
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const useVT = !!document.startViewTransition && !reducedMotion &&
+    const tabSwitch = TAB_VIEWS.includes(params.view) && prevName !== null && TAB_VIEWS.includes(prevName);
+    const useVT = !!document.startViewTransition && !reducedMotion && !tabSwitch &&
       !document.body.classList.contains("splashing") &&
       params.view !== "start" && params.view !== "article" && params.view !== "print" && params.view !== "notfound" &&
-      !(params.view === "library" && params.query) &&
       !document.querySelector("dialog[open], .confetti, .added-pop.is-on") &&
       token === navToken;
+    /* Browse lists restore a saved scroll place in mount()
+       (sessions.scrollRestore applies on rAF, then again once fonts
+       settle). That rAF cannot land before the new snapshot is
+       captured — measured in headed Chrome: rAF callbacks registered
+       inside a VT update callback do not fire while the update is
+       pending, so awaiting frames there deadlocks into the VT
+       timeout. Instead the saved place is applied synchronously
+       below, right after the render and still inside the update, so
+       the snapshot is taken at the restored place; mount's own
+       anchor-based restore then refines it underneath the crossfade
+       (a few pixels at most when fonts or rows above changed). */
+    const settleRestore = !!(useVT && VS.sessions && VS.sessions.sigBrowse && VS.sessions.getBrowse);
     const enterRender = () => {
       window.scrollTo({ top: 0 });
       // Cold load starts at the document top (first Tab = the skip link);
@@ -271,7 +305,20 @@
       entering = false;   // .view-enter is stripped; the VT pseudos animate instead
       try {
         let rendered = false;
-        const update = () => { enterRender(); rendered = true; };
+        const update = () => {
+          enterRender();
+          rendered = true;
+          if (settleRestore) {
+            try {
+              const sig = VS.sessions.sigBrowse(params.view, params);
+              const rec = sig ? VS.sessions.getBrowse(sig) : null;
+              if (rec && typeof rec.y === "number" && isFinite(rec.y) && rec.y > 0) {
+                const maxTop = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                window.scrollTo({ top: Math.min(rec.y, maxTop) });
+              }
+            } catch (e) { /* settling the snapshot must never break the render */ }
+          }
+        };
         const vt = vtTypes ? document.startViewTransition({ update, types: [dir] }) : document.startViewTransition(update);
         /* A skipped transition (rapid navigation starts a new one) rejects
            ready/updateCallbackDone/finished alike — swallow all three, but

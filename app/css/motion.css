@@ -33,9 +33,15 @@
 /* An answer, then the same word at work in its sentence. */
 .feedback-example .mark { animation-delay: var(--slow); }
 
-/* 2. Arriving: one lift and fade for the screen itself (components.css),
-   then its small pieces settle in a short cascade. */
+/* 2. Arriving: the screen itself fades in (no lift — see screen-in
+   below); small pieces settling into a live screen keep a short lift. */
 @keyframes view-in { from { opacity: .4; transform: translateY(4px); } }   /* never a see-through screen that reads as disabled */
+/* A whole screen arriving only fades: a lift on the full page (with its
+   sticky heads and the scroll reset in the same frame) reads as a jump,
+   so the fallback entrance is opacity-only. Small blocks settling into
+   a live screen keep the view-in lift above. */
+@keyframes screen-in { from { opacity: .4; } }
+#view > .view-enter { animation-name: screen-in; animation-duration: var(--base); }
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes grow-x { from { transform: scaleX(0); } }
 @keyframes badge-in { from { opacity: 0; transform: scale(.84); } }
@@ -362,19 +368,25 @@ html[data-boot="warm"] .boot-status {
 .tab-link.is-arriving .tab-ico { animation: tab-settle var(--fast) var(--ease); }
 .tab-ico .count.is-fresh { animation: count-pop var(--fast) var(--ease); }
 
-/* 10c. View Transitions: a root crossfade with a short directional drift.
-   Typed transitions (forward/backward) name the keyframes; the untyped
-   default keeps the UA crossfade at the group duration. No blur. */
-::view-transition-group(root) { animation-duration: var(--slow); animation-timing-function: var(--ease); }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--slow); animation-timing-function: var(--ease); }
-@keyframes vt-out-fwd { to { opacity: 0; transform: translateX(-16px); } }
-@keyframes vt-in-fwd { from { opacity: .4; transform: translateX(16px); } }
-@keyframes vt-out-back { to { opacity: 0; transform: translateX(16px); } }
-@keyframes vt-in-back { from { opacity: .4; transform: translateX(-16px); } }
-html:active-view-transition-type(forward)::view-transition-old(root) { animation-name: vt-out-fwd; animation-duration: var(--slow); animation-timing-function: var(--ease); }
-html:active-view-transition-type(forward)::view-transition-new(root) { animation-name: vt-in-fwd; animation-duration: var(--slow); animation-timing-function: var(--ease); }
-html:active-view-transition-type(backward)::view-transition-old(root) { animation-name: vt-out-back; animation-duration: var(--slow); animation-timing-function: var(--ease); }
-html:active-view-transition-type(backward)::view-transition-new(root) { animation-name: vt-in-back; animation-duration: var(--slow); animation-timing-function: var(--ease); }
+/* 10c. View Transitions: a root crossfade, opacity only, at --base.
+   The root snapshot includes the persistent bar, rail and tab bar, so
+   a directional drift would slide the chrome sideways and snap it
+   back at the reveal — the "jump" this replaces. Typed transitions
+   (forward/backward) name the keyframes; both directions fade the
+   same way, and the direction still orients assistive tech and any
+   future typed styling. No blur. (Tab-to-tab switches skip VT
+   entirely — see app.js TAB_VIEWS — so this only carries
+   drill-downs, where the old page stays visible through the fade.) */
+::view-transition-group(root) { animation-duration: var(--base); animation-timing-function: var(--ease); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--base); animation-timing-function: var(--ease); }
+@keyframes vt-out-fwd { to { opacity: 0; } }
+@keyframes vt-in-fwd { from { opacity: .4; } }
+@keyframes vt-out-back { to { opacity: 0; } }
+@keyframes vt-in-back { from { opacity: .4; } }
+html:active-view-transition-type(forward)::view-transition-old(root) { animation-name: vt-out-fwd; animation-duration: var(--base); animation-timing-function: var(--ease); }
+html:active-view-transition-type(forward)::view-transition-new(root) { animation-name: vt-in-fwd; animation-duration: var(--base); animation-timing-function: var(--ease); }
+html:active-view-transition-type(backward)::view-transition-old(root) { animation-name: vt-out-back; animation-duration: var(--base); animation-timing-function: var(--ease); }
+html:active-view-transition-type(backward)::view-transition-new(root) { animation-name: vt-in-back; animation-duration: var(--base); animation-timing-function: var(--ease); }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(root),
   ::view-transition-old(root),

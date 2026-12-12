@@ -24,9 +24,7 @@ uploaded or brought in with an AI chat and saved on the device. The only words
 that ship in the build are the 30 starter cards (five per level), copied into
 the library when the learner chooses.
 
-**Local first.** The app has no server, no account and no CDN: fonts and the
-PDF maker ship with it. Every network call is optional and goes to a free
-service with no account: Use it sends the learner's sentence to LanguageTool only after asking once
+**Local first.** The app has no account, no CDN and no server of its own: fonts and the PDF maker ship with it, and the only server code is the optional Votube reader worker (`workers/votube/`). Every network call is optional, goes to a free service with no account, and sends only what the feature needs (a word, a sentence, a channel id): Use it sends the learner's sentence to LanguageTool only after asking once
 (Settings → Grammar check), "More examples" sends the word to Tatoeba, and
 auto-fill sends a new English word to free dictionaries — Google Translate's free endpoint for
 meanings, examples, Arabic, similar words and its spelling correction (only for a word that
@@ -38,7 +36,7 @@ Chrome/Edge the browser's own speech recognition powers Speak.
 
 | Choice | Why |
 | --- | --- |
-| Plain HTML/CSS/JS, no framework, no bundler | Opens with a double-click (`file://`), nothing to install, every line is readable. |
+| Plain HTML/CSS/JS, no framework, no bundler | The built `_site/index.html` opens with a double-click (`file://`); nothing to install to use it, only Python to build it; every line is readable. |
 | Classic `<script>` files + one global `VS` | ES modules are blocked on `file://`. One namespace means every shared thing has exactly one name. |
 | One library, one word per meaning | The same English word can be kept twice only with a different Arabic meaning; progress belongs to that meaning, not to when it was added. |
 | Hash routes, filters in the address (`#/library?tag=IELTS`; old `#/words` links redirect) | Work on `file://`, keep the back button, make any list bookmarkable. |
@@ -76,8 +74,7 @@ so it runs before `app.js`: it tracks real boot stages, keeps a 1.8s
 floor and a 3.5s ceiling, and hands over to the app's own loading state
 if the store is late — it never waits on a timer for its own sake.
 
-If IndexedDB is unavailable (a `file://` page in a browser that refuses
-it an origin, a hard private mode), the app runs the session in memory
+If IndexedDB is unavailable (a `file://` page in a browser that denies IndexedDB to that origin, a hard private mode), the app runs the session in memory
 and says so in a persistent dismissible bar — it never falls back to web
 storage. The one exception is history: on the first database boot, a blob
 left by the old localStorage app is read, written to IndexedDB, and
@@ -86,9 +83,7 @@ blob (written by an old-code client) is merged into the live state and
 purged only after the merge is persisted, so an upgrade loses nobody's
 library. A saved state that cannot be normalized blocks all flushing
 instead of defaulting over the database.
-`tools/check.py` bans `localStorage.`/`sessionStorage.`/`indexedDB`
-outside `core/db.js` (the bridge is exactly two touches: read, purge, plus
-the theme mirror) and
+`tools/check.py` bans `localStorage.`/`sessionStorage.`/`indexedDB` outside `core/db.js`, except for an allow-list it pins by count (4 touches; [SPLASH.md](SPLASH.md) explains why the splash adds none): the theme/accent mirror that lets the pre-paint script apply the theme, and the first-run draft key `volish-start-draft` (session storage). Inside `core/db.js` the legacy bridge is two touches, read and purge. Learner data is never kept in web storage; and
 `tools/tests/test_db.js` pins the record mapping and the diff.
 
 ## Load order (`tools/build.py → SCRIPTS`)
@@ -118,12 +113,12 @@ the theme mirror) and
 | `app/data/starters.js` | `VS_STARTERS` — five complete cards for every CEFR level, bundled so the first run needs no network |
 | `core/learner-profile.js` | `VS.myLevel()` / `VS.myDialect()` / `VS.levelProfile()` / `VS.levelPick()` — the learner's chosen level and Arabic dialect (the picker and level chip display English names only; the dialect still anchors AI prompts for the stored Arabic meaning) |
 | `core/ai-prompt.js` | `VS.aiPrompt*` / `VS.parseAiWord(s)` / `VS.senseFrom` — AI prompt builders and answer parsers (the copy/paste UI stays in `views/shared.js`) |
-| `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
+| `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard; the word page (`VS.ui.wordCard`, `VS.views.word`) |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
-| `views/home.js` | `VS.views.home` — the dashboard (`#/`): today's plan stage, shortcuts, capture, recently added, week, mastery, backup |
+| `views/home.js` | `VS.views.home` — the dashboard (`#/`): today's plan stage, capture, shortcuts, recently added, week, mastery, backup |
 | `views/practice.js` | `VS.views.practice` — the Practice page (`#/practice`): next step, today's modes, Focus scopes; data from `VS.practiceData()` |
 | `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
-| `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — choose country + level on a learner card, save five starter cards |
+| `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — choose country + level beside a live first-word preview, save five starter cards |
 | `views/votube.js` | `VS.views.votube` (feed), `VS.views.votubeChannels` (every channel), `VS.views.votubeChannel` (one channel), `VS.views.votubeWatch` (full-page watch, read mode) — façade player, nothing plays until play is pressed |
 | `views/*.js` | one screen each: home, library, cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
 | `shell-menu.js` | `VS.indexGroups()` (Menu data) and `VS.practiceData()` (Practice page data) — live store reads; the Menu renders in `app.js`, the Practice page in `views/practice.js` (see Navigation) |
@@ -134,7 +129,7 @@ the theme mirror) and
 | Hash | Screen | Words |
 | --- | --- | --- |
 | `#/start` | first run: choose a country, then a CEFR level, then save five starter cards | five bundled starters |
-| `#/` | Home dashboard: today's plan, shortcuts, capture, recently added, week and mastery | every word, newest first in Recently added |
+| `#/` | Home dashboard: today's plan, capture, shortcuts, recently added, week and mastery | every word, newest first in Recently added |
 | `#/practice` | the Practice page: next step, today's modes, Focus scopes | live counts from the store (no words of its own) |
 | `#/recall` | recall | words due today |
 | `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
@@ -146,6 +141,9 @@ the theme mirror) and
 | `#/pick/<mode>?filters` | activity | a filtered list from the library |
 | `#/library[?filters]` (old `#/words?…` and `#/?…` links land here) | the library: every word with status tabs, filters and sort | filtered and sorted |
 | `#/wallet` | words kept from examples, waiting to be learned | wallet entries |
+| `#/articles` | the reading place: tap any English word to open its lookup page; Keep puts it in the Wallet | the learner's articles |
+| `#/share[?filters]` | choose words, say what they are, send by link, QR, message or CSV | the filtered library list |
+| `#/shared?d=<payload>` | open a received list, preview it, add or save for later | the words inside the link |
 | `#/votube[?list=<list id>]` | Votube feed: latest videos from the channels you added, one section per channel | saved channels and videos |
 | `#/votube/channels` | your channels: search, states, retry/remove | saved channels |
 | `#/votube/channel/<UC id>` | one channel's videos in Votube | that channel |
@@ -157,7 +155,7 @@ the theme mirror) and
 | `#/transfer` | move to another device by QR code | everything |
 | `#/print/<scope>[/layout][?filters]` | print / PDF | recall, tricky, all, today, new or pick |
 | `#/image?id=<word>` | Card studio: shape, paper, focus, 2× PNG | that word |
-| `#/word?id=<wordId>` | one word's full page (bare `#/word` only — `#/word/<mode>` stays the per-word activity) | that word |
+| `#/word?id=<wordId>` | one word's dictionary sheet (`VS.ui.wordCard` in `views/shared.js`: hero, hairline rows, memory band; sticky "On this page" aside from 1200px, mini header, Previous/Next over the list captured at open; bare `#/word` only — `#/word/<mode>` stays the per-word activity) | that word |
 | `#/lookup?word=…` | a tapped/selected word's lookup: Arabic gloss primary, English definition secondary | — |
 | `#/settings` | settings as a page (level & Arabic, sound, study, look, reset) | — |
 
@@ -171,11 +169,7 @@ so an empty Home is never a place to go back to. The gate is deliberately narrow
 their library even if they never chose a level, and explicit routes such as
 `#/add`, `#/shared`, `#/wallet` and share links still open.
 
-`views/start.js` asks two things — country first, then CEFR level — and fills
-a learner card beside them. The country is chosen with one native `<select>`
-over a document field; the card shows the country's ISO stamp, English and
-Arabic names, the dialect, the level stamp and the combined serial (`EG / A2`).
-The cards themselves are never previewed. The five starter cards come from
+`views/start.js` asks two things — country first, then CEFR level — and shows a live preview beside them: the first starter word at the chosen level on the cream study surface, swapped in place when the level changes (see [DESIGN.md](DESIGN.md) → First run). The country is chosen with one native `<select>` with English names; its ISO stamp, the dialect and the level code (`EG / A2`) appear in English only (D-019). The five starter cards come from
 `app/data/starters.js` (`VS_STARTERS`), five complete entries for each of
 A1–C2, with Arabic, definition, example, IPA, type, memory hook, mistake and
 collocations. Nothing is fetched: the first lesson works offline.
@@ -224,10 +218,8 @@ collapses to the ISO code beside the flag and keeps its full aria-label.
 The Menu (`#railMenu` in the rail foot, `#tabMore` on a phone →
 `<dialog id="indexDialog">`) is the complete map. It
 is not another route: `indexGroups()` builds the groups from live store data
-on every open — Study, Practice, Library, Progress, The app — with counts and
-the current place via `aria-current`. `indexMarkup()` gives the three learning
-groups the panel and puts Progress and The app in a tinted utility band under
-them, closed by the privacy promise as one line. Practice only appears once
+on every open — Study (ending with Progress), Practice, Keep, The app — with counts and
+the current place via `aria-current`. `indexMarkup()` gives the three learning groups (Study, Practice, Keep) the panel and puts The app in a tinted utility band under them, closed by the privacy promise as one line. Practice only appears once
 there are words, practises today's words when it can, and drops Matching below
 two words or Speaking where the browser cannot listen. Routes that exist only
 here (`share`, `shared`, `print`, `data`, `transfer`, every
@@ -284,8 +276,7 @@ keeps the rest for today and the plan never overstates what's left.
 turned on in Settings). When an
 activity ends it calls `VS.finishStep(scope, mode)`, which marks the step done
 for today (`store.markDone("today", mode)`) and returns the next step's link.
-The strip also shows *Daily goal* progress: answers today against the goal in
-Settings (hidden when the goal is off).
+The strip also shows *Daily goal* progress: answers plus new words met today against the goal in Settings (hidden when the goal is off).
 
 ## A view
 
@@ -528,9 +519,9 @@ blocked row cannot be added. Nothing is saved until **Add N**.
 **English learning content.** Every field the AI writes is English except
 `arabic`, the one meaning line; `memory` and the mistake's `why` are English
 too. The prompt says so in `cardLines()` and the line above them. The word
-card renders the hook in its own
-`Memory` chapter and the recall schedule in a separate `Recall` chapter, one
-hairline between them; the Memory chapter appears only when a hook exists.
+page renders the hook in its `Remember` row and the recall schedule in the
+memory band at the foot of the sheet, one hairline per row; the Remember
+row appears only when a hook exists.
 Both the hook and each mistake reason carry `data-sentence`, `data-source` and
 `data-kind` and pass `VS.ui.mixed(text, { tap: true })`, so every English word
 opens the same lookup page for on-demand English meaning and **Keep in
@@ -565,9 +556,12 @@ over http(s); opened as a file the app works without it.
 | Command | Does |
 | --- | --- |
 | `python3 tools/build.py` | write `_site/index.html` and `_site/sw.js`, then run the checks |
-| `python3 tools/check.py` | missing files, classes without CSS, duplicated helpers |
+| `python3 tools/check.py` | missing files, classes without CSS, duplicated helpers, design-token rules (breakpoints, radii, z-index, hex outside `tokens.css`), the web-storage allow-list, vendored font coverage and starter-card shape; it also runs the unit tests in `tools/tests/` |
 | `python3 tools/vendor.py` | download the fonts and the PDF maker into the project (run by hand, commit the result) |
 | `python3 tools/build_icons.py` | app icons from the brand mark |
+| `python3 tools/build_guides.py` | the Arabic and English hub and guide pages, `sitemap.xml`, `llms-full.txt` and JSON-LD (see [SEO-STRATEGY.md](SEO-STRATEGY.md)) |
+| `python3 tools/seo_check.py` | fails the build on missing or duplicate metadata, broken internal links, bad JSON-LD or missing hreflang |
+| `python3 tools/indexnow.py [--submit]` | lists, or with `--submit` sends, the sitemap URLs to IndexNow after a deploy (see [SEO-SETUP.md](SEO-SETUP.md)) |
 | `python3 tools/screenshots.py [names]` | phone / tablet / desktop screenshots of every screen |
 
 ## Conventions

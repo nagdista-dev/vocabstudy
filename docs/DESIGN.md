@@ -2,10 +2,10 @@
 
 ## Direction: "Study desk"
 
-The learner is an adult (B1–C1 words) who may study for **six hours a day**.
+The learner is an adult (A2–C1) who may study for **six hours a day**.
 Everything serves long, focused sessions:
 
-- **Light by default, Night for the dark room** (V6, Settings → Basics → Theme:
+- **Light by default, Night for the dark room** (V6, Settings → Look → Theme:
   Light / Night / Auto). The app always opens Light; Night only when the
   learner chooses it (or chooses Auto on a dark device). Night is a calm
   dark desk, rebuilt so it carries its own hierarchy instead of a navy wash:
@@ -13,8 +13,7 @@ Everything serves long, focused sessions:
   `#2a3140`) with borders doing the elevation work, soft ink text
   (`#e0e4ea` / `#acb6c6` / `#939fb2`, ≥ 5:1 on every surface and soft),
   and a clean gold highlighter band behind the whole word with dark text.
-  The action blue is split by job: `--brand-fill` keeps the deep ink blue
-  of the light theme (`#3653de`, white label) for buttons and fills,
+  The action blue is split by job: `--brand-fill` is the logo blue lifted one step for dark surfaces (`#3653de`, white label) for buttons and fills,
   while `--brand` is a muted slate-blue tint of the same blue for links, icons and
   focus rings; each of the nine accents carries its own tint/fill pair,
   mixes its soft from the saturated fill at 20% — a deep tinted panel, never a pale lavender wash — (hint ink stays ≥ 5:1 on it), and green / red
@@ -34,22 +33,23 @@ Everything serves long, focused sessions:
   their surfaces. The picker is a 3×3 grid at ≥600px; on a phone it is two
   columns.
 - **Green / red only for right / wrong.** Never decoration.
-- **One pinned stage, then scarcity.** The home hero and the first-run
-  hero are the same logo-blue stage (`--hero-bg` = `--logo-blue`, sampled
-  from the favicon) in both themes — the founder identity (blue field,
-  yellow dash), never recoloured by the chosen accent or theme.
+- **One pinned stage, then scarcity.** The first-run hero is the logo-blue
+  stage (`--hero-bg` = `--logo-blue`, sampled from the favicon) in both
+  themes — the founder identity (blue field, yellow dash), never recoloured
+  by the chosen accent or theme. Home's hero is its paper counterpart: an
+  index card on `--surface`, not a blue panel (see "The signature").
   Personalization lives in content actions. **VOLISH blue is `#2b48d6`
-  solid or it is not blue at all — no pale blue fill ever appears on a
-  VOLISH screen: blue is a solid field, a line, or text, and light blue
-  is simply not our colour.** Selected/current is that same solid
+  solid or it is not blue at all — the action blue is never used as a tint: blue is a solid field, a line, or text, and light blue is simply not our colour. The cool neutrals (`--paper`, `--note-soft`) are slate greys, not blue tints, and the night `--brand-fill` (`#3653de`) is the same blue lifted for dark surfaces, not a second brand blue.** Selected/current is that same solid
   reversal everywhere (rail, tabs, top bar, Menu dialog, chips,
   segmented controls — logo blue with white text); large form cards
-  (Start levels) are the documented exception: paper fill with a 2px
-  logo-blue edge and check. Speak buttons and counts are neutral; yellow
+  (Start levels) and choice cards (see Buttons) are the documented
+  exceptions: paper fill with a blue edge (Start levels: 2px logo-blue and
+  a check; choice cards: the `--brand` border). Speak buttons and counts are neutral; yellow
   stays memory only (due count, goal fill, New/Learning row bands, the
   typed word). Scarcity is what makes the spend read.
-- **Motion answers the learner** and finishes in under a second. Nothing loops —
-  except the mic while it is listening (Speak), which is a live status.
+- **Motion answers the learner** and finishes in under a second (two documented
+  exceptions: the boot splash and the celebration rain — see Motion). Nothing
+  loops — except the mic while it is listening (Speak), which is a live status.
 - **Local first.** Fonts ship with the app (`app/fonts`, `tools/vendor.py`);
   no font server, no CDN.
 - **Breaks are built in** (Settings → Break reminder, default every 50 minutes).
@@ -70,17 +70,18 @@ Everything serves long, focused sessions:
 | `--note` / `-soft` / `-line` / `-ink` | `#3b5b8c` / `#eef2f8` / `#c8d3e6` / `#22344f` | the app asking or warning: spelling checks, flags, status lines, milestones |
 | `--good` / `--bad` | `#0f744f` / `#b3302f` | right / wrong (≥ 5:1 on their soft fills) |
 | `--lvl-a/b/c` | teal / blue / violet | CEFR level badges |
-| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards, the word page and Articles — defined once in tokens.css |
+| `--paper-card` | mark-soft 38% over surface (night: gold 13% over surface, lamplit) | cream paper of study cards and Articles — defined once in tokens.css (the word page sheet is `--surface`, see The word page) |
 | `--surface-3` | `#eaeef5` (night `#2a3140`) | raised panels: the night toast and update bar |
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding |
 | `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / Articles / reset + first-run tablet page |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
 | `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout) |
+| `--word-page-max` / `--word-label-w` / `--word-aside-w` / `--word-pad` / `--word-ar-w` | `760px` / `136px` / `200px` / `40px` (20px ≤599px) / `176px` | the word page sheet's measure and side padding, its row label column, the ≥1200px "On this page" aside, and the hero's Arabic column |
 | `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
 | `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
 | `--rail-w` / `--rail-w-icon` / `--rail-offset` | `240px` / `76px` / `0px` (→ `76px` from 600px, → `240px` from 1024px) | the rail's two widths and the layout shift it causes on `#view` and the app-bar frame; splash/start force the offset back to 0 |
 | `--rail-bg` / `--rail-line` / `--rail-hover` / `--rail-current` | `var(--paper)` / `var(--line)` / `var(--surface-2)` / `var(--hero-bg)` | the rail is the page's own paper field (bar + rail one L-shaped surface in both themes); current is the pinned stage fill (logo blue), its label/detail in `--hero-ink` (detail at 94%) |
-| `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-fill` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--mark)` / `var(--hero-ink)` | the pinned stage (home + first-run heroes): stage, text, quiet text, rules, tracks, the goal fill and the on-stage focus ring — identical in both themes |
+| `--hero-bg` / `--hero-ink` / `--hero-ink-2` / `--hero-line` / `--hero-track` / `--hero-fill` / `--hero-focus` | `var(--logo-blue)` / `var(--logo-white)` / white at 84% / white at 58% / white at 8% / `var(--mark)` / `var(--hero-ink)` | the pinned stage (first-run hero; also the rail's current fill): stage, text, quiet text, rules, tracks, the goal fill and the on-stage focus ring — identical in both themes |
 | `--hero-btn-bg` / `--hero-btn-ink` / `--hero-field-bg` / `--hero-edge` | `var(--logo-white)` / `var(--logo-blue)` / `var(--surface)` / white at 58% | the stage's inverted key (white fill, logo-blue ink), the fill for any field placed on the stage, and the stage edge — night: key fill softens to `--ink`, field on `--paper` |
 | `--home-rail-w` / `--add-shelf-w` / `--print-side-w` | `320px` / `380px` / `340px` (≥1024px: `300px` / `320px` / `300px`) | right-rail widths on two-column screens; the labelled rail takes its 240px and these give back the rest. Home actually uses its rail from 1200px |
 | `--font-word` / `--font-body` | Atkinson Hyperlegible Next, then IBM Plex Sans Arabic | Latin UI and mixed fields — the word, body, headings and labels (Plex after Atkinson covers Arabic runs inside them) |
@@ -108,6 +109,7 @@ One rule per concern, written once. Screens use them; they never restate them.
 - Height queries, not widths: `menu.css` landscape sheet (`max-height: 540px`) and
   the first-run laptop-height rules (`start.css`: `min-height: 821px` /
   `max-height: 820px`) — the sheet and the reassurance are height problems.
+- Week strips: `max-width: 360px` shortens "Today" to "Now" (see Phones first).
 - Container queries, content-driven by definition: the word entry
   (`library.css`: `@container word-entry (max-width: 420px)` — the ruler score
   steps aside on a narrow card), the app bar (`shell.css`:
@@ -155,7 +157,7 @@ header buttons at ≤599px (`views/word-image.css`, 32px — a Phase 3 file
 under the gate ratchet). Footer links take the full 44px floor at every
 width.
 
-**Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border); never a soft shadow alone. The one exception: on the logo-blue stage the ring is `--hero-focus` (stage white) — the `--brand` ring on the blue panel measures 1.00:1 in the light theme, invisible; on-stage controls use the stage-white ring. The capture strip under the stage is on paper, so its field takes the normal brand ring. The only remaining 2px outline in the app CSS is the forced-colours exception: the system `Highlight` ring in `start.css`'s `@media (forced-colors: active)` block, where Windows supplies the colour and a 2px system outline is the sanctioned marker.
+**Focus:** one 3px `--brand` ring for the app chrome and fields — ≥ 3:1 on paper and surface (fields draw it over their own border); never a soft shadow alone. The one exception: on the logo-blue first-run stage the ring is `--hero-focus` (stage white) — the `--brand` ring on the blue panel measures 1.00:1 in the light theme, invisible; on-stage controls use the stage-white ring. Home's hero and the capture strip under it are on paper, so their controls take the normal brand ring. The only remaining 2px outline in the app CSS is the forced-colours exception: the system `Highlight` ring in `start.css`'s `@media (forced-colors: active)` block, where Windows supplies the colour and a 2px system outline is the sanctioned marker.
 
 **Buttons — four kinds and one icon button:**
 
@@ -233,7 +235,7 @@ Larger 1.25).
 
 **The word being learned has one size everywhere:** `--text-word`, in
 `tokens.css`, on every study face — Learn, Recall, Quiz, Spell, Speak,
-Use it, and the word dialog's title. No activity invents its own clamp;
+Use it, and the word page's title. No activity invents its own clamp;
 before this rule the same word measured 2.6rem in Use it, 2.8rem in Recall
 and 3.3rem in Learn. Headings
 are the same Atkinson face at the tiers above; labels and tags at 13–15px
@@ -251,7 +253,7 @@ learner learns to read them:
 
 | Mark | Means | Where |
 | --- | --- | --- |
-| Struck-through line, red ✗, then ink line, green ✓ | "Arab learners say this → say this" (a usage trap) | word details, card back, recall, quiz, Use it |
+| AVOID struck through, then SAY in ink — red/green labels, no tick/cross icons | "Arab learners say this → say this" (a usage trap) | word page (AVOID/SAY rows); card back, recall, quiz, Use it (struck line + fix) |
 | Soft yellow block with a bulb | *your* memory: where you met the word, a note from the teacher | word details, card back, your week |
 | ○●○○ | word stress — the big dot is the stressed syllable | next to every IPA with two or more syllables |
 | "Top 3,000" | how common the word is — a quiet label, no meter | word list, word details, card front |
@@ -264,7 +266,9 @@ its fix is right.
 **The red pen (V4.1)** is one rule for every mistake on every screen: the
 learner's words stay in their own ink (`--ink-2`) and the teacher strikes
 them through in `--bad` at 2px (`.pen-wrong`). The fix beside it is ink with
-a green tick. Recall, Spell, Use it, the traps and a kept sentence all use it.
+a green tick — except on the word page, where the pair reads AVOID → SAY
+(red/green labels, no tick or cross icons). Recall, Spell, Use it, the traps
+and a kept sentence all use it.
 
 **A mistake is a margin note, not a red page:** the feedback card stays
 neutral with one red edge and a red title; only the chosen wrong option is
@@ -295,8 +299,9 @@ counts answers plus new words met today; it is a ring beside the copy from
 600px and a quiet bar on a phone (the unit lives in the track's aria-label:
 "answers and new words met today"). The week, mastery and backup cards share
 a right rail from 1200px; below that the same cards stack after the
-shortcuts. The stage is independent of the chosen accent; the highlighter
-and logo blue are the fixed identity.
+shortcuts. The card itself is never
+recoloured by the chosen accent; the highlighter and logo blue are the
+fixed identity.
 
 Under the stage sits the capture strip, on paper: type a word there and a
 highlighter band draws under exactly what you typed (its
@@ -331,8 +336,7 @@ one action.
   a light blur on the page behind. Every other screen lives in the Menu.
 - **Home** (#/) is the dashboard: a white recall stage (eyebrow, the one next
   sentence with the yellow mark, one blue action, the daily goal as a ring
-  from 600px and a quiet bar on a phone), three shortcut tiles, the wallet
-  capture strip on paper under the stage, "Recently added", then the utility
+  from 600px and a quiet bar on a phone), the wallet capture strip on paper under the stage, three shortcut tiles, "Recently added", then the utility
   group. The week card (one 40px baseline grammar for all seven days:
   logo-blue bars, today's gold with its ring, future days a dashed baseline
   with a faint tick), mastery and the backup nudge share the right rail from
@@ -401,8 +405,7 @@ Home is never a place to go back to), and all chrome hides (`body[data-mode="sta
 
 ## The About page (`about.html`)
 
-The only Arabic-first, static surface (`website/css/about.css`, no app JS):
-sticky paper header (centred brand row, centred section nav), a two-column
+`about.html` is an Arabic-first static surface (`website/css/about.css`, no app JS), a sibling of the `/ar/` hub and guides generated by `tools/build_guides.py`; the marketing layer is Arabic by design and the app is English-only. Its layout: sticky paper header (centred brand row, centred section nav), a two-column
 hero whose preview is a CSS-drawn mini home screen (decorative, `aria-hidden`,
 so it can never drift from the real UI), numbered step cards, a six-tick
 ruler, teacher specimens, a hairline feature list, a split privacy card, install
@@ -453,7 +456,7 @@ exception says so in its own comment where it happens.
   above the app: no CTA, no skip, and the app underneath is inert until
   release. It never fakes progress — the 1·3·7·14·30·60 timeline is a
   one-shot brand motif built from the real review days, while the status
-  line reports the actual boot stage (opening → words → today → ready).
+  line reports the actual boot stage (opening → words → plan → ready).
   A first open plays the full film (status line in by ~1.75s, last
   timeline node by ~2.07s), holds a 1.8s minimum, then reveals: the
   highlighter sweeps under "easy", a blue disc
@@ -480,7 +483,7 @@ exception says so in its own comment where it happens.
   aims the primary action at the learner's place: first run → Start,
   otherwise → Library.
 
-### The word page (`#/word?id=…`, a page of its own)
+### The word page (`#/word?id=…`, a dictionary entry on one sheet)
 
 - A full page route, not a dialog: Back returns through history
   (`VS.backOr`), and the learner keeps their place anyway — browse scroll
@@ -489,17 +492,51 @@ exception says so in its own comment where it happens.
   the top included — is never dropped; a reload restores the true last
   place. Focus returns to the triggering row through a one-shot token
   (`VS._wordReturnFocusId`) consumed by the library/pairs mount.
-- One chapter per note kind (mistakes, grammar, related words, sounds);
-  languages are separated by whitespace, not rules. Empty chapters keep one
-  order: `No definition yet. Add a definition`, `Find a meaning`,
-  `No example yet. Add an example`, then `More examples`.
-- Delete turns red only on hover/focus. The page arrives with the shared
-  `.view-enter` lift; reduced motion removes it.
+- One sheet, not a dashboard: hero, then one hairline row per learning
+  note, then the memory band. The sheet is `--surface` with a 1px `--line`
+  edge, `--r-lg` corners and no shadow; rows are a `136px` label beside
+  the text on one shared baseline (`align-items: baseline`, no manual
+  margins), 32px above and below and `--word-pad` at the sides, with a
+  shorter 22px foot where a row ends in a 44px text button. Typography
+  and the grid carry the hierarchy — no card per section, no chips as
+  decoration, no tinted tiles or coloured section backgrounds. From
+  1200px a sticky "On this page" aside (200px, one `aria-current`) stands
+  beside the sheet in the same centred group, and the sheet track shrinks
+  rather than ever overflowing the frame; below it the sheet centres at
+  `--word-page-max`, and on a phone the rows go single-column. Below the
+  sheet, Previous/Next word follow the list the learner came from
+  (captured at open), with a quiet H/P/E/←/→ shortcut line on fine
+  pointers only.
+- Order is importance: Meaning and Example come before anything about the
+  learner's memory, and Recall/progress never sits above Meaning, Example
+  or Mistakes. Every trap source merges into one Mistakes to avoid chapter
+  in the AVOID/SAY pattern. Languages are separated by whitespace, not
+  rules. Empty chapters keep one order: `No definition yet. Add a
+  definition`, `Find a meaning`, `No example yet. Add an example`, then
+  `More examples`.
+- The hero is `--surface`, not `--paper-card`: a status line (dot +
+  word), the word at `--text-word` scaled up with `.mark`, a 44px hear
+  button and a quiet Slow, the sense, then one plain meta line —
+  IPA with stress dots, type · level (bold, in its `--lvl-*` colour) ·
+  frequency, and "Tricky" as plain text when it applies; "In Arabic" at
+  the right on large screens, under the meta line behind a hairline on a
+  phone. Its actions: one primary "Practise this word" (the word-scoped
+  menu), tonal Edit, "Fill in with AI" only while fields are missing, and
+  a 44px More actions menu (Card image, Share, Delete last) — no close X,
+  one quiet Back above the sheet. When the hero scrolls away, a compact
+  sticky mini header (word, hear, Practise) sits under the app bar;
+  hidden and `aria-hidden` while the hero is in view, it never takes
+  focus.
+- Delete sits last in More actions and turns red only at the final
+  confirm. The page arrives with the shared `.view-enter` lift; reduced
+  motion removes it.
 
 ### The word lookup page (`word-pop.js` / `selection-pop.js`, D-019)
 
 - A full page (`#/lookup?…`) for a tapped word (`.tap-word`, any Latin
-  token — one letter included — with a solid hairline underline) and for a
+  token — one letter included — with a faint `--line-strong` hairline
+  underline that turns solid `--brand` on hover and `:focus-visible`,
+  solid system colours in forced-colors) and for a
   selection after its Translate tap (see the bar below): headword (plus
   its IPA when a known word already has one),
   Listen, Copy, then flat labelled sections divided by 1px `--line`
@@ -771,8 +808,8 @@ anywhere (see the table). Hidden copies are
 - The interface is English/LTR built on logical properties; learning is
   English immersion, and the app-supplied Arabic displayed is the
   Library word card's "In Arabic" field plus the Arabic primary line
-  inside the lookup page when the learner opens it (D-019) — exactly
-  those two homes — set RTL at `--arabic-scale`
+  inside the lookup page when the learner opens it (D-019, including its
+  short Arabic help line when a lookup fails) — exactly those two homes — set RTL at `--arabic-scale`
   (×1.12): line-height 1.7 in the app, 1.75 for guides body and 1.40–1.50
   for headings, letter-spacing 0 always — positive tracking breaks
   joining. The learner's own Arabic text (notes, typed Arabic) renders
@@ -803,7 +840,7 @@ arriving), `--draw` 560ms (the highlighter and meters), all on `--ease`.
 The splash is the one scripted exception: its beat sheet is the
 `--boot-*` group (see [SPLASH.md](SPLASH.md)), and its fades are `linear`.
 **Text you are about to read never fades in piece by piece** — the screen
-lifts in once, and only marks that carry meaning draw. Nothing
+fades in once, and only marks that carry meaning draw. Nothing
 animates layout: only opacity and transform move (the highlighter's
 `background-size` and the mic's shadow are paint-only). No *animated* blur:
 the only blurs are static backdrop tints (the Meet bar, the Menu backdrop
@@ -811,16 +848,16 @@ with its `prefers-reduced-transparency` fallback, the studio veil).
 
 | Moment | Animation |
 | --- | --- |
-| A new screen | one 320ms lift (`.view-enter`, opacity floored at .4) — or, where the View Transitions API is available, a root crossfade with a 16px directional drift (`forward`/`backward` types from the hash history; never wrapped around lazy loads, dialogs or re-renders, and suppressed under reduced motion). Re-rendering the same screen drops the class first, so typing, filtering and answering never replay it |
+| A new screen | one 240ms fade (`.view-enter`, opacity floored at .4; no lift on the screen itself — small blocks settling into a live screen keep theirs) — or, on a drill-down where the View Transitions API is available, an opacity-only root crossfade at the same 240ms (`forward`/`backward` types from the hash history; no directional drift, because the root snapshot includes the persistent bar, rail and tab bar and sliding them reads as a jump; never wrapped around lazy loads, dialogs or re-renders, and suppressed under reduced motion). Switching between the primary places (Home, Library, Practice, Wallet, Progress) skips the View Transition entirely: capturing the old page leaves the tap unanswered, and a tab must answer in the same frame — the pressed tab's current state is drawn before any transition starts, and the fade alone carries the switch. A navigation that restores a saved scroll place applies it before the new snapshot is captured, so the reveal never jumps from the list top to the saved place. Re-rendering the same screen drops the class first, so typing, filtering and answering never replay it |
 | Home on arrival | streak chip pops, goal track fills; the chips are already still. Crossing the daily goal or moving the streak pops once (`.is-just-done` / `.is-fresh`, compared against the previous strip) |
-| First run | view-enter lift only; preview word settles 240ms on level change |
+| First run | view-enter fade only; preview word settles 240ms on level change |
 | A new quiz question | question and options settle in together (`q-fresh`, the `.view-enter` lift) |
 | A new spelling or recall card | card settles in (`spell-fresh`, `recall-fresh`); in Recall the next card enters from the side just answered (good/easy from the right, again from the left). Match's next board and Speak's next word enter the same way, once |
 | Learn card flip | 320ms (`--slow`) on the one easing |
 | A new word | highlighter draws in (560ms) |
 | Study card answered | card flies right (know) / left (learning); swipe on phones |
 | Right / wrong | pop / shake; the option's icon pops |
-| Streak of right answers | combo pill pulses |
+| Streak of right answers | combo badge pulses |
 | Results | arrive with their screen; the title's highlighter draws and a milestone block pops. A perfect retrieval round of 8-19 gets sound and a block only (tier 1, no rain); rain (tier 2) is only for an exceptional perfect round of 20+, a first completed Learn session, a first mastered word, or mastered 25/50; tier 3 waves for mastered 100+. Match perfects never qualify; a mastery rain can still fire after a Match round because it rewards the mastery, not the Match. |
 | Sheets, menus, opened rows | sheet lifts from the bottom edge, a menu scales from its trigger, a row body fades down |
 | Practise / More actions opens | the page and the app bar dim behind one scrim; the menu is the only paper in the light |

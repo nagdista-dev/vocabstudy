@@ -79,15 +79,15 @@
   font-size: var(--text-sm); line-height: 1.5; overflow-wrap: anywhere;
 }
 
-/* A word inside an example: tap it to keep it in the wallet. The solid
+/* A word inside an example: tap it to keep it in the wallet. The faint
    hairline underline is the standing invitation (touch has no hover); the
    hint under the sentence says what a tap does. */
 .tap-line { display: inline; }
 .tap-word {
   display: inline; padding: 1px 0; border: 0; background: none; color: inherit;
   font: inherit; line-height: inherit; text-align: inherit; cursor: pointer;
-  text-decoration: underline 1px solid color-mix(in srgb, var(--ink-3) 85%, transparent);
-  text-underline-offset: 3px; text-decoration-skip-ink: auto;
+  text-decoration: underline 1px solid var(--line-strong);
+  text-underline-offset: 4px; text-decoration-skip-ink: auto;
   -webkit-tap-highlight-color: transparent;
 }
 /* One letter is a finger-target problem, not a layout problem: widen the
@@ -98,11 +98,7 @@
 }
 /* A graded prompt face: its words are the question, never a lookup door. */
 [data-no-lookup] .tap-word { pointer-events: none; }
-/* Night ink-3 is lighter: the same >=3:1 floor lands at lower mixes. */
-:root[data-theme="night"] .tap-word { text-decoration-color: color-mix(in srgb, var(--ink-3) 80%, transparent); }
-.tap-word:hover, .tap-word:focus-visible {
-  background: var(--surface-2); text-decoration-color: var(--brand); border-radius: var(--r-sm);
-}
+.tap-word:hover, .tap-word:focus-visible { text-decoration-color: var(--brand); }
 .tap-word.is-kept { color: var(--brand); text-decoration-color: var(--brand-soft); }
 /* The lookup page (#/lookup, views/word-pop.js): a tapped or selected
    word's page — the word, its Arabic meaning as the primary line
