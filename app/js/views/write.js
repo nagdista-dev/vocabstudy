@@ -139,6 +139,34 @@
     return !!(r && r.ok);
   };
 
+  /* The live checks under the box: the word is used (any form) and the
+     four-word floor, counted the way checkSentence counts (whitespace-
+     collapsed tokens carrying a Latin letter). Pure state, painted by
+     updateLive only when it changes, so the polite region announces
+     transitions rather than every keystroke. Neither check can block:
+     Check still judges everything, and no verdict colour appears here. */
+  function liveState(w, draft) {
+    const raw = String(draft || "").replace(/\s+/g, " ").trim();
+    const n = raw ? raw.split(" ").filter((x) => /[a-z]/i.test(x)).length : 0;
+    return { uses: !!VS.findIn(w, raw, true), count: Math.min(n, 4) };
+  }
+  const liveKey = (st) => (st.uses ? "1" : "0") + ":" + st.count;
+  function liveHtml(w, st) {
+    return html`
+      <span class="write-live-item ${st.uses ? "is-met" : ""}">${st.uses ? icon("check", "icon-sm") : html`<span class="write-live-dot" aria-hidden="true"></span>`}<span>Uses “${w.word}”</span></span>
+      <span class="write-live-item ${st.count >= 4 ? "is-met" : ""}">${st.count >= 4 ? icon("check", "icon-sm") : html`<span class="write-live-dot" aria-hidden="true"></span>`}<span>${st.count} of 4 words</span></span>`;
+  }
+  function updateLive(input) {
+    if (!s || !input || !s.words || !s.words[s.index]) return;
+    const el = VS.$("#writeLive");
+    if (!el) return;
+    const st = liveState(s.words[s.index], input.value);
+    const key = liveKey(st);
+    if (el.dataset.key === key) return;
+    el.dataset.key = key;
+    el.innerHTML = String(liveHtml(s.words[s.index], st));
+  }
+
   function feedback() {
     const r = s.result;
     if (!r) return "";
@@ -148,8 +176,8 @@
       // in the quiet note colour instead of a teacher's tick (critique v10).
       const unchecked = !r.unsure && (r.grammarSkipped || !VS.grammar.enabled());
       return html`
-        <div class="feedback ${unchecked ? "is-note" : "is-right"} write-ok" role="status">
-          <p class="feedback-title">${icon(unchecked ? "bulb" : "check", "icon-sm")} ${unchecked ? "Saved — the word is used well; grammar not checked" : r.unsure ? "Kept with the word" : "Kept with the word — no mistakes found"}</p>
+        <div class="write-verdict is-pass" role="status">
+          <p class="write-verdict-title">${icon(unchecked ? "bulb" : "check", "icon-sm")}<span>${unchecked ? "Saved — the word is used well; grammar not checked" : r.unsure ? "Kept with the word" : "Kept with the word — no mistakes found"}</span></p>
           <p class="write-saved" dir="${VS.ui.textDir(r.clean)}">${VS.ui.mixed(r.clean)}</p>
           ${r.tips.length ? html`<p class="hint">${r.tips.join(" ")} (Fixed in the saved copy.)</p>` : ""}
           <p class="hint">${r.unsure
@@ -158,27 +186,53 @@
           ${unchecked ? html`<p class="hint">${VS.grammar.enabled() ? "You're offline, so the grammar check didn't run." : "The online grammar check is off in Settings."} Read it once more before you trust it.</p>` : ""}
         </div>`;
     }
+    // One wrong fragment, marked where it sits in the learner's own words:
+    // the first trap (or grammar) hit, found case-insensitively in the
+    // cleaned sentence. No hit, no strike — the sentence reads plain.
+    const wrongP = r.problems.find((p) => p.found || (p.grammar && p.grammar.found));
+    const fragment = wrongP ? (wrongP.found || wrongP.grammar.found) : "";
+    const clean = r.clean || "";
+    const at = fragment ? clean.toLowerCase().indexOf(String(fragment).toLowerCase()) : -1;
+    const wrote = at >= 0
+      ? html`${VS.ui.mixed(clean.slice(0, at))}<span class="pen-wrong">${VS.ui.mixed(clean.slice(at, at + fragment.length))}</span>${VS.ui.mixed(clean.slice(at + fragment.length))}`
+      : VS.ui.mixed(clean);
+    // The first fixable problem carries the correction, as a whole
+    // sentence: a trap's fixed sentence, or a grammar issue's first
+    // suggested replacement spliced into the learner's own sentence
+    // where the found word sits. A grammar hit that cannot be located
+    // shows no Say-it row — the note still explains it.
+    const sayP = r.problems.find((p) => (p.trap && p.fixed) || (p.grammar && p.grammar.fixes && p.grammar.fixes.length));
+    let sayText = "";
+    if (sayP && sayP.trap) sayText = sayP.fixed;
+    else if (sayP && sayP.grammar) {
+      const gf = String(sayP.grammar.found || "");
+      const gat = gf ? clean.toLowerCase().indexOf(gf.toLowerCase()) : -1;
+      if (gat >= 0) sayText = clean.slice(0, gat) + sayP.grammar.fixes[0] + clean.slice(gat + gf.length);
+    }
     return html`
-      <div class="write-check" role="status">
-        <p class="write-check-title">${r.problems.length === 1 ? "One thing to change" : "A few things to change"}, then check again:</p>
-        <ul>
-          ${r.problems.map((p) => html`
-            <li>${p.trap
-              ? html`<span class="usage-kind">${p.trap.label}</span>
-                     ${p.found ? html`<span class="usage-wrong">${icon("x", "icon-sm")}<span>${p.found}</span><small>you wrote</small></span>` : ""}
-                     ${p.fixed ? html`<span class="usage-right">${icon("check", "icon-sm")}<span>${p.fixed}</span><small>your sentence, fixed</small></span>
-                       ${fixPasses(p.fixed) ? html`<button class="btn btn-tonal write-use-fix" type="button" data-action="use-fix" data-fix="${p.fixed}">Use this sentence</button>` : ""}` : ""}
-                     <span class="usage-why" dir="${VS.ui.textDir(p.text)}">${VS.ui.mixed(p.text)}</span>`
-              : p.grammar
-              ? html`<span class="usage-kind">${p.grammar.label}</span>
-                     ${p.grammar.found ? html`<span class="usage-wrong">${icon("x", "icon-sm")}<span>${p.grammar.found}</span><small>you wrote</small></span>` : ""}
-                     ${p.grammar.fixes.length ? html`<span class="usage-right">${icon("check", "icon-sm")}<span>${p.grammar.fixes.join(" / ")}</span></span>` : ""}
-                     <span class="usage-why" dir="auto">${p.text}</span>`
-              : html`<span dir="${VS.ui.textDir(p.text)}">${VS.ui.mixed(p.text)}</span>`}</li>`)}
-        </ul>
-        ${r.canKeep ? html`<p class="hint write-keep">Sure it's right? A checker can be wrong too.
-          <button class="link-btn" type="button" data-action="keep">Keep it anyway</button>
-          — it stays with the word, but Recall won't use it as a reminder.</p>` : ""}
+      <div class="write-verdict is-fail" role="status">
+        <p class="write-verdict-title is-bad">${r.problems.length === 1 ? "Almost. One thing to fix." : "Almost. A few things to fix."}</p>
+        <div>
+          <p class="write-caption">You wrote</p>
+          <p class="write-sentence-wrote" dir="${VS.ui.textDir(r.clean)}">${wrote}</p>
+        </div>
+        ${sayText ? html`
+        <div>
+          <p class="write-caption">Say it like this</p>
+          <p class="usage-right write-say" dir="${VS.ui.textDir(sayText)}">${icon("check", "icon-sm")}<span>${VS.ui.mixed(sayText)}</span></p>
+          ${sayP.trap && fixPasses(sayP.fixed) ? html`<button class="btn btn-tonal write-use-fix" type="button" data-action="use-fix" data-fix="${sayP.fixed}">Use this sentence</button>` : ""}
+        </div>` : ""}
+        <div class="write-note">
+          <p class="write-note-title">From your teacher</p>
+          ${r.problems.map((p) => p.trap
+            ? html`<p dir="${VS.ui.textDir(p.text)}">${VS.ui.mixed(p.text)}</p>`
+            : p.grammar
+            ? html`<p dir="auto">${p.text}</p>`
+            : html`<p dir="${VS.ui.textDir(p.text)}">${VS.ui.mixed(p.text)}</p>`)}
+          ${r.canKeep ? html`<p class="write-keep-hint">Sure it's right? A checker can be wrong too.
+            <button class="link-btn" type="button" data-action="keep">Keep it anyway</button>
+            — it stays with the word, but Recall won't use it as a reminder.</p>` : ""}
+        </div>
       </div>`;
   }
 
@@ -280,45 +334,64 @@
       if (s.index >= s.words.length) return html`<div class="activity">${finish()}</div>`;
       const w = s.words[s.index];
       const done = s.result && s.result.ok;
+      const failed = s.result && !s.result.ok;
+      const traps = VS.usageTraps(w);
+      // One typographic meta run — level, type, frequency — with a missing
+      // segment (and its separator) simply absent.
+      const metaParts = [];
+      const levelHtml = VS.ui.levelBadge(w);
+      if (levelHtml) metaParts.push(levelHtml);
+      if (w.type) metaParts.push(html`<span>${w.type}</span>`);
+      const band = VS.frequency && VS.frequency.band ? VS.frequency.band(w) : null;
+      if (band && band.label) metaParts.push(html`<span>${band.label}</span>`);
+      const live = liveState(w, s.draft);
+      // data-no-lookup sits on the page wrapper, not the sheet: lookup and
+      // selection suppression walk ancestors (closest), so the mistakes
+      // disclosure below the sheet is inert pre-answer too.
       return html`
         <div class="activity">
           ${VS.ui.activityHead({ back: s.scope.back, title: "Use it", sub: s.scope.title, index: s.index, total: s.words.length })}
           <div class="activity-stage stage-center">
-          <section class="write study-surface" ${s.result ? "" : "data-no-lookup"}>
-            <div class="write-word">
-              <p class="write-headword" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
-              <div class="row">${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
-              ${w.definition ? html`<p class="write-def">${w.definition}</p>` : ""}
-            </div>
-            ${VS.ui.usage(w, 2, "write-usage")}
-            ${w.example || w.context ? html`
-              <details class="write-example">
-                <summary>See how it's used</summary>
-                ${VS.ui.context(w)}
-                ${w.example ? html`<p class="feedback-example">${VS.ui.quote(w)}</p>` : ""}
-              </details>` : ""}
+          <div class="write-page" ${s.result ? "" : "data-no-lookup"}>
+          <section class="write study-surface${s.result ? " is-checked" : ""}${failed ? " is-wrong" : ""}">
+            ${metaParts.length ? html`<p class="write-meta">${metaParts.map((part, i) => html`${i ? html`<span class="write-meta-sep" aria-hidden="true">·</span>` : ""}${part}`)}</p>` : ""}
+            <p class="write-headword" lang="en"><span class="mark">${VS.cap(w.word)}</span></p>
+            <div class="write-wordrow">${VS.ui.speakButton(w.word)}${VS.ui.ipa(w)}</div>
+            ${w.definition ? html`<p class="write-def">${w.definition}</p>` : ""}
+            <div class="write-rule" aria-hidden="true"></div>
+            ${s.result ? feedback() : html`
+            <h2 class="write-prompt" id="writePrompt">Write one sentence about your own life.</h2>
+            <p class="write-prompt-line" id="writePromptLine">Use “<span lang="en">${w.word}</span>” in any form. Four words or more.</p>
             <form class="write-form" data-form="write" autocomplete="off">
-              ${VS.ui.goes(w)}
-              <label class="form-field">
-                <span>Write a sentence about <b>your own life</b> with “<span lang="en">${w.word}</span>”</span>
-                <textarea dir="auto" id="writeInput" rows="3" maxlength="300" spellcheck="true" lang="en" enterkeyhint="done"
-                  placeholder="${IDEAS[(s.idea + s.index) % IDEAS.length]}" ${done ? VS.raw("readonly") : ""}>${s.draft}</textarea>
-              </label>
+              <textarea id="writeInput" class="write-box" dir="auto" rows="3" maxlength="300" spellcheck="true" lang="en" enterkeyhint="done"
+                placeholder="${IDEAS[(s.idea + s.index) % IDEAS.length]}" aria-labelledby="writePrompt writePromptLine" ${done ? VS.raw("readonly") : ""}>${s.draft}</textarea>
             </form>
-            ${done || s.result ? "" : VS.grammar.undecided() ? html`
-              <div class="write-ask" role="group" aria-label="Online grammar check">
-                <p><b>Check the grammar too?</b> LanguageTool, a free online checker, reads only this sentence when you press Check. Nothing else leaves your device.</p>
-                <div class="row"><button class="btn btn-tonal" type="button" data-action="grammar-yes">Yes, check online</button>
-                <button class="btn btn-quiet" type="button" data-action="grammar-no">No, keep it here</button></div>
-              </div>`
-              : VS.grammar.enabled() ? html`<p class="hint write-privacy">Grammar is checked online by LanguageTool — only this sentence is sent. (Settings → Grammar check)</p>` : ""}
-            ${feedback()}
+            <p class="write-live" id="writeLive" aria-live="polite" data-key="${liveKey(live)}">${liveHtml(w, live)}</p>
+            ${w.goes && w.goes.length ? html`
+            <div class="write-goes"><span class="write-goes-label">Try it with</span>${w.goes.map((g) => html`<button type="button" class="write-chip" data-action="insert-chip" data-text="${g}" aria-label="Add “${g}” to my sentence">${g}</button>`)}</div>` : ""}
+            <div class="write-consent">
+              <div class="switch-row">
+                <span id="writeGrammarLabel">Check grammar online</span>
+                <button type="button" class="switch" role="switch" aria-checked="${VS.grammar.enabled()}" aria-labelledby="writeGrammarLabel" aria-describedby="writeGrammarHint" data-action="grammar-toggle" ${s.checking ? VS.raw("disabled") : ""}><span class="switch-track"><span class="switch-thumb"></span></span></button>
+              </div>
+              <p class="write-consent-hint" id="writeGrammarHint">LanguageTool reads only this sentence when you press Check.</p>
+            </div>`}
           </section>
+          ${!s.result && traps.length ? html`
+          <details class="write-traps">
+            <summary class="write-traps-summary">${icon("chevron-right", "icon-sm write-traps-chevron")}<span>Mistakes Arab learners make with “${w.word}” · ${traps.length}</span></summary>
+            <div class="write-traps-body">${VS.ui.usage(w, traps.length, "write-usage-flatten")}</div>
+          </details>` : ""}
           </div>
-          <div class="action-bar">
+          </div>
+          <div class="action-bar write-bar${done ? " is-single" : ""}">
             ${done
               ? html`<button class="btn btn-lg btn-primary" type="button" data-action="next" id="writeNext">
                   ${s.index + 1 < s.words.length ? "Next word" : "See results"} <kbd>Enter</kbd></button>`
+              : failed
+              ? html`
+                <button class="btn btn-lg btn-tonal" type="button" data-action="try-again">Try again</button>
+                <button class="btn btn-lg btn-primary" type="button" data-action="skip" id="writeNext">Next <kbd>Enter</kbd></button>`
               : html`
                 <button class="btn btn-lg btn-quiet" type="button" data-action="skip">Skip</button>
                 <button class="btn btn-lg btn-primary" type="button" data-action="check" ${s.checking ? VS.raw("disabled") : ""}>${s.checking ? "Checking…" : "Check"} <kbd>Enter</kbd></button>`}
@@ -334,6 +407,7 @@
           s.draft = input.value;
           input.style.height = "auto";
           input.style.height = Math.min(input.scrollHeight + 2, 220) + "px";
+          updateLive(input);
           saveWrite(false, false);   // debounced: s.draft just synced from this input
         });
         // Enter checks (a sentence is one line); Shift+Enter is still a new line.
@@ -352,8 +426,14 @@
       }
       const next = VS.$("#writeNext");
       if (next) next.focus({ preventScroll: true });
-      const fb = VS.$(".write-check, .write-ok");
-      if (fb && innerWidth <= 599) fb.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+      // A fresh verdict brings the sheet's top edge into view at every
+      // width: aligning the verdict instead tucked the sheet under the
+      // sticky head (phone) or app bar (desktop), red top edge and all.
+      // scroll-padding-top (base.css) keeps the edge clear of both.
+      // Verdict-present renders only — mount runs once per render, and
+      // the editor state never scrolls.
+      const fb = VS.$(".write-verdict") ? VS.$(".write") : null;
+      if (fb) fb.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     },
 
     actions: {
@@ -414,11 +494,50 @@
         VS.app.render();
         const box = document.getElementById("writeInput"); if (box) box.focus();
       },
-      "grammar-yes"() { VS.store.setSetting("grammarOnline", true); VS.app.render(); },
-      "grammar-no"() {
-        VS.store.setSetting("grammarOnline", false);
-        VS.toast("Kept on this device. You can turn it on in Settings → Grammar check.");
+      // A "Try it with" chip: its phrase lands at the cursor (or the end),
+      // spaced from its neighbours, never past the box's 300 characters.
+      // Focus stays where it was — or lands on the box on a fine pointer,
+      // so a mouse tap never leaves the keyboard stranded.
+      "insert-chip"(el) {
+        const box = document.getElementById("writeInput");
+        if (!box || box.readOnly) return;
+        const phrase = el.dataset.text;
+        if (!phrase) return;
+        const hadFocus = document.activeElement === box;
+        const start = typeof box.selectionStart === "number" ? box.selectionStart : box.value.length;
+        const end = typeof box.selectionEnd === "number" ? box.selectionEnd : start;
+        const remaining = 300 - (box.value.length - (end - start));
+        if (remaining <= 0) return;
+        const prefix = start > 0 && !/\s/.test(box.value[start - 1]) && !phrase.startsWith(" ") ? " " : "";
+        const suffix = end < box.value.length && /[\p{L}\p{N}]/u.test(box.value[end]) ? " " : "";
+        const room = remaining - prefix.length - suffix.length;
+        if (room <= 0) return;
+        box.setRangeText(prefix + phrase.slice(0, room) + suffix, start, end, "end");
+        s.draft = box.value;
+        box.style.height = "auto";
+        box.style.height = Math.min(box.scrollHeight + 2, 220) + "px";
+        saveWrite(false, false);
+        updateLive(box);
+        if (hadFocus || matchMedia("(hover: hover)").matches) box.focus();
+      },
+      // Back to the blank box with the draft kept: the verdict dies, any
+      // in-flight check with it, and the cursor lands at the end.
+      "try-again"() {
+        s._checkToken = (s._checkToken || 0) + 1;
+        s.result = null; s.checking = false;
+        saveWrite(true, false);   // the draft as a plain draft, before the render
         VS.app.render();
+        const box = document.getElementById("writeInput");
+        if (box) { box.focus(); box.setSelectionRange(box.value.length, box.value.length); }
+      },
+      // The point-of-use consent: flipping the switch writes the same
+      // grammarOnline setting Settings holds, and nothing else — no check
+      // runs from it, no toast, no re-render (the switch paints itself).
+      "grammar-toggle"(el) {
+        if (s.checking) return;
+        const nextOn = el.getAttribute("aria-checked") !== "true";
+        VS.store.setSetting("grammarOnline", nextOn);
+        el.setAttribute("aria-checked", String(nextOn));
       },
       next() {
         s._checkToken = (s._checkToken || 0) + 1;   // advancing (Next, or Skip via skip()) kills any flight for the old card
@@ -431,7 +550,16 @@
 
     keys(e) {
       if (!s || s.index >= s.words.length) return;
-      if (e.key === "Enter" && s.result && s.result.ok && document.activeElement.id !== "writeNext") { e.preventDefault(); this.actions.next(); }
+      if (e.key !== "Enter" || !s.result) return;
+      // The bar's Next promises Enter: on a pass it advances, on a fail it
+      // skips (that button's own semantics). A focused button/link/summary
+      // keeps its native Enter; the app's key dispatch already spares
+      // buttons, and the focused Next acts natively.
+      const ae = document.activeElement;
+      if (ae && ae.id === "writeNext") return;
+      if (ae && ae.closest && ae.closest("a, button, summary, input, textarea, select")) return;
+      e.preventDefault();
+      if (s.result.ok) this.actions.next(); else this.actions.skip();
     },
   };
 })();

@@ -201,6 +201,42 @@
   }
 }
 
+/* Switch: the binary on/off control, painted from aria-checked so the
+   state is read by assistive tech and the eye alike. The button itself
+   is the 52×44 touch target; the track is 52×28 (--r-md) with a 20px
+   thumb (--r-sm) that slides inside it. Label spacing belongs to the
+   use site (.switch-row only lays the row out). */
+.switch {
+  appearance: none; -webkit-appearance: none;
+  background: transparent; border: 0; padding: 0; margin: 0;
+  min-width: 52px; min-height: var(--tap);
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; color: inherit;
+}
+.switch:disabled { opacity: .55; }
+.switch-track {
+  position: relative; flex: none; width: 52px; height: 28px;
+  border-radius: var(--r-md); background: var(--ink-3); border: 1px solid var(--line-strong);
+  transition: background-color var(--fast) var(--ease);
+}
+.switch[aria-checked="true"] .switch-track { background: var(--brand-fill); }
+.switch-thumb {
+  position: absolute; top: 50%; left: 3px; width: 20px; height: 20px;
+  border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line-strong);
+  transform: translate(0, -50%);
+  transition: transform var(--fast) var(--ease);
+}
+.switch[aria-checked="true"] .switch-thumb { transform: translate(26px, -50%); }
+@media (forced-colors: active) {
+  .switch-track { border-color: ButtonText; }
+  .switch[aria-checked="true"] .switch-track { background: Highlight; }
+  .switch-thumb { background: ButtonFace; }
+}
+.switch-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--s-3); min-height: var(--tap);
+}
+
 
 .field {
   display: flex; align-items: center; gap: var(--s-2);

@@ -169,9 +169,16 @@ width.
 | Danger | `.btn-danger` (cannot undo) / `.btn-danger-quiet` (a door to it) | loss |
 | Icon | `.icon-btn` | one size, `--tap` square, always with `aria-label` |
 
-`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's neutral outlined Practise action, play icon in identity blue untiled; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `menu.css`, `forms.css`, `word-bits.css`, `ai-bits.css`, `desktop.css`) — a component another screen uses (`.page-head`, `.chip`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout.
+`.btn-good` / `.btn-bad` are answer buttons (Know / Again), not a fifth kind. `.lib-practise` and `.btn-undo` are documented variants (the library's neutral outlined Practise action, play icon in identity blue untiled; the summary undo). **Components live in the component files** (`shell.css`, `components.css`, `overlays.css`, `menu.css`, `forms.css`, `word-bits.css`, `ai-bits.css`, `desktop.css`) — a component another screen uses (`.page-head`, `.chip`, `.switch`, `.pill`, `.card`, `.sheet`) is defined in one of those, never in a view stylesheet; view CSS only styles that view's own layout.
 **Choice cards** (`.choice`, `.sense-opt`, `.ar-pick-opt`) are rows you pick
 one of — one border, brand on hover, paper fill with the brand border when chosen.
+**Switch** (`.switch`, `components.css`) is the binary on/off control:
+`role="switch"` with `aria-checked`, a 52×44 hit area, a 52×28 track
+(`--r-md`; `--ink-3` off, `--brand-fill` on) and a 20px thumb (`--r-sm`)
+that slides 26px; forced-colors takes system colours. Settings → Grammar
+check stays a segmented control because the saved preference is
+tri-state (ask/on/off) — a switch is binary once that question is
+answered, as Use it's point-of-use row is.
 
 **Status:** one treatment at every width — a dot beside the word and
 "New / Learning / Mastered" leading its meta line. No status pill.
@@ -436,6 +443,30 @@ exception says so in its own comment where it happens.
   card face itself — teaching lives in the feedback after the answer. Foot
   copy is never under 13px, and the fixed phone answer bar never covers the
   card's foot.
+- **Use it** is a page in the same 660 column (top-flow in every state,
+  never centred mid-screen; shadowless — hairline and `--r-lg` corners
+  only), so header, card and bar share one edge: a meta run (level ·
+  type · frequency), the marked
+  headword, hear/IPA and definition, a hairline, then "Write one sentence
+  about your own life." with its "Use … in any form. Four words or more."
+  line, the box, live checks as you type (the word used, the four-word
+  count — a green tick when met, a hollow dot while not, never red),
+  "Try it with" chips that insert at the cursor, and the grammar switch
+  row. The "Mistakes Arab learners make with …" disclosure is attached
+  directly under the sheet as a closed footnote row (no gap, no second
+  rule — the sheet's bottom edge is the line; its text sits on the
+  sheet's text edge) — the editor face carries no example and no traps.
+- **Use it, marked:** the same sheet flips from `--paper-card` to
+  `--surface`; a mistake turns its **top edge** and title red — the
+  documented orientation exception to "one red edge" (Use it keeps its
+  bar under the sheet, so the red reads at the top, where the eye lands). A
+  pass stays ink, with no red. "You wrote" keeps the learner's ink with
+  the wrong fragment struck through (`.pen-wrong`); "Say it like this"
+  carries the green tick and, when a trap's fix itself passes, "Use this
+  sentence"; one `--note-soft` teacher's note ("From your teacher") holds
+  every explanation and, when the sentence is keepable, Keep it anyway
+  inside it. The fail bar is Try again + Next — Next there advances as a
+  skip — and a pass bar is Next only.
 - Every activity ends through one factory (`VS.ui.summary` /
   `emptyActivity`): results and empty states share one anatomy.
 

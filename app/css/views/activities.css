@@ -528,29 +528,137 @@
 .flash-met { justify-self: stretch; }
 .feedback-usage { margin-top: var(--s-2); }
 
-/* ── Use it: write your own sentence ───────────────────────────── */
+/* ── Use it: write your own sentence ─────────────────────────────
+   One sheet in the 660 column: the word's entry (meta, headword, sound,
+   definition), a hairline, then the prompt and the box. Checked, the
+   same sheet turns surface-white under the verdict; the mistakes live
+   below it as a footnote row, never on the editor face. */
+.write-page {
+  display: grid; gap: 0; min-width: 0;
+  width: min(var(--card-max), 100%); margin-inline: auto;
+}
+/* A page, not a box in a grid: the stage never centres this column
+   mid-screen (shell.css centres stage-center ≤1023px once the textarea
+   is gone). Top-flow in every state, editor and marked alike. */
+.activity .activity-stage.stage-center:has(.write-page) { align-content: start; }
 .write { display: grid; min-width: 0; gap: var(--s-4); padding: var(--card-pad); }
-.write-word { display: grid; min-width: 0; gap: var(--s-2); }
+/* Page-flat: the hairline border and --r-lg corners stay, the study
+   surface's shadow does not — elevation is declared once here. */
+.write.study-surface { box-shadow: none; }
+/* The marked face: the paper card flips to surface; a mistake wears the
+   red top edge (the documented orientation exception in DESIGN.md). */
+.write.is-checked { background: var(--surface); }
+.write.is-wrong { border-top: 4px solid var(--bad); }
+.write-meta {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1);
+  min-width: 0; font-size: var(--text-xs); font-weight: 500; color: var(--ink-2);
+}
+.write-meta .badge { background: transparent; border: 0; padding: 0; min-height: 0; font-weight: 600; }
+.write-meta-sep { color: var(--line-strong); }
 .write-headword { font-family: var(--font-word); font-size: var(--text-word); font-weight: 700; line-height: 1.25; letter-spacing: .01em; overflow-wrap: anywhere; hyphens: auto; }
-.write-def { color: var(--ink-2); }
-.write-example summary { cursor: pointer; font-weight: 600; color: var(--brand); min-height: var(--tap); display: flex; align-items: center; }
-.write-example[open] { display: grid; gap: var(--s-2); }
-.write-form textarea { font-size: var(--text-lg); line-height: 1.5; min-height: 96px; }
-.write-form .form-field > span { font-size: var(--text-md); color: var(--ink); }
-.write-check { padding: var(--s-3) var(--s-4); border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--line); border-inline-start: 4px solid var(--bad); animation: view-in var(--slow) var(--ease); }
-.write-check-title { font-weight: 700; color: var(--bad); margin-bottom: var(--s-2); }
-.write-check ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s-3); }
-.write-check li { display: grid; gap: 2px; color: var(--ink); }
-.write-saved { font-size: var(--text-lg); line-height: 1.5; }
-.write-ok .feedback-title { display: flex; align-items: center; gap: var(--s-1); }
-/* "you wrote" / "your sentence, fixed": a quiet caption on its own line, so the sentence keeps the width. */
-.write-check .usage-wrong, .write-check .usage-right { flex-wrap: wrap; }
-.write-check .usage-wrong small, .write-check .usage-right small { flex-basis: 100%; padding-inline-start: 22px; font-size: var(--text-xs); font-weight: 400; color: var(--ink-3); text-decoration: none; }
-.write-use-fix { justify-self: start; margin-top: var(--s-1); }
-.write-privacy { font-size: var(--text-xs); margin-top: calc(var(--s-2) * -1); }
+.write-headword .mark { animation: mark-draw var(--draw) var(--ease) var(--fast) both; background-repeat: no-repeat; }
+.write-wordrow { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-3); min-height: var(--tap); }
+.write-def { color: var(--ink-2); font-size: var(--text-md); line-height: 1.5; }
+.write-rule { border-top: 1px solid var(--line); }
+.write-prompt { font-size: var(--text-lg); font-weight: 600; line-height: 1.30; letter-spacing: .005em; }
+.write-prompt-line { font-size: var(--text-sm); color: var(--ink-3); }
+.write-form { min-width: 0; }
+.write-box {
+  width: 100%; min-height: 130px; resize: none;
+  padding: var(--s-3) var(--s-4);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  color: var(--ink); font: inherit; font-size: var(--text-lg); line-height: 1.5;
+}
+/* Live checks: quiet ink until a check is met, then ink-2 text with only
+   the tick in green. Unmet is hollow, never red — nothing has failed. */
+.write-live {
+  display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4);
+  min-height: calc(var(--text-xs) * 1.5);
+  font-size: var(--text-xs); line-height: 1.5; color: var(--ink-3);
+}
+.write-live-item { display: inline-flex; align-items: center; gap: var(--s-1); }
+.write-live-item.is-met { color: var(--ink-2); }
+.write-live-item.is-met .icon { color: var(--good); }
+.write-live-dot {
+  flex: none; width: 9px; height: 9px; border-radius: 50%;
+  border: 2px solid var(--ink-3);
+}
+.write-goes { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.write-goes-label { font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); }
+.write-chip {
+  display: inline-flex; align-items: center;
+  min-height: var(--tap); padding: 0 var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface); color: var(--ink);
+  font-size: var(--text-sm); font-weight: 600; line-height: 1.5;
+  transition: border-color var(--fast), background var(--fast), color var(--fast);
+}
+.write-chip:hover { border-color: var(--line-strong); }
+.write-consent { display: grid; gap: var(--s-1); }
+.write-consent .switch-row > span { font-size: var(--text-sm); font-weight: 600; color: var(--ink); }
+.write-consent-hint { font-size: var(--text-xs); line-height: 1.5; color: var(--ink-3); }
 
-/* "Keep it anyway" sits in the warning, so Skip stays in the action bar. */
-.write-keep .link-btn { font-weight: 600; }
+/* Mistakes attached under the sheet: a closed footnote row continuing
+   the page — no gap and no second rule (the sheet's own bottom edge is
+   the line), traps flattened to ruled lines (no cards inside the
+   page's own edge-to-edge row). */
+.write-traps-summary {
+  display: flex; align-items: center; gap: var(--s-2);
+  min-height: var(--tap); padding-inline: var(--card-pad);
+  font-size: var(--text-sm); font-weight: 600; color: var(--ink-2); cursor: pointer; list-style: none;
+}
+.write-traps-summary::-webkit-details-marker { display: none; }
+.write-traps-chevron { flex: none; transition: transform var(--fast) var(--ease); }
+.write-traps[open] .write-traps-chevron { transform: rotate(90deg); }
+.write-traps-body { padding: 0 var(--card-pad) var(--s-3); }
+.write-usage-flatten { max-width: none; }
+.write-traps-body .usage-trap {
+  background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0;
+  padding-inline: 0;
+}
+
+/* The verdict: a pass in ink, a mistake in a red title — the teaching
+   itself stays quiet (the learner's words in their ink, .pen-wrong). */
+.write-verdict { display: grid; gap: var(--s-3); animation: view-in var(--slow) var(--ease); }
+.write-verdict.is-pass .write-verdict-title { color: var(--ink); align-items: flex-start; }
+.write-verdict.is-fail .write-verdict-title.is-bad { color: var(--bad); }
+.write-verdict-title {
+  display: flex; align-items: center; gap: var(--s-2);
+  font-size: var(--text-xl); font-weight: 600; line-height: 1.30; letter-spacing: .005em; color: var(--ink);
+}
+.write-verdict-title.is-bad { color: var(--bad); }
+.write-verdict-title .icon { flex: none; margin-top: var(--s-2); }
+.write-caption { font-size: var(--text-xs); font-weight: 600; color: var(--ink-3); margin-bottom: var(--s-1); }
+.write-sentence-wrote { font-size: var(--text-lg); line-height: 1.55; color: var(--ink-2); }
+.write-saved { font-size: var(--text-lg); line-height: 1.55; }
+.write-verdict .write-say { font-size: var(--text-lg); line-height: 1.55; }
+.write-verdict .hint { font-size: var(--text-sm); line-height: 1.5; color: var(--ink-2); }
+.write-use-fix { justify-self: start; margin-top: var(--s-1); }
+.write-note {
+  display: grid; gap: var(--s-2);
+  padding: var(--s-3) var(--s-4);
+  background: var(--note-soft); color: var(--note-ink);
+  border: 1px solid var(--note-line); border-radius: var(--r-md);
+  font-size: var(--text-sm); line-height: 1.5;
+}
+.write-note-title { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0; color: var(--note-ink); }
+.write-keep-hint { color: var(--note-ink); }
+.write-keep-hint .link-btn { font-weight: 600; }
+
+/* The answer bar: the primary answer takes the wide share, the quiet
+   one keeps its own width; a lone Next sits at the end. On a phone the
+   two stay side by side (never the ≤374 stack) — the primary fills all
+   the room its neighbour does not need. */
+.action-bar.write-bar { justify-content: space-between; }
+.action-bar.write-bar .btn-quiet { flex: none; }   /* Skip keeps its own width; never stretched mid-column */
+.action-bar.write-bar .btn-primary { min-width: 240px; }
+.action-bar.write-bar.is-single { justify-content: flex-end; }
+@media (max-width: 599px) {
+  .write-box { min-height: 120px; }
+  .action-bar.write-bar { flex-wrap: nowrap; }
+  .action-bar.write-bar > .btn { flex: none; }
+  .action-bar.write-bar .btn-primary { min-width: 0; flex: 1; }
+}
 .count-again { color: var(--ink-3); font-weight: 500; }
 
 /* Results: the words that moved forward and when each comes back (views/shared.js summary). */
@@ -573,13 +681,6 @@
 #spellInput::placeholder { text-align: start; }
 /* (Match styles live in the Match section above; its rows stay aligned
    through the shared subgrid rhythm.) */
-
-/* Use it: the one-time question about the online grammar check — the app
-   asking, so it wears the note colour, beside the sentence it would send. */
-.write-ask { display: grid; gap: var(--s-2); padding: var(--s-1) 0 0 var(--s-3);
-  border-inline-start: 3px solid var(--note); color: var(--ink-2); font-size: var(--text-sm); }   /* a margin note, not a card in a card */
-.write-ask b { color: var(--note-ink); }
-.write-ask .row { gap: var(--s-2); }
 
 /* Learn: "Show" until the card turns, then the two answers in its place. */
 .card-bar:not(.is-flipped) .card-grade { display: none; }
