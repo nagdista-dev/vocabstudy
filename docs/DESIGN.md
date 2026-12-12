@@ -75,6 +75,7 @@ Everything serves long, focused sessions:
 | `--card-max` / `--card-pad` | `660px` / `clamp(20px, 4vw, 36px)` | every study card and its answer bar share this edge and padding |
 | `--activity-wide` / `--reading-max` / `--narrow-max` | `860px` / `900px` / `700px` | Match + Pairs / Articles / reset + first-run tablet page |
 | `--word-dialog-max` / `--print-max` / `--form-narrow` / `--state-max` | `760px` / `1320px` / `440px` / `560px` | the word + lookup pages / print controls + sheet / the Spell form / system states |
+| `--practice-rail-w` | `300px` | the Practice page's Focus rail (≥1200px two-column layout) |
 | `--sheet-narrow` | `440px` | narrow sheets and their kin: toast, install invitation, confirm, the word card's own toast |
 | `--provider-openai` / `-soft`, `--provider-claude` / `-soft` | OpenAI `#0b7a5c`/`#e4f5ef`, Claude `#bc5835`/`#faebe4` (night pairs in tokens.css) | the AI provider tiles' brand colours — primitives, so no hex lives outside tokens.css |
 | `--rail-w` / `--rail-w-icon` / `--rail-offset` | `240px` / `76px` / `0px` (→ `76px` from 600px, → `240px` from 1024px) | the rail's two widths and the layout shift it causes on `#view` and the app-bar frame; splash/start force the offset back to 0 |
@@ -111,8 +112,8 @@ One rule per concern, written once. Screens use them; they never restate them.
   (`library.css`: `@container word-entry (max-width: 420px)` — the ruler score
   steps aside on a narrow card), the app bar (`shell.css`:
   `@container (max-width: 420px)` on `.app-bar-inner` — on a very narrow bar
-  the country name and chevron collapse to the ISO stamp, which keeps its full
-  aria-label), and the page containers (`home.css`, `library.css`:
+  the country name collapses to flag + ISO beside it (the chevron stays),
+  keeping its full aria-label), and the page containers (`home.css`, `library.css`:
   `@container (max-width: 680px)` on `.home-page` / `.lib-page` — a portrait
   tablet stacks the dashboard and turns the library table into cards). No
   other container widths without a row here. (The first-run
@@ -136,7 +137,7 @@ fields, segmented controls, speaker squares, tab highlights, the toast;
 **12px** (`--r-lg`) for surfaces: cards, sheets, dialogs, the wallet capture bar.
 `--r-hero` **20px** is the stage panels' alone (home + first-run heroes) —
 it never leaks to cards or tiles inside them. Tiles echo the logo (square,
-corner ⅙–⅓ of size: icon tiles, the country stamp, the Add tile);
+corner ⅙–⅓ of size: icon tiles, the Add tile);
 `--r-pill` is only for true circles — the microphone, accent swatches and
 rings. Nothing that carries text is a pill; the Add action is a 16px rounded
 square (`--r-add`, the one documented exception). The desk is paper and
@@ -319,9 +320,11 @@ one action.
   One primary nav per band (see "App bar, tabs and Menu" for the matrix):
   phones keep five bottom tabs (Home, Library, Practice, Wallet, More); from
   600px a fixed rail takes over — icons only at 600–1023px, labelled at
-  1024px. The bar holds the country (flag and name, collapsing to its ISO
-  stamp on a very narrow bar), the streak and the profile; the phone adds
-  the brand. The bar search joins at 1024px. The rail's foot holds Progress,
+  1024px. From 600px the bar holds the country (flag chip + name, collapsing
+  to flag + ISO on a very narrow bar), the streak and the profile; on a
+  phone the country control leaves the bar entirely — brand and profile
+  avatar only, the avatar opening the same sheet. The bar search joins at
+  1024px. The rail's foot holds Progress,
   Menu and Settings. The Menu trigger is icon-only on a tablet rail and
   labelled in the desktop foot; it opens as a bottom sheet below 1024px and
   as a floating panel above it, right-aligned inside the content frame, with
@@ -605,8 +608,8 @@ anywhere (see the table). Hidden copies are
 - The five primary destinations are Home, Library, Practice, Wallet and
   Explore, in that order. A phone shows Home, Library, Practice, Wallet and
   More (Explore lives inside the Menu); the rail shows all five; its foot
-  holds Progress, Menu and Settings. Practice is an action that opens the
-  practice chooser, not a route. Add lives on Home's capture strip, the
+  holds Progress, Menu and Settings. Practice opens the Practice page
+  (`#/practice`). Add lives on Home's capture strip, the
   Library's "Add words" and the Menu — never a tab of its own.
 - The rail is fixed below the bar from 600px. At 600–1023px it is 76px of
   icons with an aria-label and a tooltip; at 1024px it widens to 240px and
@@ -630,6 +633,61 @@ anywhere (see the table). Hidden copies are
   & transfer and Settings live there — one entry each, over the current
   filter where that applies. Progress sits at the end of the dialog's
   Study group.
+
+### The Practice page (`#/practice`)
+
+- Practice is a **page**, not a popup: the rail and phone-tab Practice
+  doors are ordinary links to `#/practice`, carrying `aria-current`
+  while the learner is on the page (and during the activities, as
+  before). Back leaves it like every other page; there is no scrim,
+  no dialog and nothing to dismiss. The Library's list-scoped
+  "Practise" menu and Home's shortcuts keep their own direct links
+  unchanged. The Menu keeps its Practice group too — the page is the
+  daily door, the Menu the full map.
+- A full-frame page on the standard `.page` frame (content-max +
+  gutter, so its edges sit on the same lines as every other page —
+  a centred narrow column read as inset content) on the page's own
+  `--paper`; every card inside it is `--surface` with a `--line` edge
+  and `--r-lg` corners (`--r-hero` never appears here). From 1200px
+  the next step spans the frame and Focus on becomes a sticky
+  `--practice-rail-w` right rail beside the tiles (Home's two-column
+  pattern); below that everything stacks in order. It scrolls with
+  the window and arrives with the shared `.view-enter` lift.
+- Built from live store data on every render (`VS.practiceData()` in
+  `shell-menu.js`, rendered by `views/practice.js` like
+  `indexGroups()`): the header says
+  `"{due} due · {learnable today} new words left today"`, where the
+  learnable count is today's allowance left, capped at the unlearned
+  queue — never the bare allowance.
+- **One primary action, in a fixed chain.** The "Next step" card
+  spends the page's one solid blue button: recall what's due
+  ("You have **9 words** to recall." with `.mark` under the due count —
+  the page's only yellow), then learn today's new words, then
+  practise today's words, then "You're done for today" with no button
+  at all. Its quiet line names whatever follows ("Then learn 4 new
+  words and practise today's 6 words."). Two tiles follow — Quick 5 and
+  Learn new words (`"{n} left today"`) — stacked with chevrons on a
+  phone, two columns without chevrons from 600px.
+- **"Practise today's words"** is a tile grid (2 columns on a phone,
+  3 from 1024px): Quiz, Spell, Match, Use it, Speak. Each tile carries
+  one honest status — "Up next" for the first unfinished Quiz → Spell
+  → Match step (never two), "Done today ✓" when `doneToday` says so
+  for today's words, otherwise a short hint ("Write a sentence",
+  "Say it aloud"). Match hides below two of today's words and Speak
+  hides where Speak is off or the browser cannot listen — the Menu's rules. Statuses
+  stay ink, never green: green is right/wrong only.
+- **Focus on** is one card of hairline-separated rows (Tricky words,
+  Words you mix up, Your whole library) with plain-ink counts — never
+  yellow. Tricky words and Your whole library name a scope, so their
+  rows open the mode choice in place (`#/tricky/<mode>` /
+  `#/all/<mode>`, the same five modes filtered per scope); Words you
+  mix up links straight to Pairs (`#/pairs`).
+- An **empty library** folds every section away into one compact card
+  (Add a word / Get 5 starter words, the Library empty card's doors).
+- Motion: the shared page lift only; tiles and rows sink 1.5% while
+  pressed, landing instantly under reduced motion (the global 1ms
+  collapse). The primary action's
+  accessible name carries its count.
 
 ### Match and Quiz
 
@@ -701,7 +759,8 @@ anywhere (see the table). Hidden copies are
 - Loss asks in `.confirm`: the title names the exact scope, and destructive
   reads red only at the final button. Never the browser's `confirm()`/
   `alert()` — they block the page and cannot be styled.
-- The profile chip (level + dialect) opens one sheet from the bar stamp,
+- The profile chip (level + dialect) opens one sheet from the bar's
+  country control (from 600px) and the avatar,
   Settings and first run alike — one place to change who the AI writes for.
 - Start over lives in Settings and Backup & export: backup first, then type
   RESET. The install invitation and update bar float above the tab bar,

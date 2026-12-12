@@ -15,6 +15,7 @@
 .lib-actions > summary, .lib-bar summary, .lib-filter-btn, .meaning-list .btn, .mine-del,
 .summary-actions .btn, .empty-actions .btn,
 .index-link, .index-jump button, .rail-link,
+.practice-tile, .practice-row, .practice-mode,
 .word-reset, .meaning-this, .meaning-use, .wallet-folder-tag {
   min-height: var(--tap);
 }
@@ -89,12 +90,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
     forced-color-adjust: none; border: 1px solid ButtonText;
     background: ButtonFace; color: ButtonText;
   }
-  .bar-country-stamp {
-    forced-color-adjust: none;
-    border-color: ButtonText; background: ButtonFace; color: ButtonText;
-  }
   .bar-index[aria-expanded="true"], .bar-link[aria-current="page"],
-  .index-link.is-current, .rail-link[aria-current="page"] {
+  .index-link.is-current, .rail-link[aria-current="page"],
+  .tab-link[aria-current="page"] {
     forced-color-adjust: none; background: Highlight; color: HighlightText;
   }
   .bar-index[aria-expanded="true"] .icon, .bar-link[aria-current="page"] .bar-ico,
@@ -105,7 +103,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
   .index-link.is-current .index-link-go,
   .rail-link[aria-current="page"] .rail-link-label,
   .rail-link[aria-current="page"] .rail-detail,
-  .rail-link[aria-current="page"] .index-link-ico { color: HighlightText; background: transparent; }
+  .rail-link[aria-current="page"] .index-link-ico,
+  .tab-link[aria-current="page"] .tab-ico,
+  .tab-link[aria-current="page"] .tab-label { color: HighlightText; background: transparent; }
   /* Match tiles: the marks (dot, ✓, ✗) carry the state when fills are repainted. */
   .tile.is-on { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; }
   .tile.is-done { border-color: CanvasText; background: Canvas; color: CanvasText; }
@@ -116,6 +116,13 @@ input:focus-visible, textarea:focus-visible, select:focus-visible {
     forced-color-adjust: none; border-radius: var(--r-sm);
     background: Highlight; color: HighlightText;
   }
+  /* The Practice page's cards and tiles keep their edges when fills
+     flatten; the primary button takes ButtonFace like every action. */
+  .practice-next, .practice-tile, .practice-focus, .practice-empty,
+  .practice-mode, .practice-next-btn {
+    border-color: ButtonText;
+  }
+  .practice-next-btn { forced-color-adjust: none; background: ButtonFace; color: ButtonText; }
 }
 
 /* No text box shows a resize handle (owner's call): boxes keep their size and

@@ -51,7 +51,6 @@
 .view-enter .wk-track i { transform-origin: left; animation: grow-x var(--draw) var(--ease) backwards; }
 .today-streak.is-fresh { animation: badge-soft var(--fast) var(--ease) backwards; }
 .today-goal.is-just-done { animation: badge-soft var(--base) var(--ease) backwards; }
-.bar-country.is-fresh .bar-country-stamp { animation: badge-in var(--fast) var(--ease) backwards; }
 .milestone-hit { animation: badge-soft var(--base) var(--ease) backwards; }
 
 /* A fresh question settles in once, as one piece; the options come with it.

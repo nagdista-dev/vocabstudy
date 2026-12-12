@@ -41,6 +41,7 @@ STYLES = [
     "app/css/profile-sheet.css",     # Your level & Arabic: level scale, tabs, dialect picker
     "app/css/desktop.css",           # the wordmark + desktop bar line
     "app/css/views/home.css",
+    "app/css/views/practice.css",   # the Practice page (#/practice)
     "app/css/views/start.css",   # the first run: country, level, first-word preview
     "app/css/views/library.css",
     "app/css/views/articles.css",  # Articles and the reader
@@ -95,6 +96,7 @@ SCRIPTS = [
     "app/js/views/word-pop.js",       # the lookup page for a tapped/selected word (D-019)
     "app/js/views/selection-pop.js",  # selection → word pop trigger + tiers (D-019)
     "app/js/views/home.js",
+    "app/js/views/practice.js",     # the Practice page (#/practice)
     "app/js/views/start.js",        # first run: country + level → five starter cards
     "app/js/views/cards.js",
     "app/js/views/recall.js",

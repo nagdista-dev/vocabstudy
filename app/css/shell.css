@@ -228,33 +228,31 @@ main#view { padding-inline-start: var(--rail-offset); }
 .brand-text { display: inline-flex; align-items: center; line-height: 1; }
 .brand-name { line-height: 1.1; }
 
-/* The country stamp: the Arabic the learner chose, at the bar's start.
-   It opens the profile sheet, where the country can change. */
+/* The country control: the Arabic the learner chose, at the bar's start.
+   It opens the profile sheet, where the country can change. Flag + full
+   name, quiet until hover or press; omitted from the phone bar entirely
+   (the 599px block below — there the avatar opens the same sheet). The
+   44px tap floor is the box in every band. */
 .bar-country {
-  display: inline-flex; align-items: center; gap: 7px;
-  height: 40px; padding: 0 12px 0 10px; flex: none;
-  border: 1px solid var(--line); border-radius: var(--r-lg);
-  background: var(--surface); color: var(--ink-2);
-  font: 500 var(--text-xs)/1 var(--font-body); white-space: nowrap; cursor: pointer;
-  transition: background var(--fast), border-color var(--fast), color var(--fast);
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: var(--tap); min-width: var(--tap); padding: 0 var(--s-2); flex: none;
+  border: 1px solid transparent; border-radius: var(--r-md);
+  background: transparent; color: var(--ink);
+  font: 600 var(--text-sm)/1 var(--font-body); white-space: nowrap; cursor: pointer;
+  transition: background var(--fast), color var(--fast);
 }
 .bar-country[hidden] { display: none; }
-.bar-country:hover { border-color: var(--line-strong); background: var(--surface-hover); color: var(--ink); }
-.bar-country-stamp {
-  display: none; place-items: center; flex: none;
-  min-width: 27px; height: 21px; padding: 0 5px;
-  border: 1px solid var(--on-mark-soft); border-radius: var(--r-sm);
-  background: var(--mark-soft); color: var(--on-mark-soft);
-  font-family: var(--font-body); font-size: var(--text-badge); font-weight: 600;
-  letter-spacing: .06em; line-height: 1; transform: rotate(-2deg);
-}
-.bar-country > .icon { width: 13px; height: 13px; color: var(--ink-3); }
+@media (hover: hover) { .bar-country:hover { background: var(--surface-2); } }
+.bar-country:active { background: var(--surface-2); }
+.bar-country .flag-chip { width: 24px; height: 16px; flex: none; }
+.bar-country > .icon { width: 14px; height: 14px; color: var(--ink-3); flex: none; }
 .bar-country-name { line-height: 1; }
-/* Narrow bars: the stamp alone names the country; the aria-label keeps
+.bar-country-iso { display: none; line-height: 1; letter-spacing: .02em; }
+/* Narrow bars: flag + ISO alone name the country; the aria-label keeps
    the full name. A content query, not a viewport width. */
 @container (max-width: 420px) {
-  .bar-country-name, .bar-country > .icon { display: none; }
-  .bar-country-stamp { display: inline-grid; }
+  .bar-country-name { display: none; }
+  .bar-country-iso { display: inline; }
 }
 
 /* The search field: the desktop door into the Library. It mirrors the
@@ -307,7 +305,8 @@ main#view { padding-inline-start: var(--rail-offset); }
 .bar-avatar:hover { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
 
 /* On a phone the brand returns to the bar; the rail is gone, the streak
-   waits in the hero, and the country collapses to its stamp. */
+   waits in the hero, and the country control steps off the phone bar
+   (the avatar still opens the profile sheet here). */
 @media (max-width: 599px) {
   :root { --bar-h: 60px; }
   .app-bar { margin-inline-start: 0; }
@@ -316,15 +315,7 @@ main#view { padding-inline-start: var(--rail-offset); }
   .brand-mark { width: 30px; height: 30px; }
   .bar-actions { gap: 6px; }
   .bar-streak { display: none; }
-  .bar-country {
-    justify-content: center; min-width: var(--tap); height: 40px;
-    padding-inline: 10px; margin-inline-start: auto;
-  }
-  /* The phone names the country: the stamp's two letters save space the
-     bar has (brand + country + profile share 375px), and a name is kinder. */
-  .bar-country-name, .bar-country > .icon { display: inline; }
-  .bar-country-name { max-width: 7rem; overflow: hidden; text-overflow: ellipsis; }
-  .bar-country-stamp { display: none; }
+  .bar-country { display: none; }
 }
 @media (min-width: 600px) { .bar-brand.brand { display: none; } }
 

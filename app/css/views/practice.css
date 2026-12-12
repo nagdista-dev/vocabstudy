@@ -1,0 +1,175 @@
+/* views/practice.css — the Practice page (#/practice): today's plan
+   on the standard .page frame, so its edges sit on the same lines as
+   every other page (a centred narrow column read as inset content).
+   Same cards, tiles and order as the chooser mockup, opened out into
+   a full page: it scrolls with the window, Back leaves it like every
+   other page, and from 1200px the Focus card becomes a sticky right
+   rail beside the tiles (Home's two-column pattern). Entrance is the
+   shared .view-enter lift; there is no sheet, no scrim, no dialog. */
+
+.practice-head { margin-bottom: calc(var(--s-4) + var(--s-1)); }
+.practice-head-copy { min-width: 0; }
+.practice-head h1 {
+  margin: 0; font-family: var(--font-body); font-size: var(--text-xl);
+  font-weight: 600; line-height: 1.30; letter-spacing: .005em;
+}
+.practice-sub { margin: var(--s-1) 0 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.4; }
+
+.practice-sections {
+  display: grid; gap: calc(var(--s-4) + var(--s-1)); align-content: start;
+}
+.practice-main {
+  display: grid; gap: calc(var(--s-4) + var(--s-1)); align-content: start;
+  min-width: 0;
+}
+/* Wide screens: the next step spans the frame, the tiles hold the
+   main column and Focus on sticks as the right rail — the same
+   two-column frame Home uses for its week/mastery rail. */
+@media (min-width: 1200px) {
+  .practice-sections {
+    grid-template-columns: minmax(0, 1fr) var(--practice-rail-w);
+    align-items: start;
+  }
+  .practice-next { grid-column: 1 / -1; }
+  .practice-main { grid-column: 1; }
+  .practice-focus-section {
+    grid-column: 2;
+    position: sticky;
+    top: calc(var(--bar-h) + env(safe-area-inset-top) + var(--s-4));
+    /* A sticky rail taller than a short viewport scrolls its own
+       height instead of trapping its lower rows below the fold. */
+    max-height: calc(100dvh - var(--bar-h) - env(safe-area-inset-top) - var(--s-6));
+    overflow-y: auto;
+  }
+}
+
+.practice-label {
+  display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3);
+  margin: 0 0 var(--s-2); color: var(--ink-3);
+  font-size: var(--text-xs); font-weight: 600; line-height: 1.30;
+}
+
+/* The next step: the page's one primary action. On a phone the button
+   spans the card and the quiet line follows it; from 1024px the button
+   sits beside the sentence and only the quiet line drops under the
+   copy. */
+.practice-next {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: calc(var(--s-4) + var(--s-1));
+}
+.practice-next .practice-label { margin-bottom: var(--s-3); }
+.practice-sentence {
+  margin: 0; font-family: var(--font-body); font-size: var(--text-lg);
+  font-weight: 600; line-height: 1.30; letter-spacing: .005em; text-wrap: pretty;
+}
+.practice-next-btn { width: 100%; margin-top: var(--s-4); }
+.practice-quiet { margin: var(--s-3) 0 0; color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.35; }
+@media (min-width: 1024px) {
+  .practice-next {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--s-5); align-items: center;
+  }
+  .practice-next .practice-label, .practice-sentence, .practice-quiet { grid-column: 1; }
+  .practice-next-btn {
+    grid-column: 2; grid-row: 1 / 4; width: auto; margin-top: 0; align-self: center;
+  }
+  .practice-quiet { margin-top: var(--s-2); }
+}
+
+/* Tiles: a neutral --surface-3 square with a --brand stroke icon —
+   never a pale blue fill. Pressed tiles sink 1.5%, like every tile. */
+.practice-pair { display: grid; gap: var(--s-2); }
+.practice-tile {
+  display: flex; align-items: center; gap: var(--s-3);
+  min-height: calc(var(--tap) + var(--s-5)); padding: var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface); color: var(--ink);
+  text-align: start; text-decoration: none;
+  transition: transform var(--fast) var(--ease), background-color var(--fast) var(--ease);
+}
+.practice-tile:hover { background: var(--surface-hover); }
+.practice-tile:active { transform: scale(.985); }
+.practice-ico {
+  display: grid; place-items: center; width: 40px; height: 40px; flex: none;
+  border-radius: var(--r-md); background: var(--surface-3); color: var(--brand);
+}
+.practice-ico .icon { width: 20px; height: 20px; }
+.practice-copy { display: grid; gap: 2px; min-width: 0; }
+.practice-title { color: var(--ink); font-size: var(--text-sm); font-weight: 600; line-height: 1.25; }
+.practice-detail { color: var(--ink-3); font-size: var(--text-xs); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.practice-go { margin-inline-start: auto; flex: none; display: grid; place-items: center; color: var(--ink-3); }
+.practice-go .icon { width: 18px; height: 18px; }
+@media (min-width: 600px) {
+  .practice-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .practice-pair .practice-go { display: none; }
+}
+
+.practice-today-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2);
+}
+@media (min-width: 1024px) {
+  .practice-today-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Focus on: one card, hairlines between rows. Counts are plain ink,
+   never the highlighter — yellow stays memory, and a scope count is
+   the app talking, not the learner's memory. */
+.practice-focus {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.practice-row {
+  display: flex; align-items: center; gap: var(--s-3);
+  width: 100%; min-height: calc(var(--tap) + var(--s-3));
+  padding: var(--s-2) var(--s-3);
+  border: 0; border-top: 1px solid var(--line);
+  background: transparent; color: var(--ink);
+  font: inherit; text-align: start; text-decoration: none; cursor: pointer;
+  transition: background-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.practice-row:first-child { border-top: 0; }
+/* The card clips its corners (overflow hidden), so the ring sits
+   inside the row instead of outside the card — the library rows'
+   own pattern. */
+.practice-row:focus-visible { outline-offset: -3px; }
+.practice-row:hover { background: var(--surface-hover); }
+.practice-row:active { transform: scale(.985); }
+.practice-row .practice-copy { flex: 1 1 auto; }
+.practice-row .practice-go { margin-inline-start: 0; }
+.practice-row[aria-expanded="true"] .practice-go .icon { transform: rotate(90deg); }
+.practice-row .practice-go .icon { transition: transform var(--fast) var(--ease); }
+.practice-count {
+  flex: none; color: var(--ink-2);
+  font-size: var(--text-xs); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+
+/* The mode choice a Focus row opens: paper inside the surface card,
+   so the modes read as a drawer of the row above them. */
+.practice-modes {
+  display: flex; flex-wrap: wrap; gap: var(--s-2);
+  padding: var(--s-3); border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.practice-modes[hidden] { display: none; }
+.practice-mode {
+  display: inline-flex; align-items: center; gap: var(--s-2);
+  min-height: var(--tap); padding: 0 var(--s-3);
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface); color: var(--ink);
+  font-size: var(--text-sm); font-weight: 600; text-decoration: none;
+  transition: background-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+.practice-mode:hover { background: var(--surface-hover); }
+.practice-mode:active { transform: scale(.985); }
+.practice-mode .icon { width: 18px; height: 18px; color: var(--brand); }
+
+/* Empty library: the one compact card back in, sections folded away. */
+.practice-empty {
+  display: grid; justify-items: start; gap: var(--s-3);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: var(--s-5);
+}
+.practice-empty .practice-ico { width: 48px; height: 48px; }
+.practice-empty h2 { margin: 0; font-size: var(--text-md); font-weight: 600; line-height: 1.30; }
+.practice-empty p { margin: 0; color: var(--ink-2); font-size: var(--text-sm); line-height: 1.5; max-width: 42ch; }
+.practice-empty-actions { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }

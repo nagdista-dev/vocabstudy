@@ -121,10 +121,12 @@ the theme mirror) and
 | `views/shared.js` | `VS.ui.*` — word row, tags, note box, activity header, results, keyboard guard |
 | `views/word-image.js` | the Card studio (`#/image?id=…`): renders a word as a social-ready square/story PNG (Canvas 2D, Daylight/Lamplight, one focus colour), 1× preview and 2× export, download/share, QR carrying the whole dictionary entry as a one-word `#/shared` link; dictionary fields only, never learner notes/sentences |
 | `views/home.js` | `VS.views.home` — the dashboard (`#/`): today's plan stage, shortcuts, capture, recently added, week, mastery, backup |
+| `views/practice.js` | `VS.views.practice` — the Practice page (`#/practice`): next step, today's modes, Focus scopes; data from `VS.practiceData()` |
 | `views/library.js` | `VS.views.library` — the word list (`#/library`): counts, actions, status tabs, filters and the table; old `#/words` links land here |
 | `views/start.js` | `VS.views.start`, `VS.seedStarters(level)` — choose country + level on a learner card, save five starter cards |
 | `views/votube.js` | `VS.views.votube` (feed), `VS.views.votubeChannels` (every channel), `VS.views.votubeChannel` (one channel), `VS.views.votubeWatch` (full-page watch, read mode) — façade player, nothing plays until play is pressed |
 | `views/*.js` | one screen each: home, library, cards, recall, quiz, spell, match, speak, write (Use it), stats, week, print, import, data, transfer, wallet |
+| `shell-menu.js` | `VS.indexGroups()` (Menu data) and `VS.practiceData()` (Practice page data) — live store reads; the Menu renders in `app.js`, the Practice page in `views/practice.js` (see Navigation) |
 | `app.js` | router, app bar, Menu, settings, click + keyboard handling, focus keeping, boot |
 
 ## Routes
@@ -133,6 +135,7 @@ the theme mirror) and
 | --- | --- | --- |
 | `#/start` | first run: choose a country, then a CEFR level, then save five starter cards | five bundled starters |
 | `#/` | Home dashboard: today's plan, shortcuts, capture, recently added, week and mastery | every word, newest first in Recently added |
+| `#/practice` | the Practice page: next step, today's modes, Focus scopes | live counts from the store (no words of its own) |
 | `#/recall` | recall | words due today |
 | `#/quick` | Quick 5 (the recall screen) | the 10 that matter most: due first (oldest, weakest), then weak learning words |
 | `#/new/cards` | learn new words | the rest of today's *New words per day*, oldest added first |
@@ -204,17 +207,19 @@ learner with no profile to `#/start` instead).
 Practice, Wallet, Explore. It is drawn twice: the fixed rail from 600px
 (icons only at 600–1023px, labels and counts from 1024px) and the five-stop
 phone tab bar below 600px (Home, Library, Practice, Wallet, More — More opens
-the Menu). The rail's foot adds Progress, Menu and Settings. Practice is an
-action that opens the practice chooser, not a route. Add is not a tab: it is
+the Menu). The rail's foot adds Progress, Menu and Settings. Practice opens
+the Practice page (`#/practice`). Add is not a tab: it is
 Home's capture strip, the Library's "Add words" and a Menu entry. Activities
 hide the bar below 1024px; the rail stays.
 
-The bar's country control, `#barCountry`, shows the country the learner chose.
-The flag and name come from `VS.countryInfo()`, built on
+The bar's country control, `#barCountry`, shows the country the learner chose
+— from 600px only; the phone bar carries the brand and the profile avatar
+instead, and the avatar opens the same sheet. The flag chip (native ratio)
+and name come from `VS.countryInfo()`, built on
 the start screen from `DIALECTS`; `renderBar()` reads `settings().dialect`, so
 it follows a change made in the profile sheet. The button itself opens
 that sheet (`data-action="open-profile"`); on a very narrow bar the name
-collapses to the ISO stamp and keeps its full aria-label.
+collapses to the ISO code beside the flag and keeps its full aria-label.
 
 The Menu (`#railMenu` in the rail foot, `#tabMore` on a phone →
 `<dialog id="indexDialog">`) is the complete map. It
@@ -248,6 +253,27 @@ frame and blurred over the page behind (the right-edge math that clears the
 labelled rail lands at 1200px), a 560px bottom sheet from 600px, and full
 width on a phone; below 1024px a group rail follows the scroll and jumps to
 any group. The body scrolls while the head stays put.
+
+The **Practice page** (`#/practice`, `views/practice.js`) is the
+rail/tab Practice door's own page — a route like Home and Library, so
+Back leaves it and the door carries `aria-current` (also during the
+activities, per `navOn()` in `app.js`); the Menu's Practice group stays
+as the full map. `VS.practiceData()` (`shell-menu.js`) builds its
+numbers and statuses from the live store on every render, like
+`indexGroups()`: due count, learnable-today count
+(`min(VS.newLeftToday(), newWords().length)`), today's-words count and
+per-mode status, tricky/pairs/library counts, and the one next step
+(recall → learn → practise today → done, exactly one primary button,
+none when done). Its two in-page actions are view-local:
+`practice-toggle` opens a Focus row's mode choice in place
+(`#/tricky/<mode>`, `#/all/<mode>`, filtered like `practiceModes()`;
+Words you mix up links to `#/pairs`), and `practice-starters` mirrors
+the Library's `seed-starters` for the empty-library card. Layout
+(`views/practice.css`, `--practice-rail-w` in `tokens.css`): the
+standard `.page` frame (content-max + gutter) on the page's
+`--paper`, `--surface` cards, the shared `.view-enter` arrival — no
+dialog, no scrim; from 1200px Focus on is a sticky right rail beside
+the tiles, Home's two-column pattern.
 
 ## Home's plan
 

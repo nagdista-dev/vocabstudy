@@ -228,6 +228,7 @@
   --add-shelf-w: 380px;
   --print-side-w: 340px;
   --votube-rail-w: 320px;
+  --practice-rail-w: 300px; /* the Practice page's Focus rail (≥1200px two-column layout) */
   --tab-h: 69px;        /* the phone tab bar summed: 6px pad + 56px links + 6px pad + 1px line */
   --tab-clear: calc(var(--tab-h) + 29px);   /* page offset: the bar plus thumb room */
   --tap: 44px;             /* minimum touch target */

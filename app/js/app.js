@@ -4,6 +4,7 @@
      #/start                 first run: choose a country and level, begin with five words
      #/                      home: today's plan, a word to save, and your recent words
      #/library               the library: every word, with search, filters and actions
+     #/practice              today's plan: next step, today's modes, scopes to focus on
      #/recall                daily recall: the words due today
      #/quick                 the 5-minute review: the 10 words that matter most, for five minutes
      #/new/cards             learn the next new words from your library
@@ -99,6 +100,7 @@
     if (parts[0] === "image") return { view: "image", query };          // the card studio for one word
     // An optional last part picks the layout: #/print/pick/test?level=B2
     if (parts[0] === "print" && PRINT_SCOPES.includes(parts[1])) return { view: "print", scope: parts[1], layout: parts[2], query };
+    if (parts[0] === "practice") return { view: "practice" };
     if (parts[0] === "recall") return { view: "recall", scope: "recall" };
     if (parts[0] === "quick") return { view: "recall", scope: "quick" };
     // One word's page (#/word) and the lookup page. #/word/cards?id=… is
@@ -204,7 +206,7 @@
   function go() {
     const token = ++navToken;
     let params = parse(location.hash);
-    if (["home", "library", "settings", "word", "lookup"].includes(params.view) && firstRun()) {
+    if (["home", "library", "practice", "settings", "word", "lookup"].includes(params.view) && firstRun()) {
       // replace, not push: the empty Home is not a place to go back to.
       VS.replaceAddress("#/start");
       params = parse("#/start");
@@ -418,12 +420,12 @@
   /* The primary places are the same five in the same order on every screen:
      Home, Library, Practice, Wallet, Explore. On a phone they are the bottom
      tabs; from 600px they are the rail (icons only on tablets, labelled from
-     1024px). Practice opens the Menu at its Practice group; the Menu itself
+     1024px). Practice opens the Practice page; the Menu itself
      is a footer door in the rail and the "More" tab on a phone. */
   const PRIMARY = [
     { id: "home", label: "Home", icon: "home", href: () => "#/", match: ["home"] },
     { id: "library", label: "Library", icon: "book", href: () => lastHref("library", "#/library"), match: ["library"], count: "library" },
-    { id: "practice", label: "Practice", icon: "bolt", action: "open-practice", match: ["cards", "quiz", "spell", "match", "recall", "speak", "write"] },
+    { id: "practice", label: "Practice", icon: "bolt", href: () => "#/practice", match: ["practice"] },
     { id: "wallet", label: "Wallet", icon: "wallet", href: () => lastHref("wallet", "#/wallet"), match: ["wallet"], count: "wallet" },
     { id: "explore", label: "Explore", icon: "read", href: () => lastHref("articles", "#/articles"), match: ["articles", "article", "votube", "votubeChannels", "votubeChannel", "votubeWatch"] },
   ];
@@ -441,14 +443,14 @@
     "votubeChannel", "votubeWatch", "pairs", "settings"];
 
   function navOn(n) {
-    if (n.id === "practice") return ACTIVITIES.includes(current.name);
+    if (n.id === "practice") return current.name === "practice" || ACTIVITIES.includes(current.name);
     return n.match.includes(current.name);
   }
 
-  /* One link, drawn by the rail or the phone's tab bar. The practice door
-     is a button (it opens the Menu on its Practice group), the rest are
-     pages. `ownCurrent` is the band owner: only the visible copy carries
-     aria-current, so the a11y tree holds one current page per band. */
+  /* One link, drawn by the rail or the phone's tab bar: every primary
+     place is a page, Practice included. `ownCurrent` is the band
+     owner: only the visible copy carries aria-current, so the a11y
+     tree holds one current page per band. */
   function primaryMarkup(due, kept, cls, ownCurrent, list) {
     return (list || PRIMARY).map((n) => {
       const on = ownCurrent && navOn(n);
@@ -458,9 +460,9 @@
       const label = n.count === "library" && count ? `${n.label} — ${VS.plural(count, "word")}`
         : n.label;
       const inner = html`<span class="${cls}-ico" aria-hidden="true">${icon(n.icon)}${cls === "tab" ? countMarkup : ""}</span><span class="${cls}-label">${n.label}</span>${cls === "rail" ? countMarkup : ""}`;
-      return n.href
-        ? html`<a class="${cls}-link" data-nav-id="${n.id}" href="${n.href()}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</a>`
-        : html`<button class="${cls}-link" type="button" data-action="${n.action}" data-nav-id="${n.id}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</button>`;
+      // Every primary place is a page now (Practice included), so the
+      // door is always a link.
+      return html`<a class="${cls}-link" data-nav-id="${n.id}" href="${n.href()}" ${on ? VS.raw('aria-current="page"') : ""} aria-label="${label}">${inner}</a>`;
     });
   }
 
@@ -578,16 +580,18 @@
         ? "Menu — every place. Current page is in the menu"
         : "Menu — every place");
     });
-    // The country stamp beside the wordmark: the learner's own Arabic, shown
-    // the way the app asked for it at the start. It opens the same sheet as
-    // the profile chip, so changing country is always one tap away.
+    // The country control beside the wordmark, from 600px: a phone bar
+    // keeps the brand and the avatar only (the avatar opens the same
+    // sheet). It shows the learner's own Arabic the way setup asked for
+    // it, and opens the profile sheet like the profile chip, so changing
+    // country is always one tap away where it stands.
     const countryBtn = VS.$("#barCountry");
     if (countryBtn) {
       const d = VS.myDialect();
       countryBtn.hidden = !d;
       if (d) {
         const info = VS.countryInfo ? VS.countryInfo(d[0]) : null;
-        // English name only, never the Arabic label (d[2]): the stamp sits
+        // English name only, never the Arabic label (d[2]): the control sits
         // in the bar, outside the two Arabic homes, so its fallback is the
         // country code — the same construction as start.js countryOf.
         const name = info ? info.name : d[0].toUpperCase();
@@ -595,12 +599,12 @@
         if (countryBtn.dataset.value !== d[0]) {
           countryBtn.dataset.value = d[0];
           const iso = info ? info.iso : d[0].slice(0, 2).toUpperCase();
-          countryBtn.innerHTML = String(html`<span class="bar-country-stamp" aria-hidden="true">${iso}</span><span class="bar-country-name" ${VS.isArabicTyping(name) ? VS.raw('lang="ar" dir="rtl"') : ""}>${name}</span>${icon("chevron-down")}`);
-          countryBtn.classList.remove("is-fresh");
-          void countryBtn.offsetWidth;   // restart the stamp pop when the country changes
-          countryBtn.classList.add("is-fresh");
-          // The stamp is aria-hidden, so the code is repeated in the name:
-          // a phone shows only `EG`, and voice control must find that word.
+          // Flag at its native ratio beside the full name; the ISO rides
+          // only in the narrow-bar collapse (CSS). Flag and ISO are
+          // aria-hidden, so the full name carries the spoken label and
+          // voice control finds it. Without flagChip the name still
+          // reads cleanly on its own.
+          countryBtn.innerHTML = String(html`${VS.flagChip ? VS.raw(VS.flagChip(d[0], "bar-country-flag")) : ""}<span class="bar-country-iso" aria-hidden="true">${iso}</span><span class="bar-country-name" ${VS.isArabicTyping(name) ? VS.raw('lang="ar" dir="rtl"') : ""}>${name}</span>${icon("chevron-down")}`);
           const label = d[0] === "msa" ? `Arabic: ${iso} ${name} — ${dialect}` : `Country: ${iso} ${name} — ${dialect}`;
           countryBtn.setAttribute("aria-label", `${label}. Change`);
           countryBtn.title = `${label} · Change`;
@@ -972,7 +976,7 @@
     return dlg;
   }
 
-  function openIndex(target) {
+  function openIndex() {
     const dlg = ensureIndexDialog();
     dlg.innerHTML = String(indexMarkup());
     dlg.dataset.searching = "false";
@@ -982,15 +986,6 @@
       dlg.showModal();
     }
     setIndexExpanded(true);
-    // A targeted open (the tablet Practice shortcut) jumps last, after the
-    // dialog is modal and painted: showModal first, the normal focus block
-    // skipped, jumpIndex lands focus on the group's first row. When the
-    // group does not exist (Practice is absent with no words yet), fall
-    // through to today's focus choice with the dialog at its top.
-    if (target && jumpIndex(dlg, target)) {
-      VS.installNudgeHide();
-      return;
-    }
     // A computer can type straight away; a thumb gets a quiet close button
     // and no keyboard over the map.
     const search = dlg.querySelector("#indexSearch");
@@ -1078,9 +1073,6 @@
     "word-image"(el) { VS.openWordImage(el.dataset.id); },
     "share-app"() { closeIndex(); VS.openAppShare(); },
     "toggle-index"() { indexOpen() ? closeIndex() : openIndex(); },
-    // The tablet Practice shortcut: the Menu, jumped to Practice (with the
-    // dialog-at-top fallback inside openIndex when there are no words yet).
-    "open-practice"() { openIndex("index-group-practice"); },
     "close-index"() { closeIndex(); },
     "clear-index-search"() {
       const dlg = VS.$("#indexDialog");
